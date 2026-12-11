@@ -1,0 +1,17 @@
+# Versions checked December 11, 2026. Renovate keeps them current.
+
+[versions]
+kotlin = "2.5.0"
+compose-multiplatform = "1.13.0"
+agp = "9.5.0"
+
+android-minSdk = "26"
+
+[libraries]
+
+[plugins]
+kotlinMultiplatform = { id = "org.jetbrains.kotlin.multiplatform", version.ref = "kotlin" }
+composeCompiler = { id = "org.jetbrains.kotlin.plugin.compose", version.ref = "kotlin" }
+composeMultiplatform = { id = "org.jetbrains.compose", version.ref = "compose-multiplatform" }
+androidApplication = { id = "com.android.application", version.ref = "agp" }
+androidKotlinMultiplatformLibrary = { id = "com.android.kotlin.multiplatform.library", version.ref = "agp" }
