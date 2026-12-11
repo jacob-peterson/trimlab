@@ -30,4 +30,5 @@ dependencyResolutionManagement {
     }
 }
 
-// Modules are added as they land: shared (day 2), androidApp (day 3).
+// Modules are added as they land: androidApp is next.
+include(":shared")
