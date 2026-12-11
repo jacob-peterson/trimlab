@@ -1,0 +1,30 @@
+# Gradle and Kotlin
+.gradle/
+build/
+.kotlin/
+!gradle/wrapper/gradle-wrapper.jar
+local.properties
+
+# IDEs
+.idea/
+*.iml
+.fleet/
+.vscode/
+
+# Android
+captures/
+*.apk
+*.aab
+*.keystore
+*.jks
+google-services.json
+
+# Xcode and iOS
+xcuserdata/
+DerivedData/
+iosApp/Pods/
+*.xcframework
+
+# OS
+.DS_Store
+Thumbs.db
