@@ -23,8 +23,17 @@ Early development. The repo is being built in the open, one small step at a time
 
 You need JDK 17 or newer.
 
+Run the shared tests on the JVM:
+
 ```sh
-./gradlew help
+./gradlew :shared:jvmTest
+```
+
+Open the UI in a desktop window with Compose Hot Reload, so edits show up
+without a restart:
+
+```sh
+./gradlew :shared:hotRunJvm
 ```
 
 Android and iOS app modules arrive in the next commits.

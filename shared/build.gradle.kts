@@ -33,5 +33,16 @@ kotlin {
             implementation(libs.kotlin.test)
             implementation(libs.compose.ui.test)
         }
+        jvmMain.dependencies {
+            implementation(libs.kotlinx.coroutines.swing)
+        }
+    }
+}
+
+// Compose Hot Reload comes with the Compose Multiplatform plugin. Run the
+// window with ./gradlew :shared:hotRunJvm, or from the IDE's gutter icon.
+compose.desktop {
+    application {
+        mainClass = "io.github.jacobpeterson.trimlab.MainKt"
     }
 }
