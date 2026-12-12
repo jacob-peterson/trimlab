@@ -8,7 +8,13 @@ plugins {
 kotlin {
     android {
         namespace = "io.github.jacobpeterson.trimlab.shared"
-        compileSdk = libs.versions.android.compileSdk.get().toInt()
+        // Compose 1.13's Android libraries need the 37.1 SDK in every module
+        // that depends on them, not only in the app.
+        compileSdk {
+            version = release(libs.versions.android.compileSdk.get().toInt()) {
+                minorApiLevel = libs.versions.android.compileSdkMinor.get().toInt()
+            }
+        }
         minSdk = libs.versions.android.minSdk.get().toInt()
     }
 
