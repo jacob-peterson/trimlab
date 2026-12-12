@@ -6,6 +6,7 @@ compose-multiplatform = "1.13.0"
 agp = "9.5.3"
 kotlinx-coroutines = "1.11.0"
 androidx-activity = "1.13.0"
+tapeline = "0.1.0"
 
 android-compileSdk = "37"
 # Compose 1.13 needs the 37.1 SDK in apps that use it.
@@ -20,6 +21,7 @@ compose-foundation = { module = "org.jetbrains.compose.foundation:foundation", v
 compose-material3 = { module = "org.jetbrains.compose.material3:material3", version.ref = "compose-multiplatform" }
 compose-ui = { module = "org.jetbrains.compose.ui:ui", version.ref = "compose-multiplatform" }
 compose-ui-test = { module = "org.jetbrains.compose.ui:ui-test", version.ref = "compose-multiplatform" }
+tapeline-core = { module = "io.github.jacob-peterson:tapeline-core", version.ref = "tapeline" }
 kotlinx-coroutines-swing = { module = "org.jetbrains.kotlinx:kotlinx-coroutines-swing", version.ref = "kotlinx-coroutines" }
 kotlin-test = { module = "org.jetbrains.kotlin:kotlin-test", version.ref = "kotlin" }
 

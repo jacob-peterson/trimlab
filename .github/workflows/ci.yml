@@ -17,8 +17,20 @@ jobs:
     name: Linux
     runs-on: ubuntu-latest
     timeout-minutes: 30
+    defaults:
+      run:
+        working-directory: trimlab
     steps:
       - uses: actions/checkout@v7
+        with:
+          path: trimlab
+
+      # settings.gradle.kts builds against a sibling tapeline checkout until
+      # Tapeline 0.1.0 is on Maven Central.
+      - uses: actions/checkout@v7
+        with:
+          repository: jacob-peterson/tapeline
+          path: tapeline
 
       - uses: actions/setup-java@v6
         with:
@@ -39,7 +51,7 @@ jobs:
         uses: actions/upload-artifact@v7
         with:
           name: trimlab-debug-apk
-          path: androidApp/build/outputs/apk/debug/*.apk
+          path: trimlab/androidApp/build/outputs/apk/debug/*.apk
           if-no-files-found: error
 
       - name: Upload test and lint reports
@@ -48,19 +60,31 @@ jobs:
         with:
           name: linux-reports
           path: |
-            shared/build/reports/tests/
-            androidApp/build/reports/lint-results-debug.html
+            trimlab/shared/build/reports/tests/
+            trimlab/androidApp/build/reports/lint-results-debug.html
           if-no-files-found: ignore
 
   ios:
     name: iOS
     runs-on: macos-26
     timeout-minutes: 45
+    defaults:
+      run:
+        working-directory: trimlab
     env:
       # Pinned so a new runner default can't change the build under us.
       DEVELOPER_DIR: /Applications/Xcode_26.6.app/Contents/Developer
     steps:
       - uses: actions/checkout@v7
+        with:
+          path: trimlab
+
+      # settings.gradle.kts builds against a sibling tapeline checkout until
+      # Tapeline 0.1.0 is on Maven Central.
+      - uses: actions/checkout@v7
+        with:
+          repository: jacob-peterson/tapeline
+          path: tapeline
 
       - uses: actions/setup-java@v6
         with:
@@ -74,7 +98,7 @@ jobs:
         uses: actions/cache@v6
         with:
           path: ~/.konan
-          key: konan-${{ runner.os }}-${{ hashFiles('gradle/libs.versions.toml') }}
+          key: konan-${{ runner.os }}-${{ hashFiles('trimlab/gradle/libs.versions.toml') }}
 
       - name: Test shared code on the iOS simulator
         run: ./gradlew :shared:iosSimulatorArm64Test
