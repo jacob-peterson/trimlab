@@ -36,7 +36,13 @@ without a restart:
 ./gradlew :shared:hotRunJvm
 ```
 
-Android and iOS app modules arrive in the next commits.
+Install the Android app on a connected phone or emulator:
+
+```sh
+./gradlew :androidApp:installDebug
+```
+
+The iOS app arrives in the next commits.
 
 ## License
 

@@ -5,11 +5,16 @@ kotlin = "2.5.0"
 compose-multiplatform = "1.13.0"
 agp = "9.5.3"
 kotlinx-coroutines = "1.11.0"
+androidx-activity = "1.13.0"
 
 android-compileSdk = "37"
+# Compose 1.13 needs the 37.1 SDK in apps that use it.
+android-compileSdkMinor = "1"
+android-targetSdk = "37"
 android-minSdk = "26"
 
 [libraries]
+androidx-activity-compose = { module = "androidx.activity:activity-compose", version.ref = "androidx-activity" }
 compose-runtime = { module = "org.jetbrains.compose.runtime:runtime", version.ref = "compose-multiplatform" }
 compose-foundation = { module = "org.jetbrains.compose.foundation:foundation", version.ref = "compose-multiplatform" }
 compose-ui = { module = "org.jetbrains.compose.ui:ui", version.ref = "compose-multiplatform" }

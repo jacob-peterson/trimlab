@@ -30,5 +30,5 @@ dependencyResolutionManagement {
     }
 }
 
-// Modules are added as they land: androidApp is next.
-include(":shared")
+// Modules are added as they land: iosApp (an Xcode project) is next.
+include(":shared", ":androidApp")
