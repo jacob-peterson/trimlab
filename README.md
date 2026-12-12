@@ -1,5 +1,7 @@
 # TrimLab
 
+[![CI](https://github.com/jacob-peterson/trimlab/actions/workflows/ci.yml/badge.svg?branch=main)](https://github.com/jacob-peterson/trimlab/actions/workflows/ci.yml)
+
 Design wall trim on your phone, then take a cut list to the saw.
 
 TrimLab draws a wall to scale with baseboard, chair rail, crown, picture-frame
