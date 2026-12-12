@@ -10,11 +10,7 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import io.github.jacobpeterson.trimlab.ui.theme.TrimLabTheme
 
-/**
- * The root of TrimLab's UI, shared by Android, iOS and the desktop window.
- *
- * A placeholder until the wall canvas lands.
- */
+/** A placeholder until the wall canvas lands. */
 @Composable
 fun App() {
     TrimLabTheme {

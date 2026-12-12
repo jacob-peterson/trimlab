@@ -12,7 +12,6 @@ struct TrimLabApp: App {
     }
 }
 
-/// Hosts the shared Compose UI, which draws everything on screen.
 struct ComposeView: UIViewControllerRepresentable {
     func makeUIViewController(context: Context) -> UIViewController {
         MainViewControllerKt.MainViewController()

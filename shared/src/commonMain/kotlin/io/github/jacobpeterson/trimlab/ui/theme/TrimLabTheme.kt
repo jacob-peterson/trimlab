@@ -45,7 +45,6 @@ private val DarkColors: ColorScheme = darkColorScheme(
     outline = Color(0xFF9A8F84),
 )
 
-/** TrimLab's Material 3 theme, following the system's light or dark setting. */
 @Composable
 fun TrimLabTheme(
     darkTheme: Boolean = isSystemInDarkTheme(),
