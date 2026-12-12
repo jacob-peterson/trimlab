@@ -42,7 +42,10 @@ Install the Android app on a connected phone or emulator:
 ./gradlew :androidApp:installDebug
 ```
 
-The iOS app arrives in the next commits.
+Build and run the iOS app on a Mac with Xcode 16 or newer. Open
+`iosApp/iosApp.xcodeproj` and run the `iosApp` scheme on a simulator; its first
+build phase compiles the shared Kotlin code with Gradle. To run on an iPhone,
+put your team ID in `iosApp/Configuration/Config.xcconfig`.
 
 ## License
 

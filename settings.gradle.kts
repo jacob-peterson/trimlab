@@ -30,5 +30,6 @@ dependencyResolutionManagement {
     }
 }
 
-// Modules are added as they land: iosApp (an Xcode project) is next.
+// iosApp is an Xcode project, not a Gradle module: its build phase runs
+// :shared:embedAndSignAppleFrameworkForXcode.
 include(":shared", ":androidApp")
