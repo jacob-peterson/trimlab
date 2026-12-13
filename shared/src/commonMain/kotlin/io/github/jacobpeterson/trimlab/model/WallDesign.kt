@@ -6,5 +6,8 @@ enum class UnitSystem {
     METRIC,
 }
 
-/** A [wall] and the way it is being trimmed. [units] only changes how lengths are displayed. */
-data class WallDesign(val wall: Wall, val units: UnitSystem)
+/**
+ * A [wall] and the [layers] of trim on it, listed from the bottom of the stack
+ * up. [units] only changes how lengths are displayed.
+ */
+data class WallDesign(val wall: Wall, val layers: List<TrimLayer>, val units: UnitSystem)

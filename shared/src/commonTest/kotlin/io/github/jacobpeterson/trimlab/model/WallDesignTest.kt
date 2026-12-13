@@ -31,7 +31,7 @@ class WallDesignTest {
 
     @Test
     fun unitsDoNotChangeTheWall() {
-        val imperial = WallDesign(wall, UnitSystem.IMPERIAL)
+        val imperial = WallDesign(wall, layers = emptyList(), units = UnitSystem.IMPERIAL)
         val metric = imperial.copy(units = UnitSystem.METRIC)
 
         assertEquals(imperial.wall, metric.wall)
