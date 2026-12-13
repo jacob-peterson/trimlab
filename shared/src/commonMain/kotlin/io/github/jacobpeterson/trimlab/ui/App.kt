@@ -10,7 +10,6 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import io.github.jacobpeterson.trimlab.ui.theme.TrimLabTheme
 
-/** A placeholder until the wall canvas lands. */
 @Composable
 fun App() {
     TrimLabTheme {

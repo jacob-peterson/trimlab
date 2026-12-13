@@ -20,7 +20,6 @@ fun WallDesign.validate(): List<DesignProblem> = buildList {
     addAll(railOverlaps())
 }
 
-/** Each chair rail that dips into a baseboard. Layers with unusable measurements are left to their own problems. */
 private fun WallDesign.railOverlaps(): List<DesignProblem> {
     val boards = layers.mapNotNull { layer ->
         (layer.spec as? Baseboard)?.takeIf { it.height > Length.Zero }?.let { layer.id to it }

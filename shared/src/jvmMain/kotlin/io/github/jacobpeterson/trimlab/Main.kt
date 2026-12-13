@@ -6,10 +6,6 @@ import androidx.compose.ui.window.application
 import androidx.compose.ui.window.rememberWindowState
 import io.github.jacobpeterson.trimlab.ui.App
 
-/**
- * A desktop window for building the UI with Compose Hot Reload.
- * It is a development tool, not a shipped app.
- */
 fun main() = application {
     Window(
         onCloseRequest = ::exitApplication,

@@ -8,7 +8,6 @@ import androidx.compose.material3.lightColorScheme
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.graphics.Color
 
-// Warm paint and wood tones, so the chrome sits quietly around the wall drawing.
 private val LightColors: ColorScheme = lightColorScheme(
     primary = Color(0xFF7A5230),
     onPrimary = Color(0xFFFFFFFF),
