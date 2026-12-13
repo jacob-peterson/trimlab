@@ -38,6 +38,14 @@ sealed interface DesignProblem {
     /** A chair rail reaches below the floor. */
     data class RailBelowFloor(override val layerId: LayerId, val railBottom: Length) : DesignProblem
 
+    /** A chair rail dips into the baseboard. [layerId] is the rail. */
+    data class RailOverlapsBaseboard(
+        override val layerId: LayerId,
+        val baseboardId: LayerId,
+        val railBottom: Length,
+        val baseboardHeight: Length,
+    ) : DesignProblem
+
     /** Which measurement of a layer a [MeasurementNotPositive] is about. */
     enum class Measurement {
         BASEBOARD_HEIGHT,

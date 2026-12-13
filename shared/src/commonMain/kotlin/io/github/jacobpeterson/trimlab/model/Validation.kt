@@ -17,6 +17,22 @@ fun WallDesign.validate(): List<DesignProblem> = buildList {
         .keys
         .forEach { add(DesignProblem.DuplicateLayerId(it)) }
     layers.forEach { addAll(it.validateOn(wall)) }
+    addAll(railOverlaps())
+}
+
+/** Each chair rail that dips into a baseboard. Layers with unusable measurements are left to their own problems. */
+private fun WallDesign.railOverlaps(): List<DesignProblem> {
+    val boards = layers.mapNotNull { layer ->
+        (layer.spec as? Baseboard)?.takeIf { it.height > Length.Zero }?.let { layer.id to it }
+    }
+    return layers.flatMap { layer ->
+        val rail = layer.spec as? ChairRail
+        if (rail == null || rail.railHeight <= Length.Zero) return@flatMap emptyList()
+        boards.filter { (_, board) -> rail.bottom < board.height && rail.top > Length.Zero }
+            .map { (boardId, board) ->
+                DesignProblem.RailOverlapsBaseboard(layer.id, boardId, rail.bottom, board.height)
+            }
+    }
 }
 
 private fun TrimLayer.validateOn(wall: Wall): List<DesignProblem> = when (spec) {

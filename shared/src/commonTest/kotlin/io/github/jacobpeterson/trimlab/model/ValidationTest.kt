@@ -118,7 +118,7 @@ class ValidationTest {
     fun everyProblemIsReportedNotJustTheFirst() {
         val design = design(
             layer("base", Baseboard(Length.feetAndInches(9))),
-            layer("rail", ChairRail(centerHeight = Length.feetAndInches(9), railHeight = Length.inches(3))),
+            layer("rail", ChairRail(centerHeight = Length.feetAndInches(10), railHeight = Length.inches(3))),
         )
 
         val problems = design.validate()
@@ -132,5 +132,55 @@ class ValidationTest {
         val problems = design(wall = Wall(Length.Zero, Length.Zero)).validate()
 
         assertTrue(problems.all { it.layerId == null })
+    }
+
+    @Test
+    fun railDippingIntoTheBaseboardIsReported() {
+        val rail = ChairRail(centerHeight = Length.inches(6), railHeight = Length.inches(4))
+        val design = design(layer("base", Baseboard(Length.inches(5))), layer("rail", rail))
+
+        assertEquals(
+            listOf(
+                DesignProblem.RailOverlapsBaseboard(
+                    LayerId("rail"),
+                    LayerId("base"),
+                    railBottom = Length.inches(4),
+                    baseboardHeight = Length.inches(5),
+                ),
+            ),
+            design.validate(),
+        )
+    }
+
+    @Test
+    fun railSittingExactlyOnTheBaseboardIsAllowed() {
+        val rail = ChairRail(centerHeight = Length.inches(7), railHeight = Length.inches(4))
+        val design = design(layer("base", Baseboard(Length.inches(5))), layer("rail", rail))
+
+        assertEquals(emptyList(), design.validate())
+    }
+
+    @Test
+    fun overlapIsReportedForEachBaseboardTheRailDipsInto() {
+        val rail = ChairRail(centerHeight = Length.inches(6), railHeight = Length.inches(4))
+        val design = design(
+            layer("base1", Baseboard(Length.inches(5))),
+            layer("base2", Baseboard(Length.inches(6))),
+            layer("rail", rail),
+        )
+
+        assertEquals(listOf(LayerId("base1"), LayerId("base2")), design.validate().map {
+            (it as DesignProblem.RailOverlapsBaseboard).baseboardId
+        })
+    }
+
+    @Test
+    fun overlapIsNotReportedForUnusableMeasurements() {
+        val design = design(
+            layer("base", Baseboard(Length.Zero)),
+            layer("rail", ChairRail(centerHeight = Length.inches(2), railHeight = Length.Zero)),
+        )
+
+        assertTrue(design.validate().none { it is DesignProblem.RailOverlapsBaseboard })
     }
 }
