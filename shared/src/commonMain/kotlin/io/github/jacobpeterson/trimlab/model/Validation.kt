@@ -2,6 +2,7 @@ package io.github.jacobpeterson.trimlab.model
 
 import io.github.jacobpeterson.tapeline.Length
 import io.github.jacobpeterson.trimlab.model.DesignProblem.Measurement
+import io.github.jacobpeterson.trimlab.model.DesignProblem.Side
 
 /**
  * Everything wrong with this design, or an empty list if it is sound. A design
@@ -43,7 +44,7 @@ private fun TrimLayer.validateBaseboard(spec: Baseboard, wall: Wall): List<Desig
     if (spec.height <= Length.Zero) {
         add(DesignProblem.MeasurementNotPositive(id, Measurement.BASEBOARD_HEIGHT))
     } else if (spec.height > wall.height) {
-        add(DesignProblem.BaseboardTallerThanWall(id, spec.height, wall.height))
+        add(DesignProblem.LayerOutOfBounds(id, Side.TOP, spec.height - wall.height))
     }
 }
 
@@ -56,9 +57,9 @@ private fun TrimLayer.validateChairRail(spec: ChairRail, wall: Wall): List<Desig
         return@buildList
     }
     if (spec.top > wall.height) {
-        add(DesignProblem.RailAboveWall(id, spec.top, wall.height))
+        add(DesignProblem.LayerOutOfBounds(id, Side.TOP, spec.top - wall.height))
     }
     if (spec.bottom < Length.Zero) {
-        add(DesignProblem.RailBelowFloor(id, spec.bottom))
+        add(DesignProblem.LayerOutOfBounds(id, Side.BOTTOM, -spec.bottom))
     }
 }

@@ -18,19 +18,11 @@ sealed interface DesignProblem {
 
     data class MeasurementNotPositive(override val layerId: LayerId, val measurement: Measurement) : DesignProblem
 
-    data class BaseboardTallerThanWall(
+    data class LayerOutOfBounds(
         override val layerId: LayerId,
-        val height: Length,
-        val wallHeight: Length,
+        val side: Side,
+        val overshoot: Length,
     ) : DesignProblem
-
-    data class RailAboveWall(
-        override val layerId: LayerId,
-        val railTop: Length,
-        val wallHeight: Length,
-    ) : DesignProblem
-
-    data class RailBelowFloor(override val layerId: LayerId, val railBottom: Length) : DesignProblem
 
     data class RailOverlapsBaseboard(
         override val layerId: LayerId,
@@ -38,6 +30,11 @@ sealed interface DesignProblem {
         val railBottom: Length,
         val baseboardHeight: Length,
     ) : DesignProblem
+
+    enum class Side {
+        TOP,
+        BOTTOM,
+    }
 
     enum class Measurement {
         BASEBOARD_HEIGHT,

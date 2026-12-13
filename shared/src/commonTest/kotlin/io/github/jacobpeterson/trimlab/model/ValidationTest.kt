@@ -2,6 +2,7 @@ package io.github.jacobpeterson.trimlab.model
 
 import io.github.jacobpeterson.tapeline.Length
 import io.github.jacobpeterson.trimlab.model.DesignProblem.Measurement
+import io.github.jacobpeterson.trimlab.model.DesignProblem.Side
 import kotlin.test.Test
 import kotlin.test.assertEquals
 import kotlin.test.assertTrue
@@ -42,7 +43,7 @@ class ValidationTest {
         val design = design(layer("base", Baseboard(Length.feetAndInches(9))))
 
         assertEquals(
-            listOf(DesignProblem.BaseboardTallerThanWall(LayerId("base"), Length.feetAndInches(9), wall.height)),
+            listOf(DesignProblem.LayerOutOfBounds(LayerId("base"), Side.TOP, Length.feetAndInches(1))),
             design.validate(),
         )
     }
@@ -68,7 +69,7 @@ class ValidationTest {
         val problems = design(layer("rail", rail)).validate()
 
         assertEquals(
-            listOf(DesignProblem.RailAboveWall(LayerId("rail"), Length.feetAndInches(8, 2), wall.height)),
+            listOf(DesignProblem.LayerOutOfBounds(LayerId("rail"), Side.TOP, Length.inches(2))),
             problems,
         )
     }
@@ -85,7 +86,7 @@ class ValidationTest {
         val rail = ChairRail(centerHeight = Length.inches(1), railHeight = Length.inches(4))
         val problems = design(layer("rail", rail)).validate()
 
-        assertEquals(listOf(DesignProblem.RailBelowFloor(LayerId("rail"), -Length.inches(1))), problems)
+        assertEquals(listOf(DesignProblem.LayerOutOfBounds(LayerId("rail"), Side.BOTTOM, Length.inches(1))), problems)
     }
 
     @Test
