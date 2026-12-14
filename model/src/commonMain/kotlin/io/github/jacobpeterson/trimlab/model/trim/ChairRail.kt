@@ -1,19 +1,7 @@
-package io.github.jacobpeterson.trimlab.model
+package io.github.jacobpeterson.trimlab.model.trim
 
 import io.github.jacobpeterson.tapeline.Length
-
-enum class Profile {
-    FLAT,
-    BEVELED,
-    ROUNDED,
-    COLONIAL,
-}
-
-sealed interface TrimSpec {
-    val profile: Profile
-}
-
-data class Baseboard(val height: Length, override val profile: Profile = Profile.FLAT) : TrimSpec
+import io.github.jacobpeterson.trimlab.model.Wall
 
 data class ChairRail(
     val centerHeight: Length,

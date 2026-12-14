@@ -1,6 +1,10 @@
 package io.github.jacobpeterson.trimlab.model
 
 import io.github.jacobpeterson.tapeline.Length
+import io.github.jacobpeterson.trimlab.model.trim.Baseboard
+import io.github.jacobpeterson.trimlab.model.trim.ChairRail
+import io.github.jacobpeterson.trimlab.model.trim.Profile
+import io.github.jacobpeterson.trimlab.model.trim.TrimSpec
 import kotlin.test.Test
 import kotlin.test.assertEquals
 import kotlin.test.assertIs
@@ -8,36 +12,6 @@ import kotlin.test.assertIs
 class TrimLayerTest {
     private val white = Rgb(0xFFFFFF)
     private val wall = Wall(width = Length.feetAndInches(12), height = Length.feetAndInches(8))
-
-    @Test
-    fun chairRailDefaultsToAThirdOfTheWallHeight() {
-        val rail = ChairRail.forWall(wall, railHeight = Length.inches(3))
-
-        assertEquals(Length.feetAndInches(2, 8), rail.centerHeight)
-        assertEquals(Profile.FLAT, rail.profile)
-    }
-
-    @Test
-    fun chairRailDefaultDropsRemainderTicksInsteadOfRounding() {
-        val shortWall = Wall(width = Length.inches(10), height = Length(10))
-
-        assertEquals(Length(3), ChairRail.forWall(shortWall, Length(2)).centerHeight)
-    }
-
-    @Test
-    fun chairRailEdgesSitEitherSideOfTheCentre() {
-        val rail = ChairRail(centerHeight = Length.inches(36), railHeight = Length.inches(3))
-
-        assertEquals(Length.inches(34, 1, 2), rail.bottom)
-        assertEquals(Length.inches(37, 1, 2), rail.top)
-    }
-
-    @Test
-    fun chairRailWithAnOddTickHeightKeepsItsFullHeight() {
-        val rail = ChairRail(centerHeight = Length(1_001), railHeight = Length(5))
-
-        assertEquals(Length(5), rail.top - rail.bottom)
-    }
 
     @Test
     fun layersCarryTheirSpecIdAndColour() {
