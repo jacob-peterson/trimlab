@@ -16,6 +16,10 @@ class KotlinMultiplatformLibraryConventionPlugin : Plugin<Project> {
         fun version(alias: String) = libs.findVersion(alias).get().requiredVersion.toInt()
 
         extensions.configure<KotlinMultiplatformExtension> {
+            compilerOptions {
+                allWarningsAsErrors.set(true)
+            }
+
             (this as ExtensionAware).extensions.configure<KotlinMultiplatformAndroidLibraryExtension>("android") {
                 namespace = "io.github.jacobpeterson.trimlab.${project.name}"
                 compileSdk {
