@@ -94,11 +94,15 @@ jobs:
       - uses: gradle/actions/setup-gradle@v6
 
       # The Kotlin/Native toolchain is downloaded into ~/.konan on first use.
+      # Any change to the version catalog changes the key, so fall back to
+      # the newest older cache: ~/.konan keeps each Kotlin version apart, and
+      # rebuilding its library caches from nothing adds about five minutes.
       - name: Cache Kotlin/Native toolchain
         uses: actions/cache@v6
         with:
           path: ~/.konan
           key: konan-${{ runner.os }}-${{ hashFiles('trimlab/gradle/libs.versions.toml') }}
+          restore-keys: konan-${{ runner.os }}-
 
       - name: Test every module on the iOS simulator
         run: ./gradlew iosSimulatorArm64Test
