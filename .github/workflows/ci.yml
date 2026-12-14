@@ -41,8 +41,8 @@ jobs:
       # to the cache, so branches and pull requests can't pollute it.
       - uses: gradle/actions/setup-gradle@v6
 
-      - name: Test shared code on the JVM
-        run: ./gradlew :shared:jvmTest
+      - name: Test every module on the JVM
+        run: ./gradlew jvmTest
 
       - name: Lint and build the Android app
         run: ./gradlew :androidApp:lintDebug :androidApp:assembleDebug
@@ -60,7 +60,7 @@ jobs:
         with:
           name: linux-reports
           path: |
-            trimlab/shared/build/reports/tests/
+            trimlab/*/build/reports/tests/
             trimlab/androidApp/build/reports/lint-results-debug.html
           if-no-files-found: ignore
 
@@ -100,8 +100,8 @@ jobs:
           path: ~/.konan
           key: konan-${{ runner.os }}-${{ hashFiles('trimlab/gradle/libs.versions.toml') }}
 
-      - name: Test shared code on the iOS simulator
-        run: ./gradlew :shared:iosSimulatorArm64Test
+      - name: Test every module on the iOS simulator
+        run: ./gradlew iosSimulatorArm64Test
 
       # Builds the app for the simulator, which needs no signing. The Xcode
       # project's first build phase compiles the shared framework with Gradle.

@@ -3,6 +3,7 @@ rootProject.name = "TrimLab"
 enableFeaturePreview("TYPESAFE_PROJECT_ACCESSORS")
 
 pluginManagement {
+    includeBuild("build-logic")
     repositories {
         google {
             mavenContent {
@@ -40,4 +41,4 @@ if (file("../tapeline").isDirectory) {
 
 // iosApp is an Xcode project, not a Gradle module: its build phase runs
 // :shared:embedAndSignAppleFrameworkForXcode.
-include(":shared", ":androidApp")
+include(":model", ":data", ":shared", ":androidApp")

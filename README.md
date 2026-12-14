@@ -21,14 +21,24 @@ Early development. The repo is being built in the open, one small step at a time
 | v0.1.0 | Trim canvas with drag-to-resize and cut lists |
 | v0.2.0 | Measure a wall with ARCore and ARKit |
 
+## Modules
+
+| Module | What it holds |
+| --- | --- |
+| `model` | The wall, its trim layers and design validation. Pure Kotlin, exact lengths from [Tapeline](https://github.com/jacob-peterson/tapeline). |
+| `data` | Saving and loading designs. Empty for now. |
+| `shared` | The Compose Multiplatform UI shared by Android and iOS. |
+| `androidApp`, `iosApp` | Thin platform shells that host the shared UI. |
+| `build-logic` | The Gradle convention plugin every Kotlin Multiplatform module applies. |
+
 ## Building
 
 You need JDK 17 or newer.
 
-Run the shared tests on the JVM:
+Run every module's tests on the JVM:
 
 ```sh
-./gradlew :shared:jvmTest
+./gradlew jvmTest
 ```
 
 Open the UI in a desktop window with Compose Hot Reload, so edits show up
