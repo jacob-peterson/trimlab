@@ -1,23 +1,36 @@
 package io.github.jacobpeterson.trimlab.ui
 
-import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.WindowInsets
 import androidx.compose.foundation.layout.fillMaxSize
+import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.safeDrawing
+import androidx.compose.foundation.layout.windowInsetsPadding
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.unit.dp
 import io.github.jacobpeterson.trimlab.ui.theme.TrimLabTheme
 
 @Composable
 fun App() {
     TrimLabTheme {
         Surface(modifier = Modifier.fillMaxSize()) {
-            Box(contentAlignment = Alignment.Center) {
+            Column(
+                modifier = Modifier.windowInsetsPadding(WindowInsets.safeDrawing).padding(16.dp),
+                horizontalAlignment = Alignment.CenterHorizontally,
+            ) {
                 Text(
                     text = "TrimLab",
                     style = MaterialTheme.typography.headlineLarge,
+                )
+                WallCanvas(
+                    design = SampleDesigns.chairRailWall,
+                    modifier = Modifier.fillMaxWidth().weight(1f),
                 )
             }
         }
