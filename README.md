@@ -27,6 +27,7 @@ The build plan lives in [docs/PLAN.md](docs/PLAN.md).
 | Module | What it holds |
 | --- | --- |
 | `model` | The wall, its trim layers and design validation. Pure Kotlin, exact lengths from [Tapeline](https://github.com/jacob-peterson/tapeline). |
+| `layout` | Places each trim layer on the wall as pieces with exact bounds. Pure Kotlin, no UI. |
 | `data` | Saving and loading designs. Empty for now. |
 | `shared` | The Compose Multiplatform UI shared by Android and iOS. |
 | `androidApp`, `iosApp` | Thin platform shells that host the shared UI. |

@@ -1,0 +1,117 @@
+package io.github.jacobpeterson.trimlab.layout
+
+import io.github.jacobpeterson.tapeline.Length
+import io.github.jacobpeterson.trimlab.model.LayerId
+import io.github.jacobpeterson.trimlab.model.Rgb
+import io.github.jacobpeterson.trimlab.model.TrimLayer
+import io.github.jacobpeterson.trimlab.model.UnitSystem
+import io.github.jacobpeterson.trimlab.model.Wall
+import io.github.jacobpeterson.trimlab.model.WallDesign
+import io.github.jacobpeterson.trimlab.model.trim.Baseboard
+import io.github.jacobpeterson.trimlab.model.trim.ChairRail
+import io.github.jacobpeterson.trimlab.model.trim.TrimSpec
+import kotlin.test.Test
+import kotlin.test.assertEquals
+
+class LayoutEngineTest {
+    private val wall = Wall(width = Length.feetAndInches(12), height = Length.feetAndInches(8))
+    private val white = Rgb(0xFFFFFF)
+
+    private fun layer(id: String, spec: TrimSpec) = TrimLayer(LayerId(id), spec, white)
+
+    private fun design(vararg layers: TrimLayer, wall: Wall = this.wall) =
+        WallDesign(wall, layers.toList(), UnitSystem.IMPERIAL)
+
+    private fun run(bottom: Length, top: Length) = Rect(Length.Zero, bottom, wall.width, top)
+
+    @Test
+    fun anEmptyWallHasNoPieces() {
+        val layout = design().layout()
+
+        assertEquals(Layout(wall, emptyList()), layout)
+        assertEquals(Rect(Length.Zero, Length.Zero, wall.width, wall.height), layout.bounds)
+    }
+
+    @Test
+    fun baseboardRunsAlongTheFloor() {
+        val base = layer("base", Baseboard(Length.inches(5, 1, 4)))
+
+        assertEquals(
+            listOf(Piece(base, run(Length.Zero, Length.inches(5, 1, 4)))),
+            design(base).layout().pieces,
+        )
+    }
+
+    @Test
+    fun chairRailSitsAroundItsCentreHeight() {
+        val rail = layer("rail", ChairRail(centerHeight = Length.inches(32), railHeight = Length.inches(3)))
+
+        assertEquals(
+            listOf(Piece(rail, run(Length.inches(30, 1, 2), Length.inches(33, 1, 2)))),
+            design(rail).layout().pieces,
+        )
+    }
+
+    @Test
+    fun piecesKeepTheLayerOrder() {
+        val rail = layer("rail", ChairRail.forWall(wall, Length.inches(3)))
+        val base = layer("base", Baseboard(Length.inches(5)))
+
+        assertEquals(listOf(LayerId("rail"), LayerId("base")), design(rail, base).layout().pieces.map { it.layer.id })
+    }
+
+    @Test
+    fun everyRunSpansTheWallWidthExactly() {
+        val oddWall = Wall(width = Length(1_000_003), height = Length.feetAndInches(8))
+        val design = design(
+            layer("base", Baseboard(Length.inches(5))),
+            layer("rail", ChairRail.forWall(oddWall, Length.inches(3))),
+            wall = oddWall,
+        )
+
+        design.layout().pieces.forEach {
+            assertEquals(Length.Zero, it.bounds.left)
+            assertEquals(oddWall.width, it.bounds.width)
+        }
+    }
+
+    @Test
+    fun trimPastTheWallIsCutBackToIt() {
+        val base = layer("base", Baseboard(Length.feetAndInches(9)))
+        val rail = layer("rail", ChairRail(centerHeight = Length.feetAndInches(8), railHeight = Length.inches(4)))
+
+        assertEquals(
+            listOf(
+                Piece(base, run(Length.Zero, wall.height)),
+                Piece(rail, run(wall.height - Length.inches(2), wall.height)),
+            ),
+            design(base, rail).layout().pieces,
+        )
+    }
+
+    @Test
+    fun railDippingBelowTheFloorIsCutBackToIt() {
+        val rail = layer("rail", ChairRail(centerHeight = Length.inches(1), railHeight = Length.inches(4)))
+
+        assertEquals(listOf(Piece(rail, run(Length.Zero, Length.inches(3)))), design(rail).layout().pieces)
+    }
+
+    @Test
+    fun trimWithNoAreaOnTheWallIsDropped() {
+        val design = design(
+            layer("flat", Baseboard(Length.Zero)),
+            layer("thin", ChairRail(centerHeight = Length.inches(30), railHeight = Length.Zero)),
+            layer("above", ChairRail(centerHeight = Length.feetAndInches(10), railHeight = Length.inches(3))),
+            layer("below", ChairRail(centerHeight = -Length.inches(5), railHeight = Length.inches(3))),
+        )
+
+        assertEquals(emptyList(), design.layout().pieces)
+    }
+
+    @Test
+    fun aWallWithNoSizeHasNoPiecesAndDoesNotThrow() {
+        val flat = Wall(width = Length.Zero, height = Length.feetAndInches(8))
+
+        assertEquals(emptyList(), design(layer("base", Baseboard(Length.inches(5))), wall = flat).layout().pieces)
+    }
+}
