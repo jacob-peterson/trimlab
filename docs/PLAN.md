@@ -19,7 +19,7 @@ Defaults chosen in this plan (each can be changed later):
 
 ## Product scope
 
-Version 0.1 shows a single wall with trim on it, lets you drag the trim into the proportions you like, and hands you a cut list. Version 0.2 adds measuring the wall with your phone's camera.
+Version 0.1 shows a single wall with trim on it, lets you drag the trim into the proportions you like, and hands you a cut list. Version 0.2 adds measuring the wall with your phone's camera, openings, and brand paint colours.
 
 **In 0.1**
 
@@ -38,11 +38,20 @@ Version 0.1 shows a single wall with trim on it, lets you drag the trim into the
 - The Measure button only appears on phones that support ARCore or ARKit; everyone else types the numbers.
 - Add windows, doors and outlets as rectangular openings that trim stops at or flows around. Type their size and position, or pick them out in the AR scan.
 
+**In 0.2: paint colours**
+
+- A colour picker with brand paint colours from Behr, Sherwin-Williams and Benjamin Moore. Search by name or by code (for example "Creamy" or "SW 7012") across all three brands. No onboarding screen: the picker opens straight to search.
+- Favourite colours with a tap. Favourites are saved on the device and shown first in the picker.
+- Paint the wall and each trim layer separately, so baseboard, chair rail and boxes can each take their own colour.
+- Paint data ships with the app as an on-device database, built by a small script from brand data that lives in its own folder, one file per brand. Swapping or removing a brand is one change to that folder. The database library, Room KMP or SQLDelight, is still an open choice.
+- Colours are named in plain text, no logos, as a match: "Close to Sherwin-Williams Creamy (SW 7012)". A disclaimer line in the picker says the names are trademarks of their owners, TrimLab isn't affiliated with any paint brand, and on-screen colours are approximate.
+
 **Later**
 
 - Several walls in a room, with inside and outside corners.
 - Non-rectangular walls, after openings: sloped ceilings, stair walls and gables. A region gets a slanted edge, box and batten spacing follows the slope, and cut lists gain angled cuts beside 45° miters.
 - Saved designs, PDF or image export, and a photo of your real wall behind the drawing.
+- Paint colours are scoped for 0.2 but not yet on the week-by-week schedule. They need their own days: the brand data folder and build script, the database once the library is chosen, the picker with search and favourites, and painting the wall and each trim layer.
 
 ## Tech stack and versions
 
@@ -565,6 +574,8 @@ gantt
 
 AR comes after the canvas on purpose: the scan only produces a width and a height, so it is worth nothing until the design screen exists. Android goes first in week 7 because SceneView is stable there; iOS follows in week 8. If a week slips, cut from the Later band, not from tests or the README.
 
+Paint colours are in 0.2 but have no weeks in the chart yet. Paint colours need days of their own, added after the AR weeks or alongside them, before `v0.2.0` is tagged.
+
 ## First three weeks, day by day
 
 Every day lands at least one commit that builds and passes CI. That's a floor, not a cap: where a day's work splits cleanly, it goes in as several small commits, and nothing is held back to keep the streak going. Day 14 still ends with a draggable chair rail on Android and iPhone.
@@ -612,6 +623,7 @@ Every day lands at least one commit that builds and passes CI. That's a floor, n
 
 - Week 7, Android: `WallGeometry` math and tests, `expect` scanner and AR support check, SceneView scanner with taps and dots, camera permission, confirm screen, `applyMeasurement`.
 - Week 8, iOS: `WallScannerFactory` interface, Swift `ARSCNView` scanner with coaching overlay and raycasts, `UIKitViewController` host, `Info.plist` camera text, real-device checklist, AR GIF, tag `v0.2.0`.
+- Paint colours, days not yet scheduled: brand data folder and build script, the on-device database (Room KMP or SQLDelight, to decide), the picker with search by name or code and the trademark disclaimer, favourites saved on the device, and painting the wall and each trim layer.
 
 ## Decided choices
 
