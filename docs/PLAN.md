@@ -1,0 +1,645 @@
+# TrimLab app plan
+
+> This file is the source of truth for the TrimLab build plan and is updated by commit.
+
+Dec 11, 2026 · Jacob Peterson
+
+## Summary
+
+TrimLab is a Kotlin Multiplatform app in one public repo, with its UI written once in Compose Multiplatform: the wall canvas, drag handles, trim picker and cut list are the same code on Android and iOS. Native code is kept for one job, measuring a real wall with the camera, where ARCore and ARKit do the work and hand the size back to shared code.
+
+Defaults chosen in this plan (each can be changed later):
+
+- **Shared code:** one `shared` module holds the logic and the Compose UI, per JetBrains' current layout for apps that share UI on every platform. `androidApp` and `iosApp` are thin entry points.
+- **UI:** Compose Multiplatform on both phones. Very little Swift is left, so the earlier Swift export question drops out; the classic framework export is enough.
+- **AR measuring:** a full-screen scan step, not Compose drawn over the camera. Android uses SceneView's Compose `ARSceneView` on ARCore. iOS uses an ARKit scanner written in Swift and hosted in Compose with `UIKitViewController`. Both return a measured width and height to the shared editor.
+- **Units:** one integer length type that is exact for both 1/64 inch and 1 mm, so cut lists never drift.
+- **Order:** the trim canvas ships first as v0.1.0 after six weeks; AR measuring follows as v0.2.0 in weeks 7 and 8.
+- Tapeline: length input (an exact length type, a fraction parser, a field, a fraction keypad and a ruler) is its own Compose Multiplatform library in its own repo, github.com/jacob-peterson/tapeline, published to Maven Central under `io.github.jacob-peterson`.
+
+## Product scope
+
+Version 0.1 shows a single wall with trim on it, lets you drag the trim into the proportions you like, and hands you a cut list. Version 0.2 adds measuring the wall with your phone's camera.
+
+**In 0.1**
+
+- Enter a wall's width and height, in inches or millimetres, with fractions like 96 3/8", on Tapeline's fraction keypad.
+- Add trim layers: baseboard, chair rail, crown, picture-frame wainscoting (boxes), board and batten, shiplap.
+- See the wall drawn to scale, with trim shaded so it reads as raised molding, and pick wall and trim colours.
+- Drag handles to change chair rail height, box count, margins, gaps, batten spacing and board widths. Handles snap to 1/16" or 1 mm and to named guides (one-third height, centred, equal gaps).
+- Read live numbers while dragging: the value under your finger, box size, spacing.
+- Get a cut list per layer with miter angles, plus a buy list fitted to 8, 12 or 16 ft stock with a waste allowance.
+- Undo and redo.
+
+**In 0.2: measure with the camera, and openings**
+
+- Tap Measure, point the phone at the wall, and tap the left and right edges, then the floor and ceiling lines.
+- See the measured width and height on a confirm screen, edit them if needed, and apply them to the design.
+- The Measure button only appears on phones that support ARCore or ARKit; everyone else types the numbers.
+- Add windows, doors and outlets as rectangular openings that trim stops at or flows around. Type their size and position, or pick them out in the AR scan.
+
+**Later**
+
+- Several walls in a room, with inside and outside corners.
+- Non-rectangular walls, after openings: sloped ceilings, stair walls and gables. A region gets a slanted edge, box and batten spacing follows the slope, and cut lists gain angled cuts beside 45° miters.
+- Saved designs, PDF or image export, and a photo of your real wall behind the drawing.
+
+## Tech stack and versions
+
+Start on the newest stable toolchain and let Renovate keep it current, since the repo is a showcase. Versions below were checked on December 11, 2026; pin them in `gradle/libs.versions.toml`.
+
+| Piece | Choice | Why |
+| --- | --- | --- |
+| Kotlin | 2.5.0 (stable, Dec 2, 2026) | Latest; Compose Multiplatform always supports the newest Kotlin |
+| Compose Multiplatform | 1.13.0, with the Compose Compiler plugin at the Kotlin version | One UI for both phones; stable on iOS since May 2025 |
+| Android Gradle plugin | 9.5.x (Oct 2026), Gradle 9.6+, JDK 17 | AGP 9 requires the app entry point in its own module |
+| Shared module plugins | `kotlinMultiplatform`, `com.android.kotlin.multiplatform.library`, `composeMultiplatform`, `composeCompiler` | JetBrains' setup for a shared UI module under AGP 9 |
+| Shared targets | `androidLibrary`, `iosArm64`, `iosSimulatorArm64`, `jvm` | `jvm` gives fast tests on Linux CI and a desktop window for Compose Hot Reload while you build the canvas |
+| Shared libraries | kotlinx.coroutines, kotlinx.serialization, AndroidX lifecycle ViewModel (multiplatform), Material 3 | State, saved designs, screens |
+| Android AR | ARCore through SceneView `arsceneview` 4.x (Compose `ARSceneView`) | Android support is stable and it is Compose-native |
+| iOS AR | ARKit with `ARSCNView`, written in Swift, hosted with `UIKitViewController` | Plane detection and raycasts are all ARKit needs to measure a wall |
+| Platform minimums | Android 8.0 (API 26) with ARCore marked optional; iOS 17 | AR is a feature, not a requirement, so the app still installs everywhere |
+| iOS interop | Classic framework (`embedAndSignAppleFrameworkForXcode`) | Swift only starts the app and builds the scanner, so Swift export brings little |
+| Quality | ktlint (Spotless), detekt, SwiftLint, Kover for coverage | Visible signals in the README |
+| Library publishing | com.vanniktech.maven.publish 0.37.0 to the Sonatype Central Portal, built-in ABI validation, Dokka | Signed, checked releases of Tapeline from its own repo's CI |
+
+## Repo layout and modules
+
+One shared module holds the logic and the UI, with two thin app entry points, matching JetBrains' recommended structure when every platform shares its UI. Packages inside `shared` keep the layers apart; split out a `sharedLogic` module later only if build times call for it.
+
+```text
+trimlab/
+├── settings.gradle.kts            include(":shared", ":androidApp"), includeBuild("../tapeline") when present
+├── gradle/libs.versions.toml      tapeline version, used once 0.1.0 is on Maven Central
+├── shared/                        KMP + Compose Multiplatform, iOS framework "Shared"
+│   └── src/
+│       ├── commonMain/kotlin/io/github/jacobpeterson/trimlab/
+│       │   ├── model/     Wall, TrimLayer, TrimSpec types (Length comes from Tapeline)
+│       │   ├── layout/    layout engine per trim type
+│       │   ├── scene/     display list, Viewport, handles, snapping
+│       │   ├── cutlist/   cut list and stock fitting
+│       │   ├── editor/    WallEditor, ViewModel, undo
+│       │   ├── measure/   WallMeasurement, AR point math, expect ARWallScanner
+│       │   └── ui/        App, WallCanvas, trim picker, cut list screen
+│       ├── androidMain/   actual ARWallScanner (SceneView, ARCore)
+│       ├── iosMain/       MainViewController, actual ARWallScanner (UIKitViewController)
+│       └── jvmMain/       desktop window for Hot Reload while building the canvas
+├── androidApp/                    MainActivity: setContent { App() }
+├── iosApp/                        Xcode project: app entry + Swift ARKit scanner
+├── docs/                          ADRs, screenshots, diagrams
+└── .github/workflows/             ci.yml, release.yml
+```
+
+The dependency rule is one-way: `tapeline-core` ← `model` ← `layout` ← `scene` and `cutlist` ← `editor` ← `ui`, and only `ui` uses `tapeline-compose`. AR code only produces a `WallMeasurement`, which the editor accepts like any other edit.
+
+```mermaid
+flowchart TB
+  subgraph apps[Thin app entry points]
+    androidApp["androidApp<br/>MainActivity"]
+    iosApp["iosApp<br/>Swift entry + ARKit scanner"]
+  end
+  subgraph shared[shared: Compose Multiplatform]
+    ui --> editor
+    editor --> scene
+    editor --> cutlist
+    scene --> layout
+    cutlist --> layout
+    layout --> model
+    measure["measure<br/>expect ARWallScanner"] -->|WallMeasurement| editor
+  end
+  androidApp --> ui
+  iosApp --> ui
+  model --> core[tapeline-core]
+  ui --> compose[tapeline-compose]
+  arcore["androidMain: SceneView / ARCore"] -.actual.-> measure
+  iosApp -.ARKit scanner.-> measure
+```
+
+Everything you see is shared Compose; the only platform code is the camera scan, and it hands back two numbers.
+
+## Shared domain model
+
+A design is a wall plus an ordered list of trim layers, and every length is one exact integer type.
+
+**Length.** It comes from `tapeline-core` (see Tapeline below), so TrimLab uses the same type the library publishes. It is a value class over a `Long` count of ticks, where 1 inch is 8,128 ticks. That makes 1/64 inch exactly 127 ticks and 1 mm exactly 320 ticks, so imperial and metric values add and divide with no floating-point drift. Floats appear only at the screen edge. Tapeline also parses and formats it: `96 3/8"`, `8' 2"`, `2445 mm`, with rounding to the user's chosen precision.
+
+```kotlin
+import io.github.jacobpeterson.tapeline.Length  // from tapeline-core: 8,128 ticks per inch, 320 per mm
+
+data class Wall(val width: Length, val height: Length)
+
+data class WallDesign(
+    val wall: Wall,
+    val layers: List<TrimLayer>,
+    val units: UnitSystem, // IMPERIAL or METRIC, display only
+)
+
+data class TrimLayer(val id: LayerId, val spec: TrimSpec, val color: Rgb)
+
+sealed interface TrimSpec {
+    data class Baseboard(val height: Length, val profile: Profile) : TrimSpec
+    data class ChairRail(val centerHeight: Length, val railHeight: Length, val profile: Profile) : TrimSpec
+    data class Crown(val drop: Length, val profile: Profile) : TrimSpec
+    data class PictureFrame(
+        val boxCount: Int, val sideMargin: Length, val gap: Length,
+        val topMargin: Length, val bottomMargin: Length,
+        val moldingWidth: Length, val region: Region, // below chair rail, above, or full
+    ) : TrimSpec
+    data class BoardAndBatten(
+        val battenWidth: Length, val targetSpacing: Length,
+        val topRailHeight: Length, val capHeight: Length,
+    ) : TrimSpec
+    data class Shiplap(val boardFace: Length, val gap: Length, val balance: Balance) : TrimSpec
+}
+```
+
+Notes on the model:
+
+- **Regions, not absolute positions.** Wainscoting and board and batten fill a region bounded by the floor, the baseboard top, the chair rail or the ceiling. Moving the chair rail then reflows the boxes below it with no extra code.
+- **Profiles are a small enum** (flat, ogee, colonial, cove) that only changes shading. Real profile shapes can come later.
+- **Validation returns problems, not exceptions:** a box narrower than its molding, battens that no longer fit, a rail above the wall. The UI shows them as warnings on the scene.
+
+## Shared layout math and cut lists
+
+The layout engine is a pure function from `WallDesign` to a `Layout` of placed pieces, which makes it the easiest part to test and the best code to show in an interview.
+
+**Per trim type**
+
+- **Baseboard, chair rail, crown:** one horizontal run each at a fixed height. Chair rail defaults to 1/3 of wall height, a common rule, and its handle snaps there.
+- **Picture-frame boxes:** with region width W, box count n, side margin m and gap g, each box is (W − 2m − (n − 1)g) / n wide. Box height is the region height minus top and bottom margins. Defaults: m = g, so spacing looks even.
+- **Board and batten:** battens sit at both ends, and the count is chosen so the actual spacing is as close as possible to the target. Spacing = (W − n·b) / (n − 1) for n battens of width b. Dragging the spacing handle changes the target, and the engine picks a new n.
+- **Shiplap:** rows of board face plus gap up the region. `Balance` decides where the ripped board goes (top, bottom, or split evenly) so you never get a sliver under 1/2 of a board.
+
+**Remainders.** Integer ticks divide unevenly, so the engine spreads leftover ticks one per piece from the centre outwards. Totals always add up to the wall width exactly, and a test asserts it for every trim type.
+
+**Cut list.** Each piece becomes a cut: length, quantity, and end cuts (square, 45° miter, or cope for inside corners later). Picture-frame boxes need four mitered pieces each, measured on the long edge.
+
+**Buy list.** Cuts are packed into stock lengths with first-fit decreasing, plus a saw kerf (1/8" default) and a waste allowance (10% default). Output: "3 × 8 ft chair rail, 6 × 8 ft panel molding", with leftover offcuts listed so you can see the waste.
+
+## Drawing the wall and drag-to-resize
+
+One `WallCanvas` composable draws the wall and handles the drags on both phones, so you build and test the hardest screen once.
+
+**The scene.** `SceneBuilder` turns a `Layout` into a display list in wall units: `Fill` rectangles for wall and boards, `Bevel` bands (a light edge, a dark edge and a mid fill) that make molding look raised, `Line` for gaps and reveals, `Label` for dimensions, and `Handle` entries. A `Viewport` fits the wall into the canvas with padding and converts between wall ticks and screen pixels both ways. Keeping the scene separate from the composable means the drawing logic is unit-tested without any UI.
+
+**Handles.** Each handle has an id, an axis, the length it controls, its allowed range and its snap rules. Examples: chair rail height (vertical), box count (adds or removes a box when dragged past half a box width), side margin and gap (horizontal), batten spacing, shiplap board face.
+
+**Snapping.** `snap(raw, rules)` tries magnets first and then the grid. Magnets are named guides within a 12 dp pull radius: 1/3 and 1/2 of wall height, 16" stud marks, equal margin and gap, and a golden-ratio box shape. The grid is 1/16" or 1 mm, coarser while you drag fast. The result says which guide won, so the canvas draws the guide line and fires one haptic tick on entry.
+
+**Canvas and gestures.** A Compose `Canvas` draws the display list with `drawRect`, `drawLine` and `drawText` (`TextMeasurer`). A `pointerInput` block with `awaitEachGesture` hit-tests handles with a 48 dp touch target and calls `editor.dragTo(handleId, viewport.toWall(position))`. Haptics use `LocalHapticFeedback`, which maps to the native haptic engine on each phone.
+
+**While dragging.** Only the dragged value changes per frame and the full layout recomputes, which is cheap for one wall. A dimension bubble follows the finger with the live value and guide name, like "34 1/2" · 1/3 height".
+
+**Platform feel.** Shared UI should still feel at home on iOS: use the Compose Multiplatform iOS defaults for scrolling and text, respect safe areas with `WindowInsets`, and use a Cupertino-style back gesture. Check each screen on a real iPhone at the end of every phase.
+
+**Accessibility.** Every handle is also an adjustable control through `Modifier.semantics` with a `progressBarRangeInfo` and custom actions, so TalkBack and VoiceOver can step it by the snap step and read its label and value.
+
+## Shared state
+
+One `WallEditor` owns the design and exposes a single `StateFlow<EditorState>`; the shared UI sends it intents and renders whatever comes back.
+
+```kotlin
+class WallEditor(initial: WallDesign, private val scope: CoroutineScope) {
+    val state: StateFlow<EditorState>
+
+    fun select(layer: LayerId?)
+    fun addLayer(spec: TrimSpec)
+    fun beginDrag(handle: HandleId)
+    fun dragTo(handle: HandleId, value: Length)
+    fun endDrag()
+    fun setWall(width: Length, height: Length)
+    fun applyMeasurement(m: WallMeasurement)
+    fun undo(); fun redo()
+}
+
+data class EditorState(
+    val design: WallDesign,
+    val scene: Scene,          // display list + handles
+    val cutList: CutList,
+    val problems: List<Problem>,
+    val activeGuide: Guide?,   // for guide lines and haptics
+    val canUndo: Boolean, val canRedo: Boolean,
+)
+```
+
+- **ViewModel:** a shared `WallEditorViewModel` in `commonMain` uses the multiplatform AndroidX lifecycle library, so `viewModelScope` and `collectAsStateWithLifecycle()` work the same on both phones.
+- **Undo** records one entry per finished drag or edit, including an applied measurement, not one per frame.
+- **No Swift bridge for state.** Swift never reads the editor, so there is no `StateFlow` to expose to Swift and no Swift export or KMP-NativeCoroutines to set up.
+
+## AR wall measuring
+
+Measuring is its own full-screen step that returns two numbers, so nothing in Compose is drawn over the camera and the touch and layering problems of mixing the two never come up.
+
+**The flow**
+
+1. The wall setup screen shows a Measure button only when the phone supports AR (`ArCoreApk.checkAvailability` on Android, `ARWorldTrackingConfiguration.isSupported` on iOS).
+2. The scanner opens full screen and detects the wall (a vertical plane) and the floor. Its prompts and dots are drawn by the native AR view itself.
+3. You tap the wall's left and right edges, then the floor line and the ceiling line. Each tap is a raycast onto the detected plane.
+4. The scanner returns four points in metres. Shared code works out the width along the wall plane and the height, and converts them to `Length` (1 m is 320,000 ticks).
+5. A shared confirm screen shows the numbers, lets you correct them, and calls `editor.applyMeasurement`. The README says to check with a tape before cutting, since phone AR has small errors.
+
+**The shared contract** (in `measure/`):
+
+```kotlin
+data class Vec3(val x: Double, val y: Double, val z: Double) // metres, AR world space
+
+data class WallPoints(val left: Vec3, val right: Vec3, val floor: Vec3, val ceiling: Vec3, val wallNormal: Vec3)
+
+sealed interface ScanResult {
+    data class Measured(val points: WallPoints) : ScanResult
+    data object Cancelled : ScanResult
+    data class Failed(val reason: ScanFailure) : ScanResult
+}
+
+@Composable expect fun rememberArSupport(): ArSupport   // Supported, NeedsInstall, Unsupported
+@Composable expect fun ARWallScanner(onResult: (ScanResult) -> Unit, modifier: Modifier = Modifier)
+
+object WallGeometry { fun measure(points: WallPoints): WallMeasurement }  // pure, unit-tested
+```
+
+**Android actual** (`androidMain`): SceneView's `ARSceneView` composable on ARCore, with vertical and horizontal plane finding. Taps hit-test the current frame, drop an anchor dot, and draw a line between dots. It asks for camera permission with the Activity Result API. The manifest marks AR optional (`com.google.ar.core` set to `optional` and the `camera.ar` feature not required), so the app still installs on phones without ARCore. SceneView is Compose-native, so no `AndroidView` wrapper is needed.
+
+**iOS actual** (`iosMain` + `iosApp`): the scanner is a small Swift view controller using `ARSCNView`, `ARWorldTrackingConfiguration` with vertical and horizontal plane detection, `ARCoachingOverlayView` for setup prompts, and raycasts from taps. Kotlin declares a `WallScannerFactory` interface; the Swift app implements it and passes it into `MainViewController(scannerFactory:)`. The iOS `ARWallScanner` hosts the result with `UIKitViewController` at full screen. Writing it in Swift keeps the ARKit code idiomatic and gives the repo a real piece of iOS work. It needs `NSCameraUsageDescription` in `Info.plist`.
+
+## Tapeline: the measurement library
+
+TrimLab's length input is a separate Compose Multiplatform library, Tapeline, with its own repo and its own releases on Maven Central. It covers an exact length type, a parser and formatter for input like `8' 3 5/8"` or `99.625"`, a measurement field, a fraction keypad and an optional ruler picker. TrimLab depends on it by its Maven coordinates, the same way any other app would.
+
+Nothing like it exists for Compose yet. [Measured](https://github.com/nacular/measured) does multiplatform unit math but has no fraction parsing or UI. [MiSikora's Ruler](https://central.sonatype.com/artifact/io.mehow.ruler/android) is Android only, with its last release about six years ago. Ruler-picker views on Android are XML and pick whole numbers only.
+
+### Where it lives
+
+Tapeline has its own public repo, github.com/jacob-peterson/tapeline, so anyone can use it without it being tied to an app. That repo has its own README, licence, CI, samples, changelog and release workflow. TrimLab is one project that depends on it, and its README links to Tapeline as a library it uses.
+
+```text
+tapeline/                       github.com/jacob-peterson/tapeline
+├── settings.gradle.kts         include(":core", ":compose", ":sample")
+├── gradle/libs.versions.toml
+├── gradle.properties           GROUP, VERSION_NAME and POM_* values for publishing
+├── core/                       tapeline-core: Length, Precision, parser, formatter
+├── compose/                    tapeline-compose: MeasurementField, FractionKeypad, RulerPicker
+├── sample/                     desktop and web demo, not published
+├── .github/workflows/          ci.yml, release.yml
+├── CHANGELOG.md
+├── LICENSE
+└── README.md
+```
+
+TrimLab's `shared/build.gradle.kts` declares `implementation("io.github.jacob-peterson:tapeline-compose:<version>")`, exactly as an outside project would.
+
+**Building both before the first release.** Until Tapeline 0.1.0 is on Maven Central, TrimLab builds against a checkout of the tapeline repo in a sibling folder. TrimLab's `settings.gradle.kts` runs `includeBuild("../tapeline")` when that folder exists, and Gradle swaps the `tapeline-core` and `tapeline-compose` coordinates for the local projects, so a change in Tapeline shows up in the app with no publishing. TrimLab's CI checks out `jacob-peterson/tapeline` beside trimlab, so both repos build together on every push.
+
+From week 6, TrimLab uses the published version from Maven Central, and CI drops the second checkout. The `includeBuild` stays, behind a `tapeline.local=true` Gradle property, for weeks when you change both at once.
+
+I picked the composite build over snapshots or `mavenLocal`. Snapshots would need your Central Portal account and signing key working by day 6, and every Tapeline change would need a publish before TrimLab saw it. `mavenLocal` doesn't exist on a fresh CI runner.
+
+### Modules and targets
+
+| Artifact | Contents | Depends on | Targets |
+| --- | --- | --- | --- |
+| `tapeline-core` | Length, Precision, LengthParser, formatter, spoken descriptions | Nothing beyond the Kotlin standard library | Android, iosArm64, iosSimulatorArm64, macosArm64, JVM, JS, Wasm |
+| `tapeline-compose` | MeasurementField, FractionKeypad, RulerPicker | Core, Compose foundation, Material 3 | Android, iosArm64, iosSimulatorArm64, JVM desktop, Wasm |
+
+The group id is `io.github.jacob-peterson`, your exact GitHub username, which the Central Portal verifies automatically when you sign in with GitHub. Hyphens are allowed in a group id but not in a Kotlin package, so the package is `io.github.jacobpeterson.tapeline`.
+
+Core is pure Kotlin, so the extra targets cost only test time. The Compose module's Wasm target powers a live web demo; Compose for web has been in Beta since Compose Multiplatform 1.9.
+
+Both modules use explicit API mode, so every public declaration states its visibility and carries KDoc. The Kotlin Gradle plugin's built-in ABI validation (`abiValidation()`) keeps a checked-in dump of the public API, and `checkKotlinAbi` fails CI on an accidental breaking change.
+
+### Public API sketch
+
+Core, in `io.github.jacobpeterson.tapeline` (some `public` modifiers trimmed for space):
+
+```kotlin
+@JvmInline public value class Length(public val ticks: Long) : Comparable<Length> {
+    public operator fun plus(other: Length): Length
+    public operator fun minus(other: Length): Length
+    public operator fun times(n: Int): Length
+    public operator fun div(n: Int): Length
+    public fun roundTo(precision: Precision, rounding: Rounding = Rounding.Nearest): Length
+
+    public companion object {
+        public const val TICKS_PER_INCH: Long = 8_128L   // 1/64" = 127 ticks
+        public const val TICKS_PER_MM: Long = 320L       // 1 mm exact too
+        public val Zero: Length
+        public fun inches(whole: Long, numerator: Long = 0, denominator: Long = 1): Length
+        public fun feetAndInches(feet: Long, inches: Long = 0, numerator: Long = 0, denominator: Long = 1): Length
+        public fun millimetres(mm: Long): Length
+    }
+}
+
+public sealed interface Precision {
+    data class Fraction(val denominator: Int) : Precision  // 2, 4, 8, 16, 32 or 64
+    data class Millimetres(val step: Int) : Precision      // 1 = nearest millimetre
+    companion object { val Sixteenth: Precision; val Millimetre: Precision }
+}
+
+public enum class Rounding { Nearest, Down, Up }  // Nearest rounds ties up
+
+public data class MeasurementFormat(
+    val system: UnitSystem = UnitSystem.Imperial,                    // or Metric
+    val imperialStyle: ImperialStyle = ImperialStyle.FeetAndInches,  // or Inches, DecimalInches
+    val metricUnit: MetricUnit = MetricUnit.Millimetres,             // or Centimetres, Metres
+    val precision: Precision = Precision.Sixteenth,
+    val fractionJoiner: FractionJoiner = FractionJoiner.Space,       // 3 5/8" or 3-5/8"
+    val marks: Marks = Marks.Ascii,                                  // ' and " or prime marks
+)
+
+public object LengthParser {
+    public fun parse(text: String, options: ParseOptions = ParseOptions()): ParseResult
+}
+
+public data class ParseOptions(
+    val bareNumberUnit: LengthUnit = LengthUnit.Inches,  // what a plain "96" means
+    val precision: Precision = Precision.Sixteenth,
+    val allowNegative: Boolean = false,
+    val max: Length = Length.feetAndInches(1_000),
+)
+
+public sealed interface ParseResult {
+    data class Valid(val length: Length, val wasRounded: Boolean) : ParseResult
+    data class Invalid(val error: ParseError, val index: Int) : ParseResult  // index of the bad character
+}
+
+public fun Length.format(format: MeasurementFormat = MeasurementFormat()): String
+public fun Length.spoken(format: MeasurementFormat = MeasurementFormat()): String  // "8 feet 3 and 5 eighths inches"
+```
+
+This `Length` is the type the shared domain model uses, so TrimLab has no `units` package of its own.
+
+Compose, in `io.github.jacobpeterson.tapeline.compose`:
+
+```kotlin
+@Stable public class MeasurementFieldState {
+    val text: TextFieldState
+    val value: Length?                    // last valid entry, rounded to the precision
+    val error: ParseResult.Invalid?
+    val wasRounded: Boolean
+    var format: MeasurementFormat
+    fun setValue(length: Length?)
+    fun commit()                          // rewrites the text in canonical form
+}
+
+@Composable public fun rememberMeasurementFieldState(
+    initial: Length? = null,
+    format: MeasurementFormat = MeasurementFormat(),
+): MeasurementFieldState
+
+@Composable public fun MeasurementField(
+    state: MeasurementFieldState,
+    modifier: Modifier = Modifier,
+    label: (@Composable () -> Unit)? = null,
+    useKeypad: Boolean = true,            // false = system keyboard
+    onCommit: (Length) -> Unit = {},
+)
+
+@Composable public fun FractionKeypad(
+    state: MeasurementFieldState,
+    modifier: Modifier = Modifier,
+    onDone: () -> Unit = {},
+)
+
+@Composable public fun RulerPicker(
+    value: Length,
+    onValueChange: (Length) -> Unit,
+    range: ClosedRange<Length>,
+    modifier: Modifier = Modifier,
+    format: MeasurementFormat = MeasurementFormat(),
+)
+```
+
+### Parsing rules
+
+The parser reads everything a person might type on a job site, rounds to the chosen precision, and points at the exact character when it can't.
+
+| Input | Result at 1/16" | Rule |
+| --- | --- | --- |
+| `8' 3 5/8"` | 8' 3 5/8" | Feet, then inches with a fraction after a space |
+| `8'3-5/8"` | 8' 3 5/8" | Hyphen between whole and fraction, spaces optional |
+| `99.625"` | 8' 3 5/8" | Decimal inches |
+| `99 5/8` | 8' 3 5/8" | A bare number means inches (`bareNumberUnit`) |
+| `8 ft 3 in`, `8′ 3″` | 8' 3" | Unit words, curly quotes and prime marks |
+| `8.5'` | 8' 6" | Decimal feet |
+| `8' 14"` | 9' 2" | Inches of 12 or more carry into feet |
+| `13/8"` | 1 5/8" | Improper fractions reduce |
+| `3 21/32"` | 3 11/16" | Rounds to the nearest 1/16, ties up; the field shows ≈ |
+| `2445 mm`, `244.5 cm`, `2,445 m` | 2445 mm | Metric; there are no thousands separators, so a comma is a decimal point |
+| `5/0"` | Error at index 2 | Zero denominator |
+| `8' 2 mm` | Error at index 5 | Imperial and metric mixed in one entry |
+| `-3"` | Error at index 0 | Negative, unless `allowNegative` |
+| `8 3` | Error at index 2 | Two bare numbers with no fraction bar |
+
+Formatting rules:
+
+- Fractions reduce: 10/16 prints as 5/8.
+- Rounding carries up: 11 31/32" at 1/16 prints as 1' 0", never 11 16/16".
+- Zero parts drop: 96" prints as 8', and anything under a foot prints in inches only.
+- Decimal inches print up to three places with trailing zeros trimmed, like 99.625".
+- Metric prints whole millimetres by default, one decimal in centimetres and three in metres.
+- Digits come from integer math, never `Double.toString`, so JVM, JS, Wasm and iOS print the same text.
+- Any value already on the precision grid survives a round trip: parsing its formatted text gives it back exactly.
+
+### Test plan
+
+- **Parser:** about 100 table-driven cases covering every row above, each unit spelling, odd whitespace, and the error index for each failure.
+- **Formatter:** carries at the fraction, inch and foot boundaries, zero handling, each imperial style and each metric unit.
+- **Exhaustive round trip:** every 1/64" from 0 to 20 ft (15,361 values) in each imperial style, and every millimetre to 6 m.
+- **Seeded random checks:** rounding lands within half a step, rounding twice equals rounding once, and arithmetic never drifts.
+- **Every target:** these live in core's `commonTest` and run on JVM, JS, Wasm and the iOS simulator.
+- **Compose:** `runComposeUiTest` for keypad entry, commit on focus loss, error display and the ruler settling on a step; Roborazzi screenshots of each component in light and dark.
+- **Public API:** `checkKotlinAbi` on both artifacts in every CI run.
+
+### Field, keypad and ruler
+
+**MeasurementField.** A text field over `TextFieldState` that parses as you type. A rounded entry shows a small "≈ 3 11/16"" hint, and an invalid one keeps your text and underlines from the error index. On Done or focus loss it rewrites the text in canonical form and calls `onCommit`. With the keypad in use it sets `showKeyboardOnFocus = false`, so the phone's keyboard stays down while a hardware keyboard still types. It reads its value aloud with `spoken()`.
+
+**FractionKeypad.** Digit keys plus foot (`'`), inch (`"`), space, backspace and Done. Under them sits a row of fraction keys for the current precision: eighths up front, with sixteenths in a scrolling row at 1/16. Tapping 5/8 after a 3 inserts " 5/8", so `8' 3 5/8"` takes five taps. A ft-in or mm toggle swaps the fraction row for metric keys and reformats the field. Every key has a spoken label such as "five eighths".
+
+**RulerPicker (optional).** A horizontal tape drawn on a Compose `Canvas`, with the tallest ticks at inches and shorter ones at halves, quarters, eighths and sixteenths (centimetres and millimetres in metric). A drag flings and settles on the nearest precision step, with a haptic tick on each whole inch. Range semantics let TalkBack and VoiceOver step it.
+
+### Where TrimLab uses it
+
+- **Days 6 and 7:** core's `Length`, parser and formatter take the place of the planned `units` package.
+- **Weeks 3 and 4:** the wall setup screen's width and height use `MeasurementField` and `FractionKeypad`. Live dimension bubbles and handle labels use `format()` and `spoken()`, and tapping a dimension lets you type an exact value.
+- **Week 7:** the AR confirm screen edits the measured width and height with the same field.
+- **Ruler picker:** chair rail height in the trim sheet, if it earns its place there.
+
+## Publishing Tapeline
+
+Tapeline 0.1.0 goes to Maven Central in week 6, alongside TrimLab v0.1.0, once you give the go-ahead. Releases come from a tag-triggered workflow in the tapeline repo, with signed artifacts.
+
+- **Plugin:** `com.vanniktech.maven.publish` 0.37.0, which publishes to the Sonatype Central Portal and handles POMs, sources and javadoc jars for every Kotlin Multiplatform target.
+- **Coordinates:** `io.github.jacob-peterson:tapeline-core` and `io.github.jacob-peterson:tapeline-compose`, from `GROUP`, `VERSION_NAME` and `POM_*` values in the tapeline repo's `gradle.properties`. The POM names the tapeline repo, the licence, you as developer, and the SCM URL.
+- **Credentials:** a Central Portal user token, passed to Gradle as `ORG_GRADLE_PROJECT_mavenCentralUsername` and `ORG_GRADLE_PROJECT_mavenCentralPassword` from GitHub secrets.
+- **Signing:** an in-memory GPG key, passed as `ORG_GRADLE_PROJECT_signingInMemoryKey` and `ORG_GRADLE_PROJECT_signingInMemoryKeyPassword`, with `signAllPublications()`.
+- **Versioning:** its own semantic versions, independent of TrimLab, starting at 0.1.0. Minor versions may break the API until 1.0. Tags in the tapeline repo look like `v0.1.0`. `CHANGELOG.md` follows Keep a Changelog.
+- **Release workflow:** `.github/workflows/release.yml` in the tapeline repo runs on `v*` tags on one macOS runner. It runs `check`, then `publishAndReleaseToMavenCentral`, then creates a GitHub release from the changelog section. One host builds every target, because Maven Central rejects a second upload of the same files and the iOS klibs are simplest to build on a Mac.
+- **Every push:** Tapeline's own `ci.yml` runs `check` on Linux (JVM, JS and Wasm tests, ABI check) and its iOS simulator tests on macOS.
+- **Dry run:** in week 5, a signed `publishToMavenLocal` confirms the POM, signatures and file list before anything reaches Maven Central.
+- **Docs site:** the release workflow also builds Dokka API docs and the web sample, and deploys both to GitHub Pages.
+
+A version published to Maven Central can't be changed or deleted, so the first tag waits for your word.
+
+### README and sample
+
+Tapeline's README should sell it in one screen, because most people find a library from a search result.
+
+- **Top:** one line on what it does, a GIF of typing `8' 3 5/8"` on the keypad and dragging the ruler, then Maven Central, CI and platform badges.
+- **Install:** the Gradle dependency line for a Compose Multiplatform project.
+- **Quick start:** a dozen lines placing a `MeasurementField` with its keypad, and a two-line parse and format example for core.
+- **Parsing rules:** the table from this plan, so users know what input is accepted.
+- **Links:** the live web demo, the API docs, and "Used in TrimLab".
+
+The `sample` module is a desktop and web app with one screen: a field, the keypad, the ruler, and switches for precision, imperial or metric, and format style. Its web build on GitHub Pages lets a reviewer try Tapeline in a browser with nothing to install. TrimLab itself is the Android and iOS sample.
+
+### Your steps
+
+These need you, not the daily build. Everything else in this section can be done by the build.
+
+- [x] **Name the library:** Tapeline, chosen Dec 11. Its artifacts are `tapeline-core` and `tapeline-compose`.
+- [ ] **Create the tapeline repo** on GitHub before day 6: public, at github.com/jacob-peterson/tapeline, empty or with only a README, since day 6 adds the build, licence and CI. If the Claude GitHub app has access to chosen repos only, add tapeline to them, so the daily build can push there.
+- [ ] **Choose the licence.** The default is Apache-2.0, the same as TrimLab.
+- [ ] **Sign in at central.sonatype.com with your GitHub account**, by the start of week 5, and check that `io.github.jacob-peterson` shows as verified. If no namespace appears, Central Support can add it.
+- [ ] **Generate a Central Portal user token**, a username and password pair made for publishing.
+- [ ] **Make a GPG signing key**, publish its public half to a public keyserver such as keys.openpgp.org, and export the private key in ASCII armour.
+- [ ] **Add four GitHub secrets** to the tapeline repo: `MAVEN_CENTRAL_USERNAME`, `MAVEN_CENTRAL_PASSWORD`, `SIGNING_KEY` and `SIGNING_KEY_PASSWORD`.
+- [ ] **Approve the first release** in week 6. Pushing the `v0.1.0` tag in the tapeline repo publishes to Maven Central for good.
+
+## Testing and CI
+
+Most tests live in `shared/commonTest` and run on the JVM in seconds, UI tests included; only the AR scanners need a real phone.
+
+| Layer | Tool | What it checks |
+| --- | --- | --- |
+| Units, layout, cut list, snapping, AR geometry | kotlin.test in `commonTest`, run on `jvm` and `iosSimulatorArm64` | Pieces fill the wall exactly, snap results, parsing round-trips, wall size from tilted or off-plane AR points |
+| Tapeline, in its repo | kotlin.test in Tapeline's commonTest on JVM, JS, Wasm and iosSimulatorArm64; runComposeUiTest; checkKotlinAbi | Parsing rules, round trips over every 1/64" to 20 ft, keypad and field behaviour, public API unchanged |
+| Editor and ViewModel | kotlinx-coroutines-test, Turbine | Intents produce the right states, undo and redo, applied measurements |
+| Shared UI | Compose Multiplatform `runComposeUiTest` in `commonTest` | Each trim type renders; dragging a handle moves it and snaps |
+| Screenshots | Roborazzi on the JVM or Android target | Canvas renders match committed images |
+| AR scanners | Manual checklist in `docs/testing-ar.md`; the Android Emulator's ARCore virtual scene for smoke tests | Plane detection, taps, cancel and permission paths on real phones |
+| Static checks | detekt, ktlint (Spotless), Android Lint, SwiftLint | Style and common bugs |
+
+**GitHub Actions** (`.github/workflows/ci.yml`), on every push and pull request:
+
+1. **Linux job:** JDK 17 and the Gradle cache, a checkout of `jacob-peterson/tapeline` beside trimlab until Tapeline 0.1.0 is released, Spotless and detekt, `:shared:jvmTest` (logic and UI tests), Roborazzi verify, Android Lint, `:androidApp:assembleDebug`. Upload the debug APK and Kover report.
+2. **macOS job:** a pinned Xcode, the same tapeline checkout, `:shared:iosSimulatorArm64Test`, then `xcodebuild build` for `iosApp` so the Swift scanner and framework link stay green.
+3. **Release workflow** on tags `v*`: build a signed release APK and attach it to the GitHub release.
+4. **Tapeline** tests and releases in its own repo, as described under Publishing Tapeline, so TrimLab's workflows build the app only.
+
+Public repos get GitHub-hosted runners free, macOS included. Add Renovate and a CI badge in the README.
+
+## Portfolio polish
+
+A hiring manager spends under a minute on the repo, so the README has to show the app moving and the architecture in the first screen.
+
+- **README top:** one line on what it is, a side-by-side GIF of the same drag on an Android phone and an iPhone, then a second GIF of the AR scan once v0.2.0 ships. CI and coverage badges, and a download link for the latest APK.
+- **Why it exists:** two sentences about your own chair rail project and the gap in Android trim apps.
+- **Architecture:** the diagram from this plan, the one-way dependency rule, and how the AR scanners plug into shared UI.
+- **Decision records** in `docs/adr/`, one short page each: integer lengths, Compose Multiplatform over native UI, the AR scan as a separate full-screen step, the iOS scanner in Swift, SceneView over raw ARCore, Tapeline as its own published library in its own repo. Interviewers often ask about exactly these trade-offs.
+- **Screenshots** generated by Roborazzi and committed to `docs/screenshots/`, so they stay current.
+- **Releases** `v0.1.0` (trim canvas) and `v0.2.0` (AR), with a changelog. Tapeline has its own repo with its own releases, README and web demo. Conventional Commits keep the daily history readable.
+- **Licence:** Apache-2.0.
+- **Commits:** at least one a day, as many as the work naturally splits into. Land them with rebase-merged PRs or straight to `main` with CI on push. Squash-merging would fold a day's small commits into one, so skip it here. Commits only count on your contribution graph once they reach the default branch.
+
+## Milestones
+
+Writing the UI once should save about two weeks against the native plan, so the trim canvas ships as v0.1.0 after six weeks and AR measuring ships as v0.2.0 at the end of week 8. Tapeline's first Maven Central release, 0.1.0, goes out with TrimLab v0.1.0 in week 6.
+
+```mermaid
+gantt
+  title TrimLab roadmap
+  dateFormat X
+  axisFormat Week %s
+  section TrimLab
+  Skeleton, core types, first drag (weeks 1-2) :0, 2
+  Tapeline field in the app (week 4)          :3, 4
+  v0.1.0 trim canvas                           :milestone, 6, 0
+  AR on Android (week 7)                       :6, 7
+  AR on iOS (week 8)                           :7, 8
+  v0.2.0 with AR                               :milestone, 8, 0
+  section Tapeline
+  Compose module (week 3)                      :2, 3
+  RulerPicker, docs, publishing (week 5)       :4, 5
+  Tapeline 0.1.0 on Maven Central (week 6)     :5, 6
+```
+
+AR comes after the canvas on purpose: the scan only produces a width and a height, so it is worth nothing until the design screen exists. Android goes first in week 7 because SceneView is stable there; iOS follows in week 8. If a week slips, cut from the Later band, not from tests or the README.
+
+## First three weeks, day by day
+
+Every day lands at least one commit that builds and passes CI. That's a floor, not a cap: where a day's work splits cleanly, it goes in as several small commits, and nothing is held back to keep the streak going. Day 14 still ends with a draggable chair rail on Android and iPhone.
+
+**Week 1: skeleton and core types**
+
+- [ ] Day 1, repo skeleton: `chore: init repo` (Gradle wrapper, version catalog, `settings.gradle.kts`, `.gitignore`, `.editorconfig`), then `docs: add Apache-2.0 licence and README stub`.
+- [ ] Day 2, shared module: `feat(shared): add Compose Multiplatform module` (`androidLibrary`, `iosArm64`, `iosSimulatorArm64` and `jvm` targets, an `App()` placeholder), `test(shared): first commonTest`, `feat(desktop): Hot Reload window in jvmMain`.
+- [ ] Day 3, Android app: `feat(android): add androidApp entry point` (`MainActivity` with `setContent { App() }`), then `feat(ui): Material 3 theme`.
+- [ ] Day 4, iOS app: `feat(ios): add iosApp entry point`. Xcode project, `MainViewController()` built with `ComposeUIViewController`, build phase running `:shared:embedAndSignAppleFrameworkForXcode`. One commit, because the pieces only work together.
+- [ ] Day 5, CI: `ci: build and test on Linux`, `ci: build iOS on macOS`, `docs: add CI badge`.
+- [ ] Day 6, lengths, in two repos. In **tapeline**: `build: add the Gradle build and core module` (multiplatform targets, explicit API, ABI validation, `ci.yml`, LICENSE and a README stub), `feat(core): exact Length type` (ticks value class, arithmetic, imperial and metric constructors, rounding to a precision), then `test(core): 1/64" and 1 mm are exact`. Then in **trimlab**: `build(shared): depend on tapeline-core` (the `../tapeline` composite build, and the tapeline checkout in CI).
+- [ ] Day 7, parsing, all in **tapeline**: `feat(core): parse lengths` (`8' 3 5/8"`, `99.625"`, `2445 mm`, with error positions), `feat(core): format with reduced fractions and carries`, `test(core): parse and format round-trips over every 1/64" to 20 ft`.
+
+**Week 2: first wall on both phones and first drag**
+
+- [ ] Day 8, model: `feat(model): Wall and WallDesign`, `feat(model): TrimLayer with Baseboard and ChairRail specs`, `feat(model): validation problems`.
+- [ ] Day 9, layout: `feat(layout): baseboard and chair rail layout`, then `feat(scene): SceneBuilder with Fill, Bevel and Label`, each with its tests.
+- [ ] Day 10, viewport: `feat(scene): viewport transform` with round-trip and aspect ratio tests. One commit is enough here.
+- [ ] Day 11, canvas: `feat(ui): WallCanvas draws the scene`, then `feat(ui): previews for an empty wall and a chair rail wall`, running on Android, iOS and desktop.
+- [ ] Day 12, editor: `feat(editor): WallEditor intents and EditorState`, `feat(editor): undo stack`, `feat(editor): shared WallEditorViewModel`, with coroutine tests in Turbine.
+- [ ] Day 13, handles: `feat(scene): chair rail height handle`, then `feat(scene): snap() with the grid and the 1/3 height magnet`.
+- [ ] Day 14, drag: `feat(ui): drag the chair rail` (`pointerInput` drag with snapping, guide line and haptic tick), `test(ui): runComposeUiTest for the drag`, `docs: two-phone GIF in the README`.
+
+**Week 3: Tapeline's Compose module, all in tapeline**
+
+- [ ] Day 15, compose module: `build: add the tapeline-compose module` (Compose Multiplatform on androidLibrary, iosArm64, iosSimulatorArm64, jvm and wasmJs, explicit API, ABI dump, depends on `tapeline-core`), `ci: test compose on the iOS simulator`.
+- [ ] Day 16, state: `feat(compose): MeasurementFieldState` (a `TextFieldState` that parses with `LengthParser` as you type and exposes the result, the rounded hint and the error index, and rewrites the text in canonical form on `commit()`), `test(compose): typing, rounding, errors and commit` in `commonTest` on the JVM.
+- [ ] Day 17, field: `feat(compose): MeasurementField` (the `≈ 3 11/16"` hint, the underline from the error index, `onCommit` on Done and on focus loss, `showKeyboardOnFocus = false` when the keypad is in use), `test(compose): runComposeUiTest for commit and error display`.
+- [ ] Day 18, keypad: `feat(compose): FractionKeypad keys` (digits, foot, inch, space, backspace and Done), `feat(compose): fraction row for the current precision` (eighths up front, sixteenths in a scrolling row), `test(compose): 8' 3 5/8" takes five taps`.
+- [ ] Day 19, metric and speech: `feat(core): spoken()` ("8 feet 3 and 5 eighths inches", with tests; the day 7 parser and formatter work did not include it), `feat(compose): ft-in and mm toggle` (swaps the fraction row for metric keys and reformats the field), `feat(compose): spoken labels on every key and on the field`.
+- [ ] Day 20, sample: `feat(sample): desktop and web app` (one screen with the field and keypad, and switches for precision, imperial or metric, and format style; the ruler joins it in week 5), `ci: build the web sample`.
+- [ ] Day 21, screenshots: `test(compose): Roborazzi screenshots of the field and keypad in light and dark`, `docs: screenshots and a quick start in the README`. Any slipped day from this week lands here.
+
+**Tapeline in weeks 3 to 6, by repo**
+
+- Week 3, **tapeline**: the Compose module with `MeasurementFieldState`, `MeasurementField` and `FractionKeypad`, the desktop and web sample, UI tests and Roborazzi screenshots.
+- Week 4, **trimlab**: the wall setup screen uses the field and keypad, dimension bubbles and handle labels use `format()` and `spoken()`, and tapping a dimension lets you type an exact value.
+- Week 5, **tapeline**: `RulerPicker`, Dokka docs, the README with its GIF, and the publishing setup with a signed `publishToMavenLocal` dry run.
+- Week 6, **tapeline** then **trimlab**: Tapeline's release workflow and its `v0.1.0` tag after your go-ahead, then TrimLab switches to the published 0.1.0, drops the tapeline checkout from CI, and tags its own v0.1.0.
+
+**Two repos for the daily build.** From day 6 the daily build works with jacob-peterson/trimlab and jacob-peterson/tapeline cloned side by side, and pushes each day's commits to the main branch of the repo named above. On a day that touches both, it pushes tapeline first, so TrimLab's CI checkout already has the new code. Days 1 to 5 touch trimlab only.
+
+**AR weeks at a glance (weeks 7 and 8)**
+
+- Week 7, Android: `WallGeometry` math and tests, `expect` scanner and AR support check, SceneView scanner with taps and dots, camera permission, confirm screen, `applyMeasurement`.
+- Week 8, iOS: `WallScannerFactory` interface, Swift `ARSCNView` scanner with coaching overlay and raycasts, `UIKitViewController` host, `Info.plist` camera text, real-device checklist, AR GIF, tag `v0.2.0`.
+
+## Decided choices
+
+You kept the defaults on Dec 11, so these are settled.
+
+1. **iOS scanner in Swift.** It's injected through a `WallScannerFactory`. ARKit reads naturally in Swift, and it shows real iOS work in a repo that's otherwise all Kotlin.
+2. **SceneView on Android.** Its Compose `ARSceneView` handles rendering and hit tests, and its Android build is marked stable. Raw ARCore would show more depth but cost a week or more.
+3. **Name: TrimLab.** The repo lives at `github.com/jacob-peterson/trimlab`. Ids are based on your GitHub username, with the hyphen dropped because packages can't contain one: Kotlin package `io.github.jacobpeterson.trimlab`, Android application id `io.github.jacobpeterson.trimlab.android`, iOS bundle id `io.github.jacobpeterson.trimlab.ios`. On Dec 11 there was no store app by that exact name and only unrelated GitHub repos using it.
+
+Before making the repo public, check Logos' policy on side projects and IP so the portfolio is clearly yours.
+
+## Sources
+
+Checked December 11, 2026.
+
+- [Kotlin releases](https://kotlinlang.org/docs/releases.html): Kotlin 2.5.0, December 2, 2026.
+- [Compose Multiplatform compatibility and versioning](https://kotlinlang.org/docs/multiplatform/compose-compatibility-and-versioning.html): 1.13.0 is the newest release; supports the latest Kotlin.
+- [Compose Multiplatform 1.8.0 release](https://blog.jetbrains.com/kotlin/2025/05/compose-multiplatform-1-8-0-released-compose-multiplatform-for-ios-is-stable-and-production-ready/): iOS stable since May 2025.
+- [Recommended KMP project structure](https://kotlinlang.org/docs/multiplatform/multiplatform-project-recommended-structure.html): one `shared` module when every platform shares UI; AGP 9 plugins.
+- [New KMP default structure](https://blog.jetbrains.com/kotlin/2026/05/new-kmp-default-structure/): why the Android entry point moved to its own module.
+- [Android Gradle plugin 9.5 release notes](https://developer.android.com/r/tools/api-level-support): Gradle 9.6 and JDK 17 minimums.
+- [UIKit integration](https://kotlinlang.org/docs/multiplatform/compose-uikit-integration.html) and [SwiftUI integration](https://kotlinlang.org/docs/multiplatform/compose-swiftui-integration.html): `UIKitView`, `UIKitViewController` and passing a Swift factory into Kotlin.
+- [SceneView](https://github.com/sceneview/sceneview): Compose `ARSceneView` on ARCore, Android marked stable, hit-result nodes.
+- [Central Portal namespaces](https://central.sonatype.org/register/namespace/): signing in with GitHub gives a verified io.github.username namespace; hyphens are fine in group ids.
+- [Gradle Maven Publish Plugin, Central Portal](https://vanniktech.github.io/gradle-maven-publish-plugin/central): version 0.37.0, user tokens, in-memory signing, publishAndReleaseToMavenCentral.
+- [Setting up KMP library publishing](https://kotlinlang.org/docs/multiplatform/multiplatform-publish-lib-setup.html): publish every artifact from one host, since Maven Central rejects duplicates.
+- [Kotlin binary compatibility validation](https://kotlinlang.org/docs/gradle-binary-compatibility-validation.html): abiValidation(), checkKotlinAbi and updateKotlinAbi.
+- [Compose Multiplatform 1.9.0](https://blog.jetbrains.com/kotlin/2025/09/compose-multiplatform-1-9-0-compose-for-web-beta/): Compose for web reached Beta.
+- [Measured](https://github.com/nacular/measured): multiplatform unit math, with no fraction parsing or UI.
+- [io.mehow.ruler on Maven Central](https://central.sonatype.com/artifact/io.mehow.ruler/android): MiSikora's Ruler, last release 0.5.3 about six years ago.
+- [Measurement Kit](https://github.com/illuminautical/measurement-kit): an unrelated network measurement engine that already uses the name.

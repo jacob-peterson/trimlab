@@ -15,6 +15,7 @@ and iOS.
 ## Status
 
 Early development. The repo is being built in the open, one small step at a time.
+The build plan lives in [docs/PLAN.md](docs/PLAN.md).
 
 | Version | What it adds |
 | --- | --- |
