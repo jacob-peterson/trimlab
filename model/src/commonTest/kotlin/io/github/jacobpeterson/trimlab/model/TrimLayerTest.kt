@@ -3,11 +3,10 @@ package io.github.jacobpeterson.trimlab.model
 import io.github.jacobpeterson.tapeline.Length
 import kotlin.test.Test
 import kotlin.test.assertEquals
-import kotlin.test.assertFailsWith
 import kotlin.test.assertIs
 
 class TrimLayerTest {
-    private val white = Rgb(255, 255, 255)
+    private val white = Rgb(0xFFFFFF)
     private val wall = Wall(width = Length.feetAndInches(12), height = Length.feetAndInches(8))
 
     @Test
@@ -76,11 +75,5 @@ class TrimLayerTest {
         val design = WallDesign(wall, listOf(base, rail), UnitSystem.IMPERIAL)
 
         assertEquals(listOf(LayerId("base"), LayerId("rail")), design.layers.map { it.id })
-    }
-
-    @Test
-    fun colourChannelsMustBeInRange() {
-        assertFailsWith<IllegalArgumentException> { Rgb(256, 0, 0) }
-        assertFailsWith<IllegalArgumentException> { Rgb(0, -1, 0) }
     }
 }

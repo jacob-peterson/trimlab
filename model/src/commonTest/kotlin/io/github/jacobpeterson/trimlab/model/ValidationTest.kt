@@ -9,7 +9,7 @@ import kotlin.test.assertTrue
 
 class ValidationTest {
     private val wall = Wall(width = Length.feetAndInches(12), height = Length.feetAndInches(8))
-    private val white = Rgb(255, 255, 255)
+    private val white = Rgb(0xFFFFFF)
 
     private fun layer(id: String, spec: TrimSpec) = TrimLayer(LayerId(id), spec, white)
 
