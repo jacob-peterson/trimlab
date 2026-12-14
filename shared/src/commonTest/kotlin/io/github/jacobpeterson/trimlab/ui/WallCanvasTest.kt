@@ -19,7 +19,7 @@ import kotlin.test.assertNotNull
 import kotlin.test.assertNull
 
 @OptIn(ExperimentalTestApi::class)
-class WallCanvasTest {
+class WallCanvasTest : ComposeUiTest() {
     private val bounds = Rect(Length.Zero, Length.Zero, Length.feetAndInches(12), Length.feetAndInches(8))
 
     @Test

@@ -5,6 +5,10 @@ plugins {
 }
 
 kotlin {
+    compilerOptions {
+        freeCompilerArgs.add("-Xexpect-actual-classes")
+    }
+
     listOf(iosArm64(), iosSimulatorArm64()).forEach { target ->
         target.binaries.framework {
             baseName = "Shared"
@@ -23,6 +27,10 @@ kotlin {
         }
         commonTest.dependencies {
             implementation(libs.compose.ui.test)
+        }
+        getByName("androidHostTest").dependencies {
+            implementation(libs.robolectric)
+            implementation(libs.androidx.compose.ui.test.manifest)
         }
         jvmMain.dependencies {
             implementation(libs.kotlinx.coroutines.swing)

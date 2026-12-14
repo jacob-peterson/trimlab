@@ -41,8 +41,8 @@ jobs:
       # to the cache, so branches and pull requests can't pollute it.
       - uses: gradle/actions/setup-gradle@v6
 
-      - name: Test every module on the JVM
-        run: ./gradlew jvmTest
+      - name: Test every module on the JVM and the Android host
+        run: ./gradlew jvmTest testAndroidHostTest
 
       - name: Lint and build the Android app
         run: ./gradlew :androidApp:lintDebug :androidApp:assembleDebug

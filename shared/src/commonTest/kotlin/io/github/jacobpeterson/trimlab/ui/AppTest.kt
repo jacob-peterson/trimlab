@@ -7,7 +7,7 @@ import androidx.compose.ui.test.v2.runComposeUiTest
 import kotlin.test.Test
 
 @OptIn(ExperimentalTestApi::class)
-class AppTest {
+class AppTest : ComposeUiTest() {
     @Test
     fun showsTheAppName() = runComposeUiTest {
         setContent { App() }

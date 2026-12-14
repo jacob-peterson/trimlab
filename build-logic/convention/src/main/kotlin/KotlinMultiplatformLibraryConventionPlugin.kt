@@ -28,6 +28,9 @@ class KotlinMultiplatformLibraryConventionPlugin : Plugin<Project> {
                     }
                 }
                 minSdk = version("android-minSdk")
+                withHostTest {
+                    isIncludeAndroidResources = true
+                }
             }
 
             // The desktop target gives fast tests on Linux and a Hot Reload
