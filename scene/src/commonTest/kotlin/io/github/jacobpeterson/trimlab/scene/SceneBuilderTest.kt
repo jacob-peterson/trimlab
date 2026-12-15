@@ -132,6 +132,62 @@ class SceneBuilderTest {
     }
 
     @Test
+    fun aChairRailHasAHeightHandleThatKeepsItBetweenTheBaseboardAndTheCeiling() {
+        val scene = scene(
+            layer("base", Baseboard(Length.inches(5))),
+            layer("rail", ChairRail(centerHeight = Length.inches(32), railHeight = Length.inches(3))),
+        )
+
+        assertEquals(
+            listOf(
+                Handle(
+                    id = HandleId.ChairRailHeight(LayerId("rail")),
+                    axis = Axis.VERTICAL,
+                    at = Point(Length.feetAndInches(6), Length.inches(32)),
+                    value = Length.inches(32),
+                    range = Length.inches(6, 1, 2)..Length.inches(94, 1, 2),
+                ),
+            ),
+            scene.handles,
+        )
+    }
+
+    @Test
+    fun withNoBaseboardTheRailCanComeDownToTheFloor() {
+        val scene = scene(layer("rail", ChairRail(centerHeight = Length.inches(32), railHeight = Length.inches(3))))
+
+        assertEquals(Length.inches(1, 1, 2), scene.handles.single().range.start)
+    }
+
+    @Test
+    fun theTallestBaseboardSetsTheRailsLowestHeight() {
+        val scene = scene(
+            layer("short", Baseboard(Length.inches(3))),
+            layer("tall", Baseboard(Length.inches(7))),
+            layer("rail", ChairRail(centerHeight = Length.inches(32), railHeight = Length.inches(4))),
+        )
+
+        assertEquals(Length.inches(9), scene.handles.single().range.start)
+    }
+
+    @Test
+    fun aRailWithNoRoomBetweenBaseboardAndCeilingHasNoHandle() {
+        val scene = scene(
+            layer("base", Baseboard(Length.inches(95))),
+            layer("rail", ChairRail(centerHeight = Length.inches(32), railHeight = Length.inches(3))),
+        )
+
+        assertEquals(emptyList(), scene.handles)
+    }
+
+    @Test
+    fun aRailWithNoHeightHasNoHandle() {
+        val scene = scene(layer("rail", ChairRail(centerHeight = Length.inches(32), railHeight = Length.Zero)))
+
+        assertEquals(emptyList(), scene.handles)
+    }
+
+    @Test
     fun aWallWithNoAreaDrawsNothing() {
         val flat = Wall(width = Length.Zero, height = Length.feetAndInches(8))
 

@@ -12,6 +12,7 @@ import io.github.jacobpeterson.trimlab.model.Wall
 import io.github.jacobpeterson.trimlab.model.WallDesign
 import io.github.jacobpeterson.trimlab.model.trim.Baseboard
 import io.github.jacobpeterson.trimlab.model.trim.ChairRail
+import io.github.jacobpeterson.trimlab.scene.HandleId
 import io.github.jacobpeterson.trimlab.scene.SceneBuilder
 import kotlinx.coroutines.test.runTest
 import kotlin.test.Test
@@ -26,6 +27,11 @@ class WallEditorTest {
     private val baseboard = Baseboard(Length.inches(5))
     private val rail = ChairRail(centerHeight = Length.inches(32), railHeight = Length.inches(3))
     private val red = Rgb(0xAA0000)
+    private val railed = empty.copy(layers = listOf(TrimLayer(LayerId("rail"), rail, red)))
+    private val railHandle = HandleId.ChairRailHeight(LayerId("rail"))
+
+    private val EditorState.railCenter: Length
+        get() = (design.layers.single { it.id == LayerId("rail") }.spec as ChairRail).centerHeight
 
     @Test
     fun startsFromTheGivenDesign() = runTest {
@@ -224,5 +230,137 @@ class WallEditorTest {
 
             expectNoEvents()
         }
+    }
+
+    @Test
+    fun theSceneOffersAHandleForTheChairRail() = runTest {
+        WallEditor(railed).state.test {
+            assertEquals(listOf(railHandle), awaitItem().scene.handles.map { it.id })
+        }
+    }
+
+    @Test
+    fun aDragMovesTheRailEveryFrameAndUndoesInOneStep() = runTest {
+        val editor = WallEditor(railed)
+
+        editor.state.test {
+            skipItems(1)
+
+            editor.beginDrag(railHandle)
+            editor.dragTo(railHandle, Length.inches(34))
+            val first = awaitItem()
+            assertEquals(Length.inches(34), first.railCenter)
+            assertEquals(Length.inches(34), first.scene.handles.single().value)
+            assertFalse(first.canUndo)
+
+            editor.dragTo(railHandle, Length.inches(36))
+            assertEquals(Length.inches(36), awaitItem().railCenter)
+
+            editor.endDrag()
+            val ended = awaitItem()
+            assertEquals(Length.inches(36), ended.railCenter)
+            assertTrue(ended.canUndo)
+
+            editor.undo()
+            val undone = awaitItem()
+            assertEquals(Length.inches(32), undone.railCenter)
+            assertFalse(undone.canUndo)
+
+            editor.redo()
+            assertEquals(Length.inches(36), awaitItem().railCenter)
+        }
+    }
+
+    @Test
+    fun aDragIsHeldWithinTheHandlesRange() = runTest {
+        val editor = WallEditor(railed)
+
+        editor.beginDrag(railHandle)
+        editor.dragTo(railHandle, Length.Zero)
+        assertEquals(Length.inches(1, 1, 2), editor.state.value.railCenter)
+
+        editor.dragTo(railHandle, Length.feetAndInches(9))
+        assertEquals(Length.inches(94, 1, 2), editor.state.value.railCenter)
+        assertEquals(emptyList(), editor.state.value.problems)
+    }
+
+    @Test
+    fun draggingWithoutBeginDragChangesNothing() = runTest {
+        val editor = WallEditor(railed)
+
+        editor.state.test {
+            skipItems(1)
+
+            editor.dragTo(railHandle, Length.inches(40))
+            editor.endDrag()
+
+            expectNoEvents()
+        }
+    }
+
+    @Test
+    fun aHandleTheSceneDoesNotHaveCannotBeDragged() = runTest {
+        val editor = WallEditor(railed)
+        val missing = HandleId.ChairRailHeight(LayerId("crown"))
+
+        editor.state.test {
+            skipItems(1)
+
+            editor.beginDrag(missing)
+            editor.dragTo(missing, Length.inches(40))
+            editor.dragTo(railHandle, Length.inches(40))
+
+            expectNoEvents()
+        }
+    }
+
+    @Test
+    fun aDragThatEndsWhereItStartedIsNotAnUndoEntry() = runTest {
+        val editor = WallEditor(railed)
+
+        editor.beginDrag(railHandle)
+        editor.dragTo(railHandle, Length.inches(40))
+        editor.dragTo(railHandle, Length.inches(32))
+        editor.endDrag()
+
+        assertFalse(editor.state.value.canUndo)
+    }
+
+    @Test
+    fun anEditDuringADragKeepsTheDragAsItsOwnUndoEntry() = runTest {
+        val editor = WallEditor(railed)
+        editor.beginDrag(railHandle)
+        editor.dragTo(railHandle, Length.inches(40))
+
+        editor.setWall(Length.feetAndInches(10), Length.feetAndInches(9))
+        editor.dragTo(railHandle, Length.inches(50))
+
+        editor.state.test {
+            val edited = awaitItem()
+            assertEquals(Length.inches(40), edited.railCenter)
+            assertEquals(Length.feetAndInches(9), edited.design.wall.height)
+
+            editor.undo()
+            val beforeResize = awaitItem()
+            assertEquals(wall, beforeResize.design.wall)
+            assertEquals(Length.inches(40), beforeResize.railCenter)
+
+            editor.undo()
+            assertEquals(Length.inches(32), awaitItem().railCenter)
+        }
+    }
+
+    @Test
+    fun undoDuringADragRecordsTheDragThenStepsBackOverIt() = runTest {
+        val editor = WallEditor(railed)
+        editor.beginDrag(railHandle)
+        editor.dragTo(railHandle, Length.inches(40))
+
+        editor.undo()
+
+        assertEquals(Length.inches(32), editor.state.value.railCenter)
+        assertTrue(editor.state.value.canRedo)
+        editor.redo()
+        assertEquals(Length.inches(40), editor.state.value.railCenter)
     }
 }

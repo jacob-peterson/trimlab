@@ -4,8 +4,11 @@ import io.github.jacobpeterson.tapeline.Length
 import io.github.jacobpeterson.trimlab.layout.Rect
 import io.github.jacobpeterson.trimlab.model.Rgb
 
-/** A display list in wall coordinates. Elements are drawn in order, so later ones paint over earlier ones. */
-data class Scene(val bounds: Rect, val elements: List<SceneElement>)
+/**
+ * A display list in wall coordinates. Elements are drawn in order, so later
+ * ones paint over earlier ones, and the [handles] sit on top of them all.
+ */
+data class Scene(val bounds: Rect, val elements: List<SceneElement>, val handles: List<Handle> = emptyList())
 
 data class Point(val x: Length, val y: Length)
 

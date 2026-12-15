@@ -13,7 +13,8 @@ import io.github.jacobpeterson.trimlab.scene.SceneElement.Label
 
 /**
  * Turns a [Layout] into a [Scene]: the wall, then each piece of trim, then the
- * dimension labels on top. A wall with no area draws nothing.
+ * dimension labels on top, and a handle for each chair rail. A wall with no
+ * area draws nothing.
  */
 class SceneBuilder(private val wallColor: Rgb = DefaultWallColor) {
     fun build(layout: Layout): Scene {
@@ -27,7 +28,28 @@ class SceneBuilder(private val wallColor: Rgb = DefaultWallColor) {
             add(Label(Point(bounds.right, bounds.bottom), Axis.VERTICAL, bounds.height))
             layout.pieces.forEach { add(it.label()) }
         }
-        return Scene(bounds, elements)
+        val railFloor = layout.pieces
+            .filter { it.layer.spec is Baseboard }
+            .maxOfOrNull { it.bounds.top }
+            ?: bounds.bottom
+        val handles = layout.pieces.mapNotNull { it.heightHandle(railFloor, bounds.top) }
+        return Scene(bounds, elements, handles)
+    }
+
+    private fun Piece.heightHandle(floor: Length, ceiling: Length): Handle? {
+        val spec = layer.spec as? ChairRail ?: return null
+        if (spec.railHeight <= Length.Zero) return null
+        val below = spec.railHeight / 2
+        val lowest = floor + below
+        val highest = ceiling - spec.railHeight + below
+        if (lowest > highest) return null
+        return Handle(
+            id = HandleId.ChairRailHeight(layer.id),
+            axis = Axis.VERTICAL,
+            at = Point(bounds.left + bounds.width / 2, spec.centerHeight),
+            value = spec.centerHeight,
+            range = lowest..highest,
+        )
     }
 
     private fun Piece.shape(): SceneElement {
