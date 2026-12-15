@@ -1,6 +1,7 @@
 package io.github.jacobpeterson.trimlab.scene
 
 import io.github.jacobpeterson.tapeline.Length
+import io.github.jacobpeterson.tapeline.Precision
 import io.github.jacobpeterson.trimlab.layout.Layout
 import io.github.jacobpeterson.trimlab.layout.Rect
 import io.github.jacobpeterson.trimlab.layout.layout
@@ -146,6 +147,10 @@ class SceneBuilderTest {
                     at = Point(Length.feetAndInches(6), Length.inches(32)),
                     value = Length.inches(32),
                     range = Length.inches(6, 1, 2)..Length.inches(94, 1, 2),
+                    rules = SnapRules(
+                        Precision.Sixteenth,
+                        listOf(Guide(GuideKind.ONE_THIRD_HEIGHT, Length.inches(32))),
+                    ),
                 ),
             ),
             scene.handles,
@@ -168,6 +173,24 @@ class SceneBuilderTest {
         )
 
         assertEquals(Length.inches(9), scene.handles.single().range.start)
+    }
+
+    @Test
+    fun theHandleSnapsToTheGridItIsBuiltFor() {
+        val rail = layer("rail", ChairRail(centerHeight = Length.inches(32), railHeight = Length.inches(3)))
+        val layout = WallDesign(wall, listOf(rail), UnitSystem.METRIC).layout()
+
+        assertEquals(Precision.Millimetre, builder.build(layout, Precision.Millimetre).handles.single().rules.grid)
+    }
+
+    @Test
+    fun oneThirdOfTheWallIsNoMagnetWhenTheRailCannotReachIt() {
+        val scene = scene(
+            layer("base", Baseboard(Length.inches(40))),
+            layer("rail", ChairRail(centerHeight = Length.inches(48), railHeight = Length.inches(3))),
+        )
+
+        assertEquals(emptyList(), scene.handles.single().rules.magnets)
     }
 
     @Test

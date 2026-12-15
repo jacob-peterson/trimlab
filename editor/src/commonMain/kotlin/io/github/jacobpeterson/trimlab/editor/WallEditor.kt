@@ -11,8 +11,10 @@ import io.github.jacobpeterson.trimlab.model.trim.Baseboard
 import io.github.jacobpeterson.trimlab.model.trim.ChairRail
 import io.github.jacobpeterson.trimlab.model.trim.TrimSpec
 import io.github.jacobpeterson.trimlab.model.validate
+import io.github.jacobpeterson.trimlab.scene.Guide
 import io.github.jacobpeterson.trimlab.scene.HandleId
 import io.github.jacobpeterson.trimlab.scene.SceneBuilder
+import io.github.jacobpeterson.trimlab.scene.snapGrid
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
@@ -54,14 +56,18 @@ class WallEditor(initial: WallDesign, private val sceneBuilder: SceneBuilder = S
     fun beginDrag(handle: HandleId) {
         settleDrag()
         if (_state.value.scene.handles.none { it.id == handle }) return
-        drag = Drag(handle, design)
+        drag = Drag(handle, design, guide = null)
     }
 
-    /** Moves the dragged [handle] to [value], held within its range. Does nothing unless [handle] is the one being dragged. */
-    fun dragTo(handle: HandleId, value: Length) {
+    /**
+     * Moves the dragged [handle] to [value], snapped by the handle's rules with
+     * guides reaching [pull] and held within its range. Does nothing unless
+     * [handle] is the one being dragged.
+     */
+    fun dragTo(handle: HandleId, value: Length, pull: Length) {
         val current = drag?.takeIf { it.handle == handle } ?: return
-        val range = _state.value.scene.handles.firstOrNull { it.id == handle }?.range ?: return
-        drag = current.copy(design = design.moved(handle, value.coerceIn(range)))
+        val snapped = _state.value.scene.handles.firstOrNull { it.id == handle }?.snap(value, pull) ?: return
+        drag = current.copy(design = design.moved(handle, snapped.value), guide = snapped.guide)
         publish()
     }
 
@@ -112,14 +118,15 @@ class WallEditor(initial: WallDesign, private val sceneBuilder: SceneBuilder = S
 
     private fun snapshot() = EditorState(
         design = design,
-        scene = sceneBuilder.build(design.layout()),
+        scene = sceneBuilder.build(design.layout(), design.units.snapGrid),
         problems = design.validate(),
         selection = selection,
+        activeGuide = drag?.guide,
         canUndo = history.canUndo,
         canRedo = history.canRedo,
     )
 
-    private data class Drag(val handle: HandleId, val design: WallDesign)
+    private data class Drag(val handle: HandleId, val design: WallDesign, val guide: Guide?)
 
     companion object {
         val TrimWhite = Rgb(0xFAF8F4)

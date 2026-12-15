@@ -12,6 +12,8 @@ import io.github.jacobpeterson.trimlab.model.Wall
 import io.github.jacobpeterson.trimlab.model.WallDesign
 import io.github.jacobpeterson.trimlab.model.trim.Baseboard
 import io.github.jacobpeterson.trimlab.model.trim.ChairRail
+import io.github.jacobpeterson.trimlab.scene.Guide
+import io.github.jacobpeterson.trimlab.scene.GuideKind
 import io.github.jacobpeterson.trimlab.scene.HandleId
 import io.github.jacobpeterson.trimlab.scene.SceneBuilder
 import kotlinx.coroutines.test.runTest
@@ -29,6 +31,8 @@ class WallEditorTest {
     private val red = Rgb(0xAA0000)
     private val railed = empty.copy(layers = listOf(TrimLayer(LayerId("rail"), rail, red)))
     private val railHandle = HandleId.ChairRailHeight(LayerId("rail"))
+    private val pull = Length.inches(1)
+    private val oneThird = Guide(GuideKind.ONE_THIRD_HEIGHT, Length.inches(32))
 
     private val EditorState.railCenter: Length
         get() = (design.layers.single { it.id == LayerId("rail") }.spec as ChairRail).centerHeight
@@ -43,6 +47,7 @@ class WallEditorTest {
             assertEquals(SceneBuilder().build(design.layout()), state.scene)
             assertEquals(emptyList(), state.problems)
             assertNull(state.selection)
+            assertNull(state.activeGuide)
             assertFalse(state.canUndo)
             assertFalse(state.canRedo)
         }
@@ -247,13 +252,13 @@ class WallEditorTest {
             skipItems(1)
 
             editor.beginDrag(railHandle)
-            editor.dragTo(railHandle, Length.inches(34))
+            editor.dragTo(railHandle, Length.inches(34), pull)
             val first = awaitItem()
             assertEquals(Length.inches(34), first.railCenter)
             assertEquals(Length.inches(34), first.scene.handles.single().value)
             assertFalse(first.canUndo)
 
-            editor.dragTo(railHandle, Length.inches(36))
+            editor.dragTo(railHandle, Length.inches(36), pull)
             assertEquals(Length.inches(36), awaitItem().railCenter)
 
             editor.endDrag()
@@ -276,10 +281,10 @@ class WallEditorTest {
         val editor = WallEditor(railed)
 
         editor.beginDrag(railHandle)
-        editor.dragTo(railHandle, Length.Zero)
+        editor.dragTo(railHandle, Length.Zero, pull)
         assertEquals(Length.inches(1, 1, 2), editor.state.value.railCenter)
 
-        editor.dragTo(railHandle, Length.feetAndInches(9))
+        editor.dragTo(railHandle, Length.feetAndInches(9), pull)
         assertEquals(Length.inches(94, 1, 2), editor.state.value.railCenter)
         assertEquals(emptyList(), editor.state.value.problems)
     }
@@ -291,7 +296,7 @@ class WallEditorTest {
         editor.state.test {
             skipItems(1)
 
-            editor.dragTo(railHandle, Length.inches(40))
+            editor.dragTo(railHandle, Length.inches(40), pull)
             editor.endDrag()
 
             expectNoEvents()
@@ -307,8 +312,8 @@ class WallEditorTest {
             skipItems(1)
 
             editor.beginDrag(missing)
-            editor.dragTo(missing, Length.inches(40))
-            editor.dragTo(railHandle, Length.inches(40))
+            editor.dragTo(missing, Length.inches(40), pull)
+            editor.dragTo(railHandle, Length.inches(40), pull)
 
             expectNoEvents()
         }
@@ -319,8 +324,8 @@ class WallEditorTest {
         val editor = WallEditor(railed)
 
         editor.beginDrag(railHandle)
-        editor.dragTo(railHandle, Length.inches(40))
-        editor.dragTo(railHandle, Length.inches(32))
+        editor.dragTo(railHandle, Length.inches(40), pull)
+        editor.dragTo(railHandle, Length.inches(32), pull)
         editor.endDrag()
 
         assertFalse(editor.state.value.canUndo)
@@ -330,10 +335,10 @@ class WallEditorTest {
     fun anEditDuringADragKeepsTheDragAsItsOwnUndoEntry() = runTest {
         val editor = WallEditor(railed)
         editor.beginDrag(railHandle)
-        editor.dragTo(railHandle, Length.inches(40))
+        editor.dragTo(railHandle, Length.inches(40), pull)
 
         editor.setWall(Length.feetAndInches(10), Length.feetAndInches(9))
-        editor.dragTo(railHandle, Length.inches(50))
+        editor.dragTo(railHandle, Length.inches(50), pull)
 
         editor.state.test {
             val edited = awaitItem()
@@ -354,7 +359,7 @@ class WallEditorTest {
     fun undoDuringADragRecordsTheDragThenStepsBackOverIt() = runTest {
         val editor = WallEditor(railed)
         editor.beginDrag(railHandle)
-        editor.dragTo(railHandle, Length.inches(40))
+        editor.dragTo(railHandle, Length.inches(40), pull)
 
         editor.undo()
 
@@ -362,5 +367,56 @@ class WallEditorTest {
         assertTrue(editor.state.value.canRedo)
         editor.redo()
         assertEquals(Length.inches(40), editor.state.value.railCenter)
+    }
+
+    @Test
+    fun aDragNearOneThirdOfTheWallSnapsThereAndNamesTheGuideUntilItEnds() = runTest {
+        val editor = WallEditor(railed)
+
+        editor.state.test {
+            skipItems(1)
+
+            editor.beginDrag(railHandle)
+            editor.dragTo(railHandle, Length.inches(36), pull)
+            assertNull(awaitItem().activeGuide)
+
+            editor.dragTo(railHandle, Length.inches(32, 3, 4), pull)
+            val caught = awaitItem()
+            assertEquals(Length.inches(32), caught.railCenter)
+            assertEquals(oneThird, caught.activeGuide)
+
+            editor.dragTo(railHandle, Length.inches(33, 1, 2), pull)
+            val released = awaitItem()
+            assertEquals(Length.inches(33, 1, 2), released.railCenter)
+            assertNull(released.activeGuide)
+
+            editor.dragTo(railHandle, Length.inches(31, 1, 4), pull)
+            assertEquals(oneThird, awaitItem().activeGuide)
+
+            editor.endDrag()
+            val ended = awaitItem()
+            assertEquals(Length.inches(32), ended.railCenter)
+            assertNull(ended.activeGuide)
+        }
+    }
+
+    @Test
+    fun aDragOffTheGridLandsOnTheNearestSixteenth() = runTest {
+        val editor = WallEditor(railed)
+
+        editor.beginDrag(railHandle)
+        editor.dragTo(railHandle, Length.inches(40) + Length(300), pull)
+
+        assertEquals(Length.inches(40, 1, 16), editor.state.value.railCenter)
+    }
+
+    @Test
+    fun aMetricDesignSnapsToWholeMillimetres() = runTest {
+        val editor = WallEditor(railed.copy(units = UnitSystem.METRIC))
+
+        editor.beginDrag(railHandle)
+        editor.dragTo(railHandle, Length.millimetres(1000) + Length(170), Length.Zero)
+
+        assertEquals(Length.millimetres(1001), editor.state.value.railCenter)
     }
 }

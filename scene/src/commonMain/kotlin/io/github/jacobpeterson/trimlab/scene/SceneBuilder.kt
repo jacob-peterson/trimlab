@@ -1,6 +1,7 @@
 package io.github.jacobpeterson.trimlab.scene
 
 import io.github.jacobpeterson.tapeline.Length
+import io.github.jacobpeterson.tapeline.Precision
 import io.github.jacobpeterson.trimlab.layout.Layout
 import io.github.jacobpeterson.trimlab.layout.Piece
 import io.github.jacobpeterson.trimlab.model.Rgb
@@ -13,11 +14,11 @@ import io.github.jacobpeterson.trimlab.scene.SceneElement.Label
 
 /**
  * Turns a [Layout] into a [Scene]: the wall, then each piece of trim, then the
- * dimension labels on top, and a handle for each chair rail. A wall with no
- * area draws nothing.
+ * dimension labels on top, and a handle for each chair rail that snaps to
+ * [grid] and to one-third of the wall's height. A wall with no area draws nothing.
  */
 class SceneBuilder(private val wallColor: Rgb = DefaultWallColor) {
-    fun build(layout: Layout): Scene {
+    fun build(layout: Layout, grid: Precision = Precision.Sixteenth): Scene {
         val bounds = layout.bounds
         if (bounds.isEmpty) return Scene(bounds, emptyList())
 
@@ -32,23 +33,26 @@ class SceneBuilder(private val wallColor: Rgb = DefaultWallColor) {
             .filter { it.layer.spec is Baseboard }
             .maxOfOrNull { it.bounds.top }
             ?: bounds.bottom
-        val handles = layout.pieces.mapNotNull { it.heightHandle(railFloor, bounds.top) }
+        val oneThird = Guide(GuideKind.ONE_THIRD_HEIGHT, bounds.bottom + bounds.height / 3)
+        val handles = layout.pieces.mapNotNull { it.heightHandle(railFloor, bounds.top, grid, oneThird) }
         return Scene(bounds, elements, handles)
     }
 
-    private fun Piece.heightHandle(floor: Length, ceiling: Length): Handle? {
+    private fun Piece.heightHandle(floor: Length, ceiling: Length, grid: Precision, oneThird: Guide): Handle? {
         val spec = layer.spec as? ChairRail ?: return null
         if (spec.railHeight <= Length.Zero) return null
         val below = spec.railHeight / 2
         val lowest = floor + below
         val highest = ceiling - spec.railHeight + below
         if (lowest > highest) return null
+        val range = lowest..highest
         return Handle(
             id = HandleId.ChairRailHeight(layer.id),
             axis = Axis.VERTICAL,
             at = Point(bounds.left + bounds.width / 2, spec.centerHeight),
             value = spec.centerHeight,
-            range = lowest..highest,
+            range = range,
+            rules = SnapRules(grid, listOf(oneThird).filter { it.at in range }),
         )
     }
 
