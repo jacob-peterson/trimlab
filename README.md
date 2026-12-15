@@ -29,7 +29,7 @@ The build plan lives in [docs/PLAN.md](docs/PLAN.md).
 | `model` | The wall, its trim layers and design validation. Pure Kotlin, exact lengths from [Tapeline](https://github.com/jacob-peterson/tapeline). |
 | `layout` | Places each trim layer on the wall as pieces with exact bounds. Pure Kotlin, no UI. |
 | `scene` | Turns a layout into a display list of fills, bevels and dimension labels, so drawing is tested without UI. |
-| `editor` | Owns the design being edited: takes intents from the UI and publishes one editor state with the scene and any problems. |
+| `editor` | Owns the design being edited: takes intents from the UI and publishes one editor state with the scene and any problems, with undo and redo. Its ViewModel keeps the edit and its history across Android configuration changes. |
 | `data` | Saving and loading designs. Empty for now. |
 | `shared` | The Compose Multiplatform UI shared by Android and iOS. |
 | `androidApp`, `iosApp` | Thin platform shells that host the shared UI. |

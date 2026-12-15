@@ -1,0 +1,55 @@
+package io.github.jacobpeterson.trimlab.editor
+
+import androidx.lifecycle.ViewModelProvider
+import androidx.lifecycle.ViewModelStore
+import androidx.lifecycle.viewmodel.initializer
+import androidx.lifecycle.viewmodel.viewModelFactory
+import app.cash.turbine.test
+import io.github.jacobpeterson.tapeline.Length
+import io.github.jacobpeterson.trimlab.model.LayerId
+import io.github.jacobpeterson.trimlab.model.UnitSystem
+import io.github.jacobpeterson.trimlab.model.Wall
+import io.github.jacobpeterson.trimlab.model.WallDesign
+import io.github.jacobpeterson.trimlab.model.trim.Baseboard
+import kotlinx.coroutines.test.runTest
+import kotlin.test.Test
+import kotlin.test.assertEquals
+import kotlin.test.assertNotSame
+import kotlin.test.assertSame
+import kotlin.test.assertTrue
+
+class WallEditorViewModelTest {
+    private val design = WallDesign(
+        Wall(width = Length.feetAndInches(12), height = Length.feetAndInches(8)),
+        emptyList(),
+        UnitSystem.IMPERIAL,
+    )
+    private val factory = viewModelFactory { initializer { WallEditorViewModel(design) } }
+    private val store = ViewModelStore()
+
+    private fun viewModel() = ViewModelProvider.create(store, factory)[WallEditorViewModel::class]
+
+    @Test
+    fun aRecreatedScreenGetsTheSameEditorWithItsHistory() = runTest {
+        viewModel().editor.addLayer(Baseboard(Length.inches(5)))
+
+        val again = viewModel()
+
+        again.editor.state.test {
+            val state = awaitItem()
+            assertEquals(listOf(LayerId("baseboard")), state.design.layers.map { it.id })
+            assertTrue(state.canUndo)
+        }
+    }
+
+    @Test
+    fun aClearedStoreStartsAFreshEditor() {
+        val first = viewModel()
+
+        store.clear()
+
+        val second = viewModel()
+        assertNotSame(first, second)
+        assertSame(design, second.editor.state.value.design)
+    }
+}
