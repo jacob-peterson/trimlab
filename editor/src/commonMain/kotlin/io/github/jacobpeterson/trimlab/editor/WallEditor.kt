@@ -18,10 +18,12 @@ import kotlinx.coroutines.flow.asStateFlow
 
 /**
  * Owns one [WallDesign] while it is edited. The UI sends intents and renders
- * [state]. Intents are expected on the main thread, one at a time.
+ * [state]. Every intent that changes the design is one undo entry; selecting
+ * is not. Intents are expected on the main thread, one at a time.
  */
 class WallEditor(initial: WallDesign, private val sceneBuilder: SceneBuilder = SceneBuilder()) {
-    private var design = initial
+    private var history = UndoStack(initial)
+    private val design: WallDesign get() = history.present
     private var selection: LayerId? = null
 
     private val _state = MutableStateFlow(snapshot())
@@ -37,13 +39,26 @@ class WallEditor(initial: WallDesign, private val sceneBuilder: SceneBuilder = S
     /** Adds a layer of [spec] on top of the others and selects it. */
     fun addLayer(spec: TrimSpec, color: Rgb = TrimWhite) {
         val layer = TrimLayer(freshId(spec), spec, color)
-        design = design.copy(layers = design.layers + layer)
         selection = layer.id
-        publish()
+        edit(design.copy(layers = design.layers + layer))
     }
 
     fun setWall(width: Length, height: Length) {
-        design = design.copy(wall = Wall(width, height))
+        edit(design.copy(wall = Wall(width, height)))
+    }
+
+    fun undo() = move(history.undo())
+
+    fun redo() = move(history.redo())
+
+    private fun edit(next: WallDesign) {
+        history = history.record(next)
+        publish()
+    }
+
+    private fun move(to: UndoStack<WallDesign>) {
+        history = to
+        if (design.layers.none { it.id == selection }) selection = null
         publish()
     }
 
@@ -68,6 +83,8 @@ class WallEditor(initial: WallDesign, private val sceneBuilder: SceneBuilder = S
         scene = sceneBuilder.build(design.layout()),
         problems = design.validate(),
         selection = selection,
+        canUndo = history.canUndo,
+        canRedo = history.canRedo,
     )
 
     companion object {

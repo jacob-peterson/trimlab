@@ -11,4 +11,6 @@ data class EditorState(
     val scene: Scene,
     val problems: List<DesignProblem>,
     val selection: LayerId?,
+    val canUndo: Boolean,
+    val canRedo: Boolean,
 )

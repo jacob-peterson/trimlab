@@ -16,7 +16,9 @@ import io.github.jacobpeterson.trimlab.scene.SceneBuilder
 import kotlinx.coroutines.test.runTest
 import kotlin.test.Test
 import kotlin.test.assertEquals
+import kotlin.test.assertFalse
 import kotlin.test.assertNull
+import kotlin.test.assertTrue
 
 class WallEditorTest {
     private val wall = Wall(width = Length.feetAndInches(12), height = Length.feetAndInches(8))
@@ -35,6 +37,8 @@ class WallEditorTest {
             assertEquals(SceneBuilder().build(design.layout()), state.scene)
             assertEquals(emptyList(), state.problems)
             assertNull(state.selection)
+            assertFalse(state.canUndo)
+            assertFalse(state.canRedo)
         }
     }
 
@@ -123,6 +127,102 @@ class WallEditorTest {
 
             expectNoEvents()
             assertEquals(LayerId("baseboard"), editor.state.value.selection)
+        }
+    }
+
+    @Test
+    fun undoReturnsToTheDesignBeforeEachEditAndRedoReappliesIt() = runTest {
+        val editor = WallEditor(empty)
+        editor.addLayer(baseboard)
+        editor.setWall(Length.feetAndInches(10), Length.feetAndInches(9))
+        val edited = editor.state.value.design
+
+        editor.state.test {
+            skipItems(1)
+
+            editor.undo()
+            val resized = awaitItem()
+            assertEquals(wall, resized.design.wall)
+            assertTrue(resized.canUndo)
+            assertTrue(resized.canRedo)
+
+            editor.undo()
+            val start = awaitItem()
+            assertEquals(empty, start.design)
+            assertFalse(start.canUndo)
+
+            editor.redo()
+            editor.redo()
+            skipItems(1)
+            val redone = awaitItem()
+            assertEquals(edited, redone.design)
+            assertEquals(SceneBuilder().build(edited.layout()), redone.scene)
+            assertFalse(redone.canRedo)
+        }
+    }
+
+    @Test
+    fun undoingALayerClearsItsSelection() = runTest {
+        val editor = WallEditor(empty)
+        editor.addLayer(baseboard)
+
+        editor.undo()
+
+        assertNull(editor.state.value.selection)
+    }
+
+    @Test
+    fun undoKeepsTheSelectionWhileItsLayerRemains() = runTest {
+        val editor = WallEditor(empty)
+        editor.addLayer(baseboard)
+        editor.setWall(Length.feetAndInches(10), Length.feetAndInches(9))
+
+        editor.undo()
+
+        assertEquals(LayerId("baseboard"), editor.state.value.selection)
+    }
+
+    @Test
+    fun selectingIsNotAnUndoEntry() = runTest {
+        val editor = WallEditor(empty.copy(layers = listOf(TrimLayer(LayerId("base"), baseboard, red))))
+
+        editor.select(LayerId("base"))
+
+        assertFalse(editor.state.value.canUndo)
+    }
+
+    @Test
+    fun anEditThatChangesNothingIsNotAnUndoEntry() = runTest {
+        val editor = WallEditor(empty)
+
+        editor.setWall(wall.width, wall.height)
+
+        assertFalse(editor.state.value.canUndo)
+    }
+
+    @Test
+    fun aNewEditAfterUndoClearsRedo() = runTest {
+        val editor = WallEditor(empty)
+        editor.addLayer(baseboard)
+        editor.undo()
+
+        editor.addLayer(rail)
+
+        assertFalse(editor.state.value.canRedo)
+        assertEquals(listOf(LayerId("chair-rail")), editor.state.value.design.layers.map { it.id })
+    }
+
+    @Test
+    fun undoWithNothingToUndoEmitsNothing() = runTest {
+        val editor = WallEditor(empty)
+
+        editor.state.test {
+            skipItems(1)
+
+            editor.undo()
+            editor.redo()
+
+            expectNoEvents()
         }
     }
 }
