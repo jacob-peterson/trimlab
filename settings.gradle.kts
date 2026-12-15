@@ -41,4 +41,4 @@ if (file("../tapeline").isDirectory) {
 
 // iosApp is an Xcode project, not a Gradle module: its build phase runs
 // :shared:embedAndSignAppleFrameworkForXcode.
-include(":model", ":layout", ":scene", ":data", ":shared", ":androidApp")
+include(":model", ":layout", ":scene", ":editor", ":data", ":shared", ":androidApp")
