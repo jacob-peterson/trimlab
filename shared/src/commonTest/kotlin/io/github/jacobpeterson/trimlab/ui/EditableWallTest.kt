@@ -2,6 +2,7 @@ package io.github.jacobpeterson.trimlab.ui
 
 import androidx.compose.foundation.layout.size
 import androidx.compose.runtime.CompositionLocalProvider
+import androidx.compose.runtime.getValue
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.hapticfeedback.HapticFeedback
@@ -13,9 +14,9 @@ import androidx.compose.ui.test.onNodeWithTag
 import androidx.compose.ui.test.performTouchInput
 import androidx.compose.ui.test.v2.runComposeUiTest
 import androidx.compose.ui.unit.dp
+import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import io.github.jacobpeterson.tapeline.Length
 import io.github.jacobpeterson.tapeline.Precision
-import io.github.jacobpeterson.trimlab.editor.WallEditor
 import io.github.jacobpeterson.trimlab.model.WallDesign
 import io.github.jacobpeterson.trimlab.model.trim.ChairRail
 import io.github.jacobpeterson.trimlab.scene.GuideKind
@@ -34,48 +35,48 @@ class EditableWallTest : ComposeUiTest() {
 
     @Test
     fun draggingTheRailUpRaisesItOntoTheGrid() = runComposeUiTest {
-        val editor = WallEditor(SampleDesigns.chairRailWall)
-        showWall(editor)
-        val handle = editor.state.value.scene.handles.single()
-        val viewport = viewport(editor)
+        val viewModel = WallEditorViewModel(SampleDesigns.chairRailWall)
+        showWall(viewModel)
+        val handle = viewModel.state.value.scene.handles.single()
+        val viewport = viewport(viewModel)
         val rise = viewport.toScreen(Length.inches(12)) + 0.4f
 
         drag(viewport, handle, Offset(0f, -rise))
 
         val expected = (handle.value + viewport.toWall(rise)).roundTo(Precision.Sixteenth)
-        assertEquals(expected, editor.railHeight())
-        assertTrue(editor.state.value.canUndo)
-        assertNull(editor.state.value.activeGuide)
+        assertEquals(expected, viewModel.railHeight())
+        assertTrue(viewModel.state.value.canUndo)
+        assertNull(viewModel.state.value.activeGuide)
     }
 
     @Test
     fun aRailReleasedNearOneThirdLandsOnItWithAGuideAndATick() = runComposeUiTest {
-        val editor = WallEditor(SampleDesigns.chairRailWall.withRailAt(Length.inches(40)))
-        showWall(editor)
-        val handle = editor.state.value.scene.handles.single()
-        val viewport = viewport(editor)
+        val viewModel = WallEditorViewModel(SampleDesigns.chairRailWall.withRailAt(Length.inches(40)))
+        showWall(viewModel)
+        val handle = viewModel.state.value.scene.handles.single()
+        val viewport = viewport(viewModel)
         val oneThird = Length.inches(32)
         val fall = viewport.toScreen(handle.value - oneThird - Length.inches(0, 1, 8))
 
         press(viewport, handle, Offset(0f, fall))
 
-        assertEquals(GuideKind.ONE_THIRD_HEIGHT, editor.state.value.activeGuide?.kind)
-        assertEquals(oneThird, editor.railHeight())
+        assertEquals(GuideKind.ONE_THIRD_HEIGHT, viewModel.state.value.activeGuide?.kind)
+        assertEquals(oneThird, viewModel.railHeight())
         assertEquals(listOf(HapticFeedbackType.SegmentTick), haptics.performed)
 
         onNodeWithTag(WALL).performTouchInput { up() }
         waitForIdle()
 
-        assertEquals(oneThird, editor.railHeight())
-        assertNull(editor.state.value.activeGuide)
+        assertEquals(oneThird, viewModel.railHeight())
+        assertNull(viewModel.state.value.activeGuide)
     }
 
     @Test
     fun aDragAwayFromTheRailMovesNothing() = runComposeUiTest {
-        val editor = WallEditor(SampleDesigns.chairRailWall)
-        showWall(editor)
-        val handle = editor.state.value.scene.handles.single()
-        val viewport = viewport(editor)
+        val viewModel = WallEditorViewModel(SampleDesigns.chairRailWall)
+        showWall(viewModel)
+        val handle = viewModel.state.value.scene.handles.single()
+        val viewport = viewport(viewModel)
         val awayFromTheRail = viewport.grip(handle) + Offset(0f, with(density) { 40.dp.toPx() })
 
         onNodeWithTag(WALL).performTouchInput {
@@ -85,24 +86,25 @@ class EditableWallTest : ComposeUiTest() {
         }
         waitForIdle()
 
-        assertEquals(handle.value, editor.railHeight())
-        assertFalse(editor.state.value.canUndo)
+        assertEquals(handle.value, viewModel.railHeight())
+        assertFalse(viewModel.state.value.canUndo)
         assertTrue(haptics.performed.isEmpty())
     }
 
-    private fun Ui.showWall(editor: WallEditor) {
+    private fun Ui.showWall(viewModel: WallEditorViewModel) {
         setContent {
+            val state by viewModel.state.collectAsStateWithLifecycle()
             CompositionLocalProvider(LocalHapticFeedback provides haptics) {
-                EditableWall(editor, Modifier.size(300.dp, 240.dp).testTag(WALL))
+                EditableWall(state, viewModel::onIntent, Modifier.size(300.dp, 240.dp).testTag(WALL))
             }
         }
         waitForIdle()
     }
 
-    private fun Ui.viewport(editor: WallEditor): Viewport {
+    private fun Ui.viewport(viewModel: WallEditorViewModel): Viewport {
         val size = onNodeWithTag(WALL).fetchSemanticsNode().size
         val padding = with(density) { WallPadding.toPx() }
-        return Viewport(editor.state.value.scene.bounds, size.width.toFloat(), size.height.toFloat(), padding)
+        return Viewport(viewModel.state.value.scene.bounds, size.width.toFloat(), size.height.toFloat(), padding)
     }
 
     private fun Ui.drag(viewport: Viewport, handle: Handle, by: Offset) {
@@ -124,7 +126,7 @@ class EditableWallTest : ComposeUiTest() {
 
     private fun Viewport.grip(handle: Handle): Offset = toScreen(handle.at).let { Offset(it.x, it.y) }
 
-    private fun WallEditor.railHeight(): Length =
+    private fun WallEditorViewModel.railHeight(): Length =
         state.value.design.layers.firstNotNullOf { it.spec as? ChairRail }.centerHeight
 
     private fun WallDesign.withRailAt(height: Length): WallDesign = copy(

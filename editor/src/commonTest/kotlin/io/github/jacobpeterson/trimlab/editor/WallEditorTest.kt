@@ -2,7 +2,6 @@ package io.github.jacobpeterson.trimlab.editor
 
 import app.cash.turbine.test
 import io.github.jacobpeterson.tapeline.Length
-import io.github.jacobpeterson.trimlab.layout.layout
 import io.github.jacobpeterson.trimlab.model.DesignProblem
 import io.github.jacobpeterson.trimlab.model.LayerId
 import io.github.jacobpeterson.trimlab.model.Rgb
@@ -44,7 +43,7 @@ class WallEditorTest {
         WallEditor(design).state.test {
             val state = awaitItem()
             assertEquals(design, state.design)
-            assertEquals(SceneBuilder().build(design.layout()), state.scene)
+            assertEquals(SceneBuilder().build(design), state.scene)
             assertEquals(emptyList(), state.problems)
             assertNull(state.selection)
             assertNull(state.activeGuide)
@@ -67,7 +66,7 @@ class WallEditorTest {
             val state = awaitItem()
             assertEquals(
                 listOf(
-                    TrimLayer(LayerId("baseboard"), baseboard, WallEditor.TrimWhite),
+                    TrimLayer(LayerId("baseboard"), baseboard, TrimLayer.DefaultColor),
                     TrimLayer(LayerId("chair-rail"), rail, red),
                 ),
                 state.design.layers,
@@ -167,7 +166,7 @@ class WallEditorTest {
             skipItems(1)
             val redone = awaitItem()
             assertEquals(edited, redone.design)
-            assertEquals(SceneBuilder().build(edited.layout()), redone.scene)
+            assertEquals(SceneBuilder().build(edited), redone.scene)
             assertFalse(redone.canRedo)
         }
     }

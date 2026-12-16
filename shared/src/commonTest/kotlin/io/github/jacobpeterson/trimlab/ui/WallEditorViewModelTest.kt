@@ -1,4 +1,4 @@
-package io.github.jacobpeterson.trimlab.editor
+package io.github.jacobpeterson.trimlab.ui
 
 import androidx.lifecycle.ViewModelProvider
 import androidx.lifecycle.ViewModelStore
@@ -31,11 +31,11 @@ class WallEditorViewModelTest {
 
     @Test
     fun aRecreatedScreenGetsTheSameEditorWithItsHistory() = runTest {
-        viewModel().editor.addLayer(Baseboard(Length.inches(5)))
+        viewModel().onIntent(EditorIntent.AddLayer(Baseboard(Length.inches(5))))
 
         val again = viewModel()
 
-        again.editor.state.test {
+        again.state.test {
             val state = awaitItem()
             assertEquals(listOf(LayerId("baseboard")), state.design.layers.map { it.id })
             assertTrue(state.canUndo)
@@ -50,6 +50,6 @@ class WallEditorViewModelTest {
 
         val second = viewModel()
         assertNotSame(first, second)
-        assertSame(design, second.editor.state.value.design)
+        assertSame(design, second.state.value.design)
     }
 }

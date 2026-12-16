@@ -15,8 +15,7 @@ import androidx.compose.ui.input.pointer.PointerInputScope
 import androidx.compose.ui.input.pointer.pointerInput
 import androidx.compose.ui.platform.LocalHapticFeedback
 import androidx.compose.ui.unit.dp
-import androidx.lifecycle.compose.collectAsStateWithLifecycle
-import io.github.jacobpeterson.trimlab.editor.WallEditor
+import io.github.jacobpeterson.trimlab.editor.EditorState
 import io.github.jacobpeterson.trimlab.scene.Axis
 import io.github.jacobpeterson.trimlab.scene.Handle
 import io.github.jacobpeterson.trimlab.scene.Scene
@@ -24,15 +23,15 @@ import io.github.jacobpeterson.trimlab.scene.Viewport
 import kotlin.math.abs
 
 /**
- * [editor]'s wall, with its handles dragged by touch. A drag starts on a
+ * [state]'s wall, with its handles dragged by touch. A drag starts on a
  * handle's line across the wall and moves the handle as far as the finger
- * moves, snapped by the editor. Landing on a guide draws its line and gives
- * a light haptic tick.
+ * moves, sent as [onIntent] for the editor to snap. Landing on a guide draws
+ * its line and gives a light haptic tick.
  */
 @Composable
-fun EditableWall(editor: WallEditor, modifier: Modifier = Modifier) {
-    val state by editor.state.collectAsStateWithLifecycle()
+fun EditableWall(state: EditorState, onIntent: (EditorIntent) -> Unit, modifier: Modifier = Modifier) {
     val scene by rememberUpdatedState(state.scene)
+    val send by rememberUpdatedState(onIntent)
     val haptics = LocalHapticFeedback.current
 
     LaunchedEffect(state.activeGuide) {
@@ -42,12 +41,12 @@ fun EditableWall(editor: WallEditor, modifier: Modifier = Modifier) {
     WallCanvas(
         scene = state.scene,
         units = state.design.units,
-        modifier = modifier.pointerInput(editor) { dragHandles(editor) { scene } },
+        modifier = modifier.pointerInput(Unit) { dragHandles({ scene }, { send(it) }) },
         guide = state.activeGuide,
     )
 }
 
-private suspend fun PointerInputScope.dragHandles(editor: WallEditor, scene: () -> Scene) = awaitEachGesture {
+private suspend fun PointerInputScope.dragHandles(scene: () -> Scene, send: (EditorIntent) -> Unit) = awaitEachGesture {
     val down = awaitFirstDown()
     val current = scene()
     val viewport = fitViewport(current.bounds, size.width.toFloat(), size.height.toFloat(), WallPadding.toPx())
@@ -59,10 +58,10 @@ private suspend fun PointerInputScope.dragHandles(editor: WallEditor, scene: () 
     val pull = viewport.toWall(SnapPull.toPx())
     fun moveTo(position: Offset) {
         val moved = viewport.toWall(handle.axis.along(position - down.position))
-        editor.dragTo(handle.id, handle.value + moved, pull)
+        send(EditorIntent.DragTo(handle.id, handle.value + moved, pull))
     }
 
-    editor.beginDrag(handle.id)
+    send(EditorIntent.BeginDrag(handle.id))
     try {
         moveTo(start.position)
         drag(start.id) { change ->
@@ -70,7 +69,7 @@ private suspend fun PointerInputScope.dragHandles(editor: WallEditor, scene: () 
             moveTo(change.position)
         }
     } finally {
-        editor.endDrag()
+        send(EditorIntent.EndDrag)
     }
 }
 

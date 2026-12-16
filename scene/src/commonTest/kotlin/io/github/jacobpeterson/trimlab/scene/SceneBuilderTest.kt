@@ -184,6 +184,14 @@ class SceneBuilderTest {
     }
 
     @Test
+    fun aDesignIsBuiltWithTheGridOfItsUnits() {
+        val rail = layer("rail", ChairRail(centerHeight = Length.inches(32), railHeight = Length.inches(3)))
+        val design = WallDesign(wall, listOf(rail), UnitSystem.METRIC)
+
+        assertEquals(builder.build(design.layout(), Precision.Millimetre), builder.build(design))
+    }
+
+    @Test
     fun oneThirdOfTheWallIsNoMagnetWhenTheRailCannotReachIt() {
         val scene = scene(
             layer("base", Baseboard(Length.inches(40))),

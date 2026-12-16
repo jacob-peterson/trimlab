@@ -19,7 +19,6 @@ import androidx.compose.ui.unit.dp
 import io.github.jacobpeterson.tapeline.MeasurementFormat
 import io.github.jacobpeterson.tapeline.format
 import io.github.jacobpeterson.trimlab.layout.Rect
-import io.github.jacobpeterson.trimlab.layout.layout
 import io.github.jacobpeterson.trimlab.model.Rgb
 import io.github.jacobpeterson.trimlab.model.UnitSystem
 import io.github.jacobpeterson.trimlab.model.WallDesign
@@ -38,7 +37,7 @@ import io.github.jacobpeterson.tapeline.UnitSystem as TapelineUnits
 /** Draws [design]'s wall, its trim and the dimensions, as [WallCanvas] does for its scene. */
 @Composable
 fun WallCanvas(design: WallDesign, modifier: Modifier = Modifier) {
-    val scene = remember(design) { SceneBuilder().build(design.layout()) }
+    val scene = remember(design) { SceneBuilder().build(design) }
     WallCanvas(scene, design.units, modifier)
 }
 

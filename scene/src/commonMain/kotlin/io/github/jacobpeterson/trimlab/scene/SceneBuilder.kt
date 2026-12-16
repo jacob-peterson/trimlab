@@ -4,7 +4,10 @@ import io.github.jacobpeterson.tapeline.Length
 import io.github.jacobpeterson.tapeline.Precision
 import io.github.jacobpeterson.trimlab.layout.Layout
 import io.github.jacobpeterson.trimlab.layout.Piece
+import io.github.jacobpeterson.trimlab.layout.layout
 import io.github.jacobpeterson.trimlab.model.Rgb
+import io.github.jacobpeterson.trimlab.model.WallDesign
+import io.github.jacobpeterson.trimlab.model.oneThirdHeight
 import io.github.jacobpeterson.trimlab.model.trim.Baseboard
 import io.github.jacobpeterson.trimlab.model.trim.ChairRail
 import io.github.jacobpeterson.trimlab.model.trim.Profile
@@ -18,6 +21,8 @@ import io.github.jacobpeterson.trimlab.scene.SceneElement.Label
  * [grid] and to one-third of the wall's height. A wall with no area draws nothing.
  */
 class SceneBuilder(private val wallColor: Rgb = DefaultWallColor) {
+    fun build(design: WallDesign): Scene = build(design.layout(), design.units.snapGrid)
+
     fun build(layout: Layout, grid: Precision = Precision.Sixteenth): Scene {
         val bounds = layout.bounds
         if (bounds.isEmpty) return Scene(bounds, emptyList())
@@ -33,7 +38,7 @@ class SceneBuilder(private val wallColor: Rgb = DefaultWallColor) {
             .filter { it.layer.spec is Baseboard }
             .maxOfOrNull { it.bounds.top }
             ?: bounds.bottom
-        val oneThird = Guide(GuideKind.ONE_THIRD_HEIGHT, bounds.bottom + bounds.height / 3)
+        val oneThird = Guide(GuideKind.ONE_THIRD_HEIGHT, bounds.bottom + layout.wall.oneThirdHeight)
         val handles = layout.pieces.mapNotNull { it.heightHandle(railFloor, bounds.top, grid, oneThird) }
         return Scene(bounds, elements, handles)
     }

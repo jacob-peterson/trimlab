@@ -1,7 +1,6 @@
 package io.github.jacobpeterson.trimlab.editor
 
 import io.github.jacobpeterson.tapeline.Length
-import io.github.jacobpeterson.trimlab.layout.layout
 import io.github.jacobpeterson.trimlab.model.LayerId
 import io.github.jacobpeterson.trimlab.model.Rgb
 import io.github.jacobpeterson.trimlab.model.TrimLayer
@@ -14,7 +13,6 @@ import io.github.jacobpeterson.trimlab.model.validate
 import io.github.jacobpeterson.trimlab.scene.Guide
 import io.github.jacobpeterson.trimlab.scene.HandleId
 import io.github.jacobpeterson.trimlab.scene.SceneBuilder
-import io.github.jacobpeterson.trimlab.scene.snapGrid
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
@@ -42,7 +40,7 @@ class WallEditor(initial: WallDesign, private val sceneBuilder: SceneBuilder = S
     }
 
     /** Adds a layer of [spec] on top of the others and selects it. */
-    fun addLayer(spec: TrimSpec, color: Rgb = TrimWhite) {
+    fun addLayer(spec: TrimSpec, color: Rgb = TrimLayer.DefaultColor) {
         val layer = TrimLayer(freshId(spec), spec, color)
         selection = layer.id
         edit(design.copy(layers = design.layers + layer))
@@ -118,7 +116,7 @@ class WallEditor(initial: WallDesign, private val sceneBuilder: SceneBuilder = S
 
     private fun snapshot() = EditorState(
         design = design,
-        scene = sceneBuilder.build(design.layout(), design.units.snapGrid),
+        scene = sceneBuilder.build(design),
         problems = design.validate(),
         selection = selection,
         activeGuide = drag?.guide,
@@ -127,10 +125,6 @@ class WallEditor(initial: WallDesign, private val sceneBuilder: SceneBuilder = S
     )
 
     private data class Drag(val handle: HandleId, val design: WallDesign, val guide: Guide?)
-
-    companion object {
-        val TrimWhite = Rgb(0xFAF8F4)
-    }
 }
 
 private fun WallDesign.moved(handle: HandleId, value: Length): WallDesign = when (handle) {
