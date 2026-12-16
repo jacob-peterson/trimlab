@@ -11,16 +11,16 @@ class WallEditorViewModel(initial: WallDesign) : ViewModel() {
 
     val state: StateFlow<EditorState> = editor.state
 
-    fun onIntent(intent: EditorIntent) {
-        when (intent) {
-            is EditorIntent.Select -> editor.select(intent.layer)
-            is EditorIntent.AddLayer -> editor.addLayer(intent.spec, intent.color)
-            is EditorIntent.SetWall -> editor.setWall(intent.width, intent.height)
-            is EditorIntent.BeginDrag -> editor.beginDrag(intent.handle)
-            is EditorIntent.DragTo -> editor.dragTo(intent.handle, intent.value, intent.pull)
-            EditorIntent.EndDrag -> editor.endDrag()
-            EditorIntent.Undo -> editor.undo()
-            EditorIntent.Redo -> editor.redo()
+    fun onAction(action: EditorAction) {
+        when (action) {
+            is EditorAction.Select -> editor.select(action.layer)
+            is EditorAction.AddLayer -> editor.addLayer(action.spec, action.color)
+            is EditorAction.SetWall -> editor.setWall(action.width, action.height)
+            is EditorAction.BeginDrag -> editor.beginDrag(action.handle)
+            is EditorAction.DragTo -> editor.dragTo(action.handle, action.value, action.pull)
+            EditorAction.EndDrag -> editor.endDrag()
+            EditorAction.Undo -> editor.undo()
+            EditorAction.Redo -> editor.redo()
         }
     }
 }

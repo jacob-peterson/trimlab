@@ -17,7 +17,7 @@ import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
 
-/** Not thread-safe: send every intent from the main thread. */
+/** Not thread-safe: call it only from the main thread. */
 class WallEditor(initial: WallDesign, private val sceneBuilder: SceneBuilder = SceneBuilder()) {
     private var history = UndoStack(initial)
     private var drag: Drag? = null

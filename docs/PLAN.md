@@ -205,7 +205,7 @@ One `WallCanvas` composable draws the wall and handles the drags on both phones,
 
 ## Shared state
 
-One `WallEditor` owns the design and exposes a single `StateFlow<EditorState>`; the shared UI sends it intents and renders whatever comes back.
+One `WallEditor` owns the design and exposes a single `StateFlow<EditorState>`; the shared UI sends it actions and renders whatever comes back.
 
 ```kotlin
 class WallEditor(initial: WallDesign, private val scope: CoroutineScope) {
@@ -522,7 +522,7 @@ Most tests live in `shared/commonTest` and run on the JVM in seconds, UI tests i
 | --- | --- | --- |
 | Units, layout, cut list, snapping, AR geometry | kotlin.test in `commonTest`, run on `jvm` and `iosSimulatorArm64` | Pieces fill the wall exactly, snap results, parsing round-trips, wall size from tilted or off-plane AR points |
 | Tapeline, in its repo | kotlin.test in Tapeline's commonTest on JVM, JS, Wasm and iosSimulatorArm64; runComposeUiTest; checkKotlinAbi | Parsing rules, round trips over every 1/64" to 20 ft, keypad and field behaviour, public API unchanged |
-| Editor and ViewModel | kotlinx-coroutines-test, Turbine | Intents produce the right states, undo and redo, applied measurements |
+| Editor and ViewModel | kotlinx-coroutines-test, Turbine | Actions produce the right states, undo and redo, applied measurements |
 | Shared UI | Compose Multiplatform `runComposeUiTest` in `commonTest` | Each trim type renders; dragging a handle moves it and snaps |
 | Screenshots | Roborazzi on the JVM or Android target | Canvas renders match committed images |
 | AR scanners | Manual checklist in `docs/testing-ar.md`; the Android Emulator's ARCore virtual scene for smoke tests | Plane detection, taps, cancel and permission paths on real phones |

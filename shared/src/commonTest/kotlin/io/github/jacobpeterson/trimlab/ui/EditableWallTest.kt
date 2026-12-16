@@ -95,7 +95,7 @@ class EditableWallTest : ComposeUiTest() {
         setContent {
             val state by viewModel.state.collectAsStateWithLifecycle()
             CompositionLocalProvider(LocalHapticFeedback provides haptics) {
-                EditableWall(state, viewModel::onIntent, Modifier.size(300.dp, 240.dp).testTag(WALL))
+                EditableWall(state, viewModel::onAction, Modifier.size(300.dp, 240.dp).testTag(WALL))
             }
         }
         waitForIdle()

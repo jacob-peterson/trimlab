@@ -1,0 +1,26 @@
+package io.github.jacobpeterson.trimlab.ui
+
+import io.github.jacobpeterson.tapeline.Length
+import io.github.jacobpeterson.trimlab.model.LayerId
+import io.github.jacobpeterson.trimlab.model.Rgb
+import io.github.jacobpeterson.trimlab.model.TrimLayer
+import io.github.jacobpeterson.trimlab.model.trim.TrimSpec
+import io.github.jacobpeterson.trimlab.scene.HandleId
+
+sealed interface EditorAction {
+    data class Select(val layer: LayerId?) : EditorAction
+
+    data class AddLayer(val spec: TrimSpec, val color: Rgb = TrimLayer.DefaultColor) : EditorAction
+
+    data class SetWall(val width: Length, val height: Length) : EditorAction
+
+    data class BeginDrag(val handle: HandleId) : EditorAction
+
+    data class DragTo(val handle: HandleId, val value: Length, val pull: Length) : EditorAction
+
+    data object EndDrag : EditorAction
+
+    data object Undo : EditorAction
+
+    data object Redo : EditorAction
+}

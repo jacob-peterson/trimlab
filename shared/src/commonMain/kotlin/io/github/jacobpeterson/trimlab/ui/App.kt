@@ -36,7 +36,7 @@ fun App() {
                 )
                 EditableWall(
                     state = state,
-                    onIntent = viewModel::onIntent,
+                    onAction = viewModel::onAction,
                     modifier = Modifier.fillMaxWidth().weight(1f),
                 )
             }

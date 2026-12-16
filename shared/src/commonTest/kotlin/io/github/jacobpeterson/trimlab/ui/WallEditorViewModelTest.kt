@@ -31,7 +31,7 @@ class WallEditorViewModelTest {
 
     @Test
     fun aRecreatedScreenGetsTheSameEditorWithItsHistory() = runTest {
-        viewModel().onIntent(EditorIntent.AddLayer(Baseboard(Length.inches(5))))
+        viewModel().onAction(EditorAction.AddLayer(Baseboard(Length.inches(5))))
 
         val again = viewModel()
 

@@ -23,9 +23,9 @@ import io.github.jacobpeterson.trimlab.scene.Viewport
 import kotlin.math.abs
 
 @Composable
-fun EditableWall(state: EditorState, onIntent: (EditorIntent) -> Unit, modifier: Modifier = Modifier) {
+fun EditableWall(state: EditorState, onAction: (EditorAction) -> Unit, modifier: Modifier = Modifier) {
     val scene by rememberUpdatedState(state.scene)
-    val send by rememberUpdatedState(onIntent)
+    val send by rememberUpdatedState(onAction)
     val haptics = LocalHapticFeedback.current
 
     LaunchedEffect(state.activeGuide) {
@@ -40,7 +40,7 @@ fun EditableWall(state: EditorState, onIntent: (EditorIntent) -> Unit, modifier:
     )
 }
 
-private suspend fun PointerInputScope.dragHandles(scene: () -> Scene, send: (EditorIntent) -> Unit) = awaitEachGesture {
+private suspend fun PointerInputScope.dragHandles(scene: () -> Scene, send: (EditorAction) -> Unit) = awaitEachGesture {
     val down = awaitFirstDown()
     val current = scene()
     val viewport = fitViewport(current.bounds, size.width.toFloat(), size.height.toFloat(), WallPadding.toPx())
@@ -52,10 +52,10 @@ private suspend fun PointerInputScope.dragHandles(scene: () -> Scene, send: (Edi
     val pull = viewport.toWall(SnapPull.toPx())
     fun moveTo(position: Offset) {
         val moved = viewport.toWall(handle.axis.along(position - down.position))
-        send(EditorIntent.DragTo(handle.id, handle.value + moved, pull))
+        send(EditorAction.DragTo(handle.id, handle.value + moved, pull))
     }
 
-    send(EditorIntent.BeginDrag(handle.id))
+    send(EditorAction.BeginDrag(handle.id))
     try {
         moveTo(start.position)
         drag(start.id) { change ->
@@ -63,7 +63,7 @@ private suspend fun PointerInputScope.dragHandles(scene: () -> Scene, send: (Edi
             moveTo(change.position)
         }
     } finally {
-        send(EditorIntent.EndDrag)
+        send(EditorAction.EndDrag)
     }
 }
 
