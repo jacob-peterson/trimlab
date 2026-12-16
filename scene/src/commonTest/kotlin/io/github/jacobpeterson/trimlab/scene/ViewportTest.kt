@@ -34,7 +34,7 @@ class ViewportTest {
     @Test
     fun screenPointsSurviveARoundTripWithinATick() {
         val viewport = Viewport(wall, width = 800f, height = 600f, padding = 24f)
-        val tick = viewport.scale.toFloat()
+        val tick = viewport.pixelsPerTick.toFloat()
 
         for (x in 0..800 step 37) {
             for (y in 0..600 step 41) {

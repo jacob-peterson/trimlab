@@ -8,18 +8,12 @@ import kotlin.math.roundToLong
 /** A point in screen pixels: x runs right and y runs down from the canvas's top left corner. */
 data class ScreenPoint(val x: Float, val y: Float)
 
-/** A rectangle in screen pixels, with [top] above [bottom] on screen and so smaller. */
 data class ScreenRect(val left: Float, val top: Float, val right: Float, val bottom: Float) {
     val width: Float get() = right - left
 
     val height: Float get() = bottom - top
 }
 
-/**
- * Maps wall coordinates onto a canvas and back. The wall [bounds] are scaled
- * evenly on both axes to fit inside the canvas less [padding] on every side,
- * then centred, so the wall keeps its shape whatever the canvas's shape.
- */
 class Viewport(
     val bounds: Rect,
     val width: Float,
@@ -34,18 +28,17 @@ class Viewport(
         }
     }
 
-    /** Screen pixels per wall tick. */
-    val scale: Double = min(
+    val pixelsPerTick: Double = min(
         (width - 2.0 * padding) / bounds.width.ticks,
         (height - 2.0 * padding) / bounds.height.ticks,
     )
 
-    private val originX: Double = (width - bounds.width.ticks * scale) / 2
-    private val originY: Double = (height - bounds.height.ticks * scale) / 2
+    private val originX: Double = (width - bounds.width.ticks * pixelsPerTick) / 2
+    private val originY: Double = (height - bounds.height.ticks * pixelsPerTick) / 2
 
     fun toScreen(point: Point): ScreenPoint = ScreenPoint(
-        x = (originX + (point.x - bounds.left).ticks * scale).toFloat(),
-        y = (originY + (bounds.top - point.y).ticks * scale).toFloat(),
+        x = (originX + (point.x - bounds.left).ticks * pixelsPerTick).toFloat(),
+        y = (originY + (bounds.top - point.y).ticks * pixelsPerTick).toFloat(),
     )
 
     fun toScreen(rect: Rect): ScreenRect {
@@ -54,14 +47,12 @@ class Viewport(
         return ScreenRect(topLeft.x, topLeft.y, bottomRight.x, bottomRight.y)
     }
 
-    fun toScreen(length: Length): Float = (length.ticks * scale).toFloat()
+    fun toScreen(length: Length): Float = (length.ticks * pixelsPerTick).toFloat()
 
-    /** The wall point under [point], to the nearest tick. */
     fun toWall(point: ScreenPoint): Point = Point(
-        x = bounds.left + Length(((point.x - originX) / scale).roundToLong()),
-        y = bounds.top - Length(((point.y - originY) / scale).roundToLong()),
+        x = bounds.left + Length(((point.x - originX) / pixelsPerTick).roundToLong()),
+        y = bounds.top - Length(((point.y - originY) / pixelsPerTick).roundToLong()),
     )
 
-    /** The wall length [pixels] long on screen, to the nearest tick. */
-    fun toWall(pixels: Float): Length = Length((pixels / scale).roundToLong())
+    fun toWall(pixels: Float): Length = Length((pixels / pixelsPerTick).roundToLong())
 }

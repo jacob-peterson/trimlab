@@ -4,7 +4,6 @@ import io.github.jacobpeterson.tapeline.Length
 import io.github.jacobpeterson.trimlab.model.TrimLayer
 import io.github.jacobpeterson.trimlab.model.Wall
 
-/** Every piece of trim placed on [wall], in the order the layers are drawn. */
 data class Layout(val wall: Wall, val pieces: List<Piece>) {
     val bounds: Rect get() = wall.bounds
 }

@@ -15,11 +15,6 @@ import io.github.jacobpeterson.trimlab.scene.SceneElement.Bevel
 import io.github.jacobpeterson.trimlab.scene.SceneElement.Fill
 import io.github.jacobpeterson.trimlab.scene.SceneElement.Label
 
-/**
- * Turns a [Layout] into a [Scene]: the wall, then each piece of trim, then the
- * dimension labels on top, and a handle for each chair rail that snaps to
- * [grid] and to one-third of the wall's height. A wall with no area draws nothing.
- */
 class SceneBuilder(private val wallColor: Rgb = DefaultWallColor) {
     fun build(design: WallDesign): Scene = build(design.layout(), design.units.snapGrid)
 

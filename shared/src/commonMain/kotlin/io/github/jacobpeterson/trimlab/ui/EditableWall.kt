@@ -22,12 +22,6 @@ import io.github.jacobpeterson.trimlab.scene.Scene
 import io.github.jacobpeterson.trimlab.scene.Viewport
 import kotlin.math.abs
 
-/**
- * [state]'s wall, with its handles dragged by touch. A drag starts on a
- * handle's line across the wall and moves the handle as far as the finger
- * moves, sent as [onIntent] for the editor to snap. Landing on a guide draws
- * its line and gives a light haptic tick.
- */
 @Composable
 fun EditableWall(state: EditorState, onIntent: (EditorIntent) -> Unit, modifier: Modifier = Modifier) {
     val scene by rememberUpdatedState(state.scene)
@@ -73,7 +67,6 @@ private suspend fun PointerInputScope.dragHandles(scene: () -> Scene, send: (Edi
     }
 }
 
-/** Whether [position] is within [reach] of [handle]'s line across the wall. */
 private fun Viewport.grabs(handle: Handle, position: Offset, reach: Float): Boolean {
     val at = toScreen(handle.at)
     val wall = toScreen(bounds)

@@ -33,8 +33,6 @@ class KotlinMultiplatformLibraryConventionPlugin : Plugin<Project> {
                 }
             }
 
-            // The desktop target gives fast tests on Linux and a Hot Reload
-            // window for building the canvas. It is not shipped.
             jvm()
             iosArm64()
             iosSimulatorArm64()

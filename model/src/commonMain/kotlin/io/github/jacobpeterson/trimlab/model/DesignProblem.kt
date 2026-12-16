@@ -2,12 +2,7 @@ package io.github.jacobpeterson.trimlab.model
 
 import io.github.jacobpeterson.tapeline.Length
 
-/**
- * Something wrong with a [WallDesign]. Problems are data, not exceptions, so
- * the UI can show each one as a warning next to the thing it is about.
- */
 sealed interface DesignProblem {
-    /** The layer the problem is about, or null if it is about the wall or the design as a whole. */
     val layerId: LayerId?
 
     data class WallSizeNotPositive(val wall: Wall) : DesignProblem {

@@ -10,7 +10,6 @@ data class Rect(val left: Length, val bottom: Length, val right: Length, val top
 
     val isEmpty: Boolean get() = right <= left || top <= bottom
 
-    /** The part of this rectangle inside [other], or null if they share no area. */
     fun intersect(other: Rect): Rect? = Rect(
         left = maxOf(left, other.left),
         bottom = maxOf(bottom, other.bottom),

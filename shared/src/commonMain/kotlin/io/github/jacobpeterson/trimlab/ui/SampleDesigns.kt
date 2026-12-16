@@ -10,7 +10,6 @@ import io.github.jacobpeterson.trimlab.model.trim.Baseboard
 import io.github.jacobpeterson.trimlab.model.trim.ChairRail
 import io.github.jacobpeterson.trimlab.model.trim.Profile
 
-/** Designs to show until the editor owns one: an empty 12' by 8' wall, and the same wall with a baseboard and chair rail. */
 internal object SampleDesigns {
     private val wall = Wall(width = Length.feetAndInches(12), height = Length.feetAndInches(8))
 

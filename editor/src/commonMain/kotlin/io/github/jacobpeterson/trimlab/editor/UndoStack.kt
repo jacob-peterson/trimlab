@@ -1,10 +1,5 @@
 package io.github.jacobpeterson.trimlab.editor
 
-/**
- * The [present] value with the values before it that undo returns to and the
- * ones after it that redo reapplies. Immutable: every change returns a new stack.
- * Past the [limit] the oldest entries are dropped.
- */
 class UndoStack<T> private constructor(
     val present: T,
     private val past: List<T>,
@@ -19,7 +14,6 @@ class UndoStack<T> private constructor(
 
     val canRedo: Boolean get() = future.isNotEmpty()
 
-    /** Makes [next] the present as one undoable entry and forgets anything to redo. Recording the present again changes nothing. */
     fun record(next: T): UndoStack<T> =
         if (next == present) this else UndoStack(next, (past + present).takeLast(limit), emptyList(), limit)
 

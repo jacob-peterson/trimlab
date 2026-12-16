@@ -6,11 +6,6 @@ import io.github.jacobpeterson.trimlab.model.DesignProblem.Side
 import io.github.jacobpeterson.trimlab.model.trim.Baseboard
 import io.github.jacobpeterson.trimlab.model.trim.ChairRail
 
-/**
- * Everything wrong with this design, or an empty list if it is sound. A design
- * with problems is still a design: nothing here throws, and the editor keeps
- * working while it shows the warnings.
- */
 fun WallDesign.validate(): List<DesignProblem> = buildList {
     if (wall.width <= Length.Zero || wall.height <= Length.Zero) {
         add(DesignProblem.WallSizeNotPositive(wall))

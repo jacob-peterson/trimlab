@@ -17,12 +17,7 @@ import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
 
-/**
- * Owns one [WallDesign] while it is edited. The UI sends intents and renders
- * [state]. Every intent that changes the design is one undo entry, and so is
- * a whole drag from [beginDrag] to [endDrag]; selecting is not. Intents are
- * expected on the main thread, one at a time.
- */
+/** Not thread-safe: send every intent from the main thread. */
 class WallEditor(initial: WallDesign, private val sceneBuilder: SceneBuilder = SceneBuilder()) {
     private var history = UndoStack(initial)
     private var drag: Drag? = null
@@ -32,14 +27,12 @@ class WallEditor(initial: WallDesign, private val sceneBuilder: SceneBuilder = S
     private val _state = MutableStateFlow(snapshot())
     val state: StateFlow<EditorState> = _state.asStateFlow()
 
-    /** Selects [layer], or clears the selection when it is null. A layer the design does not have is ignored. */
     fun select(layer: LayerId?) {
         if (layer != null && design.layers.none { it.id == layer }) return
         selection = layer
         publish()
     }
 
-    /** Adds a layer of [spec] on top of the others and selects it. */
     fun addLayer(spec: TrimSpec, color: Rgb = TrimLayer.DefaultColor) {
         val layer = TrimLayer(freshId(spec), spec, color)
         selection = layer.id
@@ -50,18 +43,12 @@ class WallEditor(initial: WallDesign, private val sceneBuilder: SceneBuilder = S
         edit(design.copy(wall = Wall(width, height)))
     }
 
-    /** Starts dragging [handle]. A handle the scene does not have is ignored. Any drag already under way ends first. */
     fun beginDrag(handle: HandleId) {
         settleDrag()
         if (_state.value.scene.handles.none { it.id == handle }) return
         drag = Drag(handle, design, guide = null)
     }
 
-    /**
-     * Moves the dragged [handle] to [value], snapped by the handle's rules with
-     * guides reaching [pull] and held within its range. Does nothing unless
-     * [handle] is the one being dragged.
-     */
     fun dragTo(handle: HandleId, value: Length, pull: Length) {
         val current = drag?.takeIf { it.handle == handle } ?: return
         val snapped = _state.value.scene.handles.firstOrNull { it.id == handle }?.snap(value, pull) ?: return
@@ -69,7 +56,6 @@ class WallEditor(initial: WallDesign, private val sceneBuilder: SceneBuilder = S
         publish()
     }
 
-    /** Ends the drag, recording wherever it got to as one undo entry. */
     fun endDrag() {
         if (drag == null) return
         settleDrag()

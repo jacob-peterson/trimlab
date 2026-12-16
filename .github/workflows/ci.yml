@@ -4,7 +4,6 @@ on:
   push:
   pull_request:
 
-# A newer push to the same branch or pull request cancels the older run.
 concurrency:
   group: ${{ github.workflow }}-${{ github.ref }}
   cancel-in-progress: true
@@ -37,8 +36,6 @@ jobs:
           distribution: temurin
           java-version: 17
 
-      # Caches Gradle dependencies and build outputs. Only runs on main write
-      # to the cache, so branches and pull requests can't pollute it.
       - uses: gradle/actions/setup-gradle@v6
 
       - name: Test every module on the JVM and the Android host
@@ -72,7 +69,6 @@ jobs:
       run:
         working-directory: trimlab
     env:
-      # Pinned so a new runner default can't change the build under us.
       DEVELOPER_DIR: /Applications/Xcode_26.6.app/Contents/Developer
     steps:
       - uses: actions/checkout@v7
@@ -107,8 +103,6 @@ jobs:
       - name: Test every module on the iOS simulator
         run: ./gradlew iosSimulatorArm64Test
 
-      # Builds the app for the simulator, which needs no signing. The Xcode
-      # project's first build phase compiles the shared framework with Gradle.
       - name: Build the iOS app
         run: >-
           xcodebuild build

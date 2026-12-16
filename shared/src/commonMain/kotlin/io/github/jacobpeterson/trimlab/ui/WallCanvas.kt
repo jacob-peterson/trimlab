@@ -34,19 +34,12 @@ import io.github.jacobpeterson.trimlab.scene.ScreenPoint
 import io.github.jacobpeterson.trimlab.scene.Viewport
 import io.github.jacobpeterson.tapeline.UnitSystem as TapelineUnits
 
-/** Draws [design]'s wall, its trim and the dimensions, as [WallCanvas] does for its scene. */
 @Composable
 fun WallCanvas(design: WallDesign, modifier: Modifier = Modifier) {
     val scene = remember(design) { SceneBuilder().build(design) }
     WallCanvas(scene, design.units, modifier)
 }
 
-/**
- * Draws [scene], fitted inside the canvas with room around the wall for the
- * dimensions, which are written in [units]. A [guide] is drawn as a dashed
- * line across the wall. A canvas too small to hold the wall inside that room
- * draws nothing.
- */
 @Composable
 fun WallCanvas(scene: Scene, units: UnitSystem, modifier: Modifier = Modifier, guide: Guide? = null) {
     val format = remember(units) { MeasurementFormat(system = units.toTapeline()) }
@@ -74,7 +67,6 @@ fun WallCanvas(scene: Scene, units: UnitSystem, modifier: Modifier = Modifier, g
     }
 }
 
-/** The viewport that fits [bounds] inside a [width] by [height] canvas, or null while the canvas is too small for [padding]. */
 internal fun fitViewport(bounds: Rect, width: Float, height: Float, padding: Float): Viewport? =
     if (bounds.isEmpty || width <= 2 * padding || height <= 2 * padding) {
         null
@@ -89,11 +81,6 @@ private fun DrawScope.drawWallRect(viewport: Viewport, rect: Rect, color: Rgb) {
     drawRect(color.toColor(), Offset(screen.left, screen.top), Size(screen.width, screen.height))
 }
 
-/**
- * Draws [label] as a dimension line set out from the wall, with end ticks and
- * [text] beside it. Widths sit below the wall; heights sit off whichever side
- * of the wall they start on, with the text turned to read upwards.
- */
 private fun DrawScope.drawDimension(
     viewport: Viewport,
     wall: Rect,
