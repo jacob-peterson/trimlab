@@ -618,7 +618,6 @@ You kept the defaults on Dec 11, so these are settled.
 
 1. **iOS scanner in Swift.** It's injected through a `WallScannerFactory`. ARKit reads naturally in Swift.
 2. **SceneView on Android.** Its Compose `ARSceneView` handles rendering and hit tests, and its Android build is marked stable. Raw ARCore would give more control but cost a week or more.
-3. **Name: TrimLab.** The repo lives at `github.com/jacob-peterson/trimlab`. Ids are based on your GitHub username, with the hyphen dropped because packages can't contain one: Kotlin package `io.github.jacobpeterson.trimlab`, Android application id `io.github.jacobpeterson.trimlab.android`, iOS bundle id `io.github.jacobpeterson.trimlab.ios`. On Dec 11 there was no store app by that exact name and only unrelated GitHub repos using it.
 
 ## Sources
 
