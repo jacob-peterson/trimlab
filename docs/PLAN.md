@@ -569,23 +569,23 @@ Every day lands at least one commit that builds and passes CI. That's a floor, n
 
 **Week 1: skeleton and core types**
 
-- [ ] Day 1, repo skeleton: `chore: init repo` (Gradle wrapper, version catalog, `settings.gradle.kts`, `.gitignore`, `.editorconfig`), then `docs: add Apache-2.0 licence and README stub`.
-- [ ] Day 2, shared module: `feat(shared): add Compose Multiplatform module` (`androidLibrary`, `iosArm64`, `iosSimulatorArm64` and `jvm` targets, an `App()` placeholder), `test(shared): first commonTest`, `feat(desktop): Hot Reload window in jvmMain`.
-- [ ] Day 3, Android app: `feat(android): add androidApp entry point` (`MainActivity` with `setContent { App() }`), then `feat(ui): Material 3 theme`.
-- [ ] Day 4, iOS app: `feat(ios): add iosApp entry point`. Xcode project, `MainViewController()` built with `ComposeUIViewController`, build phase running `:shared:embedAndSignAppleFrameworkForXcode`. One commit, because the pieces only work together.
-- [ ] Day 5, CI: `ci: build and test on Linux`, `ci: build iOS on macOS`, `docs: add CI badge`.
-- [ ] Day 6, lengths, in two repos. In **tapeline**: `build: add the Gradle build and core module` (multiplatform targets, explicit API, ABI validation, `ci.yml`, LICENSE and a README stub), `feat(core): exact Length type` (ticks value class, arithmetic, imperial and metric constructors, rounding to a precision), then `test(core): 1/64" and 1 mm are exact`. Then in **trimlab**: `build(shared): depend on tapeline-core` (the `../tapeline` composite build, and the tapeline checkout in CI).
-- [ ] Day 7, parsing, all in **tapeline**: `feat(core): parse lengths` (`8' 3 5/8"`, `99.625"`, `2445 mm`, with error positions), `feat(core): format with reduced fractions and carries`, `test(core): parse and format round-trips over every 1/64" to 20 ft`.
+- [x] Day 1, repo skeleton: `chore: init repo` (Gradle wrapper, version catalog, `settings.gradle.kts`, `.gitignore`, `.editorconfig`), then `docs: add Apache-2.0 licence and README stub`.
+- [x] Day 2, shared module: `feat(shared): add Compose Multiplatform module` (`androidLibrary`, `iosArm64`, `iosSimulatorArm64` and `jvm` targets, an `App()` placeholder), `test(shared): first commonTest`, `feat(desktop): Hot Reload window in jvmMain`.
+- [x] Day 3, Android app: `feat(android): add androidApp entry point` (`MainActivity` with `setContent { App() }`), then `feat(ui): Material 3 theme`.
+- [x] Day 4, iOS app: `feat(ios): add iosApp entry point`. Xcode project, `MainViewController()` built with `ComposeUIViewController`, build phase running `:shared:embedAndSignAppleFrameworkForXcode`. One commit, because the pieces only work together.
+- [x] Day 5, CI: `ci: build and test on Linux`, `ci: build iOS on macOS`, `docs: add CI badge`.
+- [x] Day 6, lengths, in two repos. In **tapeline**: `build: add the Gradle build and core module` (multiplatform targets, explicit API, ABI validation, `ci.yml`, LICENSE and a README stub), `feat(core): exact Length type` (ticks value class, arithmetic, imperial and metric constructors, rounding to a precision), then `test(core): 1/64" and 1 mm are exact`. Then in **trimlab**: `build(shared): depend on tapeline-core` (the `../tapeline` composite build, and the tapeline checkout in CI).
+- [x] Day 7, parsing, all in **tapeline**: `feat(core): parse lengths` (`8' 3 5/8"`, `99.625"`, `2445 mm`, with error positions), `feat(core): format with reduced fractions and carries`, `test(core): parse and format round-trips over every 1/64" to 20 ft`.
 
 **Week 2: first wall on both phones and first drag**
 
-- [ ] Day 8, model: `feat(model): Wall and WallDesign`, `feat(model): TrimLayer with Baseboard and ChairRail specs`, `feat(model): validation problems`.
-- [ ] Day 9, layout: `feat(layout): baseboard and chair rail layout`, then `feat(scene): SceneBuilder with Fill, Bevel and Label`, each with its tests.
-- [ ] Day 10, viewport: `feat(scene): viewport transform` with round-trip and aspect ratio tests. One commit is enough here.
-- [ ] Day 11, canvas: `feat(ui): WallCanvas draws the scene`, then `feat(ui): previews for an empty wall and a chair rail wall`, running on Android, iOS and desktop.
-- [ ] Day 12, editor: `feat(editor): WallEditor intents and EditorState`, `feat(editor): undo stack`, `feat(editor): shared WallEditorViewModel`, with coroutine tests in Turbine.
-- [ ] Day 13, handles: `feat(scene): chair rail height handle`, then `feat(scene): snap() with the grid and the 1/3 height magnet`.
-- [ ] Day 14, drag: `feat(ui): drag the chair rail` (`pointerInput` drag with snapping, guide line and haptic tick), `test(ui): runComposeUiTest for the drag`, `docs: two-phone GIF in the README`.
+- [x] Day 8, model: `feat(model): Wall and WallDesign`, `feat(model): TrimLayer with Baseboard and ChairRail specs`, `feat(model): validation problems`.
+- [x] Day 9, layout: `feat(layout): baseboard and chair rail layout`, then `feat(scene): SceneBuilder with Fill, Bevel and Label`, each with its tests.
+- [x] Day 10, viewport: `feat(scene): viewport transform` with round-trip and aspect ratio tests. One commit is enough here.
+- [x] Day 11, canvas: `feat(ui): WallCanvas draws the scene`, then `feat(ui): previews for an empty wall and a chair rail wall`, running on Android, iOS and desktop.
+- [x] Day 12, editor: `feat(editor): WallEditor intents and EditorState`, `feat(editor): undo stack`, `feat(editor): shared WallEditorViewModel`, with coroutine tests in Turbine.
+- [x] Day 13, handles: `feat(scene): chair rail height handle`, then `feat(scene): snap() with the grid and the 1/3 height magnet`.
+- [x] Day 14, drag: `feat(ui): drag the chair rail` (`pointerInput` drag with snapping, guide line and haptic tick), `test(ui): runComposeUiTest for the drag`, `docs: two-phone GIF in the README`.
 
 **Week 3: Tapeline's Compose module, all in tapeline**
 
