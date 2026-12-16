@@ -12,6 +12,10 @@ Later versions measure the wall with your phone's camera.
 It is a Kotlin Multiplatform app with one Compose Multiplatform UI for Android
 and iOS.
 
+<p align="center">
+  <img src="docs/media/chair-rail-drag.gif" width="604" alt="The same chair rail dragged on an Android phone and an iPhone. Each rail snaps onto one third of the wall's height, where a dashed guide line appears.">
+</p>
+
 ## Status
 
 Early development. The repo is being built in the open, one small step at a time.
