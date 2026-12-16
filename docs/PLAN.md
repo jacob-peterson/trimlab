@@ -27,6 +27,7 @@ Version 0.1 shows a single wall with trim on it, lets you drag the trim into the
 - Add trim layers: baseboard, chair rail, crown, picture-frame wainscoting (boxes), board and batten, shiplap.
 - See the wall drawn to scale, with trim shaded so it reads as raised molding, and pick wall and trim colours.
 - Drag handles to change chair rail height, box count, margins, gaps, batten spacing and board widths. Handles snap to 1/16" or 1 mm and to named guides (one-third height, centred, equal gaps).
+- Pick baseboard and crown sizes from the common stock sizes, or choose Custom and type any size.
 - Read live numbers while dragging: the value under your finger, box size, spacing.
 - Get a cut list per layer with miter angles, plus a buy list fitted to 8, 12 or 16 ft stock with a waste allowance.
 - Undo and redo.
@@ -170,13 +171,17 @@ sealed interface Standard {
     data class WallHeightFraction(
         override val measurement: Measurement, val numerator: Int, val denominator: Int,
     ) : Standard
+
+    data class StockSizes(
+        override val measurement: Measurement, val sizes: List<Length>, val default: Length,
+    ) : Standard  // valueOn(wall) is the default
 }
 ```
 
 Notes on the model:
 
 - **Regions, not absolute positions.** Wainscoting and board and batten fill a region bounded by the floor, the baseboard top, the chair rail or the ceiling. Moving the chair rail then reflows the boxes below it with no extra code.
-- **Standards are design conventions, not limits.** Each trim type lists the rules of thumb for its measurements, like a chair rail centred 1/3 of the way up the wall. A standard gives a new layer its default value and becomes a magnet on that measurement's handle, so each rule is written once. Validation never enforces one.
+- **Standards are design conventions, not limits.** Each trim type lists the rules of thumb for its measurements, like a chair rail centred 1/3 of the way up the wall. A standard gives a new layer its default value and becomes a magnet on that measurement's handle, so each rule is written once. Stock sizes are a standard too: they give a selector its options instead of giving a handle its magnets. Validation never enforces one.
 - **Profiles are a small enum** (flat, ogee, colonial, cove) that only changes shading. Real profile shapes can come later.
 - **Validation returns problems, not exceptions:** a box narrower than its molding, battens that no longer fit, a rail above the wall. The UI shows them as warnings on the scene.
 
@@ -186,7 +191,7 @@ The layout engine is a pure function from `WallDesign` to a `Layout` of placed p
 
 **Per trim type**
 
-- **Baseboard, chair rail, crown:** one horizontal run each at a fixed height. Chair rail defaults to 1/3 of wall height, a common rule, and its handle snaps there. Both come from the chair rail's one standard.
+- **Baseboard, chair rail, crown:** one horizontal run each at a fixed height. Chair rail defaults to 1/3 of wall height, a common rule, and its handle snaps there. Both come from the chair rail's one standard. Baseboard comes in 3 1/4", 4 1/4", 5 1/4" and 7 1/4" stock and defaults to 4 1/4", the size most often recommended for an 8' ceiling. The 7% of ceiling height rule often quoted gives baseboard taller than most rooms use, so it is not the default. Taller ceilings call for taller baseboard, and the default can step up with the wall's height once there are reliable sizes for 9' and 10' ceilings. Crown stock sizes, and metric stock sizes for both, still need research.
 - **Picture-frame boxes:** with region width W, box count n, side margin m and gap g, each box is (W − 2m − (n − 1)g) / n wide. Box height is the region height minus top and bottom margins. Defaults: m = g, so spacing looks even.
 - **Board and batten:** battens sit at both ends, and the count is chosen so the actual spacing is as close as possible to the target. Spacing = (W − n·b) / (n − 1) for n battens of width b. Dragging the spacing handle changes the target, and the engine picks a new n.
 - **Shiplap:** rows of board face plus gap up the region. `Balance` decides where the ripped board goes (top, bottom, or split evenly) so you never get a sliver under 1/2 of a board.
@@ -204,6 +209,8 @@ One `WallCanvas` composable draws the wall and handles the drags on both phones,
 **The scene.** `SceneBuilder` turns a `Layout` into a display list in wall units: `Fill` rectangles for wall and boards, `Bevel` bands (a light edge, a dark edge and a mid fill) that make molding look raised, `Line` for gaps and reveals, `Label` for dimensions, and `Handle` entries. A `Viewport` fits the wall into the canvas with padding and converts between wall ticks and screen pixels both ways. Keeping the scene separate from the composable means the drawing logic is unit-tested without any UI.
 
 **Handles.** Each handle has an id, an axis, the length it controls, its allowed range and its snap rules. Examples: chair rail height (vertical), box count (adds or removes a box when dragged past half a box width), side margin and gap (horizontal), batten spacing, shiplap board face.
+
+**Size selector, not a handle, for small ranges.** Baseboard height and crown drop change by an inch or two, and on an 8' wall drawn on a phone an inch is about 3 dp, too little to drag with any control. Selecting the layer shows a selector of its stock sizes with a Custom option, which opens `MeasurementField` and `FractionKeypad`. Picking a size sends `EditorAction.SetMeasurement(layer, measurement, value)`, one action for any measurement of any layer.
 
 **Snapping.** `snap(raw, rules)` tries magnets first and then the grid. Magnets are named guides within a 12 dp pull radius, from two sources. A trim's standards for the handle's measurement give guides like 1/3 and 1/2 of wall height and a golden-ratio box shape. The wall's geometry and the other layers give 16" stud marks, centred, and equal margin and gap. A guide records where it came from, so the canvas can name it. The golden-ratio box depends on the box's width, so that standard will need more to go on than the wall. The grid is 1/16" or 1 mm, coarser while you drag fast. The result says which guide won, so the canvas draws the guide line and fires one haptic tick on entry.
 
@@ -229,6 +236,7 @@ class WallEditor(initial: WallDesign, private val sceneBuilder: SceneBuilder = S
     fun dragTo(handle: HandleId, value: Length, pull: Length)
     fun endDrag()
     fun setWall(width: Length, height: Length)
+    fun setMeasurement(layer: LayerId, measurement: Measurement, value: Length)
     fun applyMeasurement(m: WallMeasurement)
     fun undo(); fun redo()
 }
@@ -481,7 +489,7 @@ Formatting rules:
 ### Where TrimLab uses it
 
 - **Days 6 and 7:** core's `Length`, parser and formatter take the place of the planned `units` package.
-- **Weeks 3 and 4:** the wall setup screen's width and height use `MeasurementField` and `FractionKeypad`. Live dimension bubbles and handle labels use `format()` and `spoken()`, and tapping a dimension lets you type an exact value.
+- **Weeks 3 and 4:** the wall setup screen's width and height use `MeasurementField` and `FractionKeypad`. Live dimension bubbles and handle labels use `format()` and `spoken()`, and tapping a dimension lets you type an exact value. The baseboard's size selector uses the same field for its Custom option.
 - **Week 7:** the AR confirm screen edits the measured width and height with the same field.
 - **Ruler picker:** chair rail height in the trim sheet, if it earns its place there.
 
@@ -612,7 +620,7 @@ Every day lands at least one commit that builds and passes CI. That's a floor, n
 **Tapeline in weeks 3 to 6, by repo**
 
 - Week 3, **tapeline**: the Compose module with `MeasurementFieldState`, `MeasurementField` and `FractionKeypad`, the desktop and web sample, UI tests and Roborazzi screenshots.
-- Week 4, **trimlab**: the wall setup screen uses the field and keypad, dimension bubbles and handle labels use `format()` and `spoken()`, and tapping a dimension lets you type an exact value.
+- Week 4, **trimlab**: the wall setup screen uses the field and keypad, dimension bubbles and handle labels use `format()` and `spoken()`, tapping a dimension lets you type an exact value, and the baseboard gets its stock-size selector with a Custom option.
 - Week 5, **tapeline**: `RulerPicker`, Dokka docs, the README with its GIF, and the publishing setup with a signed `publishToMavenLocal` dry run.
 - Week 6, **tapeline** then **trimlab**: Tapeline's release workflow and its `v0.1.0` tag after your go-ahead, then TrimLab switches to the published 0.1.0, drops the tapeline checkout from CI, and tags its own v0.1.0.
 
