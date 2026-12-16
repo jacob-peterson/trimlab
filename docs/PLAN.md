@@ -146,7 +146,7 @@ data class WallDesign(
 data class TrimLayer(val id: LayerId, val spec: TrimSpec, val color: Rgb)
 
 sealed interface TrimSpec {
-    val standards: List<Standard>  // the same for every spec of a type, so not part of equals
+    val standards: List<Standard> get() = emptyList()  // the same for every spec of a type, so not part of equals
 
     data class Baseboard(val height: Length, val profile: Profile) : TrimSpec
     data class ChairRail(val centerHeight: Length, val railHeight: Length, val profile: Profile) : TrimSpec
