@@ -611,7 +611,7 @@ Every day lands at least one commit that builds and passes CI. That's a floor, n
 
 **Week 3: Tapeline's Compose module, all in tapeline**
 
-- [ ] Day 15, compose module: `build: add the tapeline-compose module` (Compose Multiplatform on androidLibrary, iosArm64, iosSimulatorArm64, jvm and wasmJs, explicit API, ABI dump, depends on `tapeline-core`), `ci: test compose on the iOS simulator`.
+- [x] Day 15, compose module: `build: add the tapeline-compose module` (Compose Multiplatform on androidLibrary, iosArm64, iosSimulatorArm64, jvm and wasmJs, explicit API, ABI dump, depends on `tapeline-core`), `ci: test compose on the iOS simulator`.
 - [ ] Day 16, state: `feat(compose): MeasurementFieldState` (a `TextFieldState` that parses with `LengthParser` as you type and exposes the result, the rounded hint and the error index, and rewrites the text in canonical form on `commit()`), `test(compose): typing, rounding, errors and commit` in `commonTest` on the JVM.
 - [ ] Day 17, field: `feat(compose): MeasurementField` (the `≈ 3 11/16"` hint, the underline from the error index, `onCommit` on Done and on focus loss, `showKeyboardOnFocus = false` when the keypad is in use), `test(compose): runComposeUiTest for commit and error display`.
 - [ ] Day 18, keypad: `feat(compose): FractionKeypad keys` (digits, foot, inch, space, backspace and Done), `feat(compose): fraction row for the current precision` (eighths up front, sixteenths in a scrolling row), `test(compose): 8' 3 5/8" takes five taps`.
