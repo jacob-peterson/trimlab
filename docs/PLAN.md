@@ -87,9 +87,9 @@ trimlab/
 │       │   ├── layout/    layout engine per trim type
 │       │   ├── scene/     display list, Viewport, handles, snapping
 │       │   ├── cutlist/   cut list and stock fitting
-│       │   ├── editor/    WallEditor, ViewModel, undo
+│       │   ├── editor/    WallEditor, undo
 │       │   ├── measure/   WallMeasurement, AR point math, expect ARWallScanner
-│       │   └── ui/        App, WallCanvas, trim picker, cut list screen
+│       │   └── ui/        App, WallEditorViewModel, WallCanvas, trim picker, cut list screen
 │       ├── androidMain/   actual ARWallScanner (SceneView, ARCore)
 │       ├── iosMain/       MainViewController, actual ARWallScanner (UIKitViewController)
 │       └── jvmMain/       desktop window for Hot Reload while building the canvas
@@ -146,6 +146,8 @@ data class WallDesign(
 data class TrimLayer(val id: LayerId, val spec: TrimSpec, val color: Rgb)
 
 sealed interface TrimSpec {
+    val standards: List<Standard>  // the same for every spec of a type, so not part of equals
+
     data class Baseboard(val height: Length, val profile: Profile) : TrimSpec
     data class ChairRail(val centerHeight: Length, val railHeight: Length, val profile: Profile) : TrimSpec
     data class Crown(val drop: Length, val profile: Profile) : TrimSpec
@@ -160,11 +162,21 @@ sealed interface TrimSpec {
     ) : TrimSpec
     data class Shiplap(val boardFace: Length, val gap: Length, val balance: Balance) : TrimSpec
 }
+
+sealed interface Standard {
+    val measurement: Measurement  // which value it sets, such as RAIL_CENTER_HEIGHT
+    fun valueOn(wall: Wall): Length
+
+    data class WallHeightFraction(
+        override val measurement: Measurement, val numerator: Int, val denominator: Int,
+    ) : Standard
+}
 ```
 
 Notes on the model:
 
 - **Regions, not absolute positions.** Wainscoting and board and batten fill a region bounded by the floor, the baseboard top, the chair rail or the ceiling. Moving the chair rail then reflows the boxes below it with no extra code.
+- **Standards are design conventions, not limits.** Each trim type lists the rules of thumb for its measurements, like a chair rail centred 1/3 of the way up the wall. A standard gives a new layer its default value and becomes a magnet on that measurement's handle, so each rule is written once. Validation never enforces one.
 - **Profiles are a small enum** (flat, ogee, colonial, cove) that only changes shading. Real profile shapes can come later.
 - **Validation returns problems, not exceptions:** a box narrower than its molding, battens that no longer fit, a rail above the wall. The UI shows them as warnings on the scene.
 
@@ -174,7 +186,7 @@ The layout engine is a pure function from `WallDesign` to a `Layout` of placed p
 
 **Per trim type**
 
-- **Baseboard, chair rail, crown:** one horizontal run each at a fixed height. Chair rail defaults to 1/3 of wall height, a common rule, and its handle snaps there.
+- **Baseboard, chair rail, crown:** one horizontal run each at a fixed height. Chair rail defaults to 1/3 of wall height, a common rule, and its handle snaps there. Both come from the chair rail's one standard.
 - **Picture-frame boxes:** with region width W, box count n, side margin m and gap g, each box is (W − 2m − (n − 1)g) / n wide. Box height is the region height minus top and bottom margins. Defaults: m = g, so spacing looks even.
 - **Board and batten:** battens sit at both ends, and the count is chosen so the actual spacing is as close as possible to the target. Spacing = (W − n·b) / (n − 1) for n battens of width b. Dragging the spacing handle changes the target, and the engine picks a new n.
 - **Shiplap:** rows of board face plus gap up the region. `Balance` decides where the ripped board goes (top, bottom, or split evenly) so you never get a sliver under 1/2 of a board.
@@ -193,9 +205,9 @@ One `WallCanvas` composable draws the wall and handles the drags on both phones,
 
 **Handles.** Each handle has an id, an axis, the length it controls, its allowed range and its snap rules. Examples: chair rail height (vertical), box count (adds or removes a box when dragged past half a box width), side margin and gap (horizontal), batten spacing, shiplap board face.
 
-**Snapping.** `snap(raw, rules)` tries magnets first and then the grid. Magnets are named guides within a 12 dp pull radius: 1/3 and 1/2 of wall height, 16" stud marks, equal margin and gap, and a golden-ratio box shape. The grid is 1/16" or 1 mm, coarser while you drag fast. The result says which guide won, so the canvas draws the guide line and fires one haptic tick on entry.
+**Snapping.** `snap(raw, rules)` tries magnets first and then the grid. Magnets are named guides within a 12 dp pull radius, from two sources. A trim's standards for the handle's measurement give guides like 1/3 and 1/2 of wall height and a golden-ratio box shape. The wall's geometry and the other layers give 16" stud marks, centred, and equal margin and gap. A guide records where it came from, so the canvas can name it. The golden-ratio box depends on the box's width, so that standard will need more to go on than the wall. The grid is 1/16" or 1 mm, coarser while you drag fast. The result says which guide won, so the canvas draws the guide line and fires one haptic tick on entry.
 
-**Canvas and gestures.** A Compose `Canvas` draws the display list with `drawRect`, `drawLine` and `drawText` (`TextMeasurer`). A `pointerInput` block with `awaitEachGesture` hit-tests handles with a 48 dp touch target and calls `editor.dragTo(handleId, viewport.toWall(position))`. Haptics use `LocalHapticFeedback`, which maps to the native haptic engine on each phone.
+**Canvas and gestures.** A Compose `Canvas` draws the display list with `drawRect`, `drawLine` and `drawText` (`TextMeasurer`). A `pointerInput` block with `awaitEachGesture` hit-tests handles with a 48 dp touch target and sends `EditorAction.DragTo(handleId, value, pull)` with the value from `viewport.toWall(position)`. Haptics use `LocalHapticFeedback`, which maps to the native haptic engine on each phone.
 
 **While dragging.** Only the dragged value changes per frame and the full layout recomputes, which is cheap for one wall. A dimension bubble follows the finger with the live value and guide name, like "34 1/2" · 1/3 height".
 
@@ -205,16 +217,16 @@ One `WallCanvas` composable draws the wall and handles the drags on both phones,
 
 ## Shared state
 
-One `WallEditor` owns the design and exposes a single `StateFlow<EditorState>`; the shared UI sends it actions and renders whatever comes back.
+One `WallEditor` owns the design and exposes a single `StateFlow<EditorState>`. The shared UI sends `EditorAction`s to `WallEditorViewModel.onAction`, which calls the editor, and renders whatever state comes back.
 
 ```kotlin
-class WallEditor(initial: WallDesign, private val scope: CoroutineScope) {
+class WallEditor(initial: WallDesign, private val sceneBuilder: SceneBuilder = SceneBuilder()) {
     val state: StateFlow<EditorState>
 
     fun select(layer: LayerId?)
     fun addLayer(spec: TrimSpec)
     fun beginDrag(handle: HandleId)
-    fun dragTo(handle: HandleId, value: Length)
+    fun dragTo(handle: HandleId, value: Length, pull: Length)
     fun endDrag()
     fun setWall(width: Length, height: Length)
     fun applyMeasurement(m: WallMeasurement)
@@ -231,7 +243,7 @@ data class EditorState(
 )
 ```
 
-- **ViewModel:** a shared `WallEditorViewModel` in `commonMain` uses the multiplatform AndroidX lifecycle library, so `viewModelScope` and `collectAsStateWithLifecycle()` work the same on both phones.
+- **ViewModel:** a shared `WallEditorViewModel` in the `ui` module's `commonMain` uses the multiplatform AndroidX lifecycle library, so `viewModelScope` and `collectAsStateWithLifecycle()` work the same on both phones. It keeps the editor private and is the screen's one entry point: composables take `EditorState` and an `onAction` callback, never the editor. Living in `ui` keeps `editor` pure Kotlin.
 - **Undo** records one entry per finished drag or edit, including an applied measurement, not one per frame.
 - **No Swift bridge for state.** Swift never reads the editor, so there is no `StateFlow` to expose to Swift and no Swift export or KMP-NativeCoroutines to set up.
 
