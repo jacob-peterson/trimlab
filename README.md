@@ -13,7 +13,7 @@ It is a Kotlin Multiplatform app with one Compose Multiplatform UI for Android
 and iOS.
 
 <p align="center">
-  <img src="docs/media/chair-rail-drag-android-ios.gif" width="604" alt="The same chair rail dragged on Android, left, and iOS, right. Each rail snaps onto one third of the wall's height, where a dashed guide line appears.">
+  <img src="docs/media/chair-rail-drag-on-both-phones.gif" width="604" alt="The same chair rail dragged on Android, left, and iOS, right. Each rail snaps onto one third of the wall's height, where a dashed guide line appears.">
 </p>
 
 ## Status
