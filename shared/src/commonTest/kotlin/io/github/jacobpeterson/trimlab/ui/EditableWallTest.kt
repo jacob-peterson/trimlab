@@ -1,0 +1,149 @@
+package io.github.jacobpeterson.trimlab.ui
+
+import androidx.compose.foundation.layout.size
+import androidx.compose.runtime.CompositionLocalProvider
+import androidx.compose.ui.Modifier
+import androidx.compose.ui.geometry.Offset
+import androidx.compose.ui.hapticfeedback.HapticFeedback
+import androidx.compose.ui.hapticfeedback.HapticFeedbackType
+import androidx.compose.ui.platform.LocalHapticFeedback
+import androidx.compose.ui.platform.testTag
+import androidx.compose.ui.test.ExperimentalTestApi
+import androidx.compose.ui.test.onNodeWithTag
+import androidx.compose.ui.test.performTouchInput
+import androidx.compose.ui.test.v2.runComposeUiTest
+import androidx.compose.ui.unit.dp
+import io.github.jacobpeterson.tapeline.Length
+import io.github.jacobpeterson.tapeline.Precision
+import io.github.jacobpeterson.trimlab.editor.WallEditor
+import io.github.jacobpeterson.trimlab.model.WallDesign
+import io.github.jacobpeterson.trimlab.model.trim.ChairRail
+import io.github.jacobpeterson.trimlab.scene.GuideKind
+import io.github.jacobpeterson.trimlab.scene.Handle
+import io.github.jacobpeterson.trimlab.scene.Viewport
+import kotlin.test.Test
+import kotlin.test.assertEquals
+import kotlin.test.assertFalse
+import kotlin.test.assertNull
+import kotlin.test.assertTrue
+import androidx.compose.ui.test.ComposeUiTest as Ui
+
+@OptIn(ExperimentalTestApi::class)
+class EditableWallTest : ComposeUiTest() {
+    private val haptics = RecordingHaptics()
+
+    @Test
+    fun draggingTheRailUpRaisesItOntoTheGrid() = runComposeUiTest {
+        val editor = WallEditor(SampleDesigns.chairRailWall)
+        showWall(editor)
+        val handle = editor.state.value.scene.handles.single()
+        val viewport = viewport(editor)
+        val rise = viewport.toScreen(Length.inches(12)) + 0.4f
+
+        drag(viewport, handle, Offset(0f, -rise))
+
+        val expected = (handle.value + viewport.toWall(rise)).roundTo(Precision.Sixteenth)
+        assertEquals(expected, editor.railHeight())
+        assertTrue(editor.state.value.canUndo)
+        assertNull(editor.state.value.activeGuide)
+    }
+
+    @Test
+    fun aRailReleasedNearOneThirdLandsOnItWithAGuideAndATick() = runComposeUiTest {
+        val editor = WallEditor(SampleDesigns.chairRailWall.withRailAt(Length.inches(40)))
+        showWall(editor)
+        val handle = editor.state.value.scene.handles.single()
+        val viewport = viewport(editor)
+        val oneThird = Length.inches(32)
+        val fall = viewport.toScreen(handle.value - oneThird - Length.inches(0, 1, 8))
+
+        press(viewport, handle, Offset(0f, fall))
+
+        assertEquals(GuideKind.ONE_THIRD_HEIGHT, editor.state.value.activeGuide?.kind)
+        assertEquals(oneThird, editor.railHeight())
+        assertEquals(listOf(HapticFeedbackType.SegmentTick), haptics.performed)
+
+        onNodeWithTag(WALL).performTouchInput { up() }
+        waitForIdle()
+
+        assertEquals(oneThird, editor.railHeight())
+        assertNull(editor.state.value.activeGuide)
+    }
+
+    @Test
+    fun aDragAwayFromTheRailMovesNothing() = runComposeUiTest {
+        val editor = WallEditor(SampleDesigns.chairRailWall)
+        showWall(editor)
+        val handle = editor.state.value.scene.handles.single()
+        val viewport = viewport(editor)
+        val awayFromTheRail = viewport.grip(handle) + Offset(0f, with(density) { 40.dp.toPx() })
+
+        onNodeWithTag(WALL).performTouchInput {
+            down(awayFromTheRail)
+            moveBy(Offset(0f, -with(density) { BeyondSlop.toPx() }))
+            up()
+        }
+        waitForIdle()
+
+        assertEquals(handle.value, editor.railHeight())
+        assertFalse(editor.state.value.canUndo)
+        assertTrue(haptics.performed.isEmpty())
+    }
+
+    private fun Ui.showWall(editor: WallEditor) {
+        setContent {
+            CompositionLocalProvider(LocalHapticFeedback provides haptics) {
+                EditableWall(editor, Modifier.size(300.dp, 240.dp).testTag(WALL))
+            }
+        }
+        waitForIdle()
+    }
+
+    private fun Ui.viewport(editor: WallEditor): Viewport {
+        val size = onNodeWithTag(WALL).fetchSemanticsNode().size
+        val padding = with(density) { WallPadding.toPx() }
+        return Viewport(editor.state.value.scene.bounds, size.width.toFloat(), size.height.toFloat(), padding)
+    }
+
+    private fun Ui.drag(viewport: Viewport, handle: Handle, by: Offset) {
+        press(viewport, handle, by)
+        onNodeWithTag(WALL).performTouchInput { up() }
+        waitForIdle()
+    }
+
+    /** Presses [handle] and holds it [by] away, first moving up past the touch slop so the drag starts whatever the platform's slop. */
+    private fun Ui.press(viewport: Viewport, handle: Handle, by: Offset) {
+        val grip = viewport.grip(handle)
+        onNodeWithTag(WALL).performTouchInput {
+            down(grip)
+            moveTo(grip + Offset(0f, -BeyondSlop.toPx()))
+            moveTo(grip + by)
+        }
+        waitForIdle()
+    }
+
+    private fun Viewport.grip(handle: Handle): Offset = toScreen(handle.at).let { Offset(it.x, it.y) }
+
+    private fun WallEditor.railHeight(): Length =
+        state.value.design.layers.firstNotNullOf { it.spec as? ChairRail }.centerHeight
+
+    private fun WallDesign.withRailAt(height: Length): WallDesign = copy(
+        layers = layers.map { layer ->
+            val spec = layer.spec
+            if (spec is ChairRail) layer.copy(spec = spec.copy(centerHeight = height)) else layer
+        },
+    )
+
+    private class RecordingHaptics : HapticFeedback {
+        val performed = mutableListOf<HapticFeedbackType>()
+
+        override fun performHapticFeedback(hapticFeedbackType: HapticFeedbackType) {
+            performed += hapticFeedbackType
+        }
+    }
+
+    private companion object {
+        const val WALL = "wall"
+        val BeyondSlop = 40.dp
+    }
+}
