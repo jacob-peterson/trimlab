@@ -149,7 +149,7 @@ class SceneBuilderTest {
                     range = Length.inches(6, 1, 2)..Length.inches(94, 1, 2),
                     rules = SnapRules(
                         Precision.Sixteenth,
-                        listOf(Guide(GuideKind.ONE_THIRD_HEIGHT, Length.inches(32))),
+                        listOf(Guide(ChairRail.StandardCenterHeight, Length.inches(32))),
                     ),
                 ),
             ),

@@ -12,7 +12,6 @@ import io.github.jacobpeterson.trimlab.model.WallDesign
 import io.github.jacobpeterson.trimlab.model.trim.Baseboard
 import io.github.jacobpeterson.trimlab.model.trim.ChairRail
 import io.github.jacobpeterson.trimlab.scene.Guide
-import io.github.jacobpeterson.trimlab.scene.GuideKind
 import io.github.jacobpeterson.trimlab.scene.HandleId
 import io.github.jacobpeterson.trimlab.scene.SceneBuilder
 import kotlinx.coroutines.test.runTest
@@ -31,7 +30,7 @@ class WallEditorTest {
     private val railed = empty.copy(layers = listOf(TrimLayer(LayerId("rail"), rail, red)))
     private val railHandle = HandleId.ChairRailHeight(LayerId("rail"))
     private val pull = Length.inches(1)
-    private val oneThird = Guide(GuideKind.ONE_THIRD_HEIGHT, Length.inches(32))
+    private val oneThird = Guide(ChairRail.StandardCenterHeight, Length.inches(32))
 
     private val EditorState.railCenter: Length
         get() = (design.layers.single { it.id == LayerId("rail") }.spec as ChairRail).centerHeight

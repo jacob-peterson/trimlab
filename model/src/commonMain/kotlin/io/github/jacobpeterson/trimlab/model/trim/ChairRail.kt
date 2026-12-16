@@ -1,8 +1,8 @@
 package io.github.jacobpeterson.trimlab.model.trim
 
 import io.github.jacobpeterson.tapeline.Length
+import io.github.jacobpeterson.trimlab.model.Measurement
 import io.github.jacobpeterson.trimlab.model.Wall
-import io.github.jacobpeterson.trimlab.model.oneThirdHeight
 
 data class ChairRail(
     val centerHeight: Length,
@@ -13,8 +13,14 @@ data class ChairRail(
 
     val top: Length get() = bottom + railHeight
 
+    override val standards: List<Standard> get() = Standards
+
     companion object {
+        val StandardCenterHeight = Standard.WallHeightFraction(Measurement.RAIL_CENTER_HEIGHT, 1, 3)
+
+        val Standards: List<Standard> = listOf(StandardCenterHeight)
+
         fun forWall(wall: Wall, railHeight: Length, profile: Profile = Profile.FLAT): ChairRail =
-            ChairRail(wall.oneThirdHeight, railHeight, profile)
+            ChairRail(StandardCenterHeight.valueOn(wall), railHeight, profile)
     }
 }

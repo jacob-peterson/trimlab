@@ -4,12 +4,13 @@ import io.github.jacobpeterson.tapeline.Length
 import io.github.jacobpeterson.tapeline.Precision
 import io.github.jacobpeterson.trimlab.model.LayerId
 import io.github.jacobpeterson.trimlab.model.UnitSystem
+import io.github.jacobpeterson.trimlab.model.trim.ChairRail
 import kotlin.test.Test
 import kotlin.test.assertEquals
 
 class SnapTest {
     private val sixteenth = Precision.Sixteenth.stepTicks
-    private val oneThird = Guide(GuideKind.ONE_THIRD_HEIGHT, Length.inches(32))
+    private val oneThird = Guide(ChairRail.StandardCenterHeight, Length.inches(32))
     private val imperial = SnapRules(Precision.Sixteenth, listOf(oneThird))
     private val pull = Length.inches(1, 1, 2)
 
@@ -43,14 +44,14 @@ class SnapTest {
 
     @Test
     fun aMagnetOffTheGridStillWins() {
-        val offGrid = Guide(GuideKind.ONE_THIRD_HEIGHT, Length.inches(32) + Length(7))
+        val offGrid = Guide(ChairRail.StandardCenterHeight, Length.inches(32) + Length(7))
 
         assertEquals(offGrid.at, snap(Length.inches(32), SnapRules(Precision.Sixteenth, listOf(offGrid)), pull).value)
     }
 
     @Test
     fun theClosestOfTwoMagnetsWins() {
-        val higher = Guide(GuideKind.ONE_THIRD_HEIGHT, Length.inches(33))
+        val higher = Guide(ChairRail.StandardCenterHeight, Length.inches(33))
         val rules = SnapRules(Precision.Sixteenth, listOf(oneThird, higher))
 
         assertEquals(higher, snap(Length.inches(32, 5, 8), rules, pull).guide)

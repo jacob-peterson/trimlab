@@ -1,7 +1,6 @@
 package io.github.jacobpeterson.trimlab.model
 
 import io.github.jacobpeterson.tapeline.Length
-import io.github.jacobpeterson.trimlab.model.DesignProblem.Measurement
 import io.github.jacobpeterson.trimlab.model.DesignProblem.Side
 import io.github.jacobpeterson.trimlab.model.trim.Baseboard
 import io.github.jacobpeterson.trimlab.model.trim.ChairRail

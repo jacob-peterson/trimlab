@@ -3,13 +3,10 @@ package io.github.jacobpeterson.trimlab.scene
 import io.github.jacobpeterson.tapeline.Length
 import io.github.jacobpeterson.tapeline.Precision
 import io.github.jacobpeterson.trimlab.model.UnitSystem
+import io.github.jacobpeterson.trimlab.model.trim.Standard
 import kotlin.math.absoluteValue
 
-enum class GuideKind {
-    ONE_THIRD_HEIGHT,
-}
-
-data class Guide(val kind: GuideKind, val at: Length)
+data class Guide(val standard: Standard, val at: Length)
 
 data class SnapRules(val grid: Precision, val magnets: List<Guide> = emptyList())
 

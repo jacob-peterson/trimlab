@@ -7,10 +7,12 @@ import io.github.jacobpeterson.trimlab.layout.Piece
 import io.github.jacobpeterson.trimlab.layout.layout
 import io.github.jacobpeterson.trimlab.model.Rgb
 import io.github.jacobpeterson.trimlab.model.WallDesign
-import io.github.jacobpeterson.trimlab.model.oneThirdHeight
+import io.github.jacobpeterson.trimlab.model.Measurement
+import io.github.jacobpeterson.trimlab.model.Wall
 import io.github.jacobpeterson.trimlab.model.trim.Baseboard
 import io.github.jacobpeterson.trimlab.model.trim.ChairRail
 import io.github.jacobpeterson.trimlab.model.trim.Profile
+import io.github.jacobpeterson.trimlab.model.trim.TrimSpec
 import io.github.jacobpeterson.trimlab.scene.SceneElement.Bevel
 import io.github.jacobpeterson.trimlab.scene.SceneElement.Fill
 import io.github.jacobpeterson.trimlab.scene.SceneElement.Label
@@ -33,17 +35,16 @@ class SceneBuilder(private val wallColor: Rgb = DefaultWallColor) {
             .filter { it.layer.spec is Baseboard }
             .maxOfOrNull { it.bounds.top }
             ?: bounds.bottom
-        val oneThird = Guide(GuideKind.ONE_THIRD_HEIGHT, bounds.bottom + layout.wall.oneThirdHeight)
-        val handles = layout.pieces.mapNotNull { it.heightHandle(railFloor, bounds.top, grid, oneThird) }
+        val handles = layout.pieces.mapNotNull { it.heightHandle(layout.wall, railFloor, grid) }
         return Scene(bounds, elements, handles)
     }
 
-    private fun Piece.heightHandle(floor: Length, ceiling: Length, grid: Precision, oneThird: Guide): Handle? {
+    private fun Piece.heightHandle(wall: Wall, floor: Length, grid: Precision): Handle? {
         val spec = layer.spec as? ChairRail ?: return null
         if (spec.railHeight <= Length.Zero) return null
         val below = spec.railHeight / 2
         val lowest = floor + below
-        val highest = ceiling - spec.railHeight + below
+        val highest = wall.height - spec.railHeight + below
         if (lowest > highest) return null
         val range = lowest..highest
         return Handle(
@@ -52,9 +53,12 @@ class SceneBuilder(private val wallColor: Rgb = DefaultWallColor) {
             at = Point(bounds.left + bounds.width / 2, spec.centerHeight),
             value = spec.centerHeight,
             range = range,
-            rules = SnapRules(grid, listOf(oneThird).filter { it.at in range }),
+            rules = SnapRules(grid, spec.guidesFor(Measurement.RAIL_CENTER_HEIGHT, wall).filter { it.at in range }),
         )
     }
+
+    private fun TrimSpec.guidesFor(measurement: Measurement, wall: Wall): List<Guide> =
+        standards.filter { it.measurement == measurement }.map { Guide(it, it.valueOn(wall)) }
 
     private fun Piece.shape(): SceneElement {
         val color = layer.color

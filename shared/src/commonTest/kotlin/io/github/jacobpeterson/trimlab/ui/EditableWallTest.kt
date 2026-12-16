@@ -19,7 +19,6 @@ import io.github.jacobpeterson.tapeline.Length
 import io.github.jacobpeterson.tapeline.Precision
 import io.github.jacobpeterson.trimlab.model.WallDesign
 import io.github.jacobpeterson.trimlab.model.trim.ChairRail
-import io.github.jacobpeterson.trimlab.scene.GuideKind
 import io.github.jacobpeterson.trimlab.scene.Handle
 import io.github.jacobpeterson.trimlab.scene.Viewport
 import kotlin.test.Test
@@ -60,7 +59,7 @@ class EditableWallTest : ComposeUiTest() {
 
         press(viewport, handle, Offset(0f, fall))
 
-        assertEquals(GuideKind.ONE_THIRD_HEIGHT, viewModel.state.value.activeGuide?.kind)
+        assertEquals(ChairRail.StandardCenterHeight, viewModel.state.value.activeGuide?.standard)
         assertEquals(oneThird, viewModel.railHeight())
         assertEquals(listOf(HapticFeedbackType.SegmentTick), haptics.performed)
 
