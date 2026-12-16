@@ -11,11 +11,9 @@ import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
-import androidx.compose.runtime.getValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.unit.dp
-import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.lifecycle.viewmodel.compose.viewModel
 import io.github.jacobpeterson.trimlab.editor.WallEditorViewModel
 import io.github.jacobpeterson.trimlab.ui.theme.TrimLabTheme
@@ -23,7 +21,6 @@ import io.github.jacobpeterson.trimlab.ui.theme.TrimLabTheme
 @Composable
 fun App() {
     val viewModel = viewModel { WallEditorViewModel(SampleDesigns.chairRailWall) }
-    val state by viewModel.editor.state.collectAsStateWithLifecycle()
 
     TrimLabTheme {
         Surface(modifier = Modifier.fillMaxSize()) {
@@ -35,8 +32,8 @@ fun App() {
                     text = "TrimLab",
                     style = MaterialTheme.typography.headlineLarge,
                 )
-                WallCanvas(
-                    design = state.design,
+                EditableWall(
+                    editor = viewModel.editor,
                     modifier = Modifier.fillMaxWidth().weight(1f),
                 )
             }

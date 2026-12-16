@@ -8,6 +8,7 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.geometry.Size
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.graphics.PathEffect
 import androidx.compose.ui.graphics.drawscope.DrawScope
 import androidx.compose.ui.graphics.drawscope.rotate
 import androidx.compose.ui.text.TextMeasurer
@@ -23,6 +24,9 @@ import io.github.jacobpeterson.trimlab.model.Rgb
 import io.github.jacobpeterson.trimlab.model.UnitSystem
 import io.github.jacobpeterson.trimlab.model.WallDesign
 import io.github.jacobpeterson.trimlab.scene.Axis
+import io.github.jacobpeterson.trimlab.scene.Guide
+import io.github.jacobpeterson.trimlab.scene.Point
+import io.github.jacobpeterson.trimlab.scene.Scene
 import io.github.jacobpeterson.trimlab.scene.SceneBuilder
 import io.github.jacobpeterson.trimlab.scene.SceneElement.Bevel
 import io.github.jacobpeterson.trimlab.scene.SceneElement.Fill
@@ -31,20 +35,28 @@ import io.github.jacobpeterson.trimlab.scene.ScreenPoint
 import io.github.jacobpeterson.trimlab.scene.Viewport
 import io.github.jacobpeterson.tapeline.UnitSystem as TapelineUnits
 
-/**
- * Draws [design]'s wall, its trim and the dimensions, fitted inside the canvas
- * with room around the wall for the labels. A canvas too small to hold the
- * wall inside that room draws nothing.
- */
+/** Draws [design]'s wall, its trim and the dimensions, as [WallCanvas] does for its scene. */
 @Composable
 fun WallCanvas(design: WallDesign, modifier: Modifier = Modifier) {
     val scene = remember(design) { SceneBuilder().build(design.layout()) }
-    val format = remember(design.units) { MeasurementFormat(system = design.units.toTapeline()) }
+    WallCanvas(scene, design.units, modifier)
+}
+
+/**
+ * Draws [scene], fitted inside the canvas with room around the wall for the
+ * dimensions, which are written in [units]. A [guide] is drawn as a dashed
+ * line across the wall. A canvas too small to hold the wall inside that room
+ * draws nothing.
+ */
+@Composable
+fun WallCanvas(scene: Scene, units: UnitSystem, modifier: Modifier = Modifier, guide: Guide? = null) {
+    val format = remember(units) { MeasurementFormat(system = units.toTapeline()) }
     val textMeasurer = rememberTextMeasurer()
     val dimensions = DimensionStyle(
         text = MaterialTheme.typography.labelSmall.copy(color = MaterialTheme.colorScheme.onSurfaceVariant),
         line = MaterialTheme.colorScheme.outline,
     )
+    val guideColor = MaterialTheme.colorScheme.primary
 
     Canvas(modifier) {
         val viewport = fitViewport(scene.bounds, size.width, size.height, WallPadding.toPx()) ?: return@Canvas
@@ -59,6 +71,7 @@ fun WallCanvas(design: WallDesign, modifier: Modifier = Modifier) {
                 is Label -> drawDimension(viewport, scene.bounds, element, element.value.format(format), textMeasurer, dimensions)
             }
         }
+        guide?.let { drawGuide(viewport, scene.bounds, it, guideColor) }
     }
 }
 
@@ -115,6 +128,13 @@ private fun DrawScope.drawDimension(
     }
 }
 
+private fun DrawScope.drawGuide(viewport: Viewport, wall: Rect, guide: Guide, color: Color) {
+    val start = viewport.toScreen(Point(wall.left, guide.at)).toOffset()
+    val end = viewport.toScreen(Point(wall.right, guide.at)).toOffset()
+    val dash = GuideDash.toPx()
+    drawLine(color, start, end, GuideStroke.toPx(), pathEffect = PathEffect.dashPathEffect(floatArrayOf(dash, dash)))
+}
+
 private fun ScreenPoint.toOffset() = Offset(x, y)
 
 private fun UnitSystem.toTapeline(): TapelineUnits = when (this) {
@@ -122,7 +142,9 @@ private fun UnitSystem.toTapeline(): TapelineUnits = when (this) {
     UnitSystem.METRIC -> TapelineUnits.Metric
 }
 
-private val WallPadding = 36.dp
+internal val WallPadding = 36.dp
 private val DimensionGap = 10.dp
 private val TickLength = 8.dp
 private val TextGap = 3.dp
+private val GuideStroke = 1.5.dp
+private val GuideDash = 6.dp
