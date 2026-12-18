@@ -20,6 +20,8 @@ sealed interface EditorAction {
 
     data object EndDrag : EditorAction
 
+    data object CancelDrag : EditorAction
+
     data object Undo : EditorAction
 
     data object Redo : EditorAction

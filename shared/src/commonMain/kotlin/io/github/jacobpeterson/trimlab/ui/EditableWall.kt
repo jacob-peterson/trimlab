@@ -56,14 +56,15 @@ private suspend fun PointerInputScope.dragHandles(scene: () -> Scene, send: (Edi
     }
 
     send(EditorAction.BeginDrag(handle.id))
+    var lifted = false
     try {
         moveTo(start.position)
-        drag(start.id) { change ->
+        lifted = drag(start.id) { change ->
             change.consume()
             moveTo(change.position)
         }
     } finally {
-        send(EditorAction.EndDrag)
+        send(if (lifted) EditorAction.EndDrag else EditorAction.CancelDrag)
     }
 }
 

@@ -330,6 +330,21 @@ class WallEditorTest {
     }
 
     @Test
+    fun aCancelledDragPutsTheRailBackAndIsNotAnUndoEntry() = runTest {
+        val editor = WallEditor(railed)
+        editor.beginDrag(railHandle)
+        editor.dragTo(railHandle, Length.inches(31), pull)
+
+        editor.cancelDrag()
+
+        assertEquals(Length.inches(32), editor.state.value.railCenter)
+        assertNull(editor.state.value.activeGuide)
+        assertFalse(editor.state.value.canUndo)
+        editor.dragTo(railHandle, Length.inches(40), pull)
+        assertEquals(Length.inches(32), editor.state.value.railCenter)
+    }
+
+    @Test
     fun anEditDuringADragKeepsTheDragAsItsOwnUndoEntry() = runTest {
         val editor = WallEditor(railed)
         editor.beginDrag(railHandle)

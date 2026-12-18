@@ -62,6 +62,12 @@ class WallEditor(initial: WallDesign, private val sceneBuilder: SceneBuilder = S
         publish()
     }
 
+    fun cancelDrag() {
+        if (drag == null) return
+        drag = null
+        publish()
+    }
+
     fun undo() = move { undo() }
 
     fun redo() = move { redo() }
