@@ -616,7 +616,7 @@ Every day lands at least one commit that builds and passes CI. That's a floor, n
 - [x] Day 17, field: `feat(compose): MeasurementField` (the `≈ 3 11/16"` hint, the underline from the error index, `onCommit` on Done and on focus loss, `showKeyboardOnFocus = false` when the keypad is in use), `test(compose): runComposeUiTest for commit and error display`.
 - [x] Day 18, keypad: `feat(compose): FractionKeypad keys` (digits, foot, inch, space, backspace and Done), `feat(compose): fraction row for the current precision` (eighths up front, sixteenths in a scrolling row), `test(compose): 8' 3 5/8" takes five taps`.
 - [x] Day 19, metric and speech: `feat(core): spoken()` ("8 feet 3 and 5 eighths inches", with tests; the day 7 parser and formatter work did not include it), `feat(compose): ft-in and mm toggle` (swaps the fraction row for metric keys and reformats the field), `feat(compose): spoken labels on every key and on the field`.
-- [ ] Day 20, sample: `feat(sample): desktop and web app` (one screen with the field and keypad, and switches for precision, imperial or metric, and format style; the ruler joins it in week 5), `ci: build the web sample`.
+- [x] Day 20, sample: `feat(sample): desktop and web app` (one screen with the field and keypad, and switches for precision, imperial or metric, and format style; the ruler joins it in week 5), `ci: build the web sample`.
 - [ ] Day 21, screenshots: `test(compose): Roborazzi screenshots of the field and keypad in light and dark`, `docs: screenshots and a quick start in the README`. Any slipped day from this week lands here.
 
 **Week 4: Tapeline's field in the app, and editing layers, all in trimlab**
