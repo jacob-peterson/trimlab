@@ -14,18 +14,18 @@ Defaults chosen in this plan (each can be changed later):
 - **UI:** Compose Multiplatform on both phones. Very little Swift is left, so the earlier Swift export question drops out; the classic framework export is enough.
 - **AR measuring:** a full-screen scan step, not Compose drawn over the camera. Android uses SceneView's Compose `ARSceneView` on ARCore. iOS uses an ARKit scanner written in Swift and hosted in Compose with `UIKitViewController`. Both return a measured width and height to the shared editor.
 - **Units:** one integer length type that is exact for both 1/64 inch and 1 mm, so cut lists never drift.
-- **Order:** the trim canvas ships first as v0.1.0 at the end of week 9; openings follow in week 10, and AR measuring in weeks 11 and 12, with v0.2.0 at the end of week 12.
+- **Order:** the trim canvas ships first as v0.1.0 at the end of week 9; openings follow in week 10, and AR measuring in weeks 11 and 12, with v0.2.0 at the end of week 12; your wall in a photo follows in week 13 as v0.3.0.
 - Tapeline: length input (an exact length type, a fraction parser, a field, a fraction keypad and a ruler) is its own Compose Multiplatform library in its own repo, github.com/jacob-peterson/tapeline, published to Maven Central under `io.github.jacob-peterson`.
 
 ## Product scope
 
-Version 0.1 shows a single wall with trim on it, lets you drag the trim into the proportions you like, and hands you a cut list. Version 0.2 adds measuring the wall with your phone's camera, openings, and brand paint colours.
+Version 0.1 shows a single wall with trim on it, lets you drag the trim into the proportions you like, and hands you a cut list. Version 0.2 adds measuring the wall with your phone's camera, openings, and brand paint colours. Version 0.3 shows the design on a photo of your own wall.
 
 **In 0.1**
 
 - Enter a wall's width and height, in inches or millimetres, with fractions like 96 3/8", on Tapeline's fraction keypad.
 - Add trim layers: baseboard, chair rail, crown, picture-frame wainscoting (boxes), board and batten, shiplap.
-- See the wall drawn to scale, with trim shaded so it reads as raised molding, and pick wall and trim colours.
+- See the wall drawn to scale and lit like a real room: soft shadows under the trim, light falling from above, highlights that follow each molding profile, a floor and ceiling line, and paint sheen. Pick wall and trim colours.
 - Drag handles to change chair rail height, box count, margins, gaps, batten spacing and board widths. Handles snap to 1/16" or 1 mm and to named guides (one-third height, centred, equal gaps).
 - Pick baseboard and crown sizes from the common stock sizes, or choose Custom and type any size.
 - Read live numbers while dragging: the value under your finger, box size, spacing.
@@ -47,11 +47,17 @@ Version 0.1 shows a single wall with trim on it, lets you drag the trim into the
 - Paint data ships with the app as an on-device database, built by a small script from brand data that lives in its own folder, one file per brand. Swapping or removing a brand is one change to that folder. The database library, Room KMP or SQLDelight, is still an open choice.
 - Colours are named in plain text, no logos, as a match: "Close to Sherwin-Williams Creamy (SW 7012)". A disclaimer line in the picker says the names are trademarks of their owners, TrimLab isn't affiliated with any paint brand, and on-screen colours are approximate.
 
+**In 0.3: your wall in a photo**
+
+- The AR scan also takes a photo of the wall, and the design is warped onto it in perspective, so "See it in my room" shows your real room with the new trim.
+- Phones without AR take a plain photo and you drag its four corners onto the wall's corners.
+- Editing stays on the exact flat drawing; the photo view is for seeing and sharing it.
+
 **Later**
 
 - Several walls in a room, with inside and outside corners.
 - Non-rectangular walls, after openings: sloped ceilings, stair walls and gables. A region gets a slanted edge, box and batten spacing follows the slope, and cut lists gain angled cuts beside 45° miters.
-- Saved designs, PDF or image export, and a photo of your real wall behind the drawing.
+- Saved designs, and PDF or image export.
 - Paint colours are scoped for 0.2 but not yet on the week-by-week schedule. They need their own days: the brand data folder and build script, the database once the library is chosen, the picker with search and favourites, and painting the wall and each trim layer.
 
 ## Tech stack and versions
@@ -182,7 +188,7 @@ Notes on the model:
 
 - **Regions, not absolute positions.** Wainscoting and board and batten fill a region bounded by the floor, the baseboard top, the chair rail or the ceiling. Moving the chair rail then reflows the boxes below it with no extra code.
 - **Standards are design conventions, not limits.** Each trim type lists the rules of thumb for its measurements, like a chair rail centred 1/3 of the way up the wall. A standard gives a new layer its default value and becomes a magnet on that measurement's handle, so each rule is written once. Stock sizes are a standard too: they give a selector its options instead of giving a handle its magnets. Validation never enforces one.
-- **Profiles are a small enum** (flat, ogee, colonial, cove) that only changes shading. Real profile shapes can come later.
+- **Profiles are a small enum** (flat, ogee, colonial, cove) that only changes shading. Each profile has a simple cross-section, a few points across the molding's face, and its highlight and shadow bands come from that shape.
 - **Validation returns problems, not exceptions:** a box narrower than its molding, battens that no longer fit, a rail above the wall. The UI shows them as warnings on the scene.
 
 ## Shared layout math and cut lists
@@ -208,6 +214,8 @@ The layout engine is a pure function from `WallDesign` to a `Layout` of placed p
 One `WallCanvas` composable draws the wall and handles the drags on both phones, so you build and test the hardest screen once.
 
 **The scene.** `SceneBuilder` turns a `Layout` into a display list in wall units: `Fill` rectangles for wall and boards, `Bevel` bands (a light edge, a dark edge and a mid fill) that make molding look raised, `Line` for gaps and reveals, `Label` for dimensions, and `Handle` entries. A `Viewport` fits the wall into the canvas with padding and converts between wall ticks and screen pixels both ways. Keeping the scene separate from the composable means the drawing logic is unit-tested without any UI.
+
+**Light.** The wall is lit from above: a soft gradient down the wall, a soft shadow below each run and inside each box, and highlight bands that follow the molding profile. A floor strip and a ceiling line give the wall a room around it, and paint sheen (flat to semi-gloss) changes how strong the highlights are. It is still a flat, front-on drawing, so every length stays exact and draggable.
 
 **Handles.** Each handle has an id, an axis, the length it controls, its allowed range and its snap rules. Examples: chair rail height (vertical), box count (adds or removes a box when dragged past half a box width), side margin and gap (horizontal), picture-frame top and bottom margins, batten spacing, shiplap board face, and the wall's own width and height (its right and top edges).
 
@@ -507,7 +515,7 @@ Tapeline 0.1.0 goes to Maven Central in week 9, alongside TrimLab v0.1.0, once y
 - **Versioning:** its own semantic versions, independent of TrimLab, starting at 0.1.0. Minor versions may break the API until 1.0. Tags in the tapeline repo look like `v0.1.0`. `CHANGELOG.md` follows Keep a Changelog.
 - **Release workflow:** `.github/workflows/release.yml` in the tapeline repo runs on `v*` tags on one macOS runner. It runs `check`, then `publishAndReleaseToMavenCentral`, then creates a GitHub release from the changelog section. One host builds every target, because Maven Central rejects a second upload of the same files and the iOS klibs are simplest to build on a Mac.
 - **Every push:** Tapeline's own `ci.yml` runs `check` on Linux (JVM, JS and Wasm tests, ABI check) and its iOS simulator tests on macOS.
-- **Dry run:** on day 56, a signed `publishToMavenLocal` confirms the POM, signatures and file list before anything reaches Maven Central.
+- **Dry run:** on day 59, a signed `publishToMavenLocal` confirms the POM, signatures and file list before anything reaches Maven Central.
 - **Docs site:** the release workflow also builds Dokka API docs and the web sample, and deploys both to GitHub Pages.
 
 A version published to Maven Central can't be changed or deleted, so the first tag waits for your word.
@@ -562,7 +570,7 @@ Public repos get GitHub-hosted runners free, macOS included. Add Renovate and a 
 
 ## Milestones
 
-The trim canvas ships as v0.1.0 at the end of week 9 and openings and AR measuring as v0.2.0 at the end of week 12. Tapeline's first Maven Central release, 0.1.0, goes out with TrimLab v0.1.0 in week 9. The first draft had v0.1.0 in week 6, but scheduling every 0.1 feature day by day came to about 21 TrimLab days, so weeks 6 and 7 became TrimLab weeks and Tapeline's release moved to week 8. On Dec 19 a drag-first design screen added a week, so both releases moved to week 9. Openings then got week 10, ahead of AR, which moved to weeks 11 and 12.
+The trim canvas ships as v0.1.0 at the end of week 9 and openings and AR measuring as v0.2.0 at the end of week 12, and the photo view as v0.3.0 at the end of week 13. Tapeline's first Maven Central release, 0.1.0, goes out with TrimLab v0.1.0 in week 9. The first draft had v0.1.0 in week 6, but scheduling every 0.1 feature day by day came to about 21 TrimLab days, so weeks 6 and 7 became TrimLab weeks and Tapeline's release moved to week 8. On Dec 19 a drag-first design screen added a week, so both releases moved to week 9. Openings then got week 10, ahead of AR, which moved to weeks 11 and 12.
 
 ```mermaid
 gantt
@@ -574,12 +582,14 @@ gantt
   Tapeline field and layer editing (week 4)   :3, 4
   Panel trims and their handles (week 6)      :5, 6
   Cut list, colours, design screen (week 7)   :6, 7
-  Drag-first design screen (week 8)           :7, 8
+  Drag-first screen and light (week 8)        :7, 8
   v0.1.0 trim canvas                           :milestone, 9, 0
   Openings (week 10)                           :9, 10
   AR on Android (week 11)                      :10, 11
   AR on iOS (week 12)                          :11, 12
   v0.2.0 with openings and AR                  :milestone, 12, 0
+  Your wall in a photo (week 13)              :12, 13
+  v0.3.0 photo view                            :milestone, 13, 0
   section Tapeline
   Compose module (week 3)                      :2, 3
   RulerPicker, docs, publishing (week 5)       :4, 5
@@ -592,7 +602,7 @@ Paint colours are in 0.2 but have no weeks in the chart yet. Paint colours need 
 
 ## Day by day
 
-Every day lands at least one commit that builds and passes CI. That's a floor, not a cap: where a day's work splits cleanly, it goes in as several small commits, and nothing is held back to keep the streak going. Day 14 still ends with a draggable chair rail on Android and iPhone, and day 59 tags v0.1.0.
+Every day lands at least one commit that builds and passes CI. That's a floor, not a cap: where a day's work splits cleanly, it goes in as several small commits, and nothing is held back to keep the streak going. Day 14 still ends with a draggable chair rail on Android and iPhone, and day 62 tags v0.1.0.
 
 **Week 1: skeleton and core types**
 
@@ -663,37 +673,41 @@ Every day lands at least one commit that builds and passes CI. That's a floor, n
 - [ ] Day 48, layer rows: `feat(ui): layer rows with a colour swatch and a one-line summary`, `feat(ui): the selected layer expands into its settings` (Size chips, Layout values, and segmented buttons for region and shiplap balance), `feat(ui): swipe to delete a layer with an undo snackbar`.
 - [ ] Day 49, drag the wall: `feat(scene): wall width and height handles` (drag the wall's right and top edges to a custom size, snapping to whole inches and to 8', 9' and 10' heights, with the canvas zooming out to make room), `feat(scene): top and bottom margin handles for picture frames`, `feat(ui): a value pill beside each grip` (tapping it opens the keypad).
 
-**Week 8: the drag-first design screen, all in trimlab**
+**Week 8: the drag-first design screen and light, all in trimlab**
 
 - [ ] Day 50, small things drag too: `feat(ui): zoom to the selected layer and pinch to zoom` (a baseboard or crown inch becomes about 20 dp, so they drag like everything else), `feat(model): stock lumber sizes` (batten width, top rail, cap, molding width and shiplap gap), `feat(ui): lumber chips in the layer settings`.
 - [ ] Day 51, values without the keypad: `feat(ui): drag a value row sideways to scrub it, with − and + steppers`, `feat(ui): the keypad as a sheet over the live wall` (it replaces the full-screen measurement screen), `test(ui): every measurement can change without the keypad`.
 - [ ] Day 52, adding and teaching: `feat(ui): one Add trim button and a sheet of trim cards with live previews` (runs and panels, each drawn by `WallCanvas`; it replaces the chip row), `feat(ui): touching a setting highlights its grip`, `feat(ui): a one-time drag hint`, `feat(ui): haptics on guides and animated layout changes`.
-- [ ] Day 53, accessibility: `feat(ui): handles as adjustable controls` (`progressBarRangeInfo` and custom actions that step by the snap step, with a spoken label and value), `test(ui): semantics actions move the chair rail`.
-- [ ] Day 54, checks: `ci: Spotless with ktlint, and detekt`, `test(ui): Roborazzi screenshots of each trim type in light and dark`.
-- [ ] Day 55, README: `docs: screenshots and the 0.1 feature list in the README`, then `docs: new README GIF of the panel trims and the cut list` (picture frames, board and batten and shiplap being added and dragged, then the cut list; it replaces the day 14 chair rail drag GIF, which no longer shows the app).
+- [ ] Day 53, light and shadow: `feat(scene): Shadow for soft shadows under runs and inside boxes`, `feat(scene): light falling from above across the wall`.
+- [ ] Day 54, real profiles: `feat(model): a cross-section for each profile`, `feat(scene): highlight and shadow bands from the profile shape` (in place of the three-band `Bevel`).
+- [ ] Day 55, room around the wall: `feat(scene): floor strip and ceiling line`, `feat(model): paint sheen` (flat, eggshell, satin, semi-gloss, with trim defaulting to semi-gloss), `test(scene): shadows and highlights for each profile and sheen`.
+- [ ] Day 56, accessibility: `feat(ui): handles as adjustable controls` (`progressBarRangeInfo` and custom actions that step by the snap step, with a spoken label and value), `test(ui): semantics actions move the chair rail`.
 
-**Week 9: both releases, in tapeline then trimlab**
+**Week 9: checks and both releases**
 
-- [ ] Day 56, in **tapeline**: `build: Maven Central publishing` (`com.vanniktech.maven.publish`, POM values and in-memory signing), then a signed `publishToMavenLocal` dry run that checks the POM, signatures and file list. This needs the Central Portal steps under Your steps done. Then `ci: release workflow on v* tags` (check, publish to Maven Central, GitHub release from the changelog), `ci: deploy the docs and web sample to GitHub Pages`.
-- [ ] Day 57, in **tapeline**: the `v0.1.0` tag after your go-ahead, which publishes to Maven Central for good.
-- [ ] Day 58, in **trimlab**: `build: depend on Tapeline 0.1.0 from Maven Central`, `ci: drop the tapeline checkout`, with the `includeBuild` kept behind `tapeline.local=true`.
-- [ ] Day 59, in **trimlab**: `ci: release workflow builds a signed APK` (needs an upload key from you, kept in GitHub secrets), `docs: v0.1.0 release notes`, then the `v0.1.0` tag.
+- [ ] Day 57, checks: `ci: Spotless with ktlint, and detekt`, `test(ui): Roborazzi screenshots of each trim type in light and dark`.
+- [ ] Day 58, README: `docs: screenshots and the 0.1 feature list in the README`, then `docs: new README GIF of the panel trims and the cut list` (picture frames, board and batten and shiplap being added and dragged, then the cut list; it replaces the day 14 chair rail drag GIF, which no longer shows the app).
+- [ ] Day 59, in **tapeline**: `build: Maven Central publishing` (`com.vanniktech.maven.publish`, POM values and in-memory signing), then a signed `publishToMavenLocal` dry run that checks the POM, signatures and file list. This needs the Central Portal steps under Your steps done. Then `ci: release workflow on v* tags` (check, publish to Maven Central, GitHub release from the changelog), `ci: deploy the docs and web sample to GitHub Pages`.
+- [ ] Day 60, in **tapeline**: the `v0.1.0` tag after your go-ahead, which publishes to Maven Central for good.
+- [ ] Day 61, in **trimlab**: `build: depend on Tapeline 0.1.0 from Maven Central`, `ci: drop the tapeline checkout`, with the `includeBuild` kept behind `tapeline.local=true`.
+- [ ] Day 62, in **trimlab**: `ci: release workflow builds a signed APK` (needs an upload key from you, kept in GitHub secrets), `docs: v0.1.0 release notes`, then the `v0.1.0` tag.
 
 **Week 10: openings, all in trimlab**
 
-- [ ] Day 60, openings: `feat(model): Opening` (a door, window or outlet as a rectangle on the wall, with defaults of a 36" × 80" door at the floor, a 36" × 48" window with its sill at 36" and an outlet at 12"), `feat(model): openings inside the wall and apart from each other`.
-- [ ] Day 61, runs around openings: `feat(layout): baseboard stops at doors`, `feat(layout): chair rail stops at door and window casings`, with crown passing over.
-- [ ] Day 62, casing: `feat(model): Casing spec`, `feat(layout): casing around doors and windows with mitered head corners`.
-- [ ] Day 63, panels around openings: `feat(layout): a region splits into segments between openings` (each segment gets its own boxes), `feat(layout): battens stop at openings`, `feat(layout): shiplap notches around openings`. Whether a box shrinks to fit under a window or the window breaks the row is decided and recorded here first.
-- [ ] Day 64, dragging openings: `feat(scene): openings drawn on the wall`, `feat(scene): move and resize handles for openings` (snapping to the floor, to centred and into line with other openings), `feat(ui): openings in the Add sheet`.
-- [ ] Day 65, cut list: `feat(cutlist): split runs, casing cuts and shiplap notches`, `test(cutlist): openings in every trim type`.
+- [ ] Day 63, openings: `feat(model): Opening` (a door, window or outlet as a rectangle on the wall, with defaults of a 36" × 80" door at the floor, a 36" × 48" window with its sill at 36" and an outlet at 12"), `feat(model): openings inside the wall and apart from each other`.
+- [ ] Day 64, runs around openings: `feat(layout): baseboard stops at doors`, `feat(layout): chair rail stops at door and window casings`, with crown passing over.
+- [ ] Day 65, casing: `feat(model): Casing spec`, `feat(layout): casing around doors and windows with mitered head corners`.
+- [ ] Day 66, panels around openings: `feat(layout): a region splits into segments between openings` (each segment gets its own boxes), `feat(layout): battens stop at openings`, `feat(layout): shiplap notches around openings`. Whether a box shrinks to fit under a window or the window breaks the row is decided and recorded here first.
+- [ ] Day 67, dragging openings: `feat(scene): openings drawn on the wall`, `feat(scene): move and resize handles for openings` (snapping to the floor, to centred and into line with other openings), `feat(ui): openings in the Add sheet`.
+- [ ] Day 68, cut list: `feat(cutlist): split runs, casing cuts and shiplap notches`, `test(cutlist): openings in every trim type`.
 
 **Two repos for the daily build.** From day 6 the daily build works with jacob-peterson/trimlab and jacob-peterson/tapeline cloned side by side, and pushes each day's commits to the main branch of the repo named above. On a day that touches both, it pushes tapeline first, so TrimLab's CI checkout already has the new code. Days 1 to 5 touch trimlab only.
 
-**AR weeks at a glance (weeks 11 and 12)**
+**AR and photo weeks at a glance (weeks 11 to 13)**
 
 - Week 11, Android: `WallGeometry` math and tests, `expect` scanner and AR support check, SceneView scanner with taps and dots, camera permission, confirm screen, `applyMeasurement`, then picking out doors and windows by tapping their corners.
 - Week 12, iOS: `WallScannerFactory` interface, Swift `ARSCNView` scanner with coaching overlay and raycasts, `UIKitViewController` host, `Info.plist` camera text, picking out doors and windows, real-device checklist, AR GIF, tag `v0.2.0`.
+- Week 13, your wall in a photo: capture a photo with the four corners during the AR scan, a perspective warp (homography) of the scene onto the photo, a "See it in my room" toggle on the design screen, dragging four corners onto a plain photo on phones without AR, matching the drawing's brightness to the photo, sharing the image, and tag `v0.3.0`.
 - Paint colours, days not yet scheduled: brand data folder and build script, the on-device database (Room KMP or SQLDelight, to decide), the picker with search by name or code and the trademark disclaimer, favourites saved on the device, and painting the wall and each trim layer.
 
 ## Decided choices
