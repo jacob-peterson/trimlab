@@ -10,7 +10,7 @@ import kotlin.test.assertEquals
 
 class SnapTest {
     private val sixteenth = Precision.Sixteenth.stepTicks
-    private val oneThird = Guide(ChairRail.StandardCenterHeight, Length.inches(32))
+    private val oneThird = Guide.FromStandard(ChairRail.StandardCenterHeight, Length.inches(32))
     private val imperial = SnapRules(Precision.Sixteenth, listOf(oneThird))
     private val pull = Length.inches(1, 1, 2)
 
@@ -34,6 +34,14 @@ class SnapTest {
     }
 
     @Test
+    fun aGuideFromGeometryCatchesTheValueLikeAStandardDoes() {
+        val equal = Guide.FromGeometry(Geometry.EQUAL_MARGIN_AND_GAP, Length.inches(4) + Length(3))
+        val rules = SnapRules(Precision.Sixteenth, listOf(oneThird, equal))
+
+        assertEquals(Snapped(equal.at, equal), rules.snap(Length.inches(4, 1, 2), pull))
+    }
+
+    @Test
     fun theMagnetReachesExactlyPullAndNoFurther() {
         assertEquals(oneThird, imperial.snap(Length.inches(32) + pull, pull).guide)
         assertEquals(
@@ -44,14 +52,14 @@ class SnapTest {
 
     @Test
     fun aMagnetOffTheGridStillWins() {
-        val offGrid = Guide(ChairRail.StandardCenterHeight, Length.inches(32) + Length(7))
+        val offGrid = Guide.FromStandard(ChairRail.StandardCenterHeight, Length.inches(32) + Length(7))
 
         assertEquals(offGrid.at, SnapRules(Precision.Sixteenth, listOf(offGrid)).snap(Length.inches(32), pull).value)
     }
 
     @Test
     fun theClosestOfTwoMagnetsWins() {
-        val higher = Guide(ChairRail.StandardCenterHeight, Length.inches(33))
+        val higher = Guide.FromStandard(ChairRail.StandardCenterHeight, Length.inches(33))
         val rules = SnapRules(Precision.Sixteenth, listOf(oneThird, higher))
 
         assertEquals(higher, rules.snap(Length.inches(32, 5, 8), pull).guide)

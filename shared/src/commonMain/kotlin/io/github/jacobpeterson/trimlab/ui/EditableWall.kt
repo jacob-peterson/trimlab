@@ -86,7 +86,7 @@ fun EditableWall(
                 modifier = Modifier.fillMaxSize().layoutId(CanvasSlot),
                 scene = state.scene,
                 units = state.design.units,
-                guide = state.activeGuide,
+                guided = dragged?.takeIf { state.activeGuide != null },
                 selection = state.selection,
                 warnings = state.problems.mapNotNullTo(mutableSetOf()) { it.layerId },
             )

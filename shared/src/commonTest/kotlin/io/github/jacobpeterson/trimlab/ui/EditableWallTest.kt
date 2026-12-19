@@ -28,6 +28,7 @@ import io.github.jacobpeterson.trimlab.model.LayerId
 import io.github.jacobpeterson.trimlab.model.Measurement
 import io.github.jacobpeterson.trimlab.model.WallDesign
 import io.github.jacobpeterson.trimlab.model.trim.ChairRail
+import io.github.jacobpeterson.trimlab.scene.Guide
 import io.github.jacobpeterson.trimlab.scene.Dimension
 import io.github.jacobpeterson.trimlab.scene.Handle
 import io.github.jacobpeterson.trimlab.scene.Point
@@ -72,7 +73,7 @@ class EditableWallTest : ComposeUiTest() {
 
         press(viewport, handle, Offset(0f, fall))
 
-        assertEquals(ChairRail.StandardCenterHeight, viewModel.state.value.activeGuide?.standard)
+        assertEquals(ChairRail.StandardCenterHeight, (viewModel.state.value.activeGuide as? Guide.FromStandard)?.standard)
         assertEquals(oneThird, viewModel.railHeight())
         assertEquals(listOf(HapticFeedbackType.SegmentTick), haptics.performed)
 

@@ -30,7 +30,7 @@ import io.github.jacobpeterson.trimlab.model.UnitSystem
 import io.github.jacobpeterson.trimlab.model.WallDesign
 import io.github.jacobpeterson.trimlab.scene.Axis
 import io.github.jacobpeterson.trimlab.scene.Dimension
-import io.github.jacobpeterson.trimlab.scene.Guide
+import io.github.jacobpeterson.trimlab.scene.Handle
 import io.github.jacobpeterson.trimlab.scene.Point
 import io.github.jacobpeterson.trimlab.scene.Scene
 import io.github.jacobpeterson.trimlab.scene.SceneBuilder
@@ -54,7 +54,7 @@ fun WallCanvas(
     scene: Scene,
     units: UnitSystem,
     modifier: Modifier = Modifier,
-    guide: Guide? = null,
+    guided: Handle? = null,
     selection: LayerId? = null,
     warnings: Set<LayerId> = emptySet(),
 ) {
@@ -89,7 +89,7 @@ fun WallCanvas(
         }
         scene.pieces.filter { it.layer in warnings }.forEach { drawOutline(viewport, it.rect, error, dashed = true) }
         scene.pieces.filter { it.layer == selection }.forEach { drawOutline(viewport, it.rect, accent) }
-        guide?.let { drawGuide(viewport, scene.bounds, it, accent) }
+        guided?.let { drawGuide(viewport, scene.bounds, it, accent) }
     }
 }
 
@@ -182,9 +182,13 @@ private fun DrawScope.drawOutline(viewport: Viewport, rect: Rect, color: Color, 
     )
 }
 
-private fun DrawScope.drawGuide(viewport: Viewport, wall: Rect, guide: Guide, color: Color) {
-    val start = viewport.toScreen(Point(wall.left, guide.at)).toOffset()
-    val end = viewport.toScreen(Point(wall.right, guide.at)).toOffset()
+private fun DrawScope.drawGuide(viewport: Viewport, wall: Rect, handle: Handle, color: Color) {
+    val (from, to) = when (handle.axis) {
+        Axis.VERTICAL -> Point(wall.left, handle.at.y) to Point(wall.right, handle.at.y)
+        Axis.HORIZONTAL -> Point(handle.at.x, wall.bottom) to Point(handle.at.x, wall.top)
+    }
+    val start = viewport.toScreen(from).toOffset()
+    val end = viewport.toScreen(to).toOffset()
     val dash = GuideDash.toPx()
     drawLine(color, start, end, GuideStroke.toPx(), pathEffect = PathEffect.dashPathEffect(floatArrayOf(dash, dash)))
 }

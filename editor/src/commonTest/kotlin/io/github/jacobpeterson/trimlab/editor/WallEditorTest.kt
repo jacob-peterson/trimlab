@@ -31,7 +31,7 @@ class WallEditorTest {
     private val railed = empty.copy(layers = listOf(TrimLayer(LayerId("rail"), rail, red)))
     private val railHandle = HandleId.ChairRailHeight(LayerId("rail"))
     private val pull = Length.inches(1)
-    private val oneThird = Guide(ChairRail.StandardCenterHeight, Length.inches(32))
+    private val oneThird = Guide.FromStandard(ChairRail.StandardCenterHeight, Length.inches(32))
 
     private val EditorState.railCenter: Length
         get() = (design.layers.single { it.id == LayerId("rail") }.spec as ChairRail).centerHeight

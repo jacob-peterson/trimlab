@@ -10,6 +10,7 @@ import io.github.jacobpeterson.trimlab.model.WallDesign
 import io.github.jacobpeterson.trimlab.model.trim.Standard
 import io.github.jacobpeterson.trimlab.model.trim.TrimKind
 import io.github.jacobpeterson.trimlab.scene.Dimension
+import io.github.jacobpeterson.trimlab.scene.Geometry
 import io.github.jacobpeterson.trimlab.scene.Guide
 
 internal val Measurement.displayName: String
@@ -41,9 +42,14 @@ internal val Dimension.displayName: String
     }
 
 internal val Guide.displayName: String
-    get() = when (val rule = standard) {
-        is Standard.WallHeightFraction -> "${rule.numerator}/${rule.denominator} height"
-        is Standard.StockSizes -> "stock size"
+    get() = when (this) {
+        is Guide.FromStandard -> when (val rule = standard) {
+            is Standard.WallHeightFraction -> "${rule.numerator}/${rule.denominator} height"
+            is Standard.StockSizes -> "stock size"
+        }
+        is Guide.FromGeometry -> when (geometry) {
+            Geometry.EQUAL_MARGIN_AND_GAP -> "equal margins and gaps"
+        }
     }
 
 internal fun List<TrimLayer>.nameOf(layer: TrimLayer): String {

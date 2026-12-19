@@ -69,7 +69,7 @@ class SceneBuilder(private val wallColor: Rgb = DefaultWallColor) {
     }
 
     private fun TrimSpec.guidesFor(measurement: Measurement, wall: Wall): List<Guide> =
-        standards.filter { it.measurement == measurement }.map { Guide(it, it.valueOn(wall)) }
+        standards.filter { it.measurement == measurement }.map { Guide.FromStandard(it, it.valueOn(wall)) }
 
     private fun Piece.shapes(): List<SceneElement> = when (part) {
         Part.RUN -> listOf(shape())

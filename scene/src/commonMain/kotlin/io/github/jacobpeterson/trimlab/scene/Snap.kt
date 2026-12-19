@@ -6,7 +6,17 @@ import io.github.jacobpeterson.trimlab.model.UnitSystem
 import io.github.jacobpeterson.trimlab.model.trim.Standard
 import kotlin.math.absoluteValue
 
-data class Guide(val standard: Standard, val at: Length)
+sealed interface Guide {
+    val at: Length
+
+    data class FromStandard(val standard: Standard, override val at: Length) : Guide
+
+    data class FromGeometry(val geometry: Geometry, override val at: Length) : Guide
+}
+
+enum class Geometry {
+    EQUAL_MARGIN_AND_GAP,
+}
 
 data class SnapRules(val grid: Precision, val magnets: List<Guide> = emptyList()) {
     fun snap(raw: Length, pull: Length): Snapped {
