@@ -163,14 +163,24 @@ private fun DimensionBubble(text: String, modifier: Modifier) {
 
 private fun Handle.bubbleText(state: EditorState, format: MeasurementFormat): String {
     val spec = state.design.layer(id.layer)?.spec
-    val shown = (spec as? PictureFrame)?.takeIf { id is HandleId.BoxCount }?.let { boxes(it.boxCount) } ?: value.format(format)
+    val frame = spec as? PictureFrame
+    val shown = when (id) {
+        is HandleId.BoxCount -> frame?.let { boxes(it.boxCount) }
+        is HandleId.RowSplit -> frame?.upperBoxHeight?.format(format)
+        else -> null
+    } ?: value.format(format)
     val dragged = listOfNotNull(shown, state.activeGuide?.displayName).joinToString(" · ")
     return listOfNotNull(dragged, spec?.liveNumbers(id.layer, state, format)).joinToString("\n")
 }
 
 private fun TrimSpec.liveNumbers(layer: LayerId, state: EditorState, format: MeasurementFormat): String? = when (this) {
-    is PictureFrame -> state.scene.pieces.firstOrNull { it.layer == layer }?.rect
-        ?.let { "Boxes ${it.width.format(format)} × ${it.height.format(format)}" }
+    is PictureFrame -> {
+        val boxes = state.scene.pieces.filter { it.layer == layer }.map { it.rect }
+        boxes.firstOrNull()?.let { lower ->
+            val heights = listOfNotNull(boxes.getOrNull(boxCount), lower).joinToString(" over ") { it.height.format(format) }
+            "Boxes ${lower.width.format(format)} × $heights"
+        }
+    }
     is BoardAndBatten -> {
         val width = state.design.wall.width
         val count = battenCountIn(width)

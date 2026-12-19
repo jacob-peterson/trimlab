@@ -138,6 +138,25 @@ class PictureFrameSceneTest {
     }
 
     @Test
+    fun theRowSplitSitsUnderTheUpperBoxAndCatchesEqualRows() {
+        val scene = scene(frame.copy(boxCount = 2, upperBoxHeight = Length.inches(6)))
+
+        assertEquals(
+            Handle(
+                id = HandleId.RowSplit(LayerId("frames")),
+                axis = Axis.VERTICAL,
+                at = Point(Length.inches(11), Length.inches(19)),
+                value = Length.inches(19),
+                range = Length.inches(15)..Length.inches(19),
+                rules = SnapRules(Precision.Sixteenth, listOf(Guide.FromGeometry(Geometry.EQUAL_ROWS, Length.inches(17)))),
+                span = Length.inches(4)..Length.inches(36),
+            ),
+            scene.handles.single { it.id is HandleId.RowSplit },
+        )
+        assertEquals(Length.inches(22), scene.handles.single { it.id is HandleId.BoxGap }.at.x)
+    }
+
+    @Test
     fun aSingleBoxHasNoGapHandle() {
         assertEquals(
             listOf(HandleId.SideMargin(LayerId("frames")), HandleId.BoxCount(LayerId("frames"))),

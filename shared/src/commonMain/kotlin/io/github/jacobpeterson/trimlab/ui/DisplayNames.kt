@@ -57,6 +57,7 @@ internal val HandleId.displayName: String
         is HandleId.BoxCount -> "Box count"
         is HandleId.SideMargin -> Measurement.SIDE_MARGIN.displayName
         is HandleId.BoxGap -> Measurement.BOX_GAP.displayName
+        is HandleId.RowSplit -> Measurement.UPPER_BOX_HEIGHT.displayName
         is HandleId.BattenSpacing -> Measurement.BATTEN_SPACING.displayName
         is HandleId.BoardFace -> Measurement.BOARD_FACE.displayName
     }
@@ -72,6 +73,8 @@ internal val Guide.displayName: String
             Geometry.STUD_MARK -> "16\" stud mark"
             Geometry.STUD_SPACING -> "16\" on centre"
             Geometry.CENTRED -> "centred"
+            Geometry.EQUAL_ROWS -> "equal rows"
+            Geometry.UPPER_THIRD -> "upper box 1/3"
         }
     }
 

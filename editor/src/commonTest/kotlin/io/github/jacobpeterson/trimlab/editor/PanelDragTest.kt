@@ -49,6 +49,15 @@ class PanelDragTest {
     }
 
     @Test
+    fun raisingTheSplitBetweenRowsShortensTheUpperBox() {
+        val editor = editor(PictureFrame.forWall(wall).copy(upperBoxHeight = Length.inches(6)))
+
+        editor.drag(HandleId.RowSplit(frames), Length.inches(2))
+
+        assertEquals(Length.inches(4), editor.frame.upperBoxHeight)
+    }
+
+    @Test
     fun aBoxCountDragIsOneUndoEntry() {
         val editor = editor()
         val count = HandleId.BoxCount(frames)

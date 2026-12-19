@@ -16,7 +16,8 @@ internal fun Layout.pictureFrameHandles(grid: Precision): List<Handle> = pieces
         frame.handles(layer.id, boxes.map { it.bounds }, bounds, grid)
     }
 
-private fun PictureFrame.handles(layer: LayerId, boxes: List<Rect>, wall: Rect, grid: Precision): List<Handle> {
+private fun PictureFrame.handles(layer: LayerId, all: List<Rect>, wall: Rect, grid: Precision): List<Handle> {
+    val boxes = all.take(boxCount)
     val middle = boxes.first().let { it.bottom + it.height / 2 }
     val span = boxes.first().let { it.bottom..it.top }
     val firstEdge = boxes.first().right
@@ -48,6 +49,7 @@ private fun PictureFrame.handles(layer: LayerId, boxes: List<Rect>, wall: Rect, 
     return listOfNotNull(
         margin,
         gapHandle,
+        rowSplit(layer, boxes, all.drop(boxCount), grid),
         Handle(
             id = HandleId.BoxCount(layer),
             axis = Axis.HORIZONTAL,
@@ -57,6 +59,30 @@ private fun PictureFrame.handles(layer: LayerId, boxes: List<Rect>, wall: Rect, 
             rules = SnapRules(grid),
             span = span,
         ),
+    )
+}
+
+private fun PictureFrame.rowSplit(layer: LayerId, lower: List<Rect>, upper: List<Rect>, grid: Precision): Handle? {
+    val box = upper.firstOrNull() ?: return null
+    val bottom = lower.first().bottom
+    val top = box.top
+    val smallest = moldingWidth * PictureFrame.SMALLEST_BOX_IN_MOLDINGS
+    val range = bottom + smallest + gap..maxOf(bottom + smallest + gap, top - smallest)
+    val stacked = top - bottom - gap
+    return Handle(
+        id = HandleId.RowSplit(layer),
+        axis = Axis.VERTICAL,
+        at = Point(box.left + box.width / 2, box.bottom),
+        value = box.bottom,
+        range = range,
+        rules = SnapRules(
+            grid,
+            listOf(
+                Guide.FromGeometry(Geometry.EQUAL_ROWS, top - stacked / 2),
+                Guide.FromGeometry(Geometry.UPPER_THIRD, top - stacked / 3),
+            ).filter { it.at in range },
+        ),
+        span = lower.first().left..lower.last().right,
     )
 }
 
