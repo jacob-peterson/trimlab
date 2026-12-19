@@ -24,9 +24,9 @@ Version 0.1 shows a single wall with trim on it, lets you drag the trim into the
 **In 0.1**
 
 - Enter a wall's width and height, in inches or millimetres, with fractions like 96 3/8", on Tapeline's fraction keypad.
-- Add trim layers: baseboard, chair rail, crown, picture-frame wainscoting (boxes), board and batten, shiplap.
+- Add trim layers: baseboard, chair rail, crown, picture-frame wainscoting (boxes, in one row or a short row stacked over a tall one), board and batten, shiplap.
 - See the wall drawn to scale and lit like a real room: soft shadows under the trim, light falling from above, highlights that follow each molding profile, a floor and ceiling line, and paint sheen. Pick wall and trim colours.
-- Drag handles to change chair rail height, box count, margins, gaps, batten spacing and board widths. Handles snap to 1/16" or 1 mm and to named guides (one-third height, centred, equal gaps).
+- Drag handles to change chair rail height, box count, margins, gaps, the split between stacked boxes, batten spacing and board widths. Handles snap to 1/16" or 1 mm and to named guides (one-third height, centred, equal gaps).
 - Pick baseboard and crown sizes from the common stock sizes, or choose Custom and type any size.
 - Read live numbers while dragging: the value under your finger, box size, spacing.
 - Get a cut list per layer with miter angles, plus a buy list fitted to 8, 12 or 16 ft stock with a waste allowance.
@@ -161,6 +161,7 @@ sealed interface TrimSpec {
         val boxCount: Int, val sideMargin: Length, val gap: Length,
         val topMargin: Length, val bottomMargin: Length,
         val moldingWidth: Length, val region: Region, // below chair rail, above, or full
+        val upperBoxHeight: Length?, // a second, upper row of boxes; null for one row
     ) : TrimSpec
     data class BoardAndBatten(
         val battenWidth: Length, val targetSpacing: Length,
@@ -198,7 +199,7 @@ The layout engine is a pure function from `WallDesign` to a `Layout` of placed p
 
 - **Baseboard, chair rail, crown:** one horizontal run each at a fixed height. Chair rail defaults to 1/3 of wall height, a common rule, and its handle snaps there. Both come from the chair rail's one standard. Baseboard comes in 3 1/4", 4 1/4", 5 1/4" and 7 1/4" stock and defaults to 4 1/4", the size most often recommended for an 8' ceiling. The 7% of ceiling height rule often quoted gives baseboard taller than most rooms use, so it is not the default. Taller ceilings call for taller baseboard, and the default can step up with the wall's height once there are reliable sizes for 9' and 10' ceilings. Metric stock sizes for both still need research.
 - **Crown stock sizes** (researched Dec 18): crown runs down from the ceiling, and its drop on the wall is its one measurement. Retail crown is listed in 2 1/4", 3 1/4", 3 5/8", 4 1/4", 4 5/8", 5 1/4", 6 5/8" and 7 1/4" sizes. Sizing guides agree on roughly 2 1/2" to 6" for an 8' ceiling, 3" to 7 1/2" for 9' and 3 1/2" to 8" for 10', so the default is 3 5/8", inside the 8' range and the most common size on the shelf. Listings don't agree on what the size measures: most give the face width, some the height on the wall, and the drop of a given face width depends on its spring angle (usually 52/38 or 45). TrimLab treats the stock size as the drop until real profiles arrive, so when a listing gives the face width, the drawn crown is taller than the real one: by about 15% for a 52/38 crown and 40% for a 45° one. Like baseboard, the default can step up with the wall's height later.
-- **Picture-frame boxes:** with region width W, box count n, side margin m and gap g, each box is (W − 2m − (n − 1)g) / n wide. Box height is the region height minus top and bottom margins. Defaults: m = g, so spacing looks even.
+- **Picture-frame boxes:** with region width W, box count n, side margin m and gap g, each box is (W − 2m − (n − 1)g) / n wide. Box height is the region height minus top and bottom margins. Defaults: m = g, so spacing looks even. A second row stacks a short box over each tall one, split by the same gap g, and the upper box height sets where the split falls.
 - **Board and batten:** battens sit at both ends, and the count is chosen so the actual spacing is as close as possible to the target. Spacing = (W − n·b) / (n − 1) for n battens of width b. Dragging the spacing handle changes the target, and the engine picks a new n.
 - **Shiplap:** rows of board face plus gap up the region. `Balance` decides where the ripped board goes (top, bottom, or split evenly) so you never get a sliver under 1/2 of a board.
 
@@ -216,7 +217,7 @@ One `WallCanvas` composable draws the wall and handles the drags on both phones,
 
 **Light.** The wall is lit from above: a soft gradient down the wall, a soft shadow below each run and inside each box, and highlight bands that follow the molding profile. A floor strip and a ceiling line give the wall a room around it, and paint sheen (flat to semi-gloss) changes how strong the highlights are. It is still a flat, front-on drawing, so every length stays exact and draggable.
 
-**Handles.** Each handle has an id, an axis, the length it controls, its allowed range and its snap rules. Examples: chair rail height (vertical), box count (adds or removes a box when dragged past half a box width), side margin and gap (horizontal), picture-frame top and bottom margins, batten spacing, shiplap board face, and the wall's own width and height (its right and top edges).
+**Handles.** Each handle has an id, an axis, the length it controls, its allowed range and its snap rules. Examples: chair rail height (vertical), box count (adds or removes a box when dragged past half a box width), side margin and gap (horizontal), the split between stacked boxes (vertical), picture-frame top and bottom margins, batten spacing, shiplap board face, and the wall's own width and height (its right and top edges).
 
 **Drag first.** Every length can be changed without the keypad, and it is obvious how. Design choices are dragged on the wall, the wall's width and height included. Sizes that are bought in standard sizes, like baseboard and crown stock, a 1×3 batten or a 1/8" shiplap gap, are chips. A chip or a drag sends `EditorAction.SetMeasurement(layer, measurement, value)`, one action for any measurement of any layer. The keypad is only for typing an exact length you measured, and you reach it by tapping a value. Baseboard height and crown drop change by an inch or two, about 3 dp on an 8' wall drawn on a phone, so selecting one zooms the canvas to that end of the wall, where an inch is about 20 dp; pinch-to-zoom works anywhere. The selected layer shows its grips, each with a value pill beside it, so you can see what drags and what it controls.
 
@@ -514,7 +515,7 @@ Tapeline 0.1.0 goes to Maven Central in week 9, alongside TrimLab v0.1.0, once y
 - **Versioning:** its own semantic versions, independent of TrimLab, starting at 0.1.0. Minor versions may break the API until 1.0. Tags in the tapeline repo look like `v0.1.0`. `CHANGELOG.md` follows Keep a Changelog.
 - **Release workflow:** `.github/workflows/release.yml` in the tapeline repo runs on `v*` tags on one macOS runner. It runs `check`, then `publishAndReleaseToMavenCentral`, then creates a GitHub release from the changelog section. One host builds every target, because Maven Central rejects a second upload of the same files and the iOS klibs are simplest to build on a Mac.
 - **Every push:** Tapeline's own `ci.yml` runs `check` on Linux (JVM, JS and Wasm tests, ABI check) and its iOS simulator tests on macOS.
-- **Dry run:** on day 59, a signed `publishToMavenLocal` confirms the POM, signatures and file list before anything reaches Maven Central.
+- **Dry run:** on day 60, a signed `publishToMavenLocal` confirms the POM, signatures and file list before anything reaches Maven Central.
 - **Docs site:** the release workflow also builds Dokka API docs and the web sample, and deploys both to GitHub Pages.
 
 A version published to Maven Central can't be changed or deleted, so the first tag waits for your word.
@@ -600,7 +601,7 @@ AR comes after the canvas on purpose: the scan only produces a width and a heigh
 
 ## Day by day
 
-Every day lands at least one commit that builds and passes CI. That's a floor, not a cap: where a day's work splits cleanly, it goes in as several small commits, and nothing is held back to keep the streak going. Day 14 still ends with a draggable chair rail on Android and iPhone, and day 62 tags v0.1.0.
+Every day lands at least one commit that builds and passes CI. That's a floor, not a cap: where a day's work splits cleanly, it goes in as several small commits, and nothing is held back to keep the streak going. Day 14 still ends with a draggable chair rail on Android and iPhone, and day 63 tags v0.1.0.
 
 **Week 1: skeleton and core types**
 
@@ -666,47 +667,48 @@ Every day lands at least one commit that builds and passes CI. That's a floor, n
 - [x] Day 43, cuts: `feat(cutlist): one cut per piece` (length, quantity, and square or 45° miter ends), `feat(cutlist): picture-frame boxes as four mitered pieces measured on the long edge`.
 - [x] Day 44, buy list: `feat(cutlist): pack cuts into 8, 12 or 16 ft stock` (first-fit decreasing with a 1/8" kerf and 10% waste, leftovers listed), with tests.
 - [x] Day 45, cut list screen: `feat(ui): cut list screen` (cuts per layer with miter angles, then the buy list), `test(ui): the cut list matches the design`.
-- [ ] Day 46, colours: `feat(ui): wall and trim colour picker` (a small fixed palette; brand paint colours come in 0.2).
-- [ ] Day 47, design screen shell: `feat(ui): top app bar with undo, redo and a menu` (wall size, cut list and units move into the menu), `feat(ui): layers in a bottom sheet over the canvas`, `feat(ui): icons as vector resources` (undo, redo, add, delete, more and expand; `material-icons-core` is deprecated in Compose Multiplatform), `feat(ui): an empty wall invites the first trim`.
-- [ ] Day 48, layer rows: `feat(ui): layer rows with a colour swatch and a one-line summary`, `feat(ui): the selected layer expands into its settings` (Size chips, Layout values, and segmented buttons for region and shiplap balance), `feat(ui): swipe to delete a layer with an undo snackbar`.
-- [ ] Day 49, drag the wall: `feat(scene): wall width and height handles` (drag the wall's right and top edges to a custom size, snapping to whole inches and to 8', 9' and 10' heights, with the canvas zooming out to make room), `feat(scene): top and bottom margin handles for picture frames`, `feat(ui): a value pill beside each grip` (tapping it opens the keypad).
+- [ ] Day 46, stacked boxes: `feat(model): picture frames in one or two rows` (an upper box height, with the box gap between the rows too), `feat(layout): a short upper row over the tall boxes`, `feat(scene): row split handle` (snapping to equal rows and to an upper box a third of the height), `feat(ui): one or two rows for picture frames`, `test(ui): dragging the split between rows`.
+- [ ] Day 47, colours: `feat(ui): wall and trim colour picker` (a small fixed palette; brand paint colours come in 0.2).
+- [ ] Day 48, design screen shell: `feat(ui): top app bar with undo, redo and a menu` (wall size, cut list and units move into the menu), `feat(ui): layers in a bottom sheet over the canvas`, `feat(ui): icons as vector resources` (undo, redo, add, delete, more and expand; `material-icons-core` is deprecated in Compose Multiplatform), `feat(ui): an empty wall invites the first trim`.
+- [ ] Day 49, layer rows: `feat(ui): layer rows with a colour swatch and a one-line summary`, `feat(ui): the selected layer expands into its settings` (Size chips, Layout values, and segmented buttons for region and shiplap balance), `feat(ui): swipe to delete a layer with an undo snackbar`.
+- [ ] Day 50, drag the wall: `feat(scene): wall width and height handles` (drag the wall's right and top edges to a custom size, snapping to whole inches and to 8', 9' and 10' heights, with the canvas zooming out to make room), `feat(scene): top and bottom margin handles for picture frames`, `feat(ui): a value pill beside each grip` (tapping it opens the keypad).
 
 **Week 8: the drag-first design screen and light, all in trimlab**
 
-- [ ] Day 50, small things drag too: `feat(ui): zoom to the selected layer and pinch to zoom` (a baseboard or crown inch becomes about 20 dp, so they drag like everything else), `feat(model): stock lumber sizes` (batten width, top rail, cap, molding width and shiplap gap), `feat(ui): lumber chips in the layer settings`.
-- [ ] Day 51, values without the keypad: `feat(ui): drag a value row sideways to scrub it, with − and + steppers`, `feat(ui): the keypad as a sheet over the live wall` (it replaces the full-screen measurement screen), `test(ui): every measurement can change without the keypad`.
-- [ ] Day 52, adding and teaching: `feat(ui): one Add trim button and a sheet of trim cards with live previews` (runs and panels, each drawn by `WallCanvas`; it replaces the chip row), `feat(ui): touching a setting highlights its grip`, `feat(ui): a one-time drag hint`, `feat(ui): haptics on guides and animated layout changes`.
-- [ ] Day 53, light and shadow: `feat(scene): Shadow for soft shadows under runs and inside boxes`, `feat(scene): light falling from above across the wall`.
-- [ ] Day 54, real profiles: `feat(model): a cross-section for each profile`, `feat(scene): highlight and shadow bands from the profile shape` (in place of the three-band `Bevel`).
-- [ ] Day 55, room around the wall: `feat(scene): floor strip and ceiling line`, `feat(model): paint sheen` (flat, eggshell, satin, semi-gloss, with trim defaulting to semi-gloss), `test(scene): shadows and highlights for each profile and sheen`.
-- [ ] Day 56, accessibility: `feat(ui): handles as adjustable controls` (`progressBarRangeInfo` and custom actions that step by the snap step, with a spoken label and value), `test(ui): semantics actions move the chair rail`.
+- [ ] Day 51, small things drag too: `feat(ui): zoom to the selected layer and pinch to zoom` (a baseboard or crown inch becomes about 20 dp, so they drag like everything else), `feat(model): stock lumber sizes` (batten width, top rail, cap, molding width and shiplap gap), `feat(ui): lumber chips in the layer settings`.
+- [ ] Day 52, values without the keypad: `feat(ui): drag a value row sideways to scrub it, with − and + steppers`, `feat(ui): the keypad as a sheet over the live wall` (it replaces the full-screen measurement screen), `test(ui): every measurement can change without the keypad`.
+- [ ] Day 53, adding and teaching: `feat(ui): one Add trim button and a sheet of trim cards with live previews` (runs and panels, each drawn by `WallCanvas`; it replaces the chip row), `feat(ui): touching a setting highlights its grip`, `feat(ui): a one-time drag hint`, `feat(ui): haptics on guides and animated layout changes`.
+- [ ] Day 54, light and shadow: `feat(scene): Shadow for soft shadows under runs and inside boxes`, `feat(scene): light falling from above across the wall`.
+- [ ] Day 55, real profiles: `feat(model): a cross-section for each profile`, `feat(scene): highlight and shadow bands from the profile shape` (in place of the three-band `Bevel`).
+- [ ] Day 56, room around the wall: `feat(scene): floor strip and ceiling line`, `feat(model): paint sheen` (flat, eggshell, satin, semi-gloss, with trim defaulting to semi-gloss), `test(scene): shadows and highlights for each profile and sheen`.
+- [ ] Day 57, accessibility: `feat(ui): handles as adjustable controls` (`progressBarRangeInfo` and custom actions that step by the snap step, with a spoken label and value), `test(ui): semantics actions move the chair rail`.
 
 **Week 9: checks and both releases**
 
-- [ ] Day 57, checks: `ci: Spotless with ktlint, and detekt`, `test(ui): Roborazzi screenshots of each trim type in light and dark`.
-- [ ] Day 58, README: `docs: screenshots and the 0.1 feature list in the README`, then `docs: new README GIF of the panel trims and the cut list` (picture frames, board and batten and shiplap being added and dragged, then the cut list; it replaces the day 14 chair rail drag GIF, which no longer shows the app).
-- [ ] Day 59, in **tapeline**: `build: Maven Central publishing` (`com.vanniktech.maven.publish`, POM values and in-memory signing), then a signed `publishToMavenLocal` dry run that checks the POM, signatures and file list. This needs the Central Portal steps under Your steps done. Then `ci: release workflow on v* tags` (check, publish to Maven Central, GitHub release from the changelog), `ci: deploy the docs and web sample to GitHub Pages`.
-- [ ] Day 60, in **tapeline**: the `v0.1.0` tag after your go-ahead, which publishes to Maven Central for good.
-- [ ] Day 61, in **trimlab**: `build: depend on Tapeline 0.1.0 from Maven Central`, `ci: drop the tapeline checkout`, with the `includeBuild` kept behind `tapeline.local=true`.
-- [ ] Day 62, in **trimlab**: `ci: release workflow builds a signed APK` (needs an upload key from you, kept in GitHub secrets), `docs: v0.1.0 release notes`, then the `v0.1.0` tag.
+- [ ] Day 58, checks: `ci: Spotless with ktlint, and detekt`, `test(ui): Roborazzi screenshots of each trim type in light and dark`.
+- [ ] Day 59, README: `docs: screenshots and the 0.1 feature list in the README`, then `docs: new README GIF of the panel trims and the cut list` (picture frames, board and batten and shiplap being added and dragged, then the cut list; it replaces the day 14 chair rail drag GIF, which no longer shows the app).
+- [ ] Day 60, in **tapeline**: `build: Maven Central publishing` (`com.vanniktech.maven.publish`, POM values and in-memory signing), then a signed `publishToMavenLocal` dry run that checks the POM, signatures and file list. This needs the Central Portal steps under Your steps done. Then `ci: release workflow on v* tags` (check, publish to Maven Central, GitHub release from the changelog), `ci: deploy the docs and web sample to GitHub Pages`.
+- [ ] Day 61, in **tapeline**: the `v0.1.0` tag after your go-ahead, which publishes to Maven Central for good.
+- [ ] Day 62, in **trimlab**: `build: depend on Tapeline 0.1.0 from Maven Central`, `ci: drop the tapeline checkout`, with the `includeBuild` kept behind `tapeline.local=true`.
+- [ ] Day 63, in **trimlab**: `ci: release workflow builds a signed APK` (needs an upload key from you, kept in GitHub secrets), `docs: v0.1.0 release notes`, then the `v0.1.0` tag.
 
 **Week 10: openings, all in trimlab**
 
-- [ ] Day 63, openings: `feat(model): Opening` (a door, window or outlet as a rectangle on the wall, with defaults of a 36" × 80" door at the floor, a 36" × 48" window with its sill at 36" and an outlet at 12"), `feat(model): openings inside the wall and apart from each other`.
-- [ ] Day 64, runs around openings: `feat(layout): baseboard stops at doors`, `feat(layout): chair rail stops at door and window casings`, with crown passing over.
-- [ ] Day 65, casing: `feat(model): Casing spec`, `feat(layout): casing around doors and windows with mitered head corners`.
-- [ ] Day 66, panels around openings: `feat(layout): a region splits into segments between openings` (each segment gets its own boxes), `feat(layout): battens stop at openings`, `feat(layout): shiplap notches around openings`. Whether a box shrinks to fit under a window or the window breaks the row is decided and recorded here first.
-- [ ] Day 67, dragging openings: `feat(scene): openings drawn on the wall`, `feat(scene): move and resize handles for openings` (snapping to the floor, to centred and into line with other openings), `feat(ui): openings in the Add sheet`.
-- [ ] Day 68, cut list: `feat(cutlist): split runs, casing cuts and shiplap notches`, `test(cutlist): openings in every trim type`.
+- [ ] Day 64, openings: `feat(model): Opening` (a door, window or outlet as a rectangle on the wall, with defaults of a 36" × 80" door at the floor, a 36" × 48" window with its sill at 36" and an outlet at 12"), `feat(model): openings inside the wall and apart from each other`.
+- [ ] Day 65, runs around openings: `feat(layout): baseboard stops at doors`, `feat(layout): chair rail stops at door and window casings`, with crown passing over.
+- [ ] Day 66, casing: `feat(model): Casing spec`, `feat(layout): casing around doors and windows with mitered head corners`.
+- [ ] Day 67, panels around openings: `feat(layout): a region splits into segments between openings` (each segment gets its own boxes), `feat(layout): battens stop at openings`, `feat(layout): shiplap notches around openings`. Whether a box shrinks to fit under a window or the window breaks the row is decided and recorded here first.
+- [ ] Day 68, dragging openings: `feat(scene): openings drawn on the wall`, `feat(scene): move and resize handles for openings` (snapping to the floor, to centred and into line with other openings), `feat(ui): openings in the Add sheet`.
+- [ ] Day 69, cut list: `feat(cutlist): split runs, casing cuts and shiplap notches`, `test(cutlist): openings in every trim type`.
 
 **Week 11: paint colours, all in trimlab**
 
-- [ ] Day 69, paint data: `docs: paint data sources and terms` (where each brand's names, codes and colour values can be taken from, and what their terms allow, researched and recorded here first; a brand whose terms rule it out is left out), `chore(paint): brand data folder` (one CSV per brand with name, code and sRGB hex), `test(paint): every brand file parses and has no duplicate codes`.
-- [ ] Day 70, catalogue database: `build: add SQLDelight` (Android and native drivers, with the JVM driver for tests and the build task), `feat(paint): catalogue schema with an FTS5 table for names and codes`, `build(paint): generate the catalogue database from the brand folder`, `feat(paint): open the prebuilt catalogue on Android and iOS` (copied out of the app's resources on first launch and after each update).
-- [ ] Day 71, search: `feat(paint): search by name or code across brands` ("SW 7012", "sw7012", "7012" and "creamy" all find Sherwin-Williams Creamy; exact codes first, then names that start with the query, then words inside names), `test(paint): search finds codes in every format`, `test(paint): a search over the whole catalogue fits in a frame`, all as FTS5 queries in the catalogue's `.sq` file.
-- [ ] Day 72, picker: `feat(ui): paint picker in a bottom sheet that opens straight to search` (swatches named as a match, like "Close to Sherwin-Williams Creamy (SW 7012)", brand filter chips, and the disclaimer line; Day 46's small palette stays as Basics), `test(ui): searching and picking a colour`.
-- [ ] Day 73, favourites: `feat(paint): a user database for favourites and recent colours` (a second SQLDelight database, keyed by brand and code, with a schema version and migrations from the start), `feat(ui): favourites and recents first in the picker`, `test(paint): favourites survive replacing the catalogue`.
-- [ ] Day 74, painting: `feat(model): a paint colour on the wall and on each layer` (kept with its brand and code, so the cut list can name it), `feat(ui): paint the wall and each layer from its settings`, `feat(cutlist): paint colours listed with the buy list`.
+- [ ] Day 70, paint data: `docs: paint data sources and terms` (where each brand's names, codes and colour values can be taken from, and what their terms allow, researched and recorded here first; a brand whose terms rule it out is left out), `chore(paint): brand data folder` (one CSV per brand with name, code and sRGB hex), `test(paint): every brand file parses and has no duplicate codes`.
+- [ ] Day 71, catalogue database: `build: add SQLDelight` (Android and native drivers, with the JVM driver for tests and the build task), `feat(paint): catalogue schema with an FTS5 table for names and codes`, `build(paint): generate the catalogue database from the brand folder`, `feat(paint): open the prebuilt catalogue on Android and iOS` (copied out of the app's resources on first launch and after each update).
+- [ ] Day 72, search: `feat(paint): search by name or code across brands` ("SW 7012", "sw7012", "7012" and "creamy" all find Sherwin-Williams Creamy; exact codes first, then names that start with the query, then words inside names), `test(paint): search finds codes in every format`, `test(paint): a search over the whole catalogue fits in a frame`, all as FTS5 queries in the catalogue's `.sq` file.
+- [ ] Day 73, picker: `feat(ui): paint picker in a bottom sheet that opens straight to search` (swatches named as a match, like "Close to Sherwin-Williams Creamy (SW 7012)", brand filter chips, and the disclaimer line; Day 47's small palette stays as Basics), `test(ui): searching and picking a colour`.
+- [ ] Day 74, favourites: `feat(paint): a user database for favourites and recent colours` (a second SQLDelight database, keyed by brand and code, with a schema version and migrations from the start), `feat(ui): favourites and recents first in the picker`, `test(paint): favourites survive replacing the catalogue`.
+- [ ] Day 75, painting: `feat(model): a paint colour on the wall and on each layer` (kept with its brand and code, so the cut list can name it), `feat(ui): paint the wall and each layer from its settings`, `feat(cutlist): paint colours listed with the buy list`.
 
 **Two repos for the daily build.** From day 6 the daily build works with jacob-peterson/trimlab and jacob-peterson/tapeline cloned side by side, and pushes each day's commits to the main branch of the repo named above. On a day that touches both, it pushes tapeline first, so TrimLab's CI checkout already has the new code. Days 1 to 5 touch trimlab only.
 
