@@ -39,4 +39,4 @@ if (file("../tapeline").isDirectory) {
     includeBuild("../tapeline")
 }
 
-include(":model", ":layout", ":scene", ":editor", ":data", ":shared", ":androidApp")
+include(":model", ":layout", ":scene", ":cutlist", ":editor", ":data", ":shared", ":androidApp")
