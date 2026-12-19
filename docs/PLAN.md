@@ -505,7 +505,7 @@ Tapeline 0.1.0 goes to Maven Central in week 8, alongside TrimLab v0.1.0, once y
 - **Versioning:** its own semantic versions, independent of TrimLab, starting at 0.1.0. Minor versions may break the API until 1.0. Tags in the tapeline repo look like `v0.1.0`. `CHANGELOG.md` follows Keep a Changelog.
 - **Release workflow:** `.github/workflows/release.yml` in the tapeline repo runs on `v*` tags on one macOS runner. It runs `check`, then `publishAndReleaseToMavenCentral`, then creates a GitHub release from the changelog section. One host builds every target, because Maven Central rejects a second upload of the same files and the iOS klibs are simplest to build on a Mac.
 - **Every push:** Tapeline's own `ci.yml` runs `check` on Linux (JVM, JS and Wasm tests, ABI check) and its iOS simulator tests on macOS.
-- **Dry run:** in week 5, a signed `publishToMavenLocal` confirms the POM, signatures and file list before anything reaches Maven Central.
+- **Dry run:** on day 50, a signed `publishToMavenLocal` confirms the POM, signatures and file list before anything reaches Maven Central.
 - **Docs site:** the release workflow also builds Dokka API docs and the web sample, and deploys both to GitHub Pages.
 
 A version published to Maven Central can't be changed or deleted, so the first tag waits for your word.
@@ -529,7 +529,7 @@ These need you, not the daily build. Everything else in this section can be done
 - [x] **Name the library:** Tapeline, chosen Dec 11. Its artifacts are `tapeline-core` and `tapeline-compose`.
 - [ ] **Create the tapeline repo** on GitHub before day 6: public, at github.com/jacob-peterson/tapeline, empty or with only a README, since day 6 adds the build, licence and CI. If the Claude GitHub app has access to chosen repos only, add tapeline to them, so the daily build can push there.
 - [ ] **Choose the licence.** The default is Apache-2.0, the same as TrimLab.
-- [ ] **Sign in at central.sonatype.com with your GitHub account**, by the start of week 5, and check that `io.github.jacob-peterson` shows as verified. If no namespace appears, Central Support can add it.
+- [ ] **Sign in at central.sonatype.com with your GitHub account**, by week 8, and check that `io.github.jacob-peterson` shows as verified. If no namespace appears, Central Support can add it.
 - [ ] **Generate a Central Portal user token**, a username and password pair made for publishing.
 - [ ] **Make a GPG signing key**, publish its public half to a public keyserver such as keys.openpgp.org, and export the private key in ASCII armour.
 - [ ] **Add four GitHub secrets** to the tapeline repo: `MAVEN_CENTRAL_USERNAME`, `MAVEN_CENTRAL_PASSWORD`, `SIGNING_KEY` and `SIGNING_KEY_PASSWORD`.
@@ -630,15 +630,15 @@ Every day lands at least one commit that builds and passes CI. That's a floor, n
 - [x] Day 27, picker: `feat(ui): trim picker to add a layer` (baseboard and chair rail now; each new type joins it on its own day), `feat(ui): undo and redo buttons`, `feat(ui): validation warnings on the scene`.
 - [x] Day 28, crown: `docs: crown stock sizes` (researched and recorded here first), `feat(model): Crown spec with its stock sizes`, `feat(layout): crown run at the ceiling`, `feat(ui): crown in the picker with its selector`. Any slipped day from this week lands here.
 
-**Week 5: Tapeline's ruler, docs and publishing, all in tapeline**
+**Week 5: Tapeline's ruler and docs, all in tapeline**
 
 - [x] Day 29, ruler: `feat(compose): RulerPicker` (a tape on a Compose `Canvas` with ticks for the current precision, in inches or centimetres and millimetres).
 - [x] Day 30, ruler feel: `feat(compose): fling and settle on the nearest step`, `feat(compose): haptic tick on each whole inch`, `feat(compose): range semantics for the ruler`, `test(compose): the ruler settles on a step`.
-- [ ] Day 31, sample: `feat(sample): the ruler in the sample`, `test(compose): Roborazzi screenshots of the ruler in light and dark`.
-- [ ] Day 32, API docs: `docs: Dokka API docs for both modules`, `ci: build the docs`.
-- [ ] Day 33, README: `docs: README with the GIF, install line, quick start and parsing rules`.
-- [ ] Day 34, publishing: `build: Maven Central publishing` (`com.vanniktech.maven.publish`, POM values and in-memory signing), then a signed `publishToMavenLocal` dry run that checks the POM, signatures and file list. This needs the Central Portal steps under Your steps done.
-- [ ] Day 35, changelog: `docs: CHANGELOG for 0.1.0`. Any slipped day from this week lands here.
+- [x] Day 31, sample: `feat(sample): the ruler in the sample`, `test(compose): Roborazzi screenshots of the ruler in light and dark`.
+- [x] Day 32, API docs: `docs: Dokka API docs for both modules`, `ci: build the docs`.
+- [x] Day 33, README: `docs: README with the GIF, install line, quick start and parsing rules`.
+- [ ] Day 34, slipped-day slot. Publishing moved to day 50; any slipped day from this week lands here.
+- [x] Day 35, changelog: `docs: CHANGELOG for 0.1.0`. Any slipped day from this week lands here.
 
 **Week 6: panel trims and their handles, all in trimlab**
 
@@ -662,7 +662,7 @@ Every day lands at least one commit that builds and passes CI. That's a floor, n
 
 **Week 8: both releases, in tapeline then trimlab**
 
-- [ ] Day 50, in **tapeline**: `ci: release workflow on v* tags` (check, publish to Maven Central, GitHub release from the changelog), `ci: deploy the docs and web sample to GitHub Pages`.
+- [ ] Day 50, in **tapeline**: `build: Maven Central publishing` (`com.vanniktech.maven.publish`, POM values and in-memory signing), then a signed `publishToMavenLocal` dry run that checks the POM, signatures and file list. This needs the Central Portal steps under Your steps done. Then `ci: release workflow on v* tags` (check, publish to Maven Central, GitHub release from the changelog), `ci: deploy the docs and web sample to GitHub Pages`.
 - [ ] Day 51, in **tapeline**: the `v0.1.0` tag after your go-ahead, which publishes to Maven Central for good.
 - [ ] Day 52, in **trimlab**: `build: depend on Tapeline 0.1.0 from Maven Central`, `ci: drop the tapeline checkout`, with the `includeBuild` kept behind `tapeline.local=true`.
 - [ ] Day 53, in **trimlab**: `ci: release workflow builds a signed APK` (needs an upload key from you, kept in GitHub secrets), `docs: v0.1.0 release notes`, then the `v0.1.0` tag.
