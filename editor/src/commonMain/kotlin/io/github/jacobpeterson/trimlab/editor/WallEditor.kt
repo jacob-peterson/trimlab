@@ -52,6 +52,15 @@ class WallEditor(initial: WallDesign, private val sceneBuilder: SceneBuilder = S
         edit(design.copy(wall = Wall(width, height)))
     }
 
+    fun setWallColor(color: Rgb) {
+        edit(design.copy(wallColor = color))
+    }
+
+    fun setLayerColor(layer: LayerId, color: Rgb) {
+        if (design.layer(layer) == null) return
+        edit(design.copy(layers = design.layers.map { if (it.id == layer) it.copy(color = color) else it }))
+    }
+
     fun setMeasurement(layer: LayerId, measurement: Measurement, value: Length) {
         if (!design.allows(layer, measurement, value)) return
         edit(design.withMeasurement(layer, measurement, value) ?: return)

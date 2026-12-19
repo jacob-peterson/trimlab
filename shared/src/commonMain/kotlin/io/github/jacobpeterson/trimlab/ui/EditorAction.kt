@@ -16,6 +16,10 @@ sealed interface EditorAction {
 
     data class SetWall(val width: Length, val height: Length) : EditorAction
 
+    data class SetWallColor(val color: Rgb) : EditorAction
+
+    data class SetLayerColor(val layer: LayerId, val color: Rgb) : EditorAction
+
     data class SetMeasurement(val layer: LayerId, val measurement: Measurement, val value: Length) : EditorAction
 
     data class SetBoxRows(val layer: LayerId, val rows: Int) : EditorAction

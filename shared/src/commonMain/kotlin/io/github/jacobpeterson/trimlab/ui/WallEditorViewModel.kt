@@ -17,6 +17,8 @@ class WallEditorViewModel(initial: WallDesign) : ViewModel() {
             is EditorAction.AddLayer -> editor.addLayer(action.spec, action.color)
             is EditorAction.DeleteLayer -> editor.deleteLayer(action.layer)
             is EditorAction.SetWall -> editor.setWall(action.width, action.height)
+            is EditorAction.SetWallColor -> editor.setWallColor(action.color)
+            is EditorAction.SetLayerColor -> editor.setLayerColor(action.layer, action.color)
             is EditorAction.SetMeasurement -> editor.setMeasurement(action.layer, action.measurement, action.value)
             is EditorAction.SetBoxRows -> editor.setBoxRows(action.layer, action.rows)
             is EditorAction.BeginDrag -> editor.beginDrag(action.handle)

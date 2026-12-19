@@ -5,6 +5,15 @@ enum class UnitSystem {
     METRIC,
 }
 
-data class WallDesign(val wall: Wall, val layers: List<TrimLayer>, val units: UnitSystem) {
+data class WallDesign(
+    val wall: Wall,
+    val layers: List<TrimLayer>,
+    val units: UnitSystem,
+    val wallColor: Rgb = DefaultWallColor,
+) {
     fun layer(id: LayerId): TrimLayer? = layers.firstOrNull { it.id == id }
+
+    companion object {
+        val DefaultWallColor = Rgb(0xECE7DE)
+    }
 }

@@ -12,7 +12,7 @@ import androidx.compose.ui.test.onNodeWithTag
 import androidx.compose.ui.test.v2.runComposeUiTest
 import androidx.compose.ui.unit.dp
 import io.github.jacobpeterson.trimlab.model.UnitSystem
-import io.github.jacobpeterson.trimlab.scene.SceneBuilder
+import io.github.jacobpeterson.trimlab.model.WallDesign
 import kotlin.test.Test
 import kotlin.test.assertEquals
 
@@ -31,7 +31,7 @@ class WallCanvasTest : ComposeUiTest() {
 
         val pixels = onNodeWithTag(CANVAS).captureToImage().toPixelMap()
 
-        assertEquals(SceneBuilder.DefaultWallColor.toColor(), pixels[pixels.width / 2, pixels.height / 2])
+        assertEquals(WallDesign.DefaultWallColor.toColor(), pixels[pixels.width / 2, pixels.height / 2])
     }
 
     @Test

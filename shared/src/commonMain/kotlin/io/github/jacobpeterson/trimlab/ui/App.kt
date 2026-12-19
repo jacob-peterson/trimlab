@@ -129,6 +129,12 @@ fun TrimLabApp(state: EditorState, onAction: (EditorAction) -> Unit) {
                                 onAction = onAction,
                                 modifier = Modifier.fillMaxWidth().padding(horizontal = ScreenPadding).padding(bottom = 8.dp),
                             )
+                            ColorPickers(
+                                state = state,
+                                onAction = onAction,
+                                modifier = Modifier.padding(bottom = 8.dp),
+                                contentPadding = sides,
+                            )
                             StockSizeSelector(
                                 state = state,
                                 onAction = onAction,

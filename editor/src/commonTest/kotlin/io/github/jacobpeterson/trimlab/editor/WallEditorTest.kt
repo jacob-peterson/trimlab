@@ -183,6 +183,33 @@ class WallEditorTest {
     }
 
     @Test
+    fun paintingTheWallRepaintsTheSceneInOneUndoEntry() {
+        val editor = WallEditor(railed)
+        val sage = Rgb(0xB7C4A8)
+
+        editor.setWallColor(sage)
+
+        assertEquals(sage, editor.state.value.design.wallColor)
+        assertEquals(SceneBuilder().build(editor.state.value.design), editor.state.value.scene)
+        editor.undo()
+        assertEquals(WallDesign.DefaultWallColor, editor.state.value.design.wallColor)
+        assertFalse(editor.state.value.canUndo)
+    }
+
+    @Test
+    fun paintingALayerChangesOnlyThatLayer() {
+        val editor = WallEditor(railed.copy(layers = railed.layers + TrimLayer(LayerId("base"), baseboard, red)))
+        val navy = Rgb(0x2C3A4F)
+
+        editor.setLayerColor(LayerId("rail"), navy)
+        editor.setLayerColor(LayerId("missing"), navy)
+
+        assertEquals(listOf(navy, red), editor.state.value.design.layers.map { it.color })
+        editor.undo()
+        assertEquals(listOf(red, red), editor.state.value.design.layers.map { it.color })
+    }
+
+    @Test
     fun deletingALayerRemovesItInOneUndoEntry() = runTest {
         val editor = WallEditor(empty)
         editor.addLayer(baseboard)

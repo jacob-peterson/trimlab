@@ -29,12 +29,12 @@ class SceneBuilderTest {
     private val wallBounds = Rect(Length.Zero, Length.Zero, wall.width, wall.height)
     private val paint = Rgb(0xD0D0D0)
     private val trim = Rgb(0x808080)
-    private val builder = SceneBuilder(wallColor = paint)
+    private val builder = SceneBuilder()
 
     private fun layer(id: String, spec: TrimSpec) = TrimLayer(LayerId(id), spec, trim)
 
     private fun scene(vararg layers: TrimLayer, wall: Wall = this.wall) =
-        builder.build(WallDesign(wall, layers.toList(), UnitSystem.IMPERIAL).layout())
+        builder.build(WallDesign(wall, layers.toList(), UnitSystem.IMPERIAL).layout(), wallColor = paint)
 
     private fun run(bottom: Length, top: Length) = Rect(Length.Zero, bottom, wall.width, top)
 
@@ -55,7 +55,7 @@ class SceneBuilderTest {
     fun defaultWallColourIsUsedWhenNoneIsGiven() {
         val scene = SceneBuilder().build(Layout(wall, emptyList()))
 
-        assertEquals(Fill(wallBounds, SceneBuilder.DefaultWallColor), scene.elements.first())
+        assertEquals(Fill(wallBounds, WallDesign.DefaultWallColor), scene.elements.first())
     }
 
     @Test

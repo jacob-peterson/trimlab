@@ -23,10 +23,10 @@ import io.github.jacobpeterson.trimlab.scene.SceneElement.Fill
 import io.github.jacobpeterson.trimlab.scene.SceneElement.Label
 import io.github.jacobpeterson.trimlab.scene.SceneElement.Line
 
-class SceneBuilder(private val wallColor: Rgb = DefaultWallColor) {
-    fun build(design: WallDesign): Scene = build(design.layout(), design.units.snapGrid)
+class SceneBuilder {
+    fun build(design: WallDesign): Scene = build(design.layout(), design.units.snapGrid, design.wallColor)
 
-    fun build(layout: Layout, grid: Precision = Precision.Sixteenth): Scene {
+    fun build(layout: Layout, grid: Precision = Precision.Sixteenth, wallColor: Rgb = WallDesign.DefaultWallColor): Scene {
         val bounds = layout.bounds
         if (bounds.isEmpty) return Scene(bounds, emptyList())
 
@@ -131,8 +131,6 @@ class SceneBuilder(private val wallColor: Rgb = DefaultWallColor) {
     }
 
     companion object {
-        val DefaultWallColor = Rgb(0xECE7DE)
-
         internal const val LIGHT_PERCENT = 40
         internal const val DARK_PERCENT = 30
     }

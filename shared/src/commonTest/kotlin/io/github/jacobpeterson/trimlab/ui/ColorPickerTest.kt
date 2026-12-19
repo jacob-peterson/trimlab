@@ -1,0 +1,64 @@
+package io.github.jacobpeterson.trimlab.ui
+
+import androidx.compose.runtime.getValue
+import androidx.compose.ui.test.ExperimentalTestApi
+import androidx.compose.ui.test.assertIsSelected
+import androidx.compose.ui.test.onNodeWithContentDescription
+import androidx.compose.ui.test.onNodeWithText
+import androidx.compose.ui.test.performClick
+import androidx.compose.ui.test.performScrollTo
+import androidx.compose.ui.test.v2.runComposeUiTest
+import androidx.lifecycle.compose.collectAsStateWithLifecycle
+import io.github.jacobpeterson.trimlab.model.Rgb
+import io.github.jacobpeterson.trimlab.model.TrimLayer
+import io.github.jacobpeterson.trimlab.model.WallDesign
+import io.github.jacobpeterson.trimlab.scene.SceneElement.Fill
+import kotlin.test.Test
+import kotlin.test.assertEquals
+import kotlin.test.assertTrue
+import androidx.compose.ui.test.ComposeUiTest as Ui
+
+@OptIn(ExperimentalTestApi::class)
+class ColorPickerTest : ComposeUiTest() {
+    @Test
+    fun withNothingSelectedTheSwatchesPaintTheWall() = runComposeUiTest {
+        val viewModel = showPickers()
+
+        onNodeWithText("Wall colour").assertExists()
+        onNodeWithContentDescription("Greige").assertIsSelected()
+        onNodeWithContentDescription("Sage").performScrollTo().performClick()
+        waitForIdle()
+
+        val state = viewModel.state.value
+        assertEquals(Rgb(0xB7C4A8), state.design.wallColor)
+        assertEquals(Fill(state.scene.bounds, Rgb(0xB7C4A8)), state.scene.elements.first())
+        onNodeWithContentDescription("Sage").assertIsSelected()
+        assertTrue(state.canUndo)
+    }
+
+    @Test
+    fun withALayerSelectedTheSwatchesPaintThatLayer() = runComposeUiTest {
+        val viewModel = showPickers()
+        viewModel.onAction(EditorAction.Select(SampleDesigns.chairRail))
+        waitForIdle()
+
+        onNodeWithText("Chair rail colour").assertExists()
+        onNodeWithContentDescription("Navy").performScrollTo().performClick()
+        waitForIdle()
+
+        val layers = viewModel.state.value.design.layers
+        assertEquals(Rgb(0x2C3A4F), layers.single { it.id == SampleDesigns.chairRail }.color)
+        assertEquals(TrimLayer.DefaultColor, layers.single { it.id == SampleDesigns.baseboard }.color)
+        assertEquals(WallDesign.DefaultWallColor, viewModel.state.value.design.wallColor)
+    }
+
+    private fun Ui.showPickers(): WallEditorViewModel {
+        val viewModel = WallEditorViewModel(SampleDesigns.chairRailWall)
+        setContent {
+            val state by viewModel.state.collectAsStateWithLifecycle()
+            ColorPickers(state, viewModel::onAction)
+        }
+        waitForIdle()
+        return viewModel
+    }
+}
