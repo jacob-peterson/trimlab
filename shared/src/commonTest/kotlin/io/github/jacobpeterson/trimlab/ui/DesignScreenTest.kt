@@ -9,6 +9,8 @@ import androidx.compose.ui.test.SemanticsMatcher
 import androidx.compose.ui.test.assertIsDisplayed
 import androidx.compose.ui.test.onNodeWithContentDescription
 import androidx.compose.ui.test.onNodeWithTag
+import androidx.compose.ui.test.onNodeWithText
+import androidx.compose.ui.test.performClick
 import androidx.compose.ui.test.performSemanticsAction
 import androidx.compose.ui.test.v2.runComposeUiTest
 import androidx.compose.ui.unit.dp
@@ -35,9 +37,22 @@ class DesignScreenTest : ComposeUiTest() {
         onNodeWithContentDescription("More").assertIsDisplayed()
     }
 
+    @Test
+    fun anEmptyWallInvitesTheFirstTrimAndGoesAwayOnceThereIsSome() = runComposeUiTest {
+        val viewModel = showDesign(SampleDesigns.emptyWall)
+
+        onNodeWithText("Add trim").assertIsDisplayed().performClick()
+        waitForIdle()
+        onNodeWithContentDescription("Add baseboard").assertIsDisplayed().performClick()
+        waitForIdle()
+
+        assertEquals(1, viewModel.state.value.design.layers.size)
+        onNodeWithText("Add trim").assertDoesNotExist()
+    }
+
     private fun Ui.showDesign(design: WallDesign): WallEditorViewModel {
         val viewModel = WallEditorViewModel(design)
-        viewModel.onAction(EditorAction.Select(SampleDesigns.pictureFrames))
+        if (design.layer(SampleDesigns.pictureFrames) != null) viewModel.onAction(EditorAction.Select(SampleDesigns.pictureFrames))
         setContent {
             val state by viewModel.state.collectAsStateWithLifecycle()
             DesignScreen(

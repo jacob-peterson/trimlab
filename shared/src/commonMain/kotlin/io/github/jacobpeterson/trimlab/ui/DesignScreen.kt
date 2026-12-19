@@ -14,7 +14,10 @@ import androidx.compose.foundation.verticalScroll
 import androidx.compose.material3.BottomSheetScaffold
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.TopAppBarDefaults
+import androidx.compose.material3.rememberBottomSheetScaffoldState
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.rememberCoroutineScope
+import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.tooling.preview.Preview
@@ -25,6 +28,7 @@ import io.github.jacobpeterson.trimlab.model.LayerId
 import io.github.jacobpeterson.trimlab.model.Measurement
 import io.github.jacobpeterson.trimlab.scene.Dimension
 import io.github.jacobpeterson.trimlab.ui.theme.TrimLabPreview
+import kotlinx.coroutines.launch
 
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
@@ -39,10 +43,13 @@ fun DesignScreen(
     modifier: Modifier = Modifier,
     contentPadding: PaddingValues = PaddingValues(),
 ) {
+    val scaffold = rememberBottomSheetScaffoldState()
+    val scope = rememberCoroutineScope()
     BoxWithConstraints(modifier) {
         val belowBar = maxHeight - TopAppBarDefaults.TopAppBarExpandedHeight
         val peek = maxOf(belowBar - wallHeight, MinPeek)
         BottomSheetScaffold(
+            scaffoldState = scaffold,
             topBar = { DesignTopBar(state, onAction, onWallSize, onCutList) },
             sheetPeekHeight = peek,
             sheetContent = { LayerSheet(state, onAction, onCustom, contentPadding, Modifier.heightIn(max = belowBar - DragHandleHeight)) },
@@ -54,6 +61,12 @@ fun DesignScreen(
                     modifier = Modifier.fillMaxWidth().height(wallHeight).padding(contentPadding).testTag(WALL),
                     onDimension = onDimension,
                 )
+                if (state.design.layers.isEmpty()) {
+                    EmptyWallInvite(
+                        onAddTrim = { scope.launch { scaffold.bottomSheetState.expand() } },
+                        modifier = Modifier.align(Alignment.TopCenter).padding(top = wallHeight / 4).padding(contentPadding),
+                    )
+                }
             }
         }
     }
@@ -87,9 +100,16 @@ private val DragHandleHeight = 48.dp
 
 @Preview(widthDp = 400, heightDp = 860)
 @Composable
-private fun DesignScreenPreview() = TrimLabPreview {
+private fun DesignScreenPreview() = DesignScreenPreview(SampleDesigns.state(selection = SampleDesigns.baseboard))
+
+@Preview(widthDp = 400, heightDp = 860)
+@Composable
+private fun EmptyDesignScreenPreview() = DesignScreenPreview(SampleDesigns.state(SampleDesigns.emptyWall))
+
+@Composable
+private fun DesignScreenPreview(state: EditorState) = TrimLabPreview {
     DesignScreen(
-        state = SampleDesigns.state(selection = SampleDesigns.baseboard),
+        state = state,
         onAction = {},
         wallHeight = 360.dp,
         onWallSize = {},
