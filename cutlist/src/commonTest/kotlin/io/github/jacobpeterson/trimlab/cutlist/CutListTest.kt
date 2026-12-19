@@ -11,6 +11,7 @@ import io.github.jacobpeterson.trimlab.model.trim.Balance
 import io.github.jacobpeterson.trimlab.model.trim.Baseboard
 import io.github.jacobpeterson.trimlab.model.trim.BoardAndBatten
 import io.github.jacobpeterson.trimlab.model.trim.ChairRail
+import io.github.jacobpeterson.trimlab.model.trim.PictureFrame
 import io.github.jacobpeterson.trimlab.model.trim.Region
 import io.github.jacobpeterson.trimlab.model.trim.Shiplap
 import io.github.jacobpeterson.trimlab.model.trim.TrimSpec
@@ -64,6 +65,40 @@ class CutListTest {
         val cuts = design("shiplap" to shiplap, wall = Wall(Length.inches(96), Length.inches(23))).cutList().cuts
 
         assertEquals(listOf(Cut(material("shiplap", Part.BOARD, Length.inches(5)), Length.inches(96), 5, EndCut.SQUARE)), cuts)
+    }
+
+    @Test
+    fun eachBoxIsFourMiteredPiecesMeasuredOnTheLongEdge() {
+        val frames = PictureFrame(
+            boxCount = 2,
+            sideMargin = Length.inches(4),
+            gap = Length.inches(4),
+            topMargin = Length.inches(5),
+            bottomMargin = Length.inches(5),
+            moldingWidth = Length.inches(1, 1, 4),
+            region = Region.FULL_HEIGHT,
+        )
+
+        val cuts = design("frames" to frames, wall = Wall(Length.inches(40), Length.inches(30))).cutList().cuts
+
+        val molding = material("frames", Part.BOX, Length.inches(1, 1, 4))
+        assertEquals(
+            listOf(Cut(molding, Length.inches(14), 4, EndCut.MITER), Cut(molding, Length.inches(20), 4, EndCut.MITER)),
+            cuts,
+        )
+    }
+
+    @Test
+    fun boxesThatDifferByLessThanASixteenthShareACut() {
+        val frames = PictureFrame(3, Length.inches(4), Length.inches(4), Length.inches(5), Length.inches(5), Length.inches(1), Region.FULL_HEIGHT)
+
+        val cuts = design("frames" to frames, wall = Wall(Length.inches(100, 1, 64), Length.inches(30))).cutList().cuts
+
+        val molding = material("frames", Part.BOX, Length.inches(1))
+        assertEquals(
+            listOf(Cut(molding, Length.inches(28), 6, EndCut.MITER), Cut(molding, Length.inches(20), 6, EndCut.MITER)),
+            cuts,
+        )
     }
 
     @Test

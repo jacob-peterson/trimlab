@@ -9,6 +9,7 @@ import io.github.jacobpeterson.trimlab.layout.layout
 import io.github.jacobpeterson.trimlab.model.LayerId
 import io.github.jacobpeterson.trimlab.model.UnitSystem
 import io.github.jacobpeterson.trimlab.model.WallDesign
+import io.github.jacobpeterson.trimlab.model.trim.PictureFrame
 import io.github.jacobpeterson.trimlab.model.trim.Shiplap
 
 enum class EndCut(val degrees: Int) {
@@ -40,7 +41,11 @@ private fun Piece.cuts(): List<Cut> = when (part) {
         listOf(Cut(Material(layer.id, part, face), bounds.width, 1, EndCut.SQUARE))
     }
     Part.BATTEN -> listOf(Cut(Material(layer.id, part, bounds.width), bounds.height, 1, EndCut.SQUARE))
-    Part.BOX, Part.BACKING -> emptyList()
+    Part.BOX -> {
+        val molding = Material(layer.id, part, (layer.spec as? PictureFrame)?.moldingWidth ?: Length.Zero)
+        listOf(Cut(molding, bounds.width, 2, EndCut.MITER), Cut(molding, bounds.height, 2, EndCut.MITER))
+    }
+    Part.BACKING -> emptyList()
 }
 
 private val UnitSystem.cutPrecision: Precision
