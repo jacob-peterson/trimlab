@@ -5,6 +5,7 @@ import io.github.jacobpeterson.trimlab.model.Measurement
 import io.github.jacobpeterson.trimlab.model.Wall
 import kotlin.test.Test
 import kotlin.test.assertEquals
+import kotlin.test.assertFailsWith
 
 class StandardTest {
     private val wall = Wall(width = Length.feetAndInches(12), height = Length.feetAndInches(8))
@@ -21,6 +22,25 @@ class StandardTest {
         val twoThirds = Standard.WallHeightFraction(Measurement.RAIL_CENTER_HEIGHT, 2, 3)
 
         assertEquals(Length(6), twoThirds.valueOn(Wall(Length.inches(10), Length(10))))
+    }
+
+    @Test
+    fun stockSizesGiveTheirDefaultOnAnyWall() {
+        val sizes = Standard.StockSizes(
+            Measurement.BASEBOARD_HEIGHT,
+            listOf(Length.inches(3), Length.inches(5)),
+            default = Length.inches(5),
+        )
+
+        assertEquals(Length.inches(5), sizes.valueOn(wall))
+        assertEquals(Length.inches(5), sizes.valueOn(Wall(Length.feetAndInches(20), Length.feetAndInches(12))))
+    }
+
+    @Test
+    fun stockSizesDefaultMustBeOneOfTheSizes() {
+        assertFailsWith<IllegalArgumentException> {
+            Standard.StockSizes(Measurement.BASEBOARD_HEIGHT, listOf(Length.inches(3)), default = Length.inches(5))
+        }
     }
 
     @Test

@@ -16,4 +16,16 @@ sealed interface Standard {
     ) : Standard {
         override fun valueOn(wall: Wall): Length = wall.height * numerator / denominator
     }
+
+    data class StockSizes(
+        override val measurement: Measurement,
+        val sizes: List<Length>,
+        val default: Length,
+    ) : Standard {
+        init {
+            require(default in sizes) { "default $default is not one of the sizes $sizes" }
+        }
+
+        override fun valueOn(wall: Wall): Length = default
+    }
 }
