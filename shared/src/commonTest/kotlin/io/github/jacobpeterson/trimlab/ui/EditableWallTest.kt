@@ -12,6 +12,8 @@ import androidx.compose.ui.hapticfeedback.HapticFeedbackType
 import androidx.compose.ui.platform.LocalHapticFeedback
 import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.semantics.SemanticsActions
+import androidx.compose.ui.test.performClick
+import androidx.compose.ui.test.assertIsNotEnabled
 import androidx.compose.ui.test.onNodeWithContentDescription
 import androidx.compose.ui.test.onAllNodesWithTag
 import androidx.compose.ui.test.assertIsSelected
@@ -277,6 +279,36 @@ class EditableWallTest : ComposeUiTest() {
         onNodeWithTag(WALL).performTouchInput { up() }
         waitForIdle()
         assertEquals(listOf(Length.inches(7, 1, 8)), viewModel.frames().upperRowHeights)
+        assertTrue(viewModel.state.value.canUndo)
+    }
+
+    @Test
+    fun addingRowsStopsAtTheMostThatFit() = runComposeUiTest {
+        val viewModel = WallEditorViewModel(SampleDesigns.fullHeightFrameWall)
+        viewModel.onAction(EditorAction.Select(SampleDesigns.pictureFrames))
+        setContent {
+            val state by viewModel.state.collectAsStateWithLifecycle()
+            BoxRowsStepper(state, viewModel::onAction)
+        }
+
+        repeat(12) { onNodeWithContentDescription("More rows").performClick() }
+
+        assertEquals(10, viewModel.frames().rows)
+        onNodeWithText("10").assertExists()
+        onNodeWithContentDescription("More rows").assertIsNotEnabled()
+        assertEquals(emptyList(), viewModel.state.value.problems)
+    }
+
+    @Test
+    fun draggingAMiddleSplitDownTradesHeightBetweenTheRowsBesideIt() = runComposeUiTest {
+        val viewModel = WallEditorViewModel(SampleDesigns.fullHeightFrameWall)
+        showWall(viewModel)
+        val middle = viewModel.state.value.scene.handles.single { it.id == HandleId.RowSplit(SampleDesigns.pictureFrames, 1) }
+        val viewport = viewport(viewModel)
+
+        drag(viewport, middle, Offset(0f, viewport.toScreen(Length.inches(6))))
+
+        assertEquals(listOf(Length.inches(12, 15, 16), Length.inches(24, 15, 16)), viewModel.frames().upperRowHeights)
         assertTrue(viewModel.state.value.canUndo)
     }
 
