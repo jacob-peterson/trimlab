@@ -5,6 +5,7 @@ import io.github.jacobpeterson.trimlab.model.DesignProblem.Side
 import io.github.jacobpeterson.trimlab.model.trim.Baseboard
 import io.github.jacobpeterson.trimlab.model.trim.ChairRail
 import io.github.jacobpeterson.trimlab.model.trim.Crown
+import io.github.jacobpeterson.trimlab.model.trim.RunSpec
 
 fun WallDesign.validate(): List<DesignProblem> = buildList {
     if (wall.width <= Length.Zero || wall.height <= Length.Zero) {
@@ -22,7 +23,10 @@ fun WallDesign.validate(): List<DesignProblem> = buildList {
 private fun WallDesign.crownOverlaps(): List<DesignProblem> = layers.flatMap { crown ->
     val spec = crown.spec as? Crown
     if (spec == null || spec.drop <= Length.Zero) return@flatMap emptyList()
-    layers.filter { it.spec !is Crown && it.spec.topOn(wall) > spec.bottomOn(wall) && it.spec.topOn(wall) > it.spec.bottomOn(wall) }
+    layers.filter {
+        val other = it.spec as? RunSpec ?: return@filter false
+        other !is Crown && other.topOn(wall) > spec.bottomOn(wall) && other.topOn(wall) > other.bottomOn(wall)
+    }
         .map { DesignProblem.CrownOverlaps(crown.id, it.id) }
 }
 
@@ -44,8 +48,9 @@ private fun TrimLayer.validateOn(wall: Wall): List<DesignProblem> = buildList {
     spec.measurements.forEach { (measurement, value) ->
         if (value <= Length.Zero) add(DesignProblem.MeasurementNotPositive(id, measurement))
     }
-    val top = spec.topOn(wall)
-    val bottom = spec.bottomOn(wall)
+    val run = spec as? RunSpec ?: return@buildList
+    val top = run.topOn(wall)
+    val bottom = run.bottomOn(wall)
     if (top <= bottom) return@buildList
     if (top > wall.height) {
         add(DesignProblem.LayerOutOfBounds(id, Side.TOP, top - wall.height))

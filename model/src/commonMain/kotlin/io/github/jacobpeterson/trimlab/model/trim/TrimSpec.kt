@@ -11,11 +11,17 @@ sealed interface TrimSpec {
 
     val standards: List<Standard>
 
-    fun bottomOn(wall: Wall): Length
-
-    fun topOn(wall: Wall): Length
-
     val measurements: Map<Measurement, Length>
 
     fun withMeasurement(measurement: Measurement, value: Length): TrimSpec?
+}
+
+sealed interface RunSpec : TrimSpec {
+    fun bottomOn(wall: Wall): Length
+
+    fun topOn(wall: Wall): Length
+}
+
+sealed interface PanelSpec : TrimSpec {
+    val region: Region
 }

@@ -26,17 +26,3 @@ fun WallDesign.rangeOf(layer: LayerId, measurement: Measurement): ClosedRange<Le
 fun WallDesign.allows(layer: LayerId, measurement: Measurement, value: Length): Boolean =
     value > Length.Zero && rangeOf(layer, measurement)?.contains(value) == true
 
-fun WallDesign.ceiling(): Length =
-    layers.mapNotNull { (it.spec as? Crown)?.takeIf { crown -> crown.drop > Length.Zero }?.bottomOn(wall) }.minOrNull()
-        ?.coerceAtMost(wall.height)
-        ?: wall.height
-
-private fun WallDesign.tallestBaseboard(): Length =
-    layers.mapNotNull { (it.spec as? Baseboard)?.height }.maxOrNull()?.coerceAtLeast(Length.Zero) ?: Length.Zero
-
-private fun WallDesign.rails(): List<ChairRail> =
-    layers.mapNotNull { (it.spec as? ChairRail)?.takeIf { rail -> rail.railHeight > Length.Zero } }
-
-private fun WallDesign.lowestRailBottom(): Length? = rails().minOfOrNull { it.bottom }
-
-private fun WallDesign.highestRailTop(): Length? = rails().maxOfOrNull { it.top }

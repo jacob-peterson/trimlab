@@ -8,7 +8,7 @@ data class ChairRail(
     val centerHeight: Length,
     val railHeight: Length,
     override val profile: Profile = Profile.FLAT,
-) : TrimSpec {
+) : RunSpec {
     override val kind: TrimKind get() = TrimKind.CHAIR_RAIL
 
     override val standards: List<Standard> get() = Standards

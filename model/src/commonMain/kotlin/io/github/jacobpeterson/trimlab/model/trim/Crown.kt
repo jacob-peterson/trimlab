@@ -4,7 +4,7 @@ import io.github.jacobpeterson.tapeline.Length
 import io.github.jacobpeterson.trimlab.model.Measurement
 import io.github.jacobpeterson.trimlab.model.Wall
 
-data class Crown(val drop: Length, override val profile: Profile = Profile.FLAT) : TrimSpec {
+data class Crown(val drop: Length, override val profile: Profile = Profile.FLAT) : RunSpec {
     override val kind: TrimKind get() = TrimKind.CROWN
 
     override val standards: List<Standard> get() = Standards
