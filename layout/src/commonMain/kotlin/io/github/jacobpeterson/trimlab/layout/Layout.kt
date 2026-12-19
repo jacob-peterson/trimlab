@@ -13,6 +13,9 @@ data class Piece(val layer: TrimLayer, val bounds: Rect, val part: Part = Part.R
 enum class Part {
     RUN,
     BOX,
+    BACKING,
+    BATTEN,
+    RAIL,
 }
 
 internal val Wall.bounds: Rect get() = Rect(Length.Zero, Length.Zero, width, height)

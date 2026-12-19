@@ -75,6 +75,8 @@ class SceneBuilder(private val wallColor: Rgb = DefaultWallColor) {
     private fun Piece.shapes(): List<SceneElement> = when (part) {
         Part.RUN -> listOf(shape())
         Part.BOX -> frame((layer.spec as? PictureFrame)?.moldingWidth ?: Length.Zero)
+        Part.BACKING -> listOf(Fill(bounds, layer.color))
+        Part.BATTEN, Part.RAIL -> listOf(shape()) + bounds.outline(layer.color.toward(Black, DARK_PERCENT))
     }
 
     private fun Piece.frame(molding: Length): List<SceneElement> {

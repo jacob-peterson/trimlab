@@ -30,6 +30,6 @@ private fun WallDesign.panelPieces(layer: TrimLayer, spec: PanelSpec): List<Piec
     val region = regionOf(spec) ?: return emptyList()
     return when (spec) {
         is PictureFrame -> spec.boxesIn(region).map { Piece(layer, it, Part.BOX) }
-        is BoardAndBatten -> emptyList()
+        is BoardAndBatten -> spec.partsIn(region).map { (rect, part) -> Piece(layer, rect, part) }
     }
 }
