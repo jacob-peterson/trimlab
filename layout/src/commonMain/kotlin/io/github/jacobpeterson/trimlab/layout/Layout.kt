@@ -8,6 +8,11 @@ data class Layout(val wall: Wall, val pieces: List<Piece>) {
     val bounds: Rect get() = wall.bounds
 }
 
-data class Piece(val layer: TrimLayer, val bounds: Rect)
+data class Piece(val layer: TrimLayer, val bounds: Rect, val part: Part = Part.RUN)
+
+enum class Part {
+    RUN,
+    BOX,
+}
 
 internal val Wall.bounds: Rect get() = Rect(Length.Zero, Length.Zero, width, height)
