@@ -97,4 +97,21 @@ class PictureFrameLayoutTest {
 
         assertEquals(List(4) { Part.BOX } + Part.RUN + Part.RUN, parts)
     }
+
+    @Test
+    fun aSecondRowStacksAShortBoxOverEachTallOneAcrossTheGap() {
+        val boxes = boxes(design(base, rail, frame.copy(upperBoxHeight = Length.inches(4, 1, 2))))
+
+        val lefts = listOf(4L, 39L, 74L, 109L)
+        assertEquals(
+            lefts.map { Rect(Length.inches(it), Length.inches(8), Length.inches(it + 31), Length.inches(18)) } +
+                lefts.map { Rect(Length.inches(it), Length.inches(22), Length.inches(it + 31), Length.inches(26, 1, 2)) },
+            boxes,
+        )
+    }
+
+    @Test
+    fun anUpperRowWithNoRoomLeftBelowItLeavesNoBoxes() {
+        assertEquals(emptyList(), boxes(design(base, rail, frame.copy(upperBoxHeight = Length.inches(16)))))
+    }
 }
