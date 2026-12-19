@@ -83,7 +83,7 @@ class AppTest : ComposeUiTest() {
     @Test
     fun backLeavesTheWallSizeScreen() = runComposeUiTest {
         showApp()
-        onNodeWithText("Wall size").performClick()
+        onNodeWithText("Wall size").performScrollTo().performClick()
         onNodeWithText("Back to design").assertExists()
 
         pressBack()

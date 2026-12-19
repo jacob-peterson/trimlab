@@ -49,6 +49,22 @@ class TrimPickerTest : ComposeUiTest() {
     }
 
     @Test
+    fun addingBoardAndBattenPutsBattensAtBothEndsBelowTheChairRail() = runComposeUiTest {
+        val viewModel = showPicker(SampleDesigns.chairRailWall)
+
+        onNodeWithContentDescription("Add board and batten").performClick()
+        waitForIdle()
+
+        val state = viewModel.state.value
+        val rail = state.scene.pieces.single { it.layer == SampleDesigns.chairRail }.rect
+        val pieces = state.scene.pieces.filter { it.layer == LayerId("board-and-batten") }
+        assertEquals(LayerId("board-and-batten"), state.selection)
+        assertEquals(Length.Zero, pieces.minOf { it.rect.left })
+        assertEquals(state.design.wall.width, pieces.maxOf { it.rect.right })
+        assertEquals(rail.bottom, pieces.maxOf { it.rect.top })
+    }
+
+    @Test
     fun aKindAlreadyOnTheWallCannotBeAddedAgain() = runComposeUiTest {
         showPicker(SampleDesigns.chairRailWall.copy(layers = SampleDesigns.chairRailWall.layers.filter { it.spec.kind == TrimKind.BASEBOARD }))
 
