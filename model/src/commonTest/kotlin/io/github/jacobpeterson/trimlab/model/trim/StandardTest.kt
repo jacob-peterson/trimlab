@@ -54,8 +54,22 @@ class StandardTest {
     }
 
     @Test
-    fun aBaseboardHasNoStandards() {
-        assertEquals(emptyList(), Baseboard(Length.inches(5)).standards)
+    fun aBaseboardComesInStockHeights() {
+        assertEquals(
+            listOf(
+                Standard.StockSizes(
+                    Measurement.BASEBOARD_HEIGHT,
+                    listOf(Length.inches(3, 1, 4), Length.inches(4, 1, 4), Length.inches(5, 1, 4), Length.inches(7, 1, 4)),
+                    default = Length.inches(4, 1, 4),
+                ),
+            ),
+            Baseboard(Length.inches(5)).standards,
+        )
+    }
+
+    @Test
+    fun aNewBaseboardIsFourAndAQuarterInches() {
+        assertEquals(Baseboard(Length.inches(4, 1, 4), Profile.COLONIAL), Baseboard.forWall(wall, Profile.COLONIAL))
     }
 
     @Test
