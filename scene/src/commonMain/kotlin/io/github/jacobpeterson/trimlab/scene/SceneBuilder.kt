@@ -3,7 +3,9 @@ package io.github.jacobpeterson.trimlab.scene
 import io.github.jacobpeterson.tapeline.Length
 import io.github.jacobpeterson.tapeline.Precision
 import io.github.jacobpeterson.trimlab.layout.Layout
+import io.github.jacobpeterson.trimlab.layout.Part
 import io.github.jacobpeterson.trimlab.layout.Piece
+import io.github.jacobpeterson.trimlab.layout.Rect
 import io.github.jacobpeterson.trimlab.layout.layout
 import io.github.jacobpeterson.trimlab.model.Measurement
 import io.github.jacobpeterson.trimlab.model.Rgb
@@ -13,11 +15,13 @@ import io.github.jacobpeterson.trimlab.model.trim.Baseboard
 import io.github.jacobpeterson.trimlab.model.trim.ChairRail
 import io.github.jacobpeterson.trimlab.model.trim.Crown
 import io.github.jacobpeterson.trimlab.model.trim.PanelSpec
+import io.github.jacobpeterson.trimlab.model.trim.PictureFrame
 import io.github.jacobpeterson.trimlab.model.trim.Profile
 import io.github.jacobpeterson.trimlab.model.trim.TrimSpec
 import io.github.jacobpeterson.trimlab.scene.SceneElement.Bevel
 import io.github.jacobpeterson.trimlab.scene.SceneElement.Fill
 import io.github.jacobpeterson.trimlab.scene.SceneElement.Label
+import io.github.jacobpeterson.trimlab.scene.SceneElement.Line
 
 class SceneBuilder(private val wallColor: Rgb = DefaultWallColor) {
     fun build(design: WallDesign): Scene = build(design.layout(), design.units.snapGrid)
@@ -28,7 +32,7 @@ class SceneBuilder(private val wallColor: Rgb = DefaultWallColor) {
 
         val elements = buildList {
             add(Fill(bounds, wallColor))
-            layout.pieces.forEach { add(it.shape()) }
+            layout.pieces.forEach { addAll(it.shapes()) }
             add(Label(Point(bounds.left, bounds.bottom), Axis.HORIZONTAL, bounds.width, Dimension.WallWidth))
             add(Label(Point(bounds.right, bounds.bottom), Axis.VERTICAL, bounds.height, Dimension.WallHeight))
             addAll(layout.pieces.mapNotNull { it.label() })
@@ -67,6 +71,25 @@ class SceneBuilder(private val wallColor: Rgb = DefaultWallColor) {
     private fun TrimSpec.guidesFor(measurement: Measurement, wall: Wall): List<Guide> =
         standards.filter { it.measurement == measurement }.map { Guide(it, it.valueOn(wall)) }
 
+    private fun Piece.shapes(): List<SceneElement> = when (part) {
+        Part.RUN -> listOf(shape())
+        Part.BOX -> frame((layer.spec as? PictureFrame)?.moldingWidth ?: Length.Zero)
+    }
+
+    private fun Piece.frame(molding: Length): List<SceneElement> {
+        val color = layer.color
+        val shade = color.toward(Black, DARK_PERCENT)
+        val opening = Rect(bounds.left + molding, bounds.bottom + molding, bounds.right - molding, bounds.top - molding)
+        if (molding <= Length.Zero || opening.isEmpty) return listOf(Fill(bounds, color)) + bounds.outline(shade)
+        val strips = listOf(
+            bounds.copy(bottom = opening.top),
+            bounds.copy(top = opening.bottom),
+            Rect(bounds.left, opening.bottom, opening.left, opening.top),
+            Rect(opening.right, opening.bottom, bounds.right, opening.top),
+        )
+        return strips.map { Fill(it, color) } + bounds.outline(shade) + opening.outline(shade)
+    }
+
     private fun Piece.shape(): SceneElement {
         val color = layer.color
         val edge = layer.spec.profile.edgeDivisor?.let { bounds.height / it }
@@ -99,6 +122,11 @@ class SceneBuilder(private val wallColor: Rgb = DefaultWallColor) {
         internal const val LIGHT_PERCENT = 40
         internal const val DARK_PERCENT = 30
     }
+}
+
+private fun Rect.outline(color: Rgb): List<Line> {
+    val corners = listOf(Point(left, bottom), Point(right, bottom), Point(right, top), Point(left, top))
+    return corners.zip(corners.drop(1) + corners.first()) { start, end -> Line(start, end, color) }
 }
 
 private val Profile.edgeDivisor: Int?

@@ -1,0 +1,75 @@
+package io.github.jacobpeterson.trimlab.scene
+
+import io.github.jacobpeterson.tapeline.Length
+import io.github.jacobpeterson.trimlab.layout.Rect
+import io.github.jacobpeterson.trimlab.model.LayerId
+import io.github.jacobpeterson.trimlab.model.Rgb
+import io.github.jacobpeterson.trimlab.model.TrimLayer
+import io.github.jacobpeterson.trimlab.model.UnitSystem
+import io.github.jacobpeterson.trimlab.model.Wall
+import io.github.jacobpeterson.trimlab.model.WallDesign
+import io.github.jacobpeterson.trimlab.model.trim.PictureFrame
+import io.github.jacobpeterson.trimlab.model.trim.TrimSpec
+import io.github.jacobpeterson.trimlab.scene.SceneElement.Fill
+import io.github.jacobpeterson.trimlab.scene.SceneElement.Line
+import kotlin.test.Test
+import kotlin.test.assertEquals
+
+class PictureFrameSceneTest {
+    private val wall = Wall(width = Length.inches(40), height = Length.inches(30))
+    private val trim = Rgb(0x808080)
+    private val shade = trim.toward(Black, SceneBuilder.DARK_PERCENT)
+    private val frame = PictureFrame(
+        boxCount = 1,
+        sideMargin = Length.inches(4),
+        gap = Length.inches(4),
+        topMargin = Length.inches(5),
+        bottomMargin = Length.inches(5),
+        moldingWidth = Length.inches(2),
+    )
+
+    private fun scene(spec: TrimSpec) =
+        SceneBuilder().build(WallDesign(wall, listOf(TrimLayer(LayerId("frames"), spec, trim)), UnitSystem.IMPERIAL))
+
+    private fun rect(left: Long, bottom: Long, right: Long, top: Long) =
+        Rect(Length.inches(left), Length.inches(bottom), Length.inches(right), Length.inches(top))
+
+    private fun outline(left: Long, bottom: Long, right: Long, top: Long): List<Line> {
+        fun at(x: Long, y: Long) = Point(Length.inches(x), Length.inches(y))
+        return listOf(
+            Line(at(left, bottom), at(right, bottom), shade),
+            Line(at(right, bottom), at(right, top), shade),
+            Line(at(right, top), at(left, top), shade),
+            Line(at(left, top), at(left, bottom), shade),
+        )
+    }
+
+    @Test
+    fun aBoxIsFourStripsOfMoldingWithRevealsInsideAndOut() {
+        assertEquals(
+            listOf(
+                Fill(rect(4, 23, 36, 25), trim),
+                Fill(rect(4, 5, 36, 7), trim),
+                Fill(rect(4, 7, 6, 23), trim),
+                Fill(rect(34, 7, 36, 23), trim),
+            ) + outline(4, 5, 36, 25) + outline(6, 7, 34, 23),
+            scene(frame).elements.drop(1).filterNot { it is SceneElement.Label },
+        )
+    }
+
+    @Test
+    fun aBoxTooSmallForItsMoldingIsSolid() {
+        val elements = scene(frame.copy(moldingWidth = Length.inches(11))).elements.drop(1).filterNot { it is SceneElement.Label }
+
+        assertEquals(listOf(Fill(rect(4, 5, 36, 25), trim)) + outline(4, 5, 36, 25), elements)
+    }
+
+    @Test
+    fun eachBoxCanBeTappedToSelectTheLayer() {
+        val scene = scene(frame.copy(boxCount = 2, gap = Length.inches(4)))
+
+        assertEquals(listOf(rect(4, 5, 18, 25), rect(22, 5, 36, 25)), scene.pieces.map { it.rect })
+        assertEquals(LayerId("frames"), scene.layerAt(Point(Length.inches(10), Length.inches(6))))
+        assertEquals(null, scene.layerAt(Point(Length.inches(20), Length.inches(15))))
+    }
+}

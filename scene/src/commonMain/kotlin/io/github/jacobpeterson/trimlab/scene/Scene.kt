@@ -45,6 +45,8 @@ sealed interface SceneElement {
         val darkBand: Rect get() = rect.copy(top = rect.bottom + edge)
     }
 
+    data class Line(val start: Point, val end: Point, val color: Rgb) : SceneElement
+
     data class Label(val start: Point, val axis: Axis, val value: Length, val dimension: Dimension) : SceneElement {
         val end: Point get() = when (axis) {
             Axis.HORIZONTAL -> start.copy(x = start.x + value)

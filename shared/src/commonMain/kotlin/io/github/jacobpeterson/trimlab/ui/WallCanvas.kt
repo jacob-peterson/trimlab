@@ -37,6 +37,7 @@ import io.github.jacobpeterson.trimlab.scene.SceneBuilder
 import io.github.jacobpeterson.trimlab.scene.SceneElement.Bevel
 import io.github.jacobpeterson.trimlab.scene.SceneElement.Fill
 import io.github.jacobpeterson.trimlab.scene.SceneElement.Label
+import io.github.jacobpeterson.trimlab.scene.SceneElement.Line
 import io.github.jacobpeterson.trimlab.scene.ScreenPoint
 import io.github.jacobpeterson.trimlab.scene.Viewport
 import io.github.jacobpeterson.trimlab.ui.theme.TrimLabPreview
@@ -77,6 +78,12 @@ fun WallCanvas(
                     drawWallRect(viewport, element.midBand, element.mid)
                     drawWallRect(viewport, element.darkBand, element.dark)
                 }
+                is Line -> drawLine(
+                    element.color.toColor(),
+                    viewport.toScreen(element.start).toOffset(),
+                    viewport.toScreen(element.end).toOffset(),
+                    RevealStroke.toPx(),
+                )
                 is Label -> drawDimension(viewport, scene.bounds, element, element.value.format(format), textMeasurer, dimensions)
             }
         }
@@ -198,6 +205,7 @@ private val TextGap = 3.dp
 private val GuideStroke = 1.5.dp
 private val GuideDash = 6.dp
 private val OutlineStroke = 2.dp
+private val RevealStroke = 1.dp
 
 @Preview(widthDp = 400, heightDp = 300)
 @Composable
