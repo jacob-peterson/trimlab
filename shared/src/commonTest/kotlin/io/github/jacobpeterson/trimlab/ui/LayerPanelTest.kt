@@ -114,7 +114,19 @@ class LayerPanelTest : ComposeUiTest() {
     fun stackedBoxesCountTheirRows() = runComposeUiTest {
         showPanel(SampleDesigns.fullHeightFrameWall)
 
-        onNodeWithText("4 boxes in 3 rows · full height").assertExists()
+        onNodeWithText("4 boxes in 3 rows").assertExists()
+    }
+
+    @Test
+    fun withNoRailThereIsNoChoiceOfWhereAPanelGoes() = runComposeUiTest {
+        val viewModel = showPanel(SampleDesigns.shiplapWall)
+        viewModel.onAction(EditorAction.Select(SampleDesigns.shiplap))
+        waitForIdle()
+
+        onNodeWithTag(LAYER_SETTINGS).assertExists()
+        onNodeWithText("Covers").assertDoesNotExist()
+        onNodeWithText("Below rail").assertDoesNotExist()
+        onNodeWithText("rail", substring = true).assertDoesNotExist()
     }
 
     @Test

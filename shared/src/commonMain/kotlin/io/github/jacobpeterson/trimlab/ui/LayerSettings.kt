@@ -31,6 +31,7 @@ import io.github.jacobpeterson.trimlab.editor.EditorState
 import io.github.jacobpeterson.trimlab.model.LayerId
 import io.github.jacobpeterson.trimlab.model.Measurement
 import io.github.jacobpeterson.trimlab.model.TrimLayer
+import io.github.jacobpeterson.trimlab.model.hasRail
 import io.github.jacobpeterson.trimlab.model.trim.Balance
 import io.github.jacobpeterson.trimlab.model.trim.PanelSpec
 import io.github.jacobpeterson.trimlab.model.trim.Region
@@ -54,7 +55,7 @@ internal fun LayerSettings(
             Section("Size") { StockSizeSelector(state, onAction, onEditMeasurement) }
         }
         BoxRowsStepper(state, onAction)
-        if (spec is PanelSpec) {
+        if (spec is PanelSpec && state.design.hasRail()) {
             Section("Covers") {
                 Segmented(Region.entries, spec.region, { it.label }) { onAction(EditorAction.SetRegion(layer.id, it)) }
             }

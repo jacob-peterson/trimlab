@@ -41,11 +41,13 @@ import io.github.jacobpeterson.tapeline.format
 import io.github.jacobpeterson.trimlab.model.LayerId
 import io.github.jacobpeterson.trimlab.model.Measurement
 import io.github.jacobpeterson.trimlab.model.TrimLayer
+import io.github.jacobpeterson.trimlab.model.hasRail
 import io.github.jacobpeterson.trimlab.model.trim.Baseboard
 import io.github.jacobpeterson.trimlab.model.trim.BeadBoard
 import io.github.jacobpeterson.trimlab.model.trim.BoardAndBatten
 import io.github.jacobpeterson.trimlab.model.trim.ChairRail
 import io.github.jacobpeterson.trimlab.model.trim.Crown
+import io.github.jacobpeterson.trimlab.model.trim.PanelSpec
 import io.github.jacobpeterson.trimlab.model.trim.PictureFrame
 import io.github.jacobpeterson.trimlab.model.trim.Shiplap
 import io.github.jacobpeterson.trimlab.ui.theme.TrimLabPreview
@@ -157,17 +159,18 @@ private fun LayerRow(layer: TrimLayer, name: String, summary: String, selected: 
 
 internal fun TrimLayer.summary(state: EditorState, format: MeasurementFormat): String {
     val pieces = state.scene.pieces.count { it.layer == id }
+    val where = (spec as? PanelSpec)?.region?.takeIf { state.design.hasRail() }?.let { " · ${it.displayName}" }.orEmpty()
     return when (val spec = spec) {
         is Baseboard -> "${spec.height.format(format)} tall"
         is ChairRail -> "${spec.railHeight.format(format)} rail at ${spec.centerHeight.format(format)}"
         is Crown -> "${spec.drop.format(format)} drop"
         is PictureFrame -> {
             val rows = if (spec.rows > 1) " in ${spec.rows} rows" else ""
-            "${count(spec.boxCount, "box", "boxes")}$rows · ${spec.region.displayName}"
+            "${count(spec.boxCount, "box", "boxes")}$rows$where"
         }
-        is BoardAndBatten -> "${count(spec.battenCountIn(state.design.wall.width), "batten", "battens")} · ${spec.region.displayName}"
-        is Shiplap -> "${count(pieces, "board", "boards")} · ${spec.region.displayName}"
-        is BeadBoard -> "${count(pieces - 1, "board", "boards")} · ${spec.region.displayName}"
+        is BoardAndBatten -> "${count(spec.battenCountIn(state.design.wall.width), "batten", "battens")}$where"
+        is Shiplap -> "${count(pieces, "board", "boards")}$where"
+        is BeadBoard -> "${count(pieces - 1, "board", "boards")}$where"
     }
 }
 

@@ -28,6 +28,8 @@ fun WallDesign.ceiling(): Length =
 internal fun WallDesign.tallestBaseboard(): Length =
     layers.mapNotNull { (it.spec as? Baseboard)?.height }.maxOrNull()?.coerceAtLeast(Length.Zero) ?: Length.Zero
 
+fun WallDesign.hasRail(): Boolean = rails().isNotEmpty()
+
 private fun WallDesign.rails(): List<ChairRail> =
     layers.mapNotNull { (it.spec as? ChairRail)?.takeIf { rail -> rail.railHeight > Length.Zero } }
 
