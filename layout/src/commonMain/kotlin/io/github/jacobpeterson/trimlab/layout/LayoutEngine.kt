@@ -32,6 +32,6 @@ private fun WallDesign.panelPieces(layer: TrimLayer, spec: PanelSpec): List<Piec
     return when (spec) {
         is PictureFrame -> spec.boxesIn(region).map { Piece(layer, it, Part.BOX) }
         is BoardAndBatten -> spec.partsIn(region).map { (rect, part) -> Piece(layer, rect, part) }
-        is Shiplap -> emptyList()
+        is Shiplap -> spec.rowsIn(region).map { Piece(layer, it, Part.BOARD) }
     }
 }
