@@ -624,7 +624,7 @@ Every day lands at least one commit that builds and passes CI. That's a floor, n
 - [x] Day 22, wall setup: `feat(ui): wall setup screen` (width and height in `MeasurementField` with `FractionKeypad`, in inches or millimetres, sending `EditorAction.SetWall`), `test(ui): typing a wall size resizes the design`.
 - [x] Day 23, selection: `feat(ui): tap a layer to select it` (hit-tests the pieces and outlines the selected one), `feat(ui): layer panel under the canvas`, `feat(editor): delete a layer`.
 - [x] Day 24, measurements: `feat(editor): SetMeasurement action` (any `Measurement` of any layer, one undo entry), `feat(model): StockSizes standard`, `feat(model): baseboard stock sizes with the 4 1/4" default`.
-- [ ] Day 25, selector: `feat(ui): stock-size selector with Custom` (one chip per stock size; Custom opens the field and keypad), `test(ui): picking 5 1/4" resizes the baseboard`.
+- [x] Day 25, selector: `feat(ui): stock-size selector with Custom` (one chip per stock size; Custom opens the field and keypad), `test(ui): picking 5 1/4" resizes the baseboard`.
 - [ ] Day 26, labels: `feat(ui): dimension labels use format() and spoken()`, `feat(ui): dimension bubble while dragging` ("34 1/2" · 1/3 height"), `feat(ui): tap a dimension to type an exact value`.
 - [ ] Day 27, picker: `feat(ui): trim picker to add a layer` (baseboard and chair rail now; each new type joins it on its own day), `feat(ui): undo and redo buttons`, `feat(ui): validation warnings on the scene`.
 - [ ] Day 28, crown: `docs: crown stock sizes` (researched and recorded here first), `feat(model): Crown spec with its stock sizes`, `feat(layout): crown run at the ceiling`, `feat(ui): crown in the picker with its selector`. Any slipped day from this week lands here.
