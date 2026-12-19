@@ -5,6 +5,8 @@ import io.github.jacobpeterson.trimlab.model.DesignProblem.Side
 import io.github.jacobpeterson.trimlab.model.trim.Baseboard
 import io.github.jacobpeterson.trimlab.model.trim.ChairRail
 import io.github.jacobpeterson.trimlab.model.trim.Crown
+import io.github.jacobpeterson.trimlab.model.trim.PictureFrame
+import io.github.jacobpeterson.trimlab.model.trim.Region
 import io.github.jacobpeterson.trimlab.model.trim.TrimSpec
 import kotlin.test.Test
 import kotlin.test.assertEquals
@@ -205,6 +207,33 @@ class ValidationTest {
             layer("base", Baseboard(Length.inches(5, 1, 4))),
             layer("rail", ChairRail.forWall(wall, Length.inches(3))),
             layer("crown", Crown(Length.inches(7, 1, 4))),
+        )
+
+        assertEquals(emptyList(), design.validate())
+    }
+
+    @Test
+    fun pictureFramesThatLeaveNoOpeningInsideTheMoldingAreReported() {
+        val roomy = PictureFrame.forWall(wall)
+        val crowded = roomy.copy(boxCount = 30)
+        val squat = roomy.copy(topMargin = Length.inches(44), bottomMargin = Length.inches(50))
+
+        assertEquals(emptyList(), design(layer("frames", roomy)).validate())
+        assertEquals(
+            listOf(DesignProblem.BoxTooSmall(LayerId("frames"), roomy.moldingWidth)),
+            design(layer("frames", crowded)).validate(),
+        )
+        assertEquals(
+            listOf(DesignProblem.BoxTooSmall(LayerId("frames"), roomy.moldingWidth)),
+            design(layer("frames", squat)).validate(),
+        )
+    }
+
+    @Test
+    fun pictureFramesAreNeverOutOfBoundsOrUnderTheCrown() {
+        val design = design(
+            layer("frames", PictureFrame.forWall(wall).copy(region = Region.FULL_HEIGHT)),
+            layer("crown", Crown(Length.inches(4))),
         )
 
         assertEquals(emptyList(), design.validate())

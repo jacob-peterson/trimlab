@@ -4,6 +4,7 @@ import io.github.jacobpeterson.tapeline.Length
 import io.github.jacobpeterson.trimlab.model.trim.Baseboard
 import io.github.jacobpeterson.trimlab.model.trim.ChairRail
 import io.github.jacobpeterson.trimlab.model.trim.Crown
+import io.github.jacobpeterson.trimlab.model.trim.PictureFrame
 import io.github.jacobpeterson.trimlab.model.trim.Profile
 import io.github.jacobpeterson.trimlab.model.trim.TrimSpec
 import kotlin.test.Test
@@ -31,6 +32,7 @@ class TrimLayerTest {
             Baseboard(Length.inches(5)),
             ChairRail.forWall(wall, Length.inches(3)),
             Crown.forWall(wall),
+            PictureFrame.forWall(wall),
         )
 
         val names = specs.map {
@@ -38,10 +40,11 @@ class TrimLayerTest {
                 is Baseboard -> "baseboard"
                 is ChairRail -> "chair rail"
                 is Crown -> "crown"
+                is PictureFrame -> "picture frames"
             }
         }
 
-        assertEquals(listOf("baseboard", "chair rail", "crown"), names)
+        assertEquals(listOf("baseboard", "chair rail", "crown", "picture frames"), names)
     }
 
     @Test

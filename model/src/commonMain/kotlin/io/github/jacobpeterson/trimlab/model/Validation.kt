@@ -5,6 +5,7 @@ import io.github.jacobpeterson.trimlab.model.DesignProblem.Side
 import io.github.jacobpeterson.trimlab.model.trim.Baseboard
 import io.github.jacobpeterson.trimlab.model.trim.ChairRail
 import io.github.jacobpeterson.trimlab.model.trim.Crown
+import io.github.jacobpeterson.trimlab.model.trim.PictureFrame
 import io.github.jacobpeterson.trimlab.model.trim.RunSpec
 
 fun WallDesign.validate(): List<DesignProblem> = buildList {
@@ -18,6 +19,14 @@ fun WallDesign.validate(): List<DesignProblem> = buildList {
     layers.forEach { addAll(it.validateOn(wall)) }
     addAll(railOverlaps())
     addAll(crownOverlaps())
+    addAll(smallBoxes())
+}
+
+private fun WallDesign.smallBoxes(): List<DesignProblem> = layers.mapNotNull { layer ->
+    val frame = layer.spec as? PictureFrame ?: return@mapNotNull null
+    val span = spanOf(frame.region) ?: return@mapNotNull null
+    val smallest = minOf(frame.boxWidthIn(wall.width), frame.boxHeightIn(span.endInclusive - span.start))
+    DesignProblem.BoxTooSmall(layer.id, frame.moldingWidth).takeIf { smallest <= frame.moldingWidth * 2 }
 }
 
 private fun WallDesign.crownOverlaps(): List<DesignProblem> = layers.flatMap { crown ->

@@ -5,4 +5,9 @@ enum class Measurement {
     RAIL_CENTER_HEIGHT,
     RAIL_HEIGHT,
     CROWN_DROP,
+    SIDE_MARGIN,
+    BOX_GAP,
+    TOP_MARGIN,
+    BOTTOM_MARGIN,
+    MOLDING_WIDTH,
 }

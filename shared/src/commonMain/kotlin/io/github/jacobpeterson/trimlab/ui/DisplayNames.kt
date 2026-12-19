@@ -18,6 +18,11 @@ internal val Measurement.displayName: String
         Measurement.RAIL_CENTER_HEIGHT -> "Chair rail height"
         Measurement.RAIL_HEIGHT -> "Chair rail size"
         Measurement.CROWN_DROP -> "Crown drop"
+        Measurement.SIDE_MARGIN -> "Side margin"
+        Measurement.BOX_GAP -> "Gap between boxes"
+        Measurement.TOP_MARGIN -> "Top margin"
+        Measurement.BOTTOM_MARGIN -> "Bottom margin"
+        Measurement.MOLDING_WIDTH -> "Molding width"
     }
 
 internal val TrimKind.displayName: String
@@ -25,6 +30,7 @@ internal val TrimKind.displayName: String
         TrimKind.BASEBOARD -> "Baseboard"
         TrimKind.CHAIR_RAIL -> "Chair rail"
         TrimKind.CROWN -> "Crown"
+        TrimKind.PICTURE_FRAME -> "Picture frames"
     }
 
 internal val Dimension.displayName: String
@@ -59,4 +65,5 @@ internal fun DesignProblem.message(design: WallDesign, format: MeasurementFormat
     is DesignProblem.RailOverlapsBaseboard ->
         "${design.nameOf(layerId)} overlaps the ${design.nameOf(baseboardId).lowercase()}"
     is DesignProblem.CrownOverlaps -> "${design.nameOf(layerId)} overlaps the ${design.nameOf(otherId).lowercase()}"
+    is DesignProblem.BoxTooSmall -> "${design.nameOf(layerId)} are too small for ${moldingWidth.format(format)} molding"
 }

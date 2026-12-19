@@ -4,6 +4,7 @@ import io.github.jacobpeterson.tapeline.Length
 import io.github.jacobpeterson.trimlab.model.trim.Baseboard
 import io.github.jacobpeterson.trimlab.model.trim.ChairRail
 import io.github.jacobpeterson.trimlab.model.trim.Crown
+import io.github.jacobpeterson.trimlab.model.trim.PanelSpec
 
 fun WallDesign.rangeOf(layer: LayerId, measurement: Measurement): ClosedRange<Length>? {
     val spec = layer(layer)?.spec ?: return null
@@ -20,9 +21,15 @@ fun WallDesign.rangeOf(layer: LayerId, measurement: Measurement): ClosedRange<Le
             }
         }
         is Crown -> Length.Zero..wall.height - maxOf(tallestBaseboard(), highestRailTop() ?: Length.Zero)
+        is PanelSpec -> {
+            val span = spanOf(spec.region) ?: return null
+            Length.Zero..if (measurement.runsAcross) wall.width else span.endInclusive - span.start
+        }
     }
 }
 
 fun WallDesign.allows(layer: LayerId, measurement: Measurement, value: Length): Boolean =
     value > Length.Zero && rangeOf(layer, measurement)?.contains(value) == true
 
+private val Measurement.runsAcross: Boolean
+    get() = this == Measurement.SIDE_MARGIN || this == Measurement.BOX_GAP

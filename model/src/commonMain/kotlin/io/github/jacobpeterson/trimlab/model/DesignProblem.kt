@@ -28,6 +28,8 @@ sealed interface DesignProblem {
 
     data class CrownOverlaps(override val layerId: LayerId, val otherId: LayerId) : DesignProblem
 
+    data class BoxTooSmall(override val layerId: LayerId, val moldingWidth: Length) : DesignProblem
+
     enum class Side {
         TOP,
         BOTTOM,

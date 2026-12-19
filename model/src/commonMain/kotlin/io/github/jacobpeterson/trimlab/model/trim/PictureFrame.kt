@@ -1,0 +1,72 @@
+package io.github.jacobpeterson.trimlab.model.trim
+
+import io.github.jacobpeterson.tapeline.Length
+import io.github.jacobpeterson.trimlab.model.Measurement
+import io.github.jacobpeterson.trimlab.model.Wall
+
+data class PictureFrame(
+    val boxCount: Int,
+    val sideMargin: Length,
+    val gap: Length,
+    val topMargin: Length,
+    val bottomMargin: Length,
+    val moldingWidth: Length,
+    override val region: Region = Region.BELOW_RAIL,
+    override val profile: Profile = Profile.FLAT,
+) : PanelSpec {
+    init {
+        require(boxCount >= 1) { "a picture frame needs at least one box, was $boxCount" }
+    }
+
+    override val kind: TrimKind get() = TrimKind.PICTURE_FRAME
+
+    override val standards: List<Standard> get() = emptyList()
+
+    override val measurements: Map<Measurement, Length>
+        get() = mapOf(
+            Measurement.SIDE_MARGIN to sideMargin,
+            Measurement.BOX_GAP to gap,
+            Measurement.TOP_MARGIN to topMargin,
+            Measurement.BOTTOM_MARGIN to bottomMargin,
+            Measurement.MOLDING_WIDTH to moldingWidth,
+        )
+
+    override fun withMeasurement(measurement: Measurement, value: Length): PictureFrame? = when (measurement) {
+        Measurement.SIDE_MARGIN -> copy(sideMargin = value)
+        Measurement.BOX_GAP -> copy(gap = value)
+        Measurement.TOP_MARGIN -> copy(topMargin = value)
+        Measurement.BOTTOM_MARGIN -> copy(bottomMargin = value)
+        Measurement.MOLDING_WIDTH -> copy(moldingWidth = value)
+        else -> null
+    }
+
+    fun boxWidthIn(width: Length): Length = (width - sideMargin * 2 - gap * (boxCount - 1)) / boxCount
+
+    fun boxHeightIn(height: Length): Length = height - topMargin - bottomMargin
+
+    companion object {
+        val DefaultMargin = Length.inches(4)
+
+        val DefaultMoldingWidth = Length.inches(1, 1, 4)
+
+        val TargetBoxWidth = Length.inches(30)
+
+        fun forWall(wall: Wall, region: Region = Region.BELOW_RAIL, profile: Profile = Profile.FLAT): PictureFrame =
+            PictureFrame(
+                boxCount = countNearest(wall.width, DefaultMargin, DefaultMargin),
+                sideMargin = DefaultMargin,
+                gap = DefaultMargin,
+                topMargin = DefaultMargin,
+                bottomMargin = DefaultMargin,
+                moldingWidth = DefaultMoldingWidth,
+                region = region,
+                profile = profile,
+            )
+
+        private fun countNearest(width: Length, sideMargin: Length, gap: Length): Int {
+            val pitch = (TargetBoxWidth + gap).ticks
+            val room = (width - sideMargin * 2 + gap).ticks
+            return ((room + pitch / 2) / pitch).toInt().coerceAtLeast(1)
+        }
+    }
+}
