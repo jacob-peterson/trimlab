@@ -231,6 +231,14 @@ class ValidationTest {
     }
 
     @Test
+    fun anUpperRowTooShortForItsMoldingIsReported() {
+        val stacked = PictureFrame.forWall(wall).copy(upperBoxHeight = Length.inches(2))
+
+        assertEquals(listOf(DesignProblem.BoxTooSmall(LayerId("frames"), stacked.moldingWidth)), design(layer("frames", stacked)).validate())
+        assertEquals(emptyList(), design(layer("frames", stacked.copy(upperBoxHeight = Length.inches(6)))).validate())
+    }
+
+    @Test
     fun pictureFramesAreNeverOutOfBoundsOrUnderTheCrown() {
         val design = design(
             layer("frames", PictureFrame.forWall(wall).copy(region = Region.FULL_HEIGHT)),

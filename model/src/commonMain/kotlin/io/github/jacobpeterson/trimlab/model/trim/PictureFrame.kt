@@ -15,6 +15,7 @@ data class PictureFrame(
     val moldingWidth: Length,
     override val region: Region = Region.BELOW_RAIL,
     override val profile: Profile = Profile.FLAT,
+    val upperBoxHeight: Length? = null,
 ) : PanelSpec {
     init {
         require(boxCount >= 1) { "a picture frame needs at least one box, was $boxCount" }
@@ -31,7 +32,7 @@ data class PictureFrame(
             Measurement.TOP_MARGIN to topMargin,
             Measurement.BOTTOM_MARGIN to bottomMargin,
             Measurement.MOLDING_WIDTH to moldingWidth,
-        )
+        ) + listOfNotNull(upperBoxHeight?.let { Measurement.UPPER_BOX_HEIGHT to it })
 
     override fun withMeasurement(measurement: Measurement, value: Length): PictureFrame? = when (measurement) {
         Measurement.SIDE_MARGIN -> copy(sideMargin = value)
@@ -39,12 +40,26 @@ data class PictureFrame(
         Measurement.TOP_MARGIN -> copy(topMargin = value)
         Measurement.BOTTOM_MARGIN -> copy(bottomMargin = value)
         Measurement.MOLDING_WIDTH -> copy(moldingWidth = value)
+        Measurement.UPPER_BOX_HEIGHT -> upperBoxHeight?.let { copy(upperBoxHeight = value) }
         else -> null
     }
 
     fun boxWidthIn(width: Length): Length = (width - sideMargin * 2 - gap * (boxCount - 1)) / boxCount
 
+    val rows: Int get() = if (upperBoxHeight == null) 1 else 2
+
     fun boxHeightIn(height: Length): Length = height - topMargin - bottomMargin
+
+    fun boxHeightsIn(height: Length): List<Length> {
+        val upper = upperBoxHeight ?: return listOf(boxHeightIn(height))
+        return listOf(boxHeightIn(height) - gap - upper, upper)
+    }
+
+    fun withRows(rows: Int, height: Length): PictureFrame = when {
+        rows <= 1 -> copy(upperBoxHeight = null)
+        upperBoxHeight != null -> this
+        else -> copy(upperBoxHeight = (boxHeightIn(height) - gap) / 3)
+    }
 
     fun mostBoxesIn(width: Length): Int {
         val pitch = (moldingWidth * SMALLEST_BOX_IN_MOLDINGS + gap).ticks

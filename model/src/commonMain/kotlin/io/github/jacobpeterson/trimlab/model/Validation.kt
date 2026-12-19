@@ -27,7 +27,7 @@ fun WallDesign.validate(): List<DesignProblem> = buildList {
 private fun WallDesign.smallBoxes(): List<DesignProblem> = layers.mapNotNull { layer ->
     val frame = layer.spec as? PictureFrame ?: return@mapNotNull null
     val span = spanOf(frame.region) ?: return@mapNotNull null
-    val smallest = minOf(frame.boxWidthIn(wall.width), frame.boxHeightIn(span.endInclusive - span.start))
+    val smallest = (frame.boxHeightsIn(span.endInclusive - span.start) + frame.boxWidthIn(wall.width)).min()
     DesignProblem.BoxTooSmall(layer.id, frame.moldingWidth).takeIf { smallest <= frame.moldingWidth * 2 }
 }
 

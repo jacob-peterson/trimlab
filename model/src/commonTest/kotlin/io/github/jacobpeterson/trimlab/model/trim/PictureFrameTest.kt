@@ -43,8 +43,9 @@ class PictureFrameTest {
     @Test
     fun everyLengthIsAMeasurementItCanChange() {
         val changed = Length.inches(3)
-        for (measurement in frame.measurements.keys) {
-            assertEquals(changed, frame.withMeasurement(measurement, changed)?.measurements?.get(measurement))
+        val stacked = frame.copy(upperBoxHeight = Length.inches(6))
+        for (measurement in stacked.measurements.keys) {
+            assertEquals(changed, stacked.withMeasurement(measurement, changed)?.measurements?.get(measurement))
         }
         assertNull(frame.withMeasurement(Measurement.CROWN_DROP, changed))
     }
@@ -53,6 +54,31 @@ class PictureFrameTest {
     fun boxSizeIsWhatTheMarginsAndGapsLeave() {
         assertEquals(Length.inches(31), frame.boxWidthIn(wall.width))
         assertEquals(Length.inches(22), frame.boxHeightIn(Length.inches(30)))
+    }
+
+    @Test
+    fun aSecondRowPutsAThirdOfTheBoxHeightAboveTheGap() {
+        val stacked = frame.withRows(2, Length.inches(30))
+
+        assertEquals(2, stacked.rows)
+        assertEquals(Length.inches(6), stacked.upperBoxHeight)
+        assertEquals(listOf(Length.inches(12), Length.inches(6)), stacked.boxHeightsIn(Length.inches(30)))
+        assertEquals(Length.inches(6), stacked.measurements[Measurement.UPPER_BOX_HEIGHT])
+    }
+
+    @Test
+    fun aSecondRowKeepsItsHeightAndOneRowDropsIt() {
+        val stacked = frame.copy(upperBoxHeight = Length.inches(8))
+
+        assertEquals(stacked, stacked.withRows(2, Length.inches(30)))
+        assertEquals(frame, stacked.withRows(1, Length.inches(30)))
+        assertEquals(listOf(Length.inches(22)), frame.boxHeightsIn(Length.inches(30)))
+    }
+
+    @Test
+    fun oneRowHasNoUpperBoxHeightToChange() {
+        assertNull(frame.measurements[Measurement.UPPER_BOX_HEIGHT])
+        assertNull(frame.withMeasurement(Measurement.UPPER_BOX_HEIGHT, Length.inches(3)))
     }
 
     @Test

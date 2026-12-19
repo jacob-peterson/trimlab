@@ -25,6 +25,7 @@ internal val Measurement.displayName: String
         Measurement.TOP_MARGIN -> "Top margin"
         Measurement.BOTTOM_MARGIN -> "Bottom margin"
         Measurement.MOLDING_WIDTH -> "Molding width"
+        Measurement.UPPER_BOX_HEIGHT -> "Upper box height"
         Measurement.BATTEN_WIDTH -> "Batten width"
         Measurement.BATTEN_SPACING -> "Batten spacing"
         Measurement.TOP_RAIL_HEIGHT -> "Top rail height"
