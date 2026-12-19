@@ -14,7 +14,7 @@ Defaults chosen in this plan (each can be changed later):
 - **UI:** Compose Multiplatform on both phones. Very little Swift is left, so the earlier Swift export question drops out; the classic framework export is enough.
 - **AR measuring:** a full-screen scan step, not Compose drawn over the camera. Android uses SceneView's Compose `ARSceneView` on ARCore. iOS uses an ARKit scanner written in Swift and hosted in Compose with `UIKitViewController`. Both return a measured width and height to the shared editor.
 - **Units:** one integer length type that is exact for both 1/64 inch and 1 mm, so cut lists never drift.
-- **Order:** the trim canvas ships first as v0.1.0 at the end of week 9; AR measuring follows as v0.2.0 in weeks 10 and 11.
+- **Order:** the trim canvas ships first as v0.1.0 at the end of week 9; openings follow in week 10, and AR measuring in weeks 11 and 12, with v0.2.0 at the end of week 12.
 - Tapeline: length input (an exact length type, a fraction parser, a field, a fraction keypad and a ruler) is its own Compose Multiplatform library in its own repo, github.com/jacob-peterson/tapeline, published to Maven Central under `io.github.jacob-peterson`.
 
 ## Product scope
@@ -493,7 +493,7 @@ Formatting rules:
 
 - **Days 6 and 7:** core's `Length`, parser and formatter take the place of the planned `units` package.
 - **Weeks 3 and 4:** the wall setup screen's width and height use `MeasurementField` and `FractionKeypad`. Live dimension bubbles and handle labels use `format()` and `spoken()`, and tapping a dimension lets you type an exact value. The baseboard's size selector uses the same field for its Custom option.
-- **Week 10:** the AR confirm screen edits the measured width and height with the same field.
+- **Week 11:** the AR confirm screen edits the measured width and height with the same field.
 - **Ruler picker:** chair rail height in the trim sheet, if it earns its place there.
 
 ## Publishing Tapeline
@@ -562,7 +562,7 @@ Public repos get GitHub-hosted runners free, macOS included. Add Renovate and a 
 
 ## Milestones
 
-The trim canvas ships as v0.1.0 at the end of week 9 and AR measuring as v0.2.0 at the end of week 11. Tapeline's first Maven Central release, 0.1.0, goes out with TrimLab v0.1.0 in week 9. The first draft had v0.1.0 in week 6, but scheduling every 0.1 feature day by day came to about 21 TrimLab days, so weeks 6 and 7 became TrimLab weeks and Tapeline's release moved to week 8. On Dec 19 a drag-first design screen added a week, so both releases moved to week 9 and AR to weeks 10 and 11.
+The trim canvas ships as v0.1.0 at the end of week 9 and openings and AR measuring as v0.2.0 at the end of week 12. Tapeline's first Maven Central release, 0.1.0, goes out with TrimLab v0.1.0 in week 9. The first draft had v0.1.0 in week 6, but scheduling every 0.1 feature day by day came to about 21 TrimLab days, so weeks 6 and 7 became TrimLab weeks and Tapeline's release moved to week 8. On Dec 19 a drag-first design screen added a week, so both releases moved to week 9. Openings then got week 10, ahead of AR, which moved to weeks 11 and 12.
 
 ```mermaid
 gantt
@@ -576,16 +576,17 @@ gantt
   Cut list, colours, design screen (week 7)   :6, 7
   Drag-first design screen (week 8)           :7, 8
   v0.1.0 trim canvas                           :milestone, 9, 0
-  AR on Android (week 10)                      :9, 10
-  AR on iOS (week 11)                          :10, 11
-  v0.2.0 with AR                               :milestone, 11, 0
+  Openings (week 10)                           :9, 10
+  AR on Android (week 11)                      :10, 11
+  AR on iOS (week 12)                          :11, 12
+  v0.2.0 with openings and AR                  :milestone, 12, 0
   section Tapeline
   Compose module (week 3)                      :2, 3
   RulerPicker, docs, publishing (week 5)       :4, 5
   Tapeline 0.1.0 on Maven Central (week 9)     :8, 9
 ```
 
-AR comes after the canvas on purpose: the scan only produces a width and a height, so it is worth nothing until the design screen exists. Android goes first in week 10 because SceneView is stable there; iOS follows in week 11. If a week slips, cut from the Later band, not from tests or the README.
+AR comes after the canvas on purpose: the scan only produces a width and a height, so it is worth nothing until the design screen exists. Openings come just before AR so the scan can pick them out, and while the layout code is fresh from weeks 6 to 8. Android goes first in week 11 because SceneView is stable there; iOS follows in week 12. If a week slips, cut from the Later band, not from tests or the README.
 
 Paint colours are in 0.2 but have no weeks in the chart yet. Paint colours need days of their own, added after the AR weeks or alongside them, before `v0.2.0` is tagged.
 
@@ -678,12 +679,21 @@ Every day lands at least one commit that builds and passes CI. That's a floor, n
 - [ ] Day 58, in **trimlab**: `build: depend on Tapeline 0.1.0 from Maven Central`, `ci: drop the tapeline checkout`, with the `includeBuild` kept behind `tapeline.local=true`.
 - [ ] Day 59, in **trimlab**: `ci: release workflow builds a signed APK` (needs an upload key from you, kept in GitHub secrets), `docs: v0.1.0 release notes`, then the `v0.1.0` tag.
 
+**Week 10: openings, all in trimlab**
+
+- [ ] Day 60, openings: `feat(model): Opening` (a door, window or outlet as a rectangle on the wall, with defaults of a 36" × 80" door at the floor, a 36" × 48" window with its sill at 36" and an outlet at 12"), `feat(model): openings inside the wall and apart from each other`.
+- [ ] Day 61, runs around openings: `feat(layout): baseboard stops at doors`, `feat(layout): chair rail stops at door and window casings`, with crown passing over.
+- [ ] Day 62, casing: `feat(model): Casing spec`, `feat(layout): casing around doors and windows with mitered head corners`.
+- [ ] Day 63, panels around openings: `feat(layout): a region splits into segments between openings` (each segment gets its own boxes), `feat(layout): battens stop at openings`, `feat(layout): shiplap notches around openings`. Whether a box shrinks to fit under a window or the window breaks the row is decided and recorded here first.
+- [ ] Day 64, dragging openings: `feat(scene): openings drawn on the wall`, `feat(scene): move and resize handles for openings` (snapping to the floor, to centred and into line with other openings), `feat(ui): openings in the Add sheet`.
+- [ ] Day 65, cut list: `feat(cutlist): split runs, casing cuts and shiplap notches`, `test(cutlist): openings in every trim type`.
+
 **Two repos for the daily build.** From day 6 the daily build works with jacob-peterson/trimlab and jacob-peterson/tapeline cloned side by side, and pushes each day's commits to the main branch of the repo named above. On a day that touches both, it pushes tapeline first, so TrimLab's CI checkout already has the new code. Days 1 to 5 touch trimlab only.
 
-**AR weeks at a glance (weeks 10 and 11)**
+**AR weeks at a glance (weeks 11 and 12)**
 
-- Week 10, Android: `WallGeometry` math and tests, `expect` scanner and AR support check, SceneView scanner with taps and dots, camera permission, confirm screen, `applyMeasurement`.
-- Week 11, iOS: `WallScannerFactory` interface, Swift `ARSCNView` scanner with coaching overlay and raycasts, `UIKitViewController` host, `Info.plist` camera text, real-device checklist, AR GIF, tag `v0.2.0`.
+- Week 11, Android: `WallGeometry` math and tests, `expect` scanner and AR support check, SceneView scanner with taps and dots, camera permission, confirm screen, `applyMeasurement`, then picking out doors and windows by tapping their corners.
+- Week 12, iOS: `WallScannerFactory` interface, Swift `ARSCNView` scanner with coaching overlay and raycasts, `UIKitViewController` host, `Info.plist` camera text, picking out doors and windows, real-device checklist, AR GIF, tag `v0.2.0`.
 - Paint colours, days not yet scheduled: brand data folder and build script, the on-device database (Room KMP or SQLDelight, to decide), the picker with search by name or code and the trademark disclaimer, favourites saved on the device, and painting the wall and each trim layer.
 
 ## Decided choices
