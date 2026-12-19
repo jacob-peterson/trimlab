@@ -1,10 +1,8 @@
 package io.github.jacobpeterson.trimlab.ui
 
-import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.BoxWithConstraints
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.PaddingValues
-import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.WindowInsets
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
@@ -14,9 +12,7 @@ import androidx.compose.foundation.layout.safeDrawing
 import androidx.compose.foundation.layout.windowInsetsPadding
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.verticalScroll
-import androidx.compose.material3.OutlinedButton
 import androidx.compose.material3.Surface
-import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
@@ -104,6 +100,12 @@ fun TrimLabApp(state: EditorState, onAction: (EditorAction) -> Unit) {
                         contentPadding = sides,
                     )
                     Screen.DESIGN -> Column(Modifier.fillMaxSize()) {
+                        DesignTopBar(
+                            state = state,
+                            onAction = onAction,
+                            onWallSize = { openWallSize(null) },
+                            onCutList = { screen = Screen.CUT_LIST },
+                        )
                         EditableWall(
                             state = state,
                             onAction = onAction,
@@ -119,11 +121,6 @@ fun TrimLabApp(state: EditorState, onAction: (EditorAction) -> Unit) {
                             Modifier.fillMaxWidth().weight(1f).verticalScroll(rememberScrollState()),
                             horizontalAlignment = Alignment.CenterHorizontally,
                         ) {
-                            UndoRedoButtons(
-                                state = state,
-                                onAction = onAction,
-                                modifier = Modifier.align(Alignment.End).padding(horizontal = 4.dp),
-                            )
                             LayerPanel(
                                 state = state,
                                 onAction = onAction,
@@ -154,10 +151,6 @@ fun TrimLabApp(state: EditorState, onAction: (EditorAction) -> Unit) {
                                 modifier = Modifier.padding(bottom = 8.dp),
                                 contentPadding = sides,
                             )
-                            Row(Modifier.padding(bottom = 8.dp), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-                                OutlinedButton(onClick = { openWallSize(null) }) { Text("Wall size") }
-                                OutlinedButton(onClick = { screen = Screen.CUT_LIST }) { Text("Cut list") }
-                            }
                         }
                     }
                 }

@@ -83,7 +83,7 @@ class AppTest : ComposeUiTest() {
     @Test
     fun backLeavesTheWallSizeScreen() = runComposeUiTest {
         showApp()
-        onNodeWithText("Wall size").performScrollTo().performClick()
+        openMenu("Wall size")
         onNodeWithText("Back to design").assertExists()
 
         pressBack()
@@ -95,7 +95,7 @@ class AppTest : ComposeUiTest() {
     @Test
     fun theCutListOpensFromTheDesignAndBackClosesIt() = runComposeUiTest {
         showApp()
-        onNodeWithText("Cut list").performScrollTo().performClick()
+        openMenu("Cut list")
         onNodeWithText("Buy").assertExists()
 
         pressBack()
@@ -161,6 +161,12 @@ class AppTest : ComposeUiTest() {
         setContent {
             CompositionLocalProvider(LocalNavigationEventDispatcherOwner provides owner) { App() }
         }
+        waitForIdle()
+    }
+
+    private fun Ui.openMenu(item: String) {
+        onNodeWithContentDescription("More").performClick()
+        onNodeWithText(item).performClick()
         waitForIdle()
     }
 

@@ -4,6 +4,7 @@ import io.github.jacobpeterson.tapeline.Length
 import io.github.jacobpeterson.trimlab.model.LayerId
 import io.github.jacobpeterson.trimlab.model.Measurement
 import io.github.jacobpeterson.trimlab.model.Rgb
+import io.github.jacobpeterson.trimlab.model.UnitSystem
 import io.github.jacobpeterson.trimlab.model.trim.TrimSpec
 import io.github.jacobpeterson.trimlab.scene.HandleId
 
@@ -15,6 +16,8 @@ sealed interface EditorAction {
     data class DeleteLayer(val layer: LayerId) : EditorAction
 
     data class SetWall(val width: Length, val height: Length) : EditorAction
+
+    data class SetUnits(val units: UnitSystem) : EditorAction
 
     data class SetWallColor(val color: Rgb) : EditorAction
 

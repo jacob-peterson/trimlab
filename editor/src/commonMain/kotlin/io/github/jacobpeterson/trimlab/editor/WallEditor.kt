@@ -6,6 +6,7 @@ import io.github.jacobpeterson.trimlab.model.LayerId
 import io.github.jacobpeterson.trimlab.model.Measurement
 import io.github.jacobpeterson.trimlab.model.Rgb
 import io.github.jacobpeterson.trimlab.model.TrimLayer
+import io.github.jacobpeterson.trimlab.model.UnitSystem
 import io.github.jacobpeterson.trimlab.model.Wall
 import io.github.jacobpeterson.trimlab.model.WallDesign
 import io.github.jacobpeterson.trimlab.model.allows
@@ -50,6 +51,10 @@ class WallEditor(initial: WallDesign, private val sceneBuilder: SceneBuilder = S
 
     fun setWall(width: Length, height: Length) {
         edit(design.copy(wall = Wall(width, height)))
+    }
+
+    fun setUnits(units: UnitSystem) {
+        edit(design.copy(units = units))
     }
 
     fun setWallColor(color: Rgb) {

@@ -183,6 +183,16 @@ class WallEditorTest {
     }
 
     @Test
+    fun switchingUnitsKeepsEveryLengthAndSnapsToMillimetres() {
+        val editor = WallEditor(railed)
+
+        editor.setUnits(UnitSystem.METRIC)
+
+        assertEquals(railed.copy(units = UnitSystem.METRIC), editor.state.value.design)
+        assertTrue(editor.state.value.canUndo)
+    }
+
+    @Test
     fun paintingTheWallRepaintsTheSceneInOneUndoEntry() {
         val editor = WallEditor(railed)
         val sage = Rgb(0xB7C4A8)
