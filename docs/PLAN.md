@@ -628,7 +628,7 @@ Every day lands at least one commit that builds and passes CI. That's a floor, n
 - [x] Day 25, selector: `feat(ui): stock-size selector with Custom` (one chip per stock size; Custom opens the field and keypad), `test(ui): picking 5 1/4" resizes the baseboard`.
 - [x] Day 26, labels: `feat(ui): dimension labels use format() and spoken()`, `feat(ui): dimension bubble while dragging` ("34 1/2" · 1/3 height"), `feat(ui): tap a dimension to type an exact value`.
 - [x] Day 27, picker: `feat(ui): trim picker to add a layer` (baseboard and chair rail now; each new type joins it on its own day), `feat(ui): undo and redo buttons`, `feat(ui): validation warnings on the scene`.
-- [ ] Day 28, crown: `docs: crown stock sizes` (researched and recorded here first), `feat(model): Crown spec with its stock sizes`, `feat(layout): crown run at the ceiling`, `feat(ui): crown in the picker with its selector`. Any slipped day from this week lands here.
+- [x] Day 28, crown: `docs: crown stock sizes` (researched and recorded here first), `feat(model): Crown spec with its stock sizes`, `feat(layout): crown run at the ceiling`, `feat(ui): crown in the picker with its selector`. Any slipped day from this week lands here.
 
 **Week 5: Tapeline's ruler, docs and publishing, all in tapeline**
 
