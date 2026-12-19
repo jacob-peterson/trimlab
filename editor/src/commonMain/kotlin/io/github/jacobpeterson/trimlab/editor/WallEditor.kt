@@ -138,6 +138,7 @@ private fun WallDesign.moved(handle: HandleId, from: Length, to: Length): WallDe
     is HandleId.ChairRailHeight -> withMeasurement(handle.layer, Measurement.RAIL_CENTER_HEIGHT, to)
     is HandleId.SideMargin -> withMeasurement(handle.layer, Measurement.SIDE_MARGIN, to)
     is HandleId.BoxGap -> withMeasurement(handle.layer, Measurement.BOX_GAP, to)
+    is HandleId.BattenSpacing -> withMeasurement(handle.layer, Measurement.BATTEN_SPACING, to)
     is HandleId.BoxCount -> withSpec(handle.layer) { (it as? PictureFrame)?.widenedBy(to - from, wall.width) }
 } ?: this
 

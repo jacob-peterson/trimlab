@@ -1,6 +1,7 @@
 package io.github.jacobpeterson.trimlab.scene
 
 import io.github.jacobpeterson.tapeline.Length
+import io.github.jacobpeterson.tapeline.Precision
 import io.github.jacobpeterson.trimlab.layout.Rect
 import io.github.jacobpeterson.trimlab.model.LayerId
 import io.github.jacobpeterson.trimlab.model.Rgb
@@ -47,5 +48,28 @@ class BoardAndBattenSceneTest {
     @Test
     fun everyPieceCanBeTappedToSelectTheLayer() {
         assertEquals(LayerId("battens"), scene().layerAt(Point(Length.inches(7), Length.inches(10))))
+    }
+
+    @Test
+    fun theSpacingHandleSitsOnTheSecondBattenAndSetsTheTarget() {
+        assertEquals(
+            listOf(
+                Handle(
+                    id = HandleId.BattenSpacing(LayerId("battens")),
+                    axis = Axis.HORIZONTAL,
+                    at = Point(Length.inches(12), Length.inches(12, 1, 2)),
+                    value = Length.inches(10),
+                    range = Length.inches(0, 1, 16)..Length.inches(22),
+                    rules = SnapRules(Precision.Sixteenth),
+                    span = Length.Zero..Length.inches(25),
+                ),
+            ),
+            scene().handles,
+        )
+    }
+
+    @Test
+    fun withNoBattensThereIsNoSpacingHandle() {
+        assertEquals(emptyList(), scene(battens.copy(topRailHeight = Length.inches(40))).handles)
     }
 }

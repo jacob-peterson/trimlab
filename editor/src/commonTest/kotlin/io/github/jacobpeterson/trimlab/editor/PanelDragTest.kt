@@ -6,6 +6,7 @@ import io.github.jacobpeterson.trimlab.model.TrimLayer
 import io.github.jacobpeterson.trimlab.model.UnitSystem
 import io.github.jacobpeterson.trimlab.model.Wall
 import io.github.jacobpeterson.trimlab.model.WallDesign
+import io.github.jacobpeterson.trimlab.model.trim.BoardAndBatten
 import io.github.jacobpeterson.trimlab.model.trim.PictureFrame
 import io.github.jacobpeterson.trimlab.scene.Geometry
 import io.github.jacobpeterson.trimlab.scene.Guide
@@ -83,5 +84,22 @@ class PanelDragTest {
         editor.dragTo(gap, Length.inches(7) + Length(5), pull)
         assertEquals(Length.inches(7), editor.frame.gap)
         assertEquals(null, editor.state.value.activeGuide)
+    }
+
+    @Test
+    fun draggingTheBattenSpacingChangesTheTargetAndTheEnginePicksTheCount() {
+        val battens = LayerId("battens")
+        val editor = WallEditor(
+            WallDesign(wall, listOf(TrimLayer(battens, BoardAndBatten.forWall(wall), TrimLayer.DefaultColor)), UnitSystem.IMPERIAL),
+        )
+        val spacing = HandleId.BattenSpacing(battens)
+        fun count() = editor.state.value.scene.pieces.count { it.layer == battens } - 3
+
+        assertEquals(9, count())
+        editor.drag(spacing, Length.inches(8))
+        editor.endDrag()
+
+        assertEquals(Length.inches(24), (editor.state.value.design.layer(battens)?.spec as BoardAndBatten).targetSpacing)
+        assertEquals(6, count())
     }
 }
