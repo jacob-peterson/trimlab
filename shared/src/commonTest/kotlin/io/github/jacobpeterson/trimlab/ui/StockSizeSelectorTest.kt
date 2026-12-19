@@ -5,6 +5,9 @@ import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.semantics.SemanticsProperties
 import androidx.compose.ui.test.ExperimentalTestApi
 import androidx.compose.ui.test.SemanticsMatcher
+import androidx.compose.ui.test.assert
+import androidx.compose.ui.test.assertIsEnabled
+import androidx.compose.ui.test.assertIsNotEnabled
 import androidx.compose.ui.test.assertIsNotSelected
 import androidx.compose.ui.test.assertIsSelected
 import androidx.compose.ui.test.hasText
@@ -16,6 +19,7 @@ import androidx.compose.ui.test.v2.runComposeUiTest
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import io.github.jacobpeterson.tapeline.Length
 import io.github.jacobpeterson.trimlab.model.LayerId
+import io.github.jacobpeterson.trimlab.model.Measurement
 import io.github.jacobpeterson.trimlab.model.trim.Baseboard
 import kotlin.test.Test
 import kotlin.test.assertEquals
@@ -40,7 +44,7 @@ class StockSizeSelectorTest : ComposeUiTest() {
     }
 
     @Test
-    fun customOpensTheFieldAndKeypadForAnyHeight() = runComposeUiTest {
+    fun customOpensTheFieldAndKeypad() = runComposeUiTest {
         val viewModel = showSelector(LayerId("baseboard"))
         onNodeWithTag(CUSTOM_SIZE_FIELD).assertDoesNotExist()
         onNodeWithText("Custom").assertIsNotSelected()
@@ -52,6 +56,31 @@ class StockSizeSelectorTest : ComposeUiTest() {
         assertEquals(Length.inches(6, 1, 2), viewModel.baseboardHeight())
         onNodeWithText("Custom").assertIsSelected()
         onNodeWithText("4 1/4\"").assertIsNotSelected()
+    }
+
+    @Test
+    fun customRefusesABaseboardTallerThanTheRailAllows() = runComposeUiTest {
+        val viewModel = showSelector(LayerId("baseboard"))
+
+        onNodeWithText("Custom").performClick()
+        onNodeWithText("Size, up to 2' 6 1/2\"").assertExists()
+        onNodeWithTag(CUSTOM_SIZE_FIELD).performTextClearance()
+        tap("4", "0", "Done")
+
+        assertEquals(Baseboard.StockHeights.default, viewModel.baseboardHeight())
+        onNodeWithTag(CUSTOM_SIZE_FIELD).assert(hasText("4 1/4\""))
+    }
+
+    @Test
+    fun sizesThatWouldReachTheRailAreDisabled() = runComposeUiTest {
+        val viewModel = showSelector(LayerId("baseboard"))
+
+        viewModel.onAction(EditorAction.SetMeasurement(LayerId("chair-rail"), Measurement.RAIL_CENTER_HEIGHT, Length.inches(8)))
+        waitForIdle()
+
+        onNodeWithText("5 1/4\"").assertIsEnabled()
+        onNodeWithText("7 1/4\"").assertIsNotEnabled().performClick()
+        assertEquals(Baseboard.StockHeights.default, viewModel.baseboardHeight())
     }
 
     @Test

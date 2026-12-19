@@ -29,7 +29,9 @@ import io.github.jacobpeterson.tapeline.compose.rememberMeasurementFieldState
 import io.github.jacobpeterson.tapeline.format
 import io.github.jacobpeterson.trimlab.editor.EditorState
 import io.github.jacobpeterson.trimlab.model.TrimLayer
-import io.github.jacobpeterson.trimlab.model.UnitSystem
+import io.github.jacobpeterson.trimlab.model.WallDesign
+import io.github.jacobpeterson.trimlab.model.allows
+import io.github.jacobpeterson.trimlab.model.rangeOf
 import io.github.jacobpeterson.trimlab.model.trim.Standard
 
 @Composable
@@ -42,15 +44,15 @@ fun StockSizeSelector(
     val layer = state.selection?.let(state.design::layer) ?: return
     val stock = layer.spec.standards.firstNotNullOfOrNull { it as? Standard.StockSizes } ?: return
     key(layer.id, stock.measurement) {
-        StockSizes(layer, stock, state.design.units, onAction, modifier, contentPadding)
+        StockSizes(state.design, layer, stock, onAction, modifier, contentPadding)
     }
 }
 
 @Composable
 private fun StockSizes(
+    design: WallDesign,
     layer: TrimLayer,
     stock: Standard.StockSizes,
-    units: UnitSystem,
     onAction: (EditorAction) -> Unit,
     modifier: Modifier,
     contentPadding: PaddingValues,
@@ -58,15 +60,19 @@ private fun StockSizes(
     val current = layer.spec.measurements.getValue(stock.measurement)
     val latest by rememberUpdatedState(current)
     val send by rememberUpdatedState(onAction)
-    val format = remember(units) { MeasurementFormat(system = units.toTapeline()) }
+    val latestDesign by rememberUpdatedState(design)
+    val format = remember(design.units) { MeasurementFormat(system = design.units.toTapeline()) }
+    val tallest = design.rangeOf(layer.id, stock.measurement)?.endInclusive
     val field = rememberMeasurementFieldState(current, format)
     var typing by rememberSaveable { mutableStateOf(false) }
     val custom = typing || current !in stock.sizes
 
     LaunchedEffect(current) { field.setValue(current) }
 
+    fun fits(size: Length) = latestDesign.allows(layer.id, stock.measurement, size)
+
     fun pick(size: Length) {
-        if (size != latest) send(EditorAction.SetMeasurement(layer.id, stock.measurement, size))
+        if (size != latest && fits(size)) send(EditorAction.SetMeasurement(layer.id, stock.measurement, size))
     }
 
     Column(modifier, verticalArrangement = Arrangement.spacedBy(8.dp)) {
@@ -82,6 +88,7 @@ private fun StockSizes(
                         pick(size)
                     },
                     label = { Text(size.format(format)) },
+                    enabled = fits(size),
                 )
             }
             FilterChip(selected = custom, onClick = { typing = true }, label = { Text("Custom") })
@@ -90,9 +97,9 @@ private fun StockSizes(
             MeasurementField(
                 state = field,
                 modifier = Modifier.padding(contentPadding).fillMaxWidth().testTag(CUSTOM_SIZE_FIELD),
-                label = { Text("Size") },
+                label = { Text(if (tallest == null) "Size" else "Size, up to ${tallest.format(format)}") },
                 onCommit = { committed ->
-                    if (committed != null && committed > Length.Zero) pick(committed) else field.setValue(latest)
+                    if (committed != null && fits(committed)) pick(committed) else field.setValue(latest)
                 },
             )
             FractionKeypad(field, contentPadding = contentPadding)
