@@ -8,6 +8,7 @@ import io.github.jacobpeterson.trimlab.model.Wall
 import io.github.jacobpeterson.trimlab.model.WallDesign
 import io.github.jacobpeterson.trimlab.model.trim.BoardAndBatten
 import io.github.jacobpeterson.trimlab.model.trim.PictureFrame
+import io.github.jacobpeterson.trimlab.model.trim.Shiplap
 import io.github.jacobpeterson.trimlab.scene.Geometry
 import io.github.jacobpeterson.trimlab.scene.Guide
 import io.github.jacobpeterson.trimlab.scene.HandleId
@@ -101,5 +102,21 @@ class PanelDragTest {
 
         assertEquals(Length.inches(24), (editor.state.value.design.layer(battens)?.spec as BoardAndBatten).targetSpacing)
         assertEquals(6, count())
+    }
+
+    @Test
+    fun draggingTheBoardFaceUpWidensEveryBoardInOneUndoEntry() {
+        val shiplap = LayerId("shiplap")
+        val editor = WallEditor(
+            WallDesign(wall, listOf(TrimLayer(shiplap, Shiplap.forWall(wall), TrimLayer.DefaultColor)), UnitSystem.IMPERIAL),
+        )
+        val face = HandleId.BoardFace(shiplap)
+
+        editor.drag(face, Length.inches(2, 1, 4))
+        editor.endDrag()
+
+        assertEquals(Length.inches(7, 1, 2), (editor.state.value.design.layer(shiplap)?.spec as Shiplap).boardFace)
+        editor.undo()
+        assertEquals(Shiplap.forWall(wall), editor.state.value.design.layer(shiplap)?.spec)
     }
 }

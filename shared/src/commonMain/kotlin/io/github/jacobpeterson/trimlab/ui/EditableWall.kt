@@ -149,7 +149,12 @@ private fun DimensionBubble(text: String, modifier: Modifier) {
 private fun Handle.bubbleText(design: WallDesign, guide: Guide?, format: MeasurementFormat): String {
     val shown = when (id) {
         is HandleId.BoxCount -> (design.layer(id.layer)?.spec as? PictureFrame)?.boxCount?.let(::boxes)
-        is HandleId.ChairRailHeight, is HandleId.SideMargin, is HandleId.BoxGap, is HandleId.BattenSpacing -> null
+        is HandleId.ChairRailHeight,
+        is HandleId.SideMargin,
+        is HandleId.BoxGap,
+        is HandleId.BattenSpacing,
+        is HandleId.BoardFace,
+        -> null
     } ?: value.format(format)
     return listOfNotNull(shown, guide?.displayName).joinToString(" · ")
 }

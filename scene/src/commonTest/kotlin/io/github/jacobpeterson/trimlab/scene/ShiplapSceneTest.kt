@@ -1,6 +1,7 @@
 package io.github.jacobpeterson.trimlab.scene
 
 import io.github.jacobpeterson.tapeline.Length
+import io.github.jacobpeterson.tapeline.Precision
 import io.github.jacobpeterson.trimlab.layout.Rect
 import io.github.jacobpeterson.trimlab.model.LayerId
 import io.github.jacobpeterson.trimlab.model.Rgb
@@ -39,5 +40,28 @@ class ShiplapSceneTest {
             ),
             scene().elements.drop(1).filterNot { it is SceneElement.Label },
         )
+    }
+
+    @Test
+    fun theBoardFaceHandleSitsOnTopOfTheLowestFullBoard() {
+        assertEquals(
+            listOf(
+                Handle(
+                    id = HandleId.BoardFace(LayerId("shiplap")),
+                    axis = Axis.VERTICAL,
+                    at = Point(Length.inches(20), Length.inches(6)),
+                    value = Length.inches(6),
+                    range = Length.inches(0, 1, 16)..Length.inches(13),
+                    rules = SnapRules(Precision.Sixteenth),
+                ),
+            ),
+            scene().handles,
+        )
+        assertEquals(Length.inches(13), scene(shiplap.copy(boardFace = Length.inches(5), balance = Balance.BOTTOM)).handles.single().at.y)
+    }
+
+    @Test
+    fun withNoFullBoardThereIsNoFaceHandle() {
+        assertEquals(emptyList(), scene(shiplap.copy(boardFace = Length.inches(20))).handles)
     }
 }

@@ -47,7 +47,8 @@ class SceneBuilder(private val wallColor: Rgb = DefaultWallColor) {
             ?: bounds.top
         val handles = layout.pieces.mapNotNull { it.heightHandle(layout.wall, railFloor, railCeiling, grid) } +
             layout.pictureFrameHandles(grid) +
-            layout.battenSpacingHandles(grid)
+            layout.battenSpacingHandles(grid) +
+            layout.boardFaceHandles(grid)
         val pieces = layout.pieces.map { ScenePiece(it.layer.id, it.bounds) }
         return Scene(bounds, elements, handles, pieces)
     }
