@@ -10,10 +10,12 @@ import androidx.compose.ui.test.hasText
 import androidx.compose.ui.test.onNodeWithTag
 import androidx.compose.ui.test.performClick
 import androidx.compose.ui.test.performImeAction
+import androidx.compose.ui.test.performScrollTo
 import androidx.compose.ui.test.performTextClearance
 import androidx.compose.ui.test.performTextReplacement
 import androidx.compose.ui.test.requestFocus
 import androidx.compose.ui.test.v2.runComposeUiTest
+import androidx.compose.ui.unit.dp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import io.github.jacobpeterson.tapeline.Length
 import io.github.jacobpeterson.trimlab.model.UnitSystem
@@ -65,7 +67,7 @@ class WallSetupScreenTest : ComposeUiTest() {
     fun switchingTheKeypadToMillimetresSwitchesBothFields() = runComposeUiTest {
         showSetup()
 
-        onNode(hasText("mm") and SemanticsMatcher.keyIsDefined(SemanticsProperties.Selected)).performClick()
+        onNode(hasText("mm") and SemanticsMatcher.keyIsDefined(SemanticsProperties.Selected)).performScrollTo().performClick()
         waitForIdle()
 
         assertShows(WIDTH_FIELD, "3658 mm")
@@ -88,14 +90,14 @@ class WallSetupScreenTest : ComposeUiTest() {
         val viewModel = WallEditorViewModel(SampleDesigns.chairRailWall.copy(units = units))
         setContent {
             val state by viewModel.state.collectAsStateWithLifecycle()
-            WallSetupScreen(state, viewModel::onAction, onClose = {})
+            WallSetupScreen(state, viewModel::onAction, onClose = {}, wallHeight = 240.dp)
         }
         waitForIdle()
         return viewModel
     }
 
     private fun Ui.tap(vararg labels: String) {
-        for (label in labels) onNode(hasText(label) and SemanticsMatcher.expectValue(SemanticsProperties.Role, Role.Button)).performClick()
+        for (label in labels) onNode(hasText(label) and SemanticsMatcher.expectValue(SemanticsProperties.Role, Role.Button)).performScrollTo().performClick()
         waitForIdle()
     }
 

@@ -2,8 +2,8 @@ package io.github.jacobpeterson.trimlab.ui
 
 import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.ui.test.ExperimentalTestApi
-import androidx.compose.ui.test.assertIsDisplayed
 import androidx.compose.ui.test.assertIsNotSelected
+import androidx.compose.ui.test.onNodeWithTag
 import androidx.compose.ui.test.onNodeWithText
 import androidx.compose.ui.test.performClick
 import androidx.compose.ui.test.v2.runComposeUiTest
@@ -12,6 +12,7 @@ import androidx.navigationevent.NavigationEventDispatcher
 import androidx.navigationevent.NavigationEventDispatcherOwner
 import androidx.navigationevent.compose.LocalNavigationEventDispatcherOwner
 import kotlin.test.Test
+import kotlin.test.assertEquals
 import kotlin.test.assertFalse
 import kotlin.test.assertTrue
 import androidx.compose.ui.test.ComposeUiTest as Ui
@@ -23,10 +24,15 @@ class AppTest : ComposeUiTest() {
     private val systemBack = DirectNavigationEventInput().also(dispatcher::addInput)
 
     @Test
-    fun showsTheAppName() = runComposeUiTest {
+    fun theWallKeepsItsSizeWhenTheKeypadOpens() = runComposeUiTest {
         showApp()
+        val before = onNodeWithTag(WALL).fetchSemanticsNode().boundsInRoot
 
-        onNodeWithText("TrimLab").assertIsDisplayed()
+        onNodeWithText("Baseboard").performClick()
+        onNodeWithText("Custom").performClick()
+        onNodeWithText("Done").assertExists()
+
+        assertEquals(before.size, onNodeWithTag(WALL).fetchSemanticsNode().boundsInRoot.size)
     }
 
     @Test

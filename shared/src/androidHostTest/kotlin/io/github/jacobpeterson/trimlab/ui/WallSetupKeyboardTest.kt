@@ -13,6 +13,7 @@ import androidx.compose.ui.test.ExperimentalTestApi
 import androidx.compose.ui.test.onNodeWithTag
 import androidx.compose.ui.test.performClick
 import androidx.compose.ui.test.v2.runComposeUiTest
+import androidx.compose.ui.unit.dp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import kotlinx.coroutines.awaitCancellation
 import kotlin.test.Test
@@ -53,7 +54,7 @@ class WallSetupKeyboardTest : ComposeUiTest() {
             }) {
                 Column {
                     BasicTextField(rememberTextFieldState(), Modifier.testTag(PLAIN_FIELD))
-                    WallSetupScreen(state, viewModel::onAction, onClose = {}, modifier = Modifier.weight(1f))
+                    WallSetupScreen(state, viewModel::onAction, onClose = {}, wallHeight = 240.dp, modifier = Modifier.weight(1f))
                 }
             }
         }
