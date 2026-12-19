@@ -632,7 +632,7 @@ Every day lands at least one commit that builds and passes CI. That's a floor, n
 
 **Week 5: Tapeline's ruler, docs and publishing, all in tapeline**
 
-- [ ] Day 29, ruler: `feat(compose): RulerPicker` (a tape on a Compose `Canvas` with ticks for the current precision, in inches or centimetres and millimetres).
+- [x] Day 29, ruler: `feat(compose): RulerPicker` (a tape on a Compose `Canvas` with ticks for the current precision, in inches or centimetres and millimetres).
 - [ ] Day 30, ruler feel: `feat(compose): fling and settle on the nearest step`, `feat(compose): haptic tick on each whole inch`, `feat(compose): range semantics for the ruler`, `test(compose): the ruler settles on a step`.
 - [ ] Day 31, sample: `feat(sample): the ruler in the sample`, `test(compose): Roborazzi screenshots of the ruler in light and dark`.
 - [ ] Day 32, API docs: `docs: Dokka API docs for both modules`, `ci: build the docs`.
