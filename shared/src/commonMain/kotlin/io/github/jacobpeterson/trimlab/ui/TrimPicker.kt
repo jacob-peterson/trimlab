@@ -41,7 +41,7 @@ fun TrimPicker(
     }
 }
 
-private val Pickable = listOf(TrimKind.BASEBOARD, TrimKind.CHAIR_RAIL)
+private val Pickable = listOf(TrimKind.BASEBOARD, TrimKind.CHAIR_RAIL, TrimKind.CROWN)
 
 @Preview(widthDp = 360)
 @Composable

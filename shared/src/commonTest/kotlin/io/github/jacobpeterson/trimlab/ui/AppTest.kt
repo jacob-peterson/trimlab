@@ -5,12 +5,16 @@ import androidx.compose.ui.semantics.SemanticsActions
 import androidx.compose.ui.test.ExperimentalTestApi
 import androidx.compose.ui.test.assert
 import androidx.compose.ui.test.assertIsFocused
+import androidx.compose.ui.test.assertIsNotEnabled
 import androidx.compose.ui.test.assertIsNotSelected
 import androidx.compose.ui.test.assertIsSelected
+import androidx.compose.ui.test.hasContentDescription
 import androidx.compose.ui.test.hasText
+import androidx.compose.ui.test.onNodeWithContentDescription
 import androidx.compose.ui.test.onNodeWithTag
 import androidx.compose.ui.test.onNodeWithText
 import androidx.compose.ui.test.performClick
+import androidx.compose.ui.test.performScrollTo
 import androidx.compose.ui.test.v2.runComposeUiTest
 import androidx.navigationevent.DirectNavigationEventInput
 import androidx.navigationevent.NavigationEventDispatcher
@@ -109,6 +113,24 @@ class AppTest : ComposeUiTest() {
 
         onNodeWithText("Wall size").assertExists()
         onNodeWithTag(HEIGHT_FIELD).assertIsFocused()
+    }
+
+    @Test
+    fun aCrownAddedFromThePickerTakesItsSizeFromItsSelector() = runComposeUiTest {
+        showApp()
+
+        onNodeWithContentDescription("Add crown").performScrollTo().performClick()
+        waitForIdle()
+
+        onNodeWithText("Crown").assertIsSelected()
+        onNodeWithContentDescription("Add crown").assertIsNotEnabled()
+        onNodeWithText("3 5/8\"").assertIsSelected()
+
+        onNodeWithText("5 1/4\"").performScrollTo().performClick()
+        waitForIdle()
+
+        onNodeWithText("5 1/4\"").assertIsSelected()
+        onNode(hasContentDescription("Crown drop 5 and 1 quarter inches", substring = true)).assertExists()
     }
 
     @Test
