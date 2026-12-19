@@ -156,6 +156,7 @@ private fun WallDesign.moved(handle: HandleId, from: Length, to: Length): WallDe
     is HandleId.BoxGap -> withMeasurement(handle.layer, Measurement.BOX_GAP, to)
     is HandleId.BattenSpacing -> withMeasurement(handle.layer, Measurement.BATTEN_SPACING, to)
     is HandleId.BoardFace -> withMeasurement(handle.layer, Measurement.BOARD_FACE, to)
+    is HandleId.BeadSpacing -> withMeasurement(handle.layer, Measurement.BEAD_SPACING, to)
     is HandleId.BoxCount -> withSpec(handle.layer) { (it as? PictureFrame)?.widenedBy(to - from, wall.width) }
     is HandleId.RowSplit -> withSpec(handle.layer) { (it as? PictureFrame)?.withSplitMoved(handle.split, to - from) }
 } ?: this

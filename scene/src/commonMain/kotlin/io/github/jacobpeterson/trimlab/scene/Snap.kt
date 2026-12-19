@@ -21,6 +21,7 @@ enum class Geometry {
     CENTRED,
     EQUAL_ROWS,
     UPPER_THIRD,
+    CENTRE_BEAD,
 }
 
 val StudSpacing: Length = Length.inches(16)

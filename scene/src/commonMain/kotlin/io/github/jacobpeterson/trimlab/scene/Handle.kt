@@ -19,6 +19,8 @@ sealed interface HandleId {
     data class BattenSpacing(override val layer: LayerId) : HandleId
 
     data class BoardFace(override val layer: LayerId) : HandleId
+
+    data class BeadSpacing(override val layer: LayerId) : HandleId
 }
 
 data class Handle(

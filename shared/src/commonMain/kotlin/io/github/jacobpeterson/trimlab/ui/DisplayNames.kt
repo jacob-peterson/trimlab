@@ -62,6 +62,7 @@ internal val HandleId.displayName: String
         is HandleId.RowSplit -> "Split between rows ${split + 1} and ${split + 2}"
         is HandleId.BattenSpacing -> Measurement.BATTEN_SPACING.displayName
         is HandleId.BoardFace -> Measurement.BOARD_FACE.displayName
+        is HandleId.BeadSpacing -> Measurement.BEAD_SPACING.displayName
     }
 
 internal val Guide.displayName: String
@@ -77,6 +78,7 @@ internal val Guide.displayName: String
             Geometry.CENTRED -> "centred"
             Geometry.EQUAL_ROWS -> "equal rows"
             Geometry.UPPER_THIRD -> "upper box 1/3"
+            Geometry.CENTRE_BEAD -> "centre bead"
         }
     }
 

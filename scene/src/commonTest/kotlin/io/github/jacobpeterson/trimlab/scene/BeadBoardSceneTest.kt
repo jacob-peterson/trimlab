@@ -1,0 +1,69 @@
+package io.github.jacobpeterson.trimlab.scene
+
+import io.github.jacobpeterson.tapeline.Length
+import io.github.jacobpeterson.tapeline.Precision
+import io.github.jacobpeterson.trimlab.model.LayerId
+import io.github.jacobpeterson.trimlab.model.Rgb
+import io.github.jacobpeterson.trimlab.model.TrimLayer
+import io.github.jacobpeterson.trimlab.model.UnitSystem
+import io.github.jacobpeterson.trimlab.model.Wall
+import io.github.jacobpeterson.trimlab.model.WallDesign
+import io.github.jacobpeterson.trimlab.model.trim.BeadBoard
+import io.github.jacobpeterson.trimlab.model.trim.Region
+import io.github.jacobpeterson.trimlab.scene.SceneElement.Line
+import kotlin.test.Test
+import kotlin.test.assertEquals
+
+class BeadBoardSceneTest {
+    private val wall = Wall(width = Length.inches(24), height = Length.inches(30))
+    private val trim = Rgb(0x808080)
+    private val shade = trim.toward(Black, SceneBuilder.DARK_PERCENT)
+    private val layer = LayerId("bead-board")
+    private val beadBoard = BeadBoard(Length.inches(2), Length.inches(6), Length.inches(1), Region.FULL_HEIGHT)
+
+    private fun scene(spec: BeadBoard = beadBoard, wall: Wall = this.wall) =
+        SceneBuilder().build(WallDesign(wall, listOf(TrimLayer(layer, spec, trim)), UnitSystem.IMPERIAL))
+
+    @Test
+    fun eachBeadIsAShadedLineDownItsBoard() {
+        val beads = scene().elements.filterIsInstance<Line>().filter { it.start.x == it.end.x && it.start.x.ticks % Length.inches(6).ticks != 0L }
+
+        assertEquals(listOf(2L, 4, 8, 10, 14, 16, 20, 22).map { Length.inches(it) }, beads.map { it.start.x })
+        assertEquals(setOf(shade), beads.map { it.color }.toSet())
+    }
+
+    @Test
+    fun beadsAreNotPiecesToTap() {
+        assertEquals(4 + 1, scene().pieces.size)
+    }
+
+    @Test
+    fun theSpacingHandleSitsOnTheFirstBeadOfTheFirstFullBoard() {
+        assertEquals(
+            listOf(
+                Handle(
+                    id = HandleId.BeadSpacing(layer),
+                    axis = Axis.HORIZONTAL,
+                    at = Point(Length.inches(2), Length.inches(14, 1, 2)),
+                    value = Length.inches(2),
+                    range = Length.inches(0, 1, 16)..Length.inches(5, 15, 16),
+                    rules = SnapRules(Precision.Sixteenth, listOf(Guide.FromGeometry(Geometry.CENTRE_BEAD, Length.inches(3)))),
+                    span = Length.Zero..Length.inches(29),
+                ),
+            ),
+            scene().handles,
+        )
+    }
+
+    @Test
+    fun aRippedFirstBoardPutsTheHandleOnTheSecondBoard() {
+        val handle = scene(wall = wall.copy(width = Length.inches(26))).handles.single()
+
+        assertEquals(Length.inches(6), handle.at.x)
+    }
+
+    @Test
+    fun withNoBeadThereIsNoSpacingHandle() {
+        assertEquals(emptyList(), scene(beadBoard.copy(beadSpacing = Length.inches(7))).handles)
+    }
+}

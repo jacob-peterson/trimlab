@@ -6,6 +6,7 @@ import io.github.jacobpeterson.trimlab.model.TrimLayer
 import io.github.jacobpeterson.trimlab.model.UnitSystem
 import io.github.jacobpeterson.trimlab.model.Wall
 import io.github.jacobpeterson.trimlab.model.WallDesign
+import io.github.jacobpeterson.trimlab.model.trim.BeadBoard
 import io.github.jacobpeterson.trimlab.model.trim.BoardAndBatten
 import io.github.jacobpeterson.trimlab.model.trim.ChairRail
 import io.github.jacobpeterson.trimlab.model.trim.PictureFrame
@@ -199,6 +200,22 @@ class PanelDragTest {
 
         assertEquals(Length.inches(24), (editor.state.value.design.layer(battens)?.spec as BoardAndBatten).targetSpacing)
         assertEquals(6, count())
+    }
+
+    @Test
+    fun draggingTheBeadSpacingSnapsToACentreBead() {
+        val beadBoard = LayerId("bead-board")
+        val editor = WallEditor(
+            WallDesign(wall, listOf(TrimLayer(beadBoard, BeadBoard.forWall(wall), TrimLayer.DefaultColor)), UnitSystem.IMPERIAL),
+        )
+        val spacing = HandleId.BeadSpacing(beadBoard)
+
+        editor.drag(spacing, Length.inches(1, 5, 8))
+        assertEquals(Length.inches(3, 3, 8), (editor.state.value.design.layer(beadBoard)?.spec as BeadBoard).beadSpacing)
+
+        editor.dragTo(spacing, Length.inches(2, 1, 2), pull)
+        editor.endDrag()
+        assertEquals(Length.inches(1, 3, 4), (editor.state.value.design.layer(beadBoard)?.spec as BeadBoard).beadSpacing)
     }
 
     @Test
