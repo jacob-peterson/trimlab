@@ -49,7 +49,6 @@ private fun PictureFrame.handles(layer: LayerId, all: List<Rect>, wall: Rect, gr
     return listOfNotNull(
         margin,
         gapHandle,
-        rowSplit(layer, boxes, all.drop(boxCount), grid),
         Handle(
             id = HandleId.BoxCount(layer),
             axis = Axis.HORIZONTAL,
@@ -59,18 +58,18 @@ private fun PictureFrame.handles(layer: LayerId, all: List<Rect>, wall: Rect, gr
             rules = SnapRules(grid),
             span = span,
         ),
-    )
+    ) + all.chunked(boxCount).zipWithNext().mapIndexed { split, (below, above) -> rowSplit(layer, split, below, above, grid) }
 }
 
-private fun PictureFrame.rowSplit(layer: LayerId, lower: List<Rect>, upper: List<Rect>, grid: Precision): Handle? {
-    val box = upper.firstOrNull() ?: return null
-    val bottom = lower.first().bottom
+private fun PictureFrame.rowSplit(layer: LayerId, split: Int, below: List<Rect>, above: List<Rect>, grid: Precision): Handle {
+    val box = above.first()
+    val bottom = below.first().bottom
     val top = box.top
     val smallest = moldingWidth * PictureFrame.SMALLEST_BOX_IN_MOLDINGS
     val range = bottom + smallest + gap..maxOf(bottom + smallest + gap, top - smallest)
     val stacked = top - bottom - gap
     return Handle(
-        id = HandleId.RowSplit(layer, 0),
+        id = HandleId.RowSplit(layer, split),
         axis = Axis.VERTICAL,
         at = Point(box.left + box.width / 2, box.bottom),
         value = box.bottom,
@@ -82,7 +81,7 @@ private fun PictureFrame.rowSplit(layer: LayerId, lower: List<Rect>, upper: List
                 Guide.FromGeometry(Geometry.UPPER_THIRD, top - stacked / 3),
             ).filter { it.at in range },
         ),
-        span = lower.first().left..lower.last().right,
+        span = below.first().left..below.last().right,
     )
 }
 

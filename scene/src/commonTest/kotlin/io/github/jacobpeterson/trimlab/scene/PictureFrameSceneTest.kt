@@ -157,6 +157,24 @@ class PictureFrameSceneTest {
     }
 
     @Test
+    fun eachPairOfRowsHasItsOwnSplitBetweenItsNeighbours() {
+        val tall = SceneBuilder().build(
+            WallDesign(
+                Wall(wall.width, Length.inches(60)),
+                listOf(TrimLayer(LayerId("frames"), frame.copy(boxCount = 1, upperRowHeights = listOf(Length.inches(10), Length.inches(8))), trim)),
+                UnitSystem.IMPERIAL,
+            ),
+        )
+        val splits = tall.handles.filter { it.id is HandleId.RowSplit }
+
+        assertEquals(listOf(HandleId.RowSplit(LayerId("frames"), 0), HandleId.RowSplit(LayerId("frames"), 1)), splits.map { it.id })
+        assertEquals(listOf(Length.inches(33), Length.inches(47)), splits.map { it.value })
+        assertEquals(Length.inches(15)..Length.inches(37), splits[0].range)
+        assertEquals(Length.inches(43)..Length.inches(49), splits[1].range)
+        assertEquals(Length.inches(46), splits[1].rules.magnets.single { (it as Guide.FromGeometry).geometry == Geometry.EQUAL_ROWS }.at)
+    }
+
+    @Test
     fun aSingleBoxHasNoGapHandle() {
         assertEquals(
             listOf(HandleId.SideMargin(LayerId("frames")), HandleId.BoxCount(LayerId("frames"))),
