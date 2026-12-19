@@ -13,6 +13,7 @@ import io.github.jacobpeterson.trimlab.model.trim.BoardAndBatten
 import io.github.jacobpeterson.trimlab.model.trim.ChairRail
 import io.github.jacobpeterson.trimlab.model.trim.PictureFrame
 import io.github.jacobpeterson.trimlab.model.trim.Profile
+import io.github.jacobpeterson.trimlab.model.trim.Shiplap
 
 internal object SampleDesigns {
     val baseboard = LayerId("baseboard")
@@ -38,6 +39,13 @@ internal object SampleDesigns {
 
     val boardAndBattenWall = chairRailWall.copy(
         layers = chairRailWall.layers + TrimLayer(LayerId("board-and-batten"), BoardAndBatten.forWall(wall), TrimLayer.DefaultColor),
+    )
+
+    val shiplapWall = emptyWall.copy(
+        layers = listOf(
+            TrimLayer(LayerId("shiplap"), Shiplap.forWall(wall), TrimLayer.DefaultColor),
+            TrimLayer(baseboard, Baseboard.forWall(wall, Profile.BEVELED), TrimLayer.DefaultColor),
+        ),
     )
 
     fun state(design: WallDesign = chairRailWall, selection: LayerId? = null): EditorState =

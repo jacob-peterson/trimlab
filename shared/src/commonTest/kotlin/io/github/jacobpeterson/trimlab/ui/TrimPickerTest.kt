@@ -65,6 +65,22 @@ class TrimPickerTest : ComposeUiTest() {
     }
 
     @Test
+    fun addingShiplapRunsBoardsFromTheBaseboardToTheCeiling() = runComposeUiTest {
+        val viewModel = showPicker(SampleDesigns.chairRailWall)
+
+        onNodeWithContentDescription("Add shiplap").performClick()
+        waitForIdle()
+
+        val state = viewModel.state.value
+        val baseboard = state.scene.pieces.single { it.layer == SampleDesigns.baseboard }.rect
+        val boards = state.scene.pieces.filter { it.layer == LayerId("shiplap") }
+        assertEquals(LayerId("shiplap"), state.selection)
+        assertEquals(baseboard.top, boards.minOf { it.rect.bottom })
+        assertEquals(state.design.wall.height, boards.maxOf { it.rect.top })
+        assertEquals(state.scene.pieces.last().layer, SampleDesigns.chairRail)
+    }
+
+    @Test
     fun aKindAlreadyOnTheWallCannotBeAddedAgain() = runComposeUiTest {
         showPicker(SampleDesigns.chairRailWall.copy(layers = SampleDesigns.chairRailWall.layers.filter { it.spec.kind == TrimKind.BASEBOARD }))
 
