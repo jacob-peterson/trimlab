@@ -9,6 +9,12 @@ kotlin {
         freeCompilerArgs.add("-Xexpect-actual-classes")
     }
 
+    android {
+        androidResources {
+            enable = true
+        }
+    }
+
     listOf(iosArm64(), iosSimulatorArm64()).forEach { target ->
         target.binaries.framework {
             baseName = "Shared"
@@ -24,6 +30,7 @@ kotlin {
             implementation(libs.compose.foundation)
             implementation(libs.compose.ui)
             implementation(libs.compose.material3)
+            implementation(libs.compose.components.resources)
             implementation(libs.compose.ui.tooling.preview)
             implementation(libs.androidx.lifecycle.viewmodel)
             implementation(libs.androidx.lifecycle.viewmodel.compose)
@@ -49,4 +56,8 @@ compose.desktop {
     application {
         mainClass = "io.github.jacobpeterson.trimlab.MainKt"
     }
+}
+
+compose.resources {
+    packageOfResClass = "io.github.jacobpeterson.trimlab.ui.resources"
 }
