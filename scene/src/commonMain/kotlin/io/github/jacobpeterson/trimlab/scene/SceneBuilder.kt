@@ -67,7 +67,11 @@ class SceneBuilder(private val wallColor: Rgb = DefaultWallColor) {
             at = Point(bounds.left + bounds.width / 2, spec.centerHeight),
             value = spec.centerHeight,
             range = range,
-            rules = SnapRules(grid, spec.guidesFor(Measurement.RAIL_CENTER_HEIGHT, wall).filter { it.at in range }),
+            rules = SnapRules(
+                grid,
+                (spec.guidesFor(Measurement.RAIL_CENTER_HEIGHT, wall) + Guide.FromGeometry(Geometry.CENTRED, (floor + ceiling) / 2))
+                    .filter { it.at in range },
+            ),
         )
     }
 

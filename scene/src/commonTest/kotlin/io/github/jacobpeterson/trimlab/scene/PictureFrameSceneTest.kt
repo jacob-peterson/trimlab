@@ -125,6 +125,19 @@ class PictureFrameSceneTest {
     }
 
     @Test
+    fun theSideMarginCatchesEveryStudMarkItCanReach() {
+        val wide = SceneBuilder().build(
+            WallDesign(Wall(Length.inches(120), wall.height), listOf(TrimLayer(LayerId("frames"), frame.copy(boxCount = 2), trim)), UnitSystem.IMPERIAL),
+        )
+        val margin = wide.handles.single { it.id is HandleId.SideMargin }
+
+        assertEquals(
+            listOf(Length.inches(16), Length.inches(32), Length.inches(48)),
+            margin.rules.magnets.filter { (it as? Guide.FromGeometry)?.geometry == Geometry.STUD_MARK }.map { it.at },
+        )
+    }
+
+    @Test
     fun aSingleBoxHasNoGapHandle() {
         assertEquals(
             listOf(HandleId.SideMargin(LayerId("frames")), HandleId.BoxCount(LayerId("frames"))),

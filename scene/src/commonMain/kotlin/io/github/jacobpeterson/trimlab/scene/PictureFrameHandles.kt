@@ -31,7 +31,7 @@ private fun PictureFrame.handles(layer: LayerId, boxes: List<Rect>, wall: Rect, 
         range = step..maxOf(step, (widest - gap * (boxCount - 1)) / 2),
         rules = SnapRules(grid),
         span = span,
-    ).equalTo(gap)
+    ).equalTo(gap).let { it.copy(rules = it.rules.copy(magnets = it.rules.magnets + studMarksIn(it.range))) }
     val gapHandle = if (boxCount < 2) {
         null
     } else {

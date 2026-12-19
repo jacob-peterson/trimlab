@@ -167,7 +167,10 @@ class SceneBuilderTest {
                     range = Length.inches(6, 1, 2)..Length.inches(94, 1, 2),
                     rules = SnapRules(
                         Precision.Sixteenth,
-                        listOf(Guide.FromStandard(ChairRail.StandardCenterHeight, Length.inches(32))),
+                        listOf(
+                            Guide.FromStandard(ChairRail.StandardCenterHeight, Length.inches(32)),
+                            Guide.FromGeometry(Geometry.CENTRED, Length.inches(50, 1, 2)),
+                        ),
                     ),
                 ),
             ),
@@ -216,7 +219,21 @@ class SceneBuilderTest {
             layer("rail", ChairRail(centerHeight = Length.inches(48), railHeight = Length.inches(3))),
         )
 
-        assertEquals(emptyList(), scene.handles.single().rules.magnets)
+        assertEquals(emptyList(), scene.handles.single().rules.magnets.filterIsInstance<Guide.FromStandard>())
+    }
+
+    @Test
+    fun theRailIsCentredBetweenTheBaseboardAndTheCrown() {
+        val scene = scene(
+            layer("base", Baseboard(Length.inches(4))),
+            layer("crown", Crown(Length.inches(6))),
+            layer("rail", ChairRail(centerHeight = Length.inches(32), railHeight = Length.inches(3))),
+        )
+
+        assertEquals(
+            Guide.FromGeometry(Geometry.CENTRED, Length.inches(47)),
+            scene.handles.single().rules.magnets.filterIsInstance<Guide.FromGeometry>().single(),
+        )
     }
 
     @Test

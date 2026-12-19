@@ -13,13 +13,15 @@ internal fun Layout.battenSpacingHandles(grid: Precision): List<Handle> = pieces
         val spec = layer.spec as? BoardAndBatten ?: return@mapNotNull null
         val second = battens.getOrNull(1)?.bounds ?: return@mapNotNull null
         val step = Length(grid.stepTicks)
+        val range = step..maxOf(step, bounds.width - spec.battenWidth * 2)
+        val onStuds = Guide.FromGeometry(Geometry.STUD_SPACING, StudSpacing - spec.battenWidth)
         Handle(
             id = HandleId.BattenSpacing(layer.id),
             axis = Axis.HORIZONTAL,
             at = Point(second.left, second.bottom + second.height / 2),
             value = spec.targetSpacing,
-            range = step..maxOf(step, bounds.width - spec.battenWidth * 2),
-            rules = SnapRules(grid),
+            range = range,
+            rules = SnapRules(grid, listOf(onStuds).filter { it.at in range }),
             span = second.bottom..second.top,
         )
     }

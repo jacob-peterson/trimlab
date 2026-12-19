@@ -60,12 +60,19 @@ class BoardAndBattenSceneTest {
                     at = Point(Length.inches(12), Length.inches(12, 1, 2)),
                     value = Length.inches(10),
                     range = Length.inches(0, 1, 16)..Length.inches(22),
-                    rules = SnapRules(Precision.Sixteenth),
+                    rules = SnapRules(Precision.Sixteenth, listOf(Guide.FromGeometry(Geometry.STUD_SPACING, Length.inches(14)))),
                     span = Length.Zero..Length.inches(25),
                 ),
             ),
             scene().handles,
         )
+    }
+
+    @Test
+    fun battensTooWideForStudSpacingGetNoStudMagnet() {
+        val handle = scene(battens.copy(battenWidth = Length.inches(16))).handles.singleOrNull()
+
+        assertEquals(emptyList(), handle?.rules?.magnets.orEmpty())
     }
 
     @Test

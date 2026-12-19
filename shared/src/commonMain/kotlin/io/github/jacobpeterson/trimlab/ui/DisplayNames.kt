@@ -57,6 +57,9 @@ internal val Guide.displayName: String
         }
         is Guide.FromGeometry -> when (geometry) {
             Geometry.EQUAL_MARGIN_AND_GAP -> "equal margins and gaps"
+            Geometry.STUD_MARK -> "16\" stud mark"
+            Geometry.STUD_SPACING -> "16\" on centre"
+            Geometry.CENTRED -> "centred"
         }
     }
 

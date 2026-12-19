@@ -16,7 +16,19 @@ sealed interface Guide {
 
 enum class Geometry {
     EQUAL_MARGIN_AND_GAP,
+    STUD_MARK,
+    STUD_SPACING,
+    CENTRED,
 }
+
+val StudSpacing: Length = Length.inches(16)
+
+internal fun studMarksIn(range: ClosedRange<Length>): List<Guide> =
+    generateSequence(StudSpacing) { it + StudSpacing }
+        .takeWhile { it <= range.endInclusive }
+        .filter { it in range }
+        .map { Guide.FromGeometry(Geometry.STUD_MARK, it) }
+        .toList()
 
 data class SnapRules(val grid: Precision, val magnets: List<Guide> = emptyList()) {
     fun snap(raw: Length, pull: Length): Snapped {
