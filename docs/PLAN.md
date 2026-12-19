@@ -665,7 +665,7 @@ Every day lands at least one commit that builds and passes CI. That's a floor, n
 
 - [x] Day 43, cuts: `feat(cutlist): one cut per piece` (length, quantity, and square or 45° miter ends), `feat(cutlist): picture-frame boxes as four mitered pieces measured on the long edge`.
 - [x] Day 44, buy list: `feat(cutlist): pack cuts into 8, 12 or 16 ft stock` (first-fit decreasing with a 1/8" kerf and 10% waste, leftovers listed), with tests.
-- [ ] Day 45, cut list screen: `feat(ui): cut list screen` (cuts per layer with miter angles, then the buy list), `test(ui): the cut list matches the design`.
+- [x] Day 45, cut list screen: `feat(ui): cut list screen` (cuts per layer with miter angles, then the buy list), `test(ui): the cut list matches the design`.
 - [ ] Day 46, colours: `feat(ui): wall and trim colour picker` (a small fixed palette; brand paint colours come in 0.2).
 - [ ] Day 47, design screen shell: `feat(ui): top app bar with undo, redo and a menu` (wall size, cut list and units move into the menu), `feat(ui): layers in a bottom sheet over the canvas`, `feat(ui): icons as vector resources` (undo, redo, add, delete, more and expand; `material-icons-core` is deprecated in Compose Multiplatform), `feat(ui): an empty wall invites the first trim`.
 - [ ] Day 48, layer rows: `feat(ui): layer rows with a colour swatch and a one-line summary`, `feat(ui): the selected layer expands into its settings` (Size chips, Layout values, and segmented buttons for region and shiplap balance), `feat(ui): swipe to delete a layer with an undo snackbar`.
