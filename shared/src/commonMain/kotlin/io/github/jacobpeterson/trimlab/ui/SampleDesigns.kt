@@ -38,6 +38,14 @@ internal object SampleDesigns {
         layers = chairRailWall.layers + TrimLayer(pictureFrames, PictureFrame.forWall(wall), TrimLayer.DefaultColor),
     )
 
+    val stackedFrameWall = chairRailWall.copy(
+        layers = chairRailWall.layers + TrimLayer(
+            pictureFrames,
+            PictureFrame.forWall(wall).copy(upperBoxHeight = Length.inches(4, 3, 4)),
+            TrimLayer.DefaultColor,
+        ),
+    )
+
     val boardAndBatten = LayerId("board-and-batten")
 
     val boardAndBattenWall = chairRailWall.copy(

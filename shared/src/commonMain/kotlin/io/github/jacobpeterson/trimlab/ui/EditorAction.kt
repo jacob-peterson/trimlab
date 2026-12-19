@@ -18,6 +18,8 @@ sealed interface EditorAction {
 
     data class SetMeasurement(val layer: LayerId, val measurement: Measurement, val value: Length) : EditorAction
 
+    data class SetBoxRows(val layer: LayerId, val rows: Int) : EditorAction
+
     data class BeginDrag(val handle: HandleId) : EditorAction
 
     data class DragTo(val handle: HandleId, val value: Length, val pull: Length) : EditorAction

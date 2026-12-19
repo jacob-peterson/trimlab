@@ -9,12 +9,14 @@ import io.github.jacobpeterson.trimlab.model.TrimLayer
 import io.github.jacobpeterson.trimlab.model.Wall
 import io.github.jacobpeterson.trimlab.model.WallDesign
 import io.github.jacobpeterson.trimlab.model.allows
+import io.github.jacobpeterson.trimlab.model.spanOf
 import io.github.jacobpeterson.trimlab.model.trim.PictureFrame
 import io.github.jacobpeterson.trimlab.model.trim.TrimSpec
 import io.github.jacobpeterson.trimlab.model.validate
 import io.github.jacobpeterson.trimlab.scene.Guide
 import io.github.jacobpeterson.trimlab.scene.HandleId
 import io.github.jacobpeterson.trimlab.scene.SceneBuilder
+import io.github.jacobpeterson.trimlab.scene.snapGrid
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
@@ -53,6 +55,15 @@ class WallEditor(initial: WallDesign, private val sceneBuilder: SceneBuilder = S
     fun setMeasurement(layer: LayerId, measurement: Measurement, value: Length) {
         if (!design.allows(layer, measurement, value)) return
         edit(design.withMeasurement(layer, measurement, value) ?: return)
+    }
+
+    fun setBoxRows(layer: LayerId, rows: Int) {
+        val frame = design.layer(layer)?.spec as? PictureFrame ?: return
+        val span = design.spanOf(frame.region) ?: return
+        val stacked = frame.withRows(rows, span.endInclusive - span.start)
+        val next = stacked.copy(upperBoxHeight = stacked.upperBoxHeight?.roundTo(design.units.snapGrid))
+        if (next == frame) return
+        edit(design.withSpec(layer) { next } ?: return)
     }
 
     fun beginDrag(handle: HandleId) {

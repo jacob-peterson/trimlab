@@ -49,6 +49,36 @@ class PanelDragTest {
     }
 
     @Test
+    fun aSecondRowTakesAThirdOfTheBoxHeightInOneUndoEntry() {
+        val editor = editor()
+
+        editor.setBoxRows(frames, 2)
+
+        assertEquals(Length.inches(28), editor.frame.upperBoxHeight)
+        assertTrue(editor.state.value.canUndo)
+        editor.undo()
+        assertEquals(null, editor.frame.upperBoxHeight)
+    }
+
+    @Test
+    fun theUpperBoxHeightLandsOnTheGrid() {
+        val editor = editor(PictureFrame.forWall(wall).copy(topMargin = Length.inches(4, 1, 8)))
+
+        editor.setBoxRows(frames, 2)
+
+        assertEquals(Length.inches(27, 15, 16), editor.frame.upperBoxHeight)
+    }
+
+    @Test
+    fun choosingTheRowsAlreadyThereRecordsNothing() {
+        val editor = editor()
+
+        editor.setBoxRows(frames, 1)
+
+        assertEquals(false, editor.state.value.canUndo)
+    }
+
+    @Test
     fun raisingTheSplitBetweenRowsShortensTheUpperBox() {
         val editor = editor(PictureFrame.forWall(wall).copy(upperBoxHeight = Length.inches(6)))
 

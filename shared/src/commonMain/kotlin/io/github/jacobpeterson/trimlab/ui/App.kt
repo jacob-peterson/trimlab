@@ -136,6 +136,12 @@ fun TrimLabApp(state: EditorState, onAction: (EditorAction) -> Unit) {
                                 modifier = Modifier.padding(bottom = 8.dp),
                                 contentPadding = sides,
                             )
+                            BoxRowsSelector(
+                                state = state,
+                                onAction = onAction,
+                                modifier = Modifier.padding(bottom = 8.dp),
+                                contentPadding = sides,
+                            )
                             TrimPicker(
                                 state = state,
                                 onAction = onAction,
