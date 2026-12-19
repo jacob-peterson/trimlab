@@ -12,6 +12,12 @@ import androidx.compose.ui.hapticfeedback.HapticFeedbackType
 import androidx.compose.ui.platform.LocalHapticFeedback
 import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.semantics.SemanticsActions
+import androidx.compose.ui.test.onNodeWithContentDescription
+import androidx.compose.ui.test.onAllNodesWithTag
+import androidx.compose.ui.test.assertIsSelected
+import androidx.compose.ui.test.assertIsNotSelected
+import androidx.compose.ui.test.assertCountEquals
+import androidx.compose.ui.semantics.SemanticsProperties
 import androidx.compose.ui.test.ExperimentalTestApi
 import androidx.compose.ui.test.assertIsDisplayed
 import androidx.compose.ui.test.assertTextEquals
@@ -215,6 +221,46 @@ class EditableWallTest : ComposeUiTest() {
         assertEquals(Length.inches(6, 1, 4), shiplap.boardFace)
         onNodeWithTag(DIMENSION_BUBBLE).assertTextEquals("6 1/4\"\n15 boards")
         onNodeWithTag(WALL).performTouchInput { up() }
+    }
+
+    @Test
+    fun selectingPictureFramesShowsTheirMarginGapAndBoxCountGripsAndDeselectingHidesThem() = runComposeUiTest {
+        val viewModel = WallEditorViewModel(SampleDesigns.pictureFrameWall)
+        showWall(viewModel)
+        val viewport = viewport(viewModel)
+        onAllNodesWithTag(GRIP).assertCountEquals(0)
+
+        tapAt(viewport.toScreen(Point(Length.inches(20), Length.inches(17))).let { Offset(it.x, it.y) })
+
+        assertEquals(SampleDesigns.pictureFrames, viewModel.state.value.selection)
+        val handles = viewModel.state.value.scene.handles.filter { it.id.layer == SampleDesigns.pictureFrames }
+        val grips = onAllNodesWithTag(GRIP).fetchSemanticsNodes()
+        assertEquals(
+            listOf("Side margin", "Gap between boxes", "Box count"),
+            grips.map { it.config[SemanticsProperties.ContentDescription].single() },
+        )
+        handles.zip(grips).forEach { (handle, grip) -> assertTrue((grip.boundsInRoot.center - viewport.grip(handle)).getDistance() <= 1f) }
+
+        tap(viewport, Length.inches(70))
+
+        assertNull(viewModel.state.value.selection)
+        onAllNodesWithTag(GRIP).assertCountEquals(0)
+    }
+
+    @Test
+    fun theGripBeingDraggedIsHighlighted() = runComposeUiTest {
+        val viewModel = WallEditorViewModel(SampleDesigns.pictureFrameWall)
+        showWall(viewModel)
+        runOnIdle { viewModel.onAction(EditorAction.Select(SampleDesigns.pictureFrames)) }
+        val margin = viewModel.state.value.scene.handles.single { it.id is HandleId.SideMargin }
+
+        press(viewport(viewModel), margin, Offset(viewport(viewModel).toScreen(Length.inches(2)), 0f))
+
+        onNodeWithContentDescription("Side margin").assertIsSelected()
+        onNodeWithContentDescription("Box count").assertIsNotSelected()
+        onNodeWithTag(WALL).performTouchInput { up() }
+        waitForIdle()
+        onNodeWithContentDescription("Side margin").assertIsNotSelected()
     }
 
     @Test
