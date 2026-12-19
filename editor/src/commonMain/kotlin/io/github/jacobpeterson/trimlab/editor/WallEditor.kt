@@ -2,6 +2,7 @@ package io.github.jacobpeterson.trimlab.editor
 
 import io.github.jacobpeterson.tapeline.Length
 import io.github.jacobpeterson.trimlab.model.LayerId
+import io.github.jacobpeterson.trimlab.model.Measurement
 import io.github.jacobpeterson.trimlab.model.Rgb
 import io.github.jacobpeterson.trimlab.model.TrimLayer
 import io.github.jacobpeterson.trimlab.model.Wall
@@ -47,6 +48,10 @@ class WallEditor(initial: WallDesign, private val sceneBuilder: SceneBuilder = S
 
     fun setWall(width: Length, height: Length) {
         edit(design.copy(wall = Wall(width, height)))
+    }
+
+    fun setMeasurement(layer: LayerId, measurement: Measurement, value: Length) {
+        edit(design.withMeasurement(layer, measurement, value) ?: return)
     }
 
     fun beginDrag(handle: HandleId) {
@@ -126,10 +131,22 @@ class WallEditor(initial: WallDesign, private val sceneBuilder: SceneBuilder = S
 }
 
 private fun WallDesign.moved(handle: HandleId, value: Length): WallDesign = when (handle) {
-    is HandleId.ChairRailHeight -> copy(
-        layers = layers.map { layer ->
-            val spec = layer.spec
-            if (layer.id == handle.layer && spec is ChairRail) layer.copy(spec = spec.copy(centerHeight = value)) else layer
-        },
-    )
+    is HandleId.ChairRailHeight -> withMeasurement(handle.layer, Measurement.RAIL_CENTER_HEIGHT, value) ?: this
+}
+
+private fun WallDesign.withMeasurement(layer: LayerId, measurement: Measurement, value: Length): WallDesign? {
+    val spec = layers.firstOrNull { it.id == layer }?.spec?.with(measurement, value) ?: return null
+    return copy(layers = layers.map { if (it.id == layer) it.copy(spec = spec) else it })
+}
+
+private fun TrimSpec.with(measurement: Measurement, value: Length): TrimSpec? = when (this) {
+    is Baseboard -> when (measurement) {
+        Measurement.BASEBOARD_HEIGHT -> copy(height = value)
+        else -> null
+    }
+    is ChairRail -> when (measurement) {
+        Measurement.RAIL_CENTER_HEIGHT -> copy(centerHeight = value)
+        Measurement.RAIL_HEIGHT -> copy(railHeight = value)
+        else -> null
+    }
 }

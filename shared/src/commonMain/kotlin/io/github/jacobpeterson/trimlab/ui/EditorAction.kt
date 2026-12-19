@@ -2,6 +2,7 @@ package io.github.jacobpeterson.trimlab.ui
 
 import io.github.jacobpeterson.tapeline.Length
 import io.github.jacobpeterson.trimlab.model.LayerId
+import io.github.jacobpeterson.trimlab.model.Measurement
 import io.github.jacobpeterson.trimlab.model.Rgb
 import io.github.jacobpeterson.trimlab.model.TrimLayer
 import io.github.jacobpeterson.trimlab.model.trim.TrimSpec
@@ -15,6 +16,8 @@ sealed interface EditorAction {
     data class DeleteLayer(val layer: LayerId) : EditorAction
 
     data class SetWall(val width: Length, val height: Length) : EditorAction
+
+    data class SetMeasurement(val layer: LayerId, val measurement: Measurement, val value: Length) : EditorAction
 
     data class BeginDrag(val handle: HandleId) : EditorAction
 

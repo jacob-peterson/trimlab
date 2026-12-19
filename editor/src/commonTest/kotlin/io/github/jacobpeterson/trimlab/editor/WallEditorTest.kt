@@ -4,6 +4,7 @@ import app.cash.turbine.test
 import io.github.jacobpeterson.tapeline.Length
 import io.github.jacobpeterson.trimlab.model.DesignProblem
 import io.github.jacobpeterson.trimlab.model.LayerId
+import io.github.jacobpeterson.trimlab.model.Measurement
 import io.github.jacobpeterson.trimlab.model.Rgb
 import io.github.jacobpeterson.trimlab.model.TrimLayer
 import io.github.jacobpeterson.trimlab.model.UnitSystem
@@ -234,6 +235,78 @@ class WallEditorTest {
 
         editor.undo()
         assertEquals(Length.inches(40), editor.state.value.railCenter)
+    }
+
+    @Test
+    fun settingAMeasurementChangesItInOneUndoEntry() = runTest {
+        val editor = WallEditor(railed)
+
+        editor.setMeasurement(LayerId("rail"), Measurement.RAIL_CENTER_HEIGHT, Length.inches(36))
+
+        assertEquals(Length.inches(36), editor.state.value.railCenter)
+        assertEquals(SceneBuilder().build(editor.state.value.design), editor.state.value.scene)
+
+        editor.undo()
+
+        assertEquals(railed, editor.state.value.design)
+        assertFalse(editor.state.value.canUndo)
+    }
+
+    @Test
+    fun anyMeasurementOfAnyLayerCanBeSet() = runTest {
+        val editor = WallEditor(empty)
+        editor.addLayer(baseboard)
+        editor.addLayer(rail)
+
+        editor.setMeasurement(LayerId("baseboard"), Measurement.BASEBOARD_HEIGHT, Length.inches(7, 1, 4))
+        editor.setMeasurement(LayerId("chair-rail"), Measurement.RAIL_HEIGHT, Length.inches(2, 1, 2))
+        editor.setMeasurement(LayerId("chair-rail"), Measurement.RAIL_CENTER_HEIGHT, Length.inches(34))
+
+        assertEquals(
+            listOf(
+                Baseboard(Length.inches(7, 1, 4)),
+                ChairRail(centerHeight = Length.inches(34), railHeight = Length.inches(2, 1, 2)),
+            ),
+            editor.state.value.design.layers.map { it.spec },
+        )
+    }
+
+    @Test
+    fun aMeasurementTheLayerDoesNotHaveChangesNothing() = runTest {
+        val editor = WallEditor(railed)
+
+        editor.state.test {
+            skipItems(1)
+
+            editor.setMeasurement(LayerId("rail"), Measurement.BASEBOARD_HEIGHT, Length.inches(4))
+            editor.setMeasurement(LayerId("crown"), Measurement.RAIL_HEIGHT, Length.inches(4))
+
+            expectNoEvents()
+            assertEquals(railed, editor.state.value.design)
+            assertFalse(editor.state.value.canUndo)
+        }
+    }
+
+    @Test
+    fun settingAMeasurementToItsValueIsNotAnUndoEntry() = runTest {
+        val editor = WallEditor(railed)
+
+        editor.setMeasurement(LayerId("rail"), Measurement.RAIL_CENTER_HEIGHT, rail.centerHeight)
+
+        assertFalse(editor.state.value.canUndo)
+    }
+
+    @Test
+    fun settingAMeasurementMidDragKeepsTheDragAsItsOwnUndoEntry() = runTest {
+        val editor = WallEditor(railed)
+        editor.beginDrag(railHandle)
+        editor.dragTo(railHandle, Length.inches(40), pull)
+
+        editor.setMeasurement(LayerId("rail"), Measurement.RAIL_HEIGHT, Length.inches(4))
+
+        editor.undo()
+        assertEquals(Length.inches(40), editor.state.value.railCenter)
+        assertEquals(rail.railHeight, (editor.state.value.design.layers.single().spec as ChairRail).railHeight)
     }
 
     @Test
