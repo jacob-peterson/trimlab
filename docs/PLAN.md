@@ -644,9 +644,9 @@ Every day lands at least one commit that builds and passes CI. That's a floor, n
 
 - [x] Day 36, picture frames: `feat(model): Region` (below the chair rail, above it, or full height), `feat(model): PictureFrame spec`, `feat(layout): picture-frame boxes`, `test(layout): box widths add up to the region exactly` with leftover ticks spread from the centre.
 - [x] Day 37, frames drawn: `feat(scene): Line for reveals and box frames`, `feat(ui): picture frames in the picker`.
-- [ ] Day 38, box handles: `feat(scene): Guide from a standard or from geometry` (`Guide` becomes a sealed type), `feat(scene): box count handle` (adds or removes a box past half a box width), `feat(scene): side margin and gap handles with the equal margin and gap guide`.
-- [ ] Day 39, board and batten: `feat(model): BoardAndBatten spec`, `feat(layout): battens at both ends with the count nearest the target spacing`, `feat(scene): batten spacing handle`, `feat(ui): board and batten in the picker`.
-- [ ] Day 40, shiplap: `feat(model): Shiplap spec with Balance`, `feat(layout): shiplap rows with no sliver under half a board`, `feat(scene): board face handle`, `feat(ui): shiplap in the picker`.
+- [x] Day 38, box handles: `feat(scene): Guide from a standard or from geometry` (`Guide` becomes a sealed type), `feat(scene): box count handle` (adds or removes a box past half a box width), `feat(scene): side margin and gap handles with the equal margin and gap guide`.
+- [x] Day 39, board and batten: `feat(model): BoardAndBatten spec`, `feat(layout): battens at both ends with the count nearest the target spacing`, `feat(scene): batten spacing handle`, `feat(ui): board and batten in the picker`.
+- [x] Day 40, shiplap: `feat(model): Shiplap spec with Balance`, `feat(layout): shiplap rows with no sliver under half a board`, `feat(scene): board face handle`, `feat(ui): shiplap in the picker`.
 - [ ] Day 41, live numbers: `feat(ui): box size and spacing while dragging`, `test(ui): runComposeUiTest drags for each panel trim`.
 - [ ] Day 42, wall guides: `feat(scene): 16" stud mark and centred guides`. Any slipped day from this week lands here.
 
@@ -658,7 +658,7 @@ Every day lands at least one commit that builds and passes CI. That's a floor, n
 - [ ] Day 46, colours: `feat(ui): wall and trim colour picker` (a small fixed palette; brand paint colours come in 0.2).
 - [ ] Day 47, accessibility: `feat(ui): handles as adjustable controls` (`progressBarRangeInfo` and custom actions that step by the snap step, with a spoken label and value), `test(ui): semantics actions move the chair rail`.
 - [ ] Day 48, checks: `ci: Spotless with ktlint, and detekt`, `test(ui): Roborazzi screenshots of each trim type in light and dark`.
-- [ ] Day 49, README: `docs: screenshots and the 0.1 feature list in the README`. Any slipped day from this week lands here.
+- [ ] Day 49, README: `docs: screenshots and the 0.1 feature list in the README`, then `docs: new README GIF of the panel trims and the cut list` (picture frames, board and batten and shiplap being added and dragged, then the cut list; it replaces the day 14 chair rail drag GIF, which no longer shows the app). Any slipped day from this week lands here.
 
 **Week 8: both releases, in tapeline then trimlab**
 
