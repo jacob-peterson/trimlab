@@ -507,7 +507,7 @@ Tapeline 0.1.0 goes to Maven Central in week 9, alongside TrimLab v0.1.0, once y
 - **Versioning:** its own semantic versions, independent of TrimLab, starting at 0.1.0. Minor versions may break the API until 1.0. Tags in the tapeline repo look like `v0.1.0`. `CHANGELOG.md` follows Keep a Changelog.
 - **Release workflow:** `.github/workflows/release.yml` in the tapeline repo runs on `v*` tags on one macOS runner. It runs `check`, then `publishAndReleaseToMavenCentral`, then creates a GitHub release from the changelog section. One host builds every target, because Maven Central rejects a second upload of the same files and the iOS klibs are simplest to build on a Mac.
 - **Every push:** Tapeline's own `ci.yml` runs `check` on Linux (JVM, JS and Wasm tests, ABI check) and its iOS simulator tests on macOS.
-- **Dry run:** on day 57, a signed `publishToMavenLocal` confirms the POM, signatures and file list before anything reaches Maven Central.
+- **Dry run:** on day 56, a signed `publishToMavenLocal` confirms the POM, signatures and file list before anything reaches Maven Central.
 - **Docs site:** the release workflow also builds Dokka API docs and the web sample, and deploys both to GitHub Pages.
 
 A version published to Maven Central can't be changed or deleted, so the first tag waits for your word.
@@ -591,7 +591,7 @@ Paint colours are in 0.2 but have no weeks in the chart yet. Paint colours need 
 
 ## Day by day
 
-Every day lands at least one commit that builds and passes CI. That's a floor, not a cap: where a day's work splits cleanly, it goes in as several small commits, and nothing is held back to keep the streak going. Day 14 still ends with a draggable chair rail on Android and iPhone, and day 60 tags v0.1.0.
+Every day lands at least one commit that builds and passes CI. That's a floor, not a cap: where a day's work splits cleanly, it goes in as several small commits, and nothing is held back to keep the streak going. Day 14 still ends with a draggable chair rail on Android and iPhone, and day 59 tags v0.1.0.
 
 **Week 1: skeleton and core types**
 
@@ -621,7 +621,7 @@ Every day lands at least one commit that builds and passes CI. That's a floor, n
 - [x] Day 18, keypad: `feat(compose): FractionKeypad keys` (digits, foot, inch, space, backspace and Done), `feat(compose): fraction row for the current precision` (eighths up front, sixteenths in a scrolling row), `test(compose): 8' 3 5/8" takes five taps`.
 - [x] Day 19, metric and speech: `feat(core): spoken()` ("8 feet 3 and 5 eighths inches", with tests; the day 7 parser and formatter work did not include it), `feat(compose): ft-in and mm toggle` (swaps the fraction row for metric keys and reformats the field), `feat(compose): spoken labels on every key and on the field`.
 - [x] Day 20, sample: `feat(sample): desktop and web app` (one screen with the field and keypad, and switches for precision, imperial or metric, and format style; the ruler joins it in week 5), `ci: build the web sample`.
-- [x] Day 21, screenshots: `test(compose): Roborazzi screenshots of the field and keypad in light and dark`, `docs: screenshots and a quick start in the README`. Any slipped day from this week lands here.
+- [x] Day 21, screenshots: `test(compose): Roborazzi screenshots of the field and keypad in light and dark`, `docs: screenshots and a quick start in the README`.
 
 **Week 4: Tapeline's field in the app, and editing layers, all in trimlab**
 
@@ -631,7 +631,7 @@ Every day lands at least one commit that builds and passes CI. That's a floor, n
 - [x] Day 25, selector: `feat(ui): stock-size selector with Custom` (one chip per stock size; Custom opens the field and keypad), `test(ui): picking 5 1/4" resizes the baseboard`.
 - [x] Day 26, labels: `feat(ui): dimension labels use format() and spoken()`, `feat(ui): dimension bubble while dragging` ("34 1/2" · 1/3 height"), `feat(ui): tap a dimension to type an exact value`.
 - [x] Day 27, picker: `feat(ui): trim picker to add a layer` (baseboard and chair rail now; each new type joins it on its own day), `feat(ui): undo and redo buttons`, `feat(ui): validation warnings on the scene`.
-- [x] Day 28, crown: `docs: crown stock sizes` (researched and recorded here first), `feat(model): Crown spec with its stock sizes`, `feat(layout): crown run at the ceiling`, `feat(ui): crown in the picker with its selector`. Any slipped day from this week lands here.
+- [x] Day 28, crown: `docs: crown stock sizes` (researched and recorded here first), `feat(model): Crown spec with its stock sizes`, `feat(layout): crown run at the ceiling`, `feat(ui): crown in the picker with its selector`.
 
 **Week 5: Tapeline's ruler and docs, all in tapeline**
 
@@ -640,8 +640,7 @@ Every day lands at least one commit that builds and passes CI. That's a floor, n
 - [x] Day 31, sample: `feat(sample): the ruler in the sample`, `test(compose): Roborazzi screenshots of the ruler in light and dark`.
 - [x] Day 32, API docs: `docs: Dokka API docs for both modules`, `ci: build the docs`.
 - [x] Day 33, README: `docs: README with the GIF, install line, quick start and parsing rules`.
-- [ ] Day 34, slipped-day slot. Publishing moved to day 57; any slipped day from this week lands here.
-- [x] Day 35, changelog: `docs: CHANGELOG for 0.1.0`. Any slipped day from this week lands here.
+- [x] Day 35, changelog: `docs: CHANGELOG for 0.1.0`.
 
 **Week 6: panel trims and their handles, all in trimlab**
 
@@ -651,7 +650,7 @@ Every day lands at least one commit that builds and passes CI. That's a floor, n
 - [x] Day 39, board and batten: `feat(model): BoardAndBatten spec`, `feat(layout): battens at both ends with the count nearest the target spacing`, `feat(scene): batten spacing handle`, `feat(ui): board and batten in the picker`.
 - [x] Day 40, shiplap: `feat(model): Shiplap spec with Balance`, `feat(layout): shiplap rows with no sliver under half a board`, `feat(scene): board face handle`, `feat(ui): shiplap in the picker`.
 - [ ] Day 41, live numbers: `feat(ui): box size and spacing while dragging`, `test(ui): runComposeUiTest drags for each panel trim`.
-- [ ] Day 42, wall guides and handle grips: `feat(scene): 16" stud mark and centred guides`, `feat(ui): draw the selected layer's handles` (a small grip for each handle of the selected layer, drawn from the scene's handles, showing which way it drags and highlighted while dragged; nothing shows on an unselected wall), `test(ui): selecting picture frames shows their margin, gap and box count grips and deselecting hides them`. Any slipped day from this week lands here.
+- [ ] Day 42, wall guides and handle grips: `feat(scene): 16" stud mark and centred guides`, `feat(ui): draw the selected layer's handles` (a small grip for each handle of the selected layer, drawn from the scene's handles, showing which way it drags and highlighted while dragged; nothing shows on an unselected wall), `test(ui): selecting picture frames shows their margin, gap and box count grips and deselecting hides them`.
 
 **Week 7: cut list, colours and the design screen, all in trimlab**
 
@@ -671,15 +670,13 @@ Every day lands at least one commit that builds and passes CI. That's a floor, n
 - [ ] Day 53, accessibility: `feat(ui): handles as adjustable controls` (`progressBarRangeInfo` and custom actions that step by the snap step, with a spoken label and value), `test(ui): semantics actions move the chair rail`.
 - [ ] Day 54, checks: `ci: Spotless with ktlint, and detekt`, `test(ui): Roborazzi screenshots of each trim type in light and dark`.
 - [ ] Day 55, README: `docs: screenshots and the 0.1 feature list in the README`, then `docs: new README GIF of the panel trims and the cut list` (picture frames, board and batten and shiplap being added and dragged, then the cut list; it replaces the day 14 chair rail drag GIF, which no longer shows the app).
-- [ ] Day 56, slipped-day slot. Any slipped day from weeks 7 and 8 lands here.
 
 **Week 9: both releases, in tapeline then trimlab**
 
-- [ ] Day 57, in **tapeline**: `build: Maven Central publishing` (`com.vanniktech.maven.publish`, POM values and in-memory signing), then a signed `publishToMavenLocal` dry run that checks the POM, signatures and file list. This needs the Central Portal steps under Your steps done. Then `ci: release workflow on v* tags` (check, publish to Maven Central, GitHub release from the changelog), `ci: deploy the docs and web sample to GitHub Pages`.
-- [ ] Day 58, in **tapeline**: the `v0.1.0` tag after your go-ahead, which publishes to Maven Central for good.
-- [ ] Day 59, in **trimlab**: `build: depend on Tapeline 0.1.0 from Maven Central`, `ci: drop the tapeline checkout`, with the `includeBuild` kept behind `tapeline.local=true`.
-- [ ] Day 60, in **trimlab**: `ci: release workflow builds a signed APK` (needs an upload key from you, kept in GitHub secrets), `docs: v0.1.0 release notes`, then the `v0.1.0` tag.
-- [ ] Days 61 to 63: room for days that slipped in weeks 4 to 8.
+- [ ] Day 56, in **tapeline**: `build: Maven Central publishing` (`com.vanniktech.maven.publish`, POM values and in-memory signing), then a signed `publishToMavenLocal` dry run that checks the POM, signatures and file list. This needs the Central Portal steps under Your steps done. Then `ci: release workflow on v* tags` (check, publish to Maven Central, GitHub release from the changelog), `ci: deploy the docs and web sample to GitHub Pages`.
+- [ ] Day 57, in **tapeline**: the `v0.1.0` tag after your go-ahead, which publishes to Maven Central for good.
+- [ ] Day 58, in **trimlab**: `build: depend on Tapeline 0.1.0 from Maven Central`, `ci: drop the tapeline checkout`, with the `includeBuild` kept behind `tapeline.local=true`.
+- [ ] Day 59, in **trimlab**: `ci: release workflow builds a signed APK` (needs an upload key from you, kept in GitHub secrets), `docs: v0.1.0 release notes`, then the `v0.1.0` tag.
 
 **Two repos for the daily build.** From day 6 the daily build works with jacob-peterson/trimlab and jacob-peterson/tapeline cloned side by side, and pushes each day's commits to the main branch of the repo named above. On a day that touches both, it pushes tapeline first, so TrimLab's CI checkout already has the new code. Days 1 to 5 touch trimlab only.
 
