@@ -264,6 +264,23 @@ class EditableWallTest : ComposeUiTest() {
     }
 
     @Test
+    fun draggingTheSplitDownCatchesEqualRows() = runComposeUiTest {
+        val viewModel = WallEditorViewModel(SampleDesigns.stackedFrameWall)
+        showWall(viewModel)
+        val split = viewModel.state.value.scene.handles.single { it.id is HandleId.RowSplit }
+        val viewport = viewport(viewModel)
+
+        press(viewport, split, Offset(0f, viewport.toScreen(Length.inches(2, 1, 2))))
+
+        assertEquals(Length.inches(7, 1, 8), viewModel.frames().upperBoxHeight)
+        onNodeWithTag(DIMENSION_BUBBLE).assertTextEquals("7 1/8\" · equal rows\nBoxes 2' 7\" × 7 1/8\" over 7 1/8\"")
+        onNodeWithTag(WALL).performTouchInput { up() }
+        waitForIdle()
+        assertEquals(Length.inches(7, 1, 8), viewModel.frames().upperBoxHeight)
+        assertTrue(viewModel.state.value.canUndo)
+    }
+
+    @Test
     fun aDragAwayFromTheRailMovesNothing() = runComposeUiTest {
         val viewModel = WallEditorViewModel(SampleDesigns.chairRailWall)
         showWall(viewModel)
