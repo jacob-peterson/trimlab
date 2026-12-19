@@ -8,16 +8,16 @@ import kotlin.math.absoluteValue
 
 data class Guide(val standard: Standard, val at: Length)
 
-data class SnapRules(val grid: Precision, val magnets: List<Guide> = emptyList())
+data class SnapRules(val grid: Precision, val magnets: List<Guide> = emptyList()) {
+    fun snap(raw: Length, pull: Length): Snapped {
+        val magnet = magnets
+            .filter { distance(it.at, raw) <= pull }
+            .minByOrNull { distance(it.at, raw) }
+        return if (magnet != null) Snapped(magnet.at, magnet) else Snapped(raw.roundTo(grid), null)
+    }
+}
 
 data class Snapped(val value: Length, val guide: Guide?)
-
-fun snap(raw: Length, rules: SnapRules, pull: Length): Snapped {
-    val magnet = rules.magnets
-        .filter { distance(it.at, raw) <= pull }
-        .minByOrNull { distance(it.at, raw) }
-    return if (magnet != null) Snapped(magnet.at, magnet) else Snapped(raw.roundTo(rules.grid), null)
-}
 
 val UnitSystem.snapGrid: Precision
     get() = when (this) {

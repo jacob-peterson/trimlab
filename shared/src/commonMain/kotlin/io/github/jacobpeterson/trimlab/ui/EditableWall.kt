@@ -46,8 +46,7 @@ fun EditableWall(state: EditorState, onAction: (EditorAction) -> Unit, modifier:
 private suspend fun PointerInputScope.selectOrDrag(scene: () -> Scene, send: (EditorAction) -> Unit) = awaitEachGesture {
     val down = awaitFirstDown()
     val current = scene()
-    val viewport = fitViewport(current.bounds, size.width.toFloat(), size.height.toFloat(), WallPadding.toPx())
-        ?: return@awaitEachGesture
+    val viewport = wallViewport(current.bounds, size.width.toFloat(), size.height.toFloat()) ?: return@awaitEachGesture
     val reach = TouchReach.toPx()
     val handle = current.handles.firstOrNull { viewport.grabs(it, down.position, reach) }
     val start = awaitTouchSlopOrCancellation(down.id) { change, _ -> change.consume() }

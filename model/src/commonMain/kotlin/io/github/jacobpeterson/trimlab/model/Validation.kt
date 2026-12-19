@@ -31,27 +31,11 @@ private fun WallDesign.railOverlaps(): List<DesignProblem> {
     }
 }
 
-private fun TrimLayer.validateOn(wall: Wall): List<DesignProblem> = when (spec) {
-    is Baseboard -> validateBaseboard(spec, wall)
-    is ChairRail -> validateChairRail(spec, wall)
-}
-
-private fun TrimLayer.validateBaseboard(spec: Baseboard, wall: Wall): List<DesignProblem> = buildList {
-    if (spec.height <= Length.Zero) {
-        add(DesignProblem.MeasurementNotPositive(id, Measurement.BASEBOARD_HEIGHT))
-    } else if (spec.height > wall.height) {
-        add(DesignProblem.LayerOutOfBounds(id, Side.TOP, spec.height - wall.height))
+private fun TrimLayer.validateOn(wall: Wall): List<DesignProblem> = buildList {
+    spec.measurements.forEach { (measurement, value) ->
+        if (value <= Length.Zero) add(DesignProblem.MeasurementNotPositive(id, measurement))
     }
-}
-
-private fun TrimLayer.validateChairRail(spec: ChairRail, wall: Wall): List<DesignProblem> = buildList {
-    if (spec.centerHeight <= Length.Zero) {
-        add(DesignProblem.MeasurementNotPositive(id, Measurement.RAIL_CENTER_HEIGHT))
-    }
-    if (spec.railHeight <= Length.Zero) {
-        add(DesignProblem.MeasurementNotPositive(id, Measurement.RAIL_HEIGHT))
-        return@buildList
-    }
+    if (spec.top <= spec.bottom) return@buildList
     if (spec.top > wall.height) {
         add(DesignProblem.LayerOutOfBounds(id, Side.TOP, spec.top - wall.height))
     }

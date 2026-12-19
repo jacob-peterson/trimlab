@@ -9,16 +9,27 @@ data class ChairRail(
     val railHeight: Length,
     override val profile: Profile = Profile.FLAT,
 ) : TrimSpec {
-    val bottom: Length get() = centerHeight - railHeight / 2
-
-    val top: Length get() = bottom + railHeight
+    override val kind: TrimKind get() = TrimKind.CHAIR_RAIL
 
     override val standards: List<Standard> get() = Standards
+
+    override val bottom: Length get() = centerHeight - railHeight / 2
+
+    override val top: Length get() = bottom + railHeight
+
+    override val measurements: Map<Measurement, Length>
+        get() = mapOf(Measurement.RAIL_CENTER_HEIGHT to centerHeight, Measurement.RAIL_HEIGHT to railHeight)
+
+    override fun withMeasurement(measurement: Measurement, value: Length): ChairRail? = when (measurement) {
+        Measurement.RAIL_CENTER_HEIGHT -> copy(centerHeight = value)
+        Measurement.RAIL_HEIGHT -> copy(railHeight = value)
+        else -> null
+    }
 
     companion object {
         val StandardCenterHeight = Standard.WallHeightFraction(Measurement.RAIL_CENTER_HEIGHT, 1, 3)
 
-        val Standards: List<Standard> = listOf(StandardCenterHeight)
+        private val Standards: List<Standard> = listOf(StandardCenterHeight)
 
         fun forWall(wall: Wall, railHeight: Length, profile: Profile = Profile.FLAT): ChairRail =
             ChairRail(StandardCenterHeight.valueOn(wall), railHeight, profile)

@@ -7,8 +7,6 @@ import io.github.jacobpeterson.trimlab.model.Rgb
 import io.github.jacobpeterson.trimlab.model.TrimLayer
 import io.github.jacobpeterson.trimlab.model.Wall
 import io.github.jacobpeterson.trimlab.model.WallDesign
-import io.github.jacobpeterson.trimlab.model.trim.Baseboard
-import io.github.jacobpeterson.trimlab.model.trim.ChairRail
 import io.github.jacobpeterson.trimlab.model.trim.TrimSpec
 import io.github.jacobpeterson.trimlab.model.validate
 import io.github.jacobpeterson.trimlab.scene.Guide
@@ -18,7 +16,6 @@ import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
 
-/** Not thread-safe: call it only from the main thread. */
 class WallEditor(initial: WallDesign, private val sceneBuilder: SceneBuilder = SceneBuilder()) {
     private var history = UndoStack(initial)
     private var drag: Drag? = null
@@ -29,7 +26,7 @@ class WallEditor(initial: WallDesign, private val sceneBuilder: SceneBuilder = S
     val state: StateFlow<EditorState> = _state.asStateFlow()
 
     fun select(layer: LayerId?) {
-        if (layer != null && design.layers.none { it.id == layer }) return
+        if (layer != null && design.layer(layer) == null) return
         selection = layer
         publish()
     }
@@ -41,7 +38,7 @@ class WallEditor(initial: WallDesign, private val sceneBuilder: SceneBuilder = S
     }
 
     fun deleteLayer(layer: LayerId) {
-        if (design.layers.none { it.id == layer }) return
+        if (design.layer(layer) == null) return
         if (selection == layer) selection = null
         edit(design.copy(layers = design.layers.filterNot { it.id == layer }))
     }
@@ -92,7 +89,7 @@ class WallEditor(initial: WallDesign, private val sceneBuilder: SceneBuilder = S
     private fun move(step: UndoStack<WallDesign>.() -> UndoStack<WallDesign>) {
         settleDrag()
         history = history.step()
-        if (design.layers.none { it.id == selection }) selection = null
+        if (selection?.let(design::layer) == null) selection = null
         publish()
     }
 
@@ -102,10 +99,7 @@ class WallEditor(initial: WallDesign, private val sceneBuilder: SceneBuilder = S
     }
 
     private fun freshId(spec: TrimSpec): LayerId {
-        val base = when (spec) {
-            is Baseboard -> "baseboard"
-            is ChairRail -> "chair-rail"
-        }
+        val base = spec.kind.slug
         val taken = design.layers.mapTo(mutableSetOf()) { it.id.value }
         val name = generateSequence(1) { it + 1 }
             .map { n -> if (n == 1) base else "$base-$n" }
@@ -135,18 +129,6 @@ private fun WallDesign.moved(handle: HandleId, value: Length): WallDesign = when
 }
 
 private fun WallDesign.withMeasurement(layer: LayerId, measurement: Measurement, value: Length): WallDesign? {
-    val spec = layers.firstOrNull { it.id == layer }?.spec?.with(measurement, value) ?: return null
+    val spec = layer(layer)?.spec?.withMeasurement(measurement, value) ?: return null
     return copy(layers = layers.map { if (it.id == layer) it.copy(spec = spec) else it })
-}
-
-private fun TrimSpec.with(measurement: Measurement, value: Length): TrimSpec? = when (this) {
-    is Baseboard -> when (measurement) {
-        Measurement.BASEBOARD_HEIGHT -> copy(height = value)
-        else -> null
-    }
-    is ChairRail -> when (measurement) {
-        Measurement.RAIL_CENTER_HEIGHT -> copy(centerHeight = value)
-        Measurement.RAIL_HEIGHT -> copy(railHeight = value)
-        else -> null
-    }
 }

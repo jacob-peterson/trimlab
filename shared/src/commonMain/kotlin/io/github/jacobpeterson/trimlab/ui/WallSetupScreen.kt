@@ -39,7 +39,8 @@ fun WallSetupScreen(
 ) {
     val wall by rememberUpdatedState(state.design.wall)
     val send by rememberUpdatedState(onAction)
-    val format = MeasurementFormat(system = state.design.units.toTapeline())
+    val units = state.design.units
+    val format = remember(units) { MeasurementFormat(system = units.toTapeline()) }
     val width = rememberMeasurementFieldState(wall.width, format)
     val height = rememberMeasurementFieldState(wall.height, format)
     var active by remember { mutableStateOf(width) }
@@ -55,13 +56,13 @@ fun WallSetupScreen(
             Text("Wall size", style = MaterialTheme.typography.titleLarge, modifier = Modifier.weight(1f))
             TextButton(onClick = onClose) { Text("Back to design") }
         }
-        WallCanvas(scene = state.scene, units = state.design.units, modifier = sides.fillMaxWidth().weight(1f))
+        WallCanvas(scene = state.scene, units = units, modifier = sides.fillMaxWidth().weight(1f))
         Row(sides, horizontalArrangement = Arrangement.spacedBy(12.dp)) {
-            WallSideField(width, "Width", WIDTH_FIELD, onFocus = { active = width }, Modifier.weight(1f)) { committed ->
-                if (committed == null) width.setValue(wall.width) else send(EditorAction.SetWall(committed, wall.height))
+            WallSideField(width, { wall.width }, "Width", WIDTH_FIELD, onFocus = { active = width }, Modifier.weight(1f)) {
+                send(EditorAction.SetWall(it, wall.height))
             }
-            WallSideField(height, "Height", HEIGHT_FIELD, onFocus = { active = height }, Modifier.weight(1f)) { committed ->
-                if (committed == null) height.setValue(wall.height) else send(EditorAction.SetWall(wall.width, committed))
+            WallSideField(height, { wall.height }, "Height", HEIGHT_FIELD, onFocus = { active = height }, Modifier.weight(1f)) {
+                send(EditorAction.SetWall(wall.width, it))
             }
         }
         FractionKeypad(active, contentPadding = contentPadding)
@@ -71,17 +72,20 @@ fun WallSetupScreen(
 @Composable
 private fun WallSideField(
     state: MeasurementFieldState,
+    current: () -> Length,
     label: String,
     tag: String,
     onFocus: () -> Unit,
     modifier: Modifier,
-    onCommit: (Length?) -> Unit,
+    onCommit: (Length) -> Unit,
 ) {
     MeasurementField(
         state = state,
         modifier = modifier.testTag(tag).onFocusChanged { if (it.isFocused) onFocus() },
         label = { Text(label) },
-        onCommit = { onCommit(it?.takeIf { length -> length > Length.Zero }) },
+        onCommit = { committed ->
+            if (committed != null && committed > Length.Zero) onCommit(committed) else state.setValue(current())
+        },
     )
 }
 

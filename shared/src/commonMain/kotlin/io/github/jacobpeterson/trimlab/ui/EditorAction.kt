@@ -4,14 +4,13 @@ import io.github.jacobpeterson.tapeline.Length
 import io.github.jacobpeterson.trimlab.model.LayerId
 import io.github.jacobpeterson.trimlab.model.Measurement
 import io.github.jacobpeterson.trimlab.model.Rgb
-import io.github.jacobpeterson.trimlab.model.TrimLayer
 import io.github.jacobpeterson.trimlab.model.trim.TrimSpec
 import io.github.jacobpeterson.trimlab.scene.HandleId
 
 sealed interface EditorAction {
     data class Select(val layer: LayerId?) : EditorAction
 
-    data class AddLayer(val spec: TrimSpec, val color: Rgb = TrimLayer.DefaultColor) : EditorAction
+    data class AddLayer(val spec: TrimSpec, val color: Rgb) : EditorAction
 
     data class DeleteLayer(val layer: LayerId) : EditorAction
 

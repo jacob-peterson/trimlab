@@ -21,10 +21,8 @@ class Viewport(
     val padding: Float = 0f,
 ) {
     init {
-        require(!bounds.isEmpty) { "bounds must have area: $bounds" }
-        require(padding >= 0f) { "padding must not be negative: $padding" }
-        require(width > 2 * padding && height > 2 * padding) {
-            "a $width x $height canvas leaves no room inside $padding padding"
+        require(fits(bounds, width, height, padding)) {
+            "a $width x $height canvas with $padding padding cannot show $bounds"
         }
     }
 
@@ -55,4 +53,12 @@ class Viewport(
     )
 
     fun toWall(pixels: Float): Length = Length((pixels / pixelsPerTick).roundToLong())
+
+    companion object {
+        fun fitting(bounds: Rect, width: Float, height: Float, padding: Float = 0f): Viewport? =
+            if (fits(bounds, width, height, padding)) Viewport(bounds, width, height, padding) else null
+
+        private fun fits(bounds: Rect, width: Float, height: Float, padding: Float): Boolean =
+            !bounds.isEmpty && padding >= 0f && width > 2 * padding && height > 2 * padding
+    }
 }

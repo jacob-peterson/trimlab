@@ -16,6 +16,7 @@ import androidx.compose.ui.text.TextMeasurer
 import androidx.compose.ui.text.TextStyle
 import androidx.compose.ui.text.drawText
 import androidx.compose.ui.text.rememberTextMeasurer
+import androidx.compose.ui.unit.Density
 import androidx.compose.ui.unit.dp
 import io.github.jacobpeterson.tapeline.MeasurementFormat
 import io.github.jacobpeterson.tapeline.format
@@ -59,7 +60,7 @@ fun WallCanvas(
     val accent = MaterialTheme.colorScheme.primary
 
     Canvas(modifier) {
-        val viewport = fitViewport(scene.bounds, size.width, size.height, WallPadding.toPx()) ?: return@Canvas
+        val viewport = wallViewport(scene.bounds, size.width, size.height) ?: return@Canvas
         scene.elements.forEach { element ->
             when (element) {
                 is Fill -> drawWallRect(viewport, element.rect, element.color)
@@ -76,12 +77,8 @@ fun WallCanvas(
     }
 }
 
-internal fun fitViewport(bounds: Rect, width: Float, height: Float, padding: Float): Viewport? =
-    if (bounds.isEmpty || width <= 2 * padding || height <= 2 * padding) {
-        null
-    } else {
-        Viewport(bounds, width, height, padding)
-    }
+internal fun Density.wallViewport(bounds: Rect, width: Float, height: Float): Viewport? =
+    Viewport.fitting(bounds, width, height, WallPadding.toPx())
 
 private class DimensionStyle(val text: TextStyle, val line: Color)
 
@@ -148,7 +145,7 @@ internal fun UnitSystem.toTapeline(): TapelineUnits = when (this) {
     UnitSystem.METRIC -> TapelineUnits.Metric
 }
 
-internal val WallPadding = 36.dp
+private val WallPadding = 36.dp
 private val DimensionGap = 10.dp
 private val TickLength = 8.dp
 private val TextGap = 3.dp

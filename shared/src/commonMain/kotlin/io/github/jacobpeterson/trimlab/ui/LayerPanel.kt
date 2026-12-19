@@ -24,9 +24,7 @@ import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.unit.dp
 import io.github.jacobpeterson.trimlab.editor.EditorState
 import io.github.jacobpeterson.trimlab.model.TrimLayer
-import io.github.jacobpeterson.trimlab.model.trim.Baseboard
-import io.github.jacobpeterson.trimlab.model.trim.ChairRail
-import io.github.jacobpeterson.trimlab.model.trim.TrimSpec
+import io.github.jacobpeterson.trimlab.model.trim.TrimKind
 
 @Composable
 fun LayerPanel(state: EditorState, onAction: (EditorAction) -> Unit, modifier: Modifier = Modifier) {
@@ -83,13 +81,13 @@ private fun LayerRow(layer: TrimLayer, name: String, selected: Boolean, onClick:
 }
 
 private fun List<TrimLayer>.nameOf(layer: TrimLayer): String {
-    val sameKind = filter { it.spec::class == layer.spec::class }
-    val kind = layer.spec.kindName
+    val sameKind = filter { it.spec.kind == layer.spec.kind }
+    val kind = layer.spec.kind.displayName
     return if (sameKind.size == 1) kind else "$kind ${sameKind.indexOf(layer) + 1}"
 }
 
-private val TrimSpec.kindName: String
+private val TrimKind.displayName: String
     get() = when (this) {
-        is Baseboard -> "Baseboard"
-        is ChairRail -> "Chair rail"
+        TrimKind.BASEBOARD -> "Baseboard"
+        TrimKind.CHAIR_RAIL -> "Chair rail"
     }

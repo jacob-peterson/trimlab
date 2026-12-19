@@ -5,4 +5,6 @@ enum class UnitSystem {
     METRIC,
 }
 
-data class WallDesign(val wall: Wall, val layers: List<TrimLayer>, val units: UnitSystem)
+data class WallDesign(val wall: Wall, val layers: List<TrimLayer>, val units: UnitSystem) {
+    fun layer(id: LayerId): TrimLayer? = layers.firstOrNull { it.id == id }
+}

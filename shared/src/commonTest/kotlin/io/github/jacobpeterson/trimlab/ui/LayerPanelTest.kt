@@ -10,6 +10,7 @@ import androidx.compose.ui.test.v2.runComposeUiTest
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import io.github.jacobpeterson.tapeline.Length
 import io.github.jacobpeterson.trimlab.model.LayerId
+import io.github.jacobpeterson.trimlab.model.TrimLayer
 import io.github.jacobpeterson.trimlab.model.WallDesign
 import io.github.jacobpeterson.trimlab.model.trim.ChairRail
 import kotlin.test.Test
@@ -59,7 +60,7 @@ class LayerPanelTest : ComposeUiTest() {
     fun layersOfOneKindAreNumberedInWallOrder() = runComposeUiTest {
         val viewModel = showPanel(SampleDesigns.chairRailWall)
 
-        viewModel.onAction(EditorAction.AddLayer(ChairRail(Length.inches(60), Length.inches(2))))
+        viewModel.onAction(EditorAction.AddLayer(ChairRail(Length.inches(60), Length.inches(2)), TrimLayer.DefaultColor))
         waitForIdle()
 
         onNodeWithText("Chair rail 1").assertIsNotSelected()

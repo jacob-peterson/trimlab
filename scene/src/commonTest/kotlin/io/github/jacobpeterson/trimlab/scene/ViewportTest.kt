@@ -6,6 +6,8 @@ import kotlin.math.abs
 import kotlin.test.Test
 import kotlin.test.assertEquals
 import kotlin.test.assertFailsWith
+import kotlin.test.assertNotNull
+import kotlin.test.assertNull
 import kotlin.test.assertTrue
 
 class ViewportTest {
@@ -108,5 +110,21 @@ class ViewportTest {
         assertFailsWith<IllegalArgumentException> {
             Viewport(wall, width = 600f, height = 400f, padding = -1f)
         }
+    }
+
+    @Test
+    fun fitsWhenTheCanvasIsLargerThanItsPadding() {
+        assertNotNull(Viewport.fitting(wall, width = 21f, height = 21f, padding = 10f))
+    }
+
+    @Test
+    fun doesNotFitWhileEitherSideIsWithinThePadding() {
+        assertNull(Viewport.fitting(wall, width = 20f, height = 400f, padding = 10f))
+        assertNull(Viewport.fitting(wall, width = 400f, height = 20f, padding = 10f))
+    }
+
+    @Test
+    fun doesNotFitAWallWithNoArea() {
+        assertNull(Viewport.fitting(wall.copy(right = Length.Zero), 400f, 400f, 10f))
     }
 }

@@ -7,6 +7,7 @@ import androidx.lifecycle.viewmodel.viewModelFactory
 import app.cash.turbine.test
 import io.github.jacobpeterson.tapeline.Length
 import io.github.jacobpeterson.trimlab.model.LayerId
+import io.github.jacobpeterson.trimlab.model.TrimLayer
 import io.github.jacobpeterson.trimlab.model.UnitSystem
 import io.github.jacobpeterson.trimlab.model.Wall
 import io.github.jacobpeterson.trimlab.model.WallDesign
@@ -31,7 +32,7 @@ class WallEditorViewModelTest {
 
     @Test
     fun aRecreatedScreenGetsTheSameEditorWithItsHistory() = runTest {
-        viewModel().onAction(EditorAction.AddLayer(Baseboard(Length.inches(5))))
+        viewModel().onAction(EditorAction.AddLayer(Baseboard(Length.inches(5)), TrimLayer.DefaultColor))
 
         val again = viewModel()
 

@@ -28,6 +28,7 @@ import io.github.jacobpeterson.trimlab.scene.Point
 import io.github.jacobpeterson.trimlab.scene.Viewport
 import kotlin.test.Test
 import kotlin.test.assertEquals
+import kotlin.test.assertNotNull
 import kotlin.test.assertFalse
 import kotlin.test.assertNull
 import kotlin.test.assertTrue
@@ -164,8 +165,8 @@ class EditableWallTest : ComposeUiTest() {
 
     private fun Ui.viewport(viewModel: WallEditorViewModel): Viewport {
         val size = onNodeWithTag(WALL).fetchSemanticsNode().size
-        val padding = with(density) { WallPadding.toPx() }
-        return Viewport(viewModel.state.value.scene.bounds, size.width.toFloat(), size.height.toFloat(), padding)
+        val bounds = viewModel.state.value.scene.bounds
+        return assertNotNull(with(density) { wallViewport(bounds, size.width.toFloat(), size.height.toFloat()) })
     }
 
     private fun Ui.drag(viewport: Viewport, handle: Handle, by: Offset) {

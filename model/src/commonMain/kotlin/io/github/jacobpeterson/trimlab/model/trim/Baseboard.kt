@@ -5,7 +5,20 @@ import io.github.jacobpeterson.trimlab.model.Measurement
 import io.github.jacobpeterson.trimlab.model.Wall
 
 data class Baseboard(val height: Length, override val profile: Profile = Profile.FLAT) : TrimSpec {
+    override val kind: TrimKind get() = TrimKind.BASEBOARD
+
     override val standards: List<Standard> get() = Standards
+
+    override val bottom: Length get() = Length.Zero
+
+    override val top: Length get() = height
+
+    override val measurements: Map<Measurement, Length> get() = mapOf(Measurement.BASEBOARD_HEIGHT to height)
+
+    override fun withMeasurement(measurement: Measurement, value: Length): Baseboard? = when (measurement) {
+        Measurement.BASEBOARD_HEIGHT -> copy(height = value)
+        else -> null
+    }
 
     companion object {
         val StockHeights = Standard.StockSizes(
@@ -19,7 +32,7 @@ data class Baseboard(val height: Length, override val profile: Profile = Profile
             default = Length.inches(4, 1, 4),
         )
 
-        val Standards: List<Standard> = listOf(StockHeights)
+        private val Standards: List<Standard> = listOf(StockHeights)
 
         fun forWall(wall: Wall, profile: Profile = Profile.FLAT): Baseboard =
             Baseboard(StockHeights.valueOn(wall), profile)

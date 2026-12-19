@@ -16,29 +16,29 @@ class SnapTest {
 
     @Test
     fun withNoMagnetNearbyTheValueRoundsToTheNearestSixteenth() {
-        assertEquals(Snapped(Length.inches(10), null), snap(Length.inches(10) + Length(sixteenth / 2 - 1), imperial, pull))
-        assertEquals(Snapped(Length.inches(10, 1, 16), null), snap(Length.inches(10) + Length(sixteenth / 2), imperial, pull))
+        assertEquals(Snapped(Length.inches(10), null), imperial.snap(Length.inches(10) + Length(sixteenth / 2 - 1), pull))
+        assertEquals(Snapped(Length.inches(10, 1, 16), null), imperial.snap(Length.inches(10) + Length(sixteenth / 2), pull))
     }
 
     @Test
     fun aMetricGridRoundsToTheNearestMillimetre() {
         val metric = SnapRules(Precision.Millimetre)
 
-        assertEquals(Snapped(Length.millimetres(813), null), snap(Length.millimetres(812) + Length(170), metric, pull))
+        assertEquals(Snapped(Length.millimetres(813), null), metric.snap(Length.millimetres(812) + Length(170), pull))
     }
 
     @Test
     fun aMagnetWithinPullCatchesTheValueExactly() {
-        assertEquals(Snapped(Length.inches(32), oneThird), snap(Length.inches(33), imperial, pull))
-        assertEquals(Snapped(Length.inches(32), oneThird), snap(Length.inches(30, 3, 4), imperial, pull))
+        assertEquals(Snapped(Length.inches(32), oneThird), imperial.snap(Length.inches(33), pull))
+        assertEquals(Snapped(Length.inches(32), oneThird), imperial.snap(Length.inches(30, 3, 4), pull))
     }
 
     @Test
     fun theMagnetReachesExactlyPullAndNoFurther() {
-        assertEquals(oneThird, snap(Length.inches(32) + pull, imperial, pull).guide)
+        assertEquals(oneThird, imperial.snap(Length.inches(32) + pull, pull).guide)
         assertEquals(
             Snapped(Length.inches(33, 1, 2), null),
-            snap(Length.inches(32) + pull + Length(1), imperial, pull),
+            imperial.snap(Length.inches(32) + pull + Length(1), pull),
         )
     }
 
@@ -46,7 +46,7 @@ class SnapTest {
     fun aMagnetOffTheGridStillWins() {
         val offGrid = Guide(ChairRail.StandardCenterHeight, Length.inches(32) + Length(7))
 
-        assertEquals(offGrid.at, snap(Length.inches(32), SnapRules(Precision.Sixteenth, listOf(offGrid)), pull).value)
+        assertEquals(offGrid.at, SnapRules(Precision.Sixteenth, listOf(offGrid)).snap(Length.inches(32), pull).value)
     }
 
     @Test
@@ -54,14 +54,14 @@ class SnapTest {
         val higher = Guide(ChairRail.StandardCenterHeight, Length.inches(33))
         val rules = SnapRules(Precision.Sixteenth, listOf(oneThird, higher))
 
-        assertEquals(higher, snap(Length.inches(32, 5, 8), rules, pull).guide)
-        assertEquals(oneThird, snap(Length.inches(32, 3, 8), rules, pull).guide)
+        assertEquals(higher, rules.snap(Length.inches(32, 5, 8), pull).guide)
+        assertEquals(oneThird, rules.snap(Length.inches(32, 3, 8), pull).guide)
     }
 
     @Test
     fun noPullMeansOnlyAnExactHitCatches() {
-        assertEquals(null, snap(Length.inches(32) + Length(1), imperial, Length.Zero).guide)
-        assertEquals(oneThird, snap(Length.inches(32), imperial, Length.Zero).guide)
+        assertEquals(null, imperial.snap(Length.inches(32) + Length(1), Length.Zero).guide)
+        assertEquals(oneThird, imperial.snap(Length.inches(32), Length.Zero).guide)
     }
 
     @Test

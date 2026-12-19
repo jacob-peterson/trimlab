@@ -16,7 +16,7 @@ data class Handle(
     val rules: SnapRules,
 ) {
     fun snap(raw: Length, pull: Length): Snapped {
-        val snapped = snap(raw.coerceIn(range), rules, pull)
+        val snapped = rules.snap(raw.coerceIn(range), pull)
         return if (snapped.value in range) snapped else Snapped(snapped.value.coerceIn(range), null)
     }
 }
