@@ -171,6 +171,72 @@ class WallEditorTest {
     }
 
     @Test
+    fun deletingALayerRemovesItInOneUndoEntry() = runTest {
+        val editor = WallEditor(empty)
+        editor.addLayer(baseboard)
+        editor.addLayer(rail, red)
+        val before = editor.state.value.design
+
+        editor.deleteLayer(LayerId("baseboard"))
+
+        assertEquals(listOf(LayerId("chair-rail")), editor.state.value.design.layers.map { it.id })
+        assertEquals(SceneBuilder().build(editor.state.value.design), editor.state.value.scene)
+
+        editor.undo()
+
+        assertEquals(before, editor.state.value.design)
+    }
+
+    @Test
+    fun deletingTheSelectedLayerClearsTheSelection() = runTest {
+        val editor = WallEditor(empty)
+        editor.addLayer(baseboard)
+
+        editor.deleteLayer(LayerId("baseboard"))
+
+        assertNull(editor.state.value.selection)
+    }
+
+    @Test
+    fun deletingAnotherLayerKeepsTheSelection() = runTest {
+        val editor = WallEditor(empty)
+        editor.addLayer(baseboard)
+        editor.addLayer(rail)
+
+        editor.deleteLayer(LayerId("baseboard"))
+
+        assertEquals(LayerId("chair-rail"), editor.state.value.selection)
+    }
+
+    @Test
+    fun deletingALayerThatIsNotThereChangesNothing() = runTest {
+        val editor = WallEditor(railed)
+
+        editor.state.test {
+            skipItems(1)
+
+            editor.deleteLayer(LayerId("crown"))
+
+            expectNoEvents()
+            assertEquals(railed, editor.state.value.design)
+            assertFalse(editor.state.value.canUndo)
+        }
+    }
+
+    @Test
+    fun deletingALayerMidDragKeepsTheDragAsItsOwnUndoEntry() = runTest {
+        val editor = WallEditor(railed)
+        editor.beginDrag(railHandle)
+        editor.dragTo(railHandle, Length.inches(40), pull)
+
+        editor.deleteLayer(LayerId("rail"))
+        assertEquals(emptyList(), editor.state.value.design.layers)
+
+        editor.undo()
+        assertEquals(Length.inches(40), editor.state.value.railCenter)
+    }
+
+    @Test
     fun undoingALayerClearsItsSelection() = runTest {
         val editor = WallEditor(empty)
         editor.addLayer(baseboard)

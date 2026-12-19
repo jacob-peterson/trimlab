@@ -15,6 +15,7 @@ import androidx.compose.foundation.selection.selectableGroup
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
+import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
@@ -46,13 +47,14 @@ fun LayerPanel(state: EditorState, onAction: (EditorAction) -> Unit, modifier: M
                 name = layers.nameOf(layer),
                 selected = selected,
                 onClick = { onAction(EditorAction.Select(if (selected) null else layer.id)) },
+                onDelete = { onAction(EditorAction.DeleteLayer(layer.id)) },
             )
         }
     }
 }
 
 @Composable
-private fun LayerRow(layer: TrimLayer, name: String, selected: Boolean, onClick: () -> Unit) {
+private fun LayerRow(layer: TrimLayer, name: String, selected: Boolean, onClick: () -> Unit, onDelete: () -> Unit) {
     val colors = MaterialTheme.colorScheme
     Row(
         modifier = Modifier
@@ -74,7 +76,9 @@ private fun LayerRow(layer: TrimLayer, name: String, selected: Boolean, onClick:
             name,
             style = MaterialTheme.typography.bodyLarge,
             color = if (selected) colors.onSecondaryContainer else colors.onSurface,
+            modifier = Modifier.weight(1f),
         )
+        if (selected) TextButton(onClick = onDelete) { Text("Delete") }
     }
 }
 

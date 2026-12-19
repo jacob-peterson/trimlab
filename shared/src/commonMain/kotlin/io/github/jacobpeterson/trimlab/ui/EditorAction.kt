@@ -12,6 +12,8 @@ sealed interface EditorAction {
 
     data class AddLayer(val spec: TrimSpec, val color: Rgb = TrimLayer.DefaultColor) : EditorAction
 
+    data class DeleteLayer(val layer: LayerId) : EditorAction
+
     data class SetWall(val width: Length, val height: Length) : EditorAction
 
     data class BeginDrag(val handle: HandleId) : EditorAction

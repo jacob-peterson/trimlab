@@ -67,6 +67,22 @@ class LayerPanelTest : ComposeUiTest() {
     }
 
     @Test
+    fun onlyTheSelectedRowOffersDeleteAndItRemovesThatLayer() = runComposeUiTest {
+        val viewModel = showPanel(SampleDesigns.chairRailWall)
+        onNodeWithText("Delete").assertDoesNotExist()
+
+        onNodeWithText("Chair rail").performClick()
+        onNodeWithText("Delete").performClick()
+        waitForIdle()
+
+        assertEquals(listOf(LayerId("baseboard")), viewModel.state.value.design.layers.map { it.id })
+        assertNull(viewModel.state.value.selection)
+        assertTrue(viewModel.state.value.canUndo)
+        onNodeWithText("Chair rail").assertDoesNotExist()
+        onNodeWithText("Delete").assertDoesNotExist()
+    }
+
+    @Test
     fun anEmptyWallSaysSo() = runComposeUiTest {
         showPanel(SampleDesigns.emptyWall)
 

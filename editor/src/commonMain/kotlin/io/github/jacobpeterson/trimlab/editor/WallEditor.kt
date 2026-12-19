@@ -39,6 +39,12 @@ class WallEditor(initial: WallDesign, private val sceneBuilder: SceneBuilder = S
         edit(design.copy(layers = design.layers + layer))
     }
 
+    fun deleteLayer(layer: LayerId) {
+        if (design.layers.none { it.id == layer }) return
+        if (selection == layer) selection = null
+        edit(design.copy(layers = design.layers.filterNot { it.id == layer }))
+    }
+
     fun setWall(width: Length, height: Length) {
         edit(design.copy(wall = Wall(width, height)))
     }

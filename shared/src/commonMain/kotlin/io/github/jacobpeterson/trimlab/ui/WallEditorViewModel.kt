@@ -15,6 +15,7 @@ class WallEditorViewModel(initial: WallDesign) : ViewModel() {
         when (action) {
             is EditorAction.Select -> editor.select(action.layer)
             is EditorAction.AddLayer -> editor.addLayer(action.spec, action.color)
+            is EditorAction.DeleteLayer -> editor.deleteLayer(action.layer)
             is EditorAction.SetWall -> editor.setWall(action.width, action.height)
             is EditorAction.BeginDrag -> editor.beginDrag(action.handle)
             is EditorAction.DragTo -> editor.dragTo(action.handle, action.value, action.pull)
