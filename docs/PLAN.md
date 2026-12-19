@@ -14,7 +14,7 @@ Defaults chosen in this plan (each can be changed later):
 - **UI:** Compose Multiplatform on both phones. Very little Swift is left, so the earlier Swift export question drops out; the classic framework export is enough.
 - **AR measuring:** a full-screen scan step, not Compose drawn over the camera. Android uses SceneView's Compose `ARSceneView` on ARCore. iOS uses an ARKit scanner written in Swift and hosted in Compose with `UIKitViewController`. Both return a measured width and height to the shared editor.
 - **Units:** one integer length type that is exact for both 1/64 inch and 1 mm, so cut lists never drift.
-- **Order:** the trim canvas ships first as v0.1.0 at the end of week 8; AR measuring follows as v0.2.0 in weeks 9 and 10.
+- **Order:** the trim canvas ships first as v0.1.0 at the end of week 9; AR measuring follows as v0.2.0 in weeks 10 and 11.
 - Tapeline: length input (an exact length type, a fraction parser, a field, a fraction keypad and a ruler) is its own Compose Multiplatform library in its own repo, github.com/jacob-peterson/tapeline, published to Maven Central under `io.github.jacob-peterson`.
 
 ## Product scope
@@ -209,9 +209,11 @@ One `WallCanvas` composable draws the wall and handles the drags on both phones,
 
 **The scene.** `SceneBuilder` turns a `Layout` into a display list in wall units: `Fill` rectangles for wall and boards, `Bevel` bands (a light edge, a dark edge and a mid fill) that make molding look raised, `Line` for gaps and reveals, `Label` for dimensions, and `Handle` entries. A `Viewport` fits the wall into the canvas with padding and converts between wall ticks and screen pixels both ways. Keeping the scene separate from the composable means the drawing logic is unit-tested without any UI.
 
-**Handles.** Each handle has an id, an axis, the length it controls, its allowed range and its snap rules. Examples: chair rail height (vertical), box count (adds or removes a box when dragged past half a box width), side margin and gap (horizontal), batten spacing, shiplap board face.
+**Handles.** Each handle has an id, an axis, the length it controls, its allowed range and its snap rules. Examples: chair rail height (vertical), box count (adds or removes a box when dragged past half a box width), side margin and gap (horizontal), picture-frame top and bottom margins, batten spacing, shiplap board face, and the wall's own width and height (its right and top edges).
 
-**Size selector, not a handle, for small ranges.** Baseboard height and crown drop change by an inch or two, and on an 8' wall drawn on a phone an inch is about 3 dp, too little to drag with any control. Selecting the layer shows a selector of its stock sizes with a Custom option, which opens `MeasurementField` and `FractionKeypad`. Picking a size sends `EditorAction.SetMeasurement(layer, measurement, value)`, one action for any measurement of any layer.
+**Drag first.** Every length can be changed without the keypad, and it is obvious how. Design choices are dragged on the wall, the wall's width and height included. Sizes that are bought in standard sizes, like baseboard and crown stock, a 1×3 batten or a 1/8" shiplap gap, are chips. A chip or a drag sends `EditorAction.SetMeasurement(layer, measurement, value)`, one action for any measurement of any layer. The keypad is only for typing an exact length you measured, and you reach it by tapping a value. Baseboard height and crown drop change by an inch or two, about 3 dp on an 8' wall drawn on a phone, so selecting one zooms the canvas to that end of the wall, where an inch is about 20 dp; pinch-to-zoom works anywhere. The selected layer shows its grips, each with a value pill beside it, so you can see what drags and what it controls.
+
+**The design screen.** The canvas fills the screen under a top app bar with undo, redo and a menu (wall size, cut list, units). The layers live in a bottom sheet over the canvas. Collapsed, it lists each layer with a colour swatch and a one-line summary like `36" · 1/3 height`. Tapping a layer selects it and expands its settings in place: Size chips, Layout values that scrub when dragged sideways and have − and + steppers, and segmented buttons for region and balance. Swiping a layer deletes it, with an undo snackbar. One Add trim button opens a sheet of trim cards, runs and panels, each drawn by `WallCanvas`. The keypad opens as a sheet with the wall still visible above it, so the design updates while you type.
 
 **Snapping.** `snap(raw, rules)` tries magnets first and then the grid. Magnets are named guides within a 12 dp pull radius, from two sources. A trim's standards for the handle's measurement give guides like 1/3 and 1/2 of wall height and a golden-ratio box shape. The wall's geometry and the other layers give 16" stud marks, centred, and equal margin and gap. A guide records where it came from, so the canvas can name it. The golden-ratio box depends on the box's width, so that standard will need more to go on than the wall. The grid is 1/16" or 1 mm, coarser while you drag fast. The result says which guide won, so the canvas draws the guide line and fires one haptic tick on entry.
 
@@ -319,7 +321,7 @@ TrimLab's `shared/build.gradle.kts` declares `implementation("io.github.jacob-pe
 
 **Building both before the first release.** Until Tapeline 0.1.0 is on Maven Central, TrimLab builds against a checkout of the tapeline repo in a sibling folder. TrimLab's `settings.gradle.kts` runs `includeBuild("../tapeline")` when that folder exists, and Gradle swaps the `tapeline-core` and `tapeline-compose` coordinates for the local projects, so a change in Tapeline shows up in the app with no publishing. TrimLab's CI checks out `jacob-peterson/tapeline` beside trimlab, so both repos build together on every push.
 
-From week 8, TrimLab uses the published version from Maven Central, and CI drops the second checkout. The `includeBuild` stays, behind a `tapeline.local=true` Gradle property, for weeks when you change both at once.
+From week 9, TrimLab uses the published version from Maven Central, and CI drops the second checkout. The `includeBuild` stays, behind a `tapeline.local=true` Gradle property, for weeks when you change both at once.
 
 I picked the composite build over snapshots or `mavenLocal`. Snapshots would need your Central Portal account and signing key working by day 6, and every Tapeline change would need a publish before TrimLab saw it. `mavenLocal` doesn't exist on a fresh CI runner.
 
@@ -491,12 +493,12 @@ Formatting rules:
 
 - **Days 6 and 7:** core's `Length`, parser and formatter take the place of the planned `units` package.
 - **Weeks 3 and 4:** the wall setup screen's width and height use `MeasurementField` and `FractionKeypad`. Live dimension bubbles and handle labels use `format()` and `spoken()`, and tapping a dimension lets you type an exact value. The baseboard's size selector uses the same field for its Custom option.
-- **Week 9:** the AR confirm screen edits the measured width and height with the same field.
+- **Week 10:** the AR confirm screen edits the measured width and height with the same field.
 - **Ruler picker:** chair rail height in the trim sheet, if it earns its place there.
 
 ## Publishing Tapeline
 
-Tapeline 0.1.0 goes to Maven Central in week 8, alongside TrimLab v0.1.0, once you give the go-ahead. Releases come from a tag-triggered workflow in the tapeline repo, with signed artifacts.
+Tapeline 0.1.0 goes to Maven Central in week 9, alongside TrimLab v0.1.0, once you give the go-ahead. Releases come from a tag-triggered workflow in the tapeline repo, with signed artifacts.
 
 - **Plugin:** `com.vanniktech.maven.publish` 0.37.0, which publishes to the Sonatype Central Portal and handles POMs, sources and javadoc jars for every Kotlin Multiplatform target.
 - **Coordinates:** `io.github.jacob-peterson:tapeline-core` and `io.github.jacob-peterson:tapeline-compose`, from `GROUP`, `VERSION_NAME` and `POM_*` values in the tapeline repo's `gradle.properties`. The POM names the tapeline repo, the licence, you as developer, and the SCM URL.
@@ -505,7 +507,7 @@ Tapeline 0.1.0 goes to Maven Central in week 8, alongside TrimLab v0.1.0, once y
 - **Versioning:** its own semantic versions, independent of TrimLab, starting at 0.1.0. Minor versions may break the API until 1.0. Tags in the tapeline repo look like `v0.1.0`. `CHANGELOG.md` follows Keep a Changelog.
 - **Release workflow:** `.github/workflows/release.yml` in the tapeline repo runs on `v*` tags on one macOS runner. It runs `check`, then `publishAndReleaseToMavenCentral`, then creates a GitHub release from the changelog section. One host builds every target, because Maven Central rejects a second upload of the same files and the iOS klibs are simplest to build on a Mac.
 - **Every push:** Tapeline's own `ci.yml` runs `check` on Linux (JVM, JS and Wasm tests, ABI check) and its iOS simulator tests on macOS.
-- **Dry run:** on day 50, a signed `publishToMavenLocal` confirms the POM, signatures and file list before anything reaches Maven Central.
+- **Dry run:** on day 57, a signed `publishToMavenLocal` confirms the POM, signatures and file list before anything reaches Maven Central.
 - **Docs site:** the release workflow also builds Dokka API docs and the web sample, and deploys both to GitHub Pages.
 
 A version published to Maven Central can't be changed or deleted, so the first tag waits for your word.
@@ -529,11 +531,11 @@ These need you, not the daily build. Everything else in this section can be done
 - [x] **Name the library:** Tapeline, chosen Dec 11. Its artifacts are `tapeline-core` and `tapeline-compose`.
 - [ ] **Create the tapeline repo** on GitHub before day 6: public, at github.com/jacob-peterson/tapeline, empty or with only a README, since day 6 adds the build, licence and CI. If the Claude GitHub app has access to chosen repos only, add tapeline to them, so the daily build can push there.
 - [ ] **Choose the licence.** The default is Apache-2.0, the same as TrimLab.
-- [ ] **Sign in at central.sonatype.com with your GitHub account**, by week 8, and check that `io.github.jacob-peterson` shows as verified. If no namespace appears, Central Support can add it.
+- [ ] **Sign in at central.sonatype.com with your GitHub account**, by week 9, and check that `io.github.jacob-peterson` shows as verified. If no namespace appears, Central Support can add it.
 - [ ] **Generate a Central Portal user token**, a username and password pair made for publishing.
 - [ ] **Make a GPG signing key**, publish its public half to a public keyserver such as keys.openpgp.org, and export the private key in ASCII armour.
 - [ ] **Add four GitHub secrets** to the tapeline repo: `MAVEN_CENTRAL_USERNAME`, `MAVEN_CENTRAL_PASSWORD`, `SIGNING_KEY` and `SIGNING_KEY_PASSWORD`.
-- [ ] **Approve the first release** in week 8. Pushing the `v0.1.0` tag in the tapeline repo publishes to Maven Central for good.
+- [ ] **Approve the first release** in week 9. Pushing the `v0.1.0` tag in the tapeline repo publishes to Maven Central for good.
 
 ## Testing and CI
 
@@ -560,7 +562,7 @@ Public repos get GitHub-hosted runners free, macOS included. Add Renovate and a 
 
 ## Milestones
 
-The trim canvas ships as v0.1.0 at the end of week 8 and AR measuring as v0.2.0 at the end of week 10. Tapeline's first Maven Central release, 0.1.0, goes out with TrimLab v0.1.0 in week 8. The first draft had v0.1.0 in week 6, but scheduling every 0.1 feature day by day came to about 21 TrimLab days, so weeks 6 and 7 became TrimLab weeks and Tapeline's release moved to week 8.
+The trim canvas ships as v0.1.0 at the end of week 9 and AR measuring as v0.2.0 at the end of week 11. Tapeline's first Maven Central release, 0.1.0, goes out with TrimLab v0.1.0 in week 9. The first draft had v0.1.0 in week 6, but scheduling every 0.1 feature day by day came to about 21 TrimLab days, so weeks 6 and 7 became TrimLab weeks and Tapeline's release moved to week 8. On Dec 19 a drag-first design screen added a week, so both releases moved to week 9 and AR to weeks 10 and 11.
 
 ```mermaid
 gantt
@@ -571,24 +573,25 @@ gantt
   Skeleton, core types, first drag (weeks 1-2) :0, 2
   Tapeline field and layer editing (week 4)   :3, 4
   Panel trims and their handles (week 6)      :5, 6
-  Cut list, colours, polish (week 7)          :6, 7
-  v0.1.0 trim canvas                           :milestone, 8, 0
-  AR on Android (week 9)                       :8, 9
-  AR on iOS (week 10)                          :9, 10
-  v0.2.0 with AR                               :milestone, 10, 0
+  Cut list, colours, design screen (week 7)   :6, 7
+  Drag-first design screen (week 8)           :7, 8
+  v0.1.0 trim canvas                           :milestone, 9, 0
+  AR on Android (week 10)                      :9, 10
+  AR on iOS (week 11)                          :10, 11
+  v0.2.0 with AR                               :milestone, 11, 0
   section Tapeline
   Compose module (week 3)                      :2, 3
   RulerPicker, docs, publishing (week 5)       :4, 5
-  Tapeline 0.1.0 on Maven Central (week 8)     :7, 8
+  Tapeline 0.1.0 on Maven Central (week 9)     :8, 9
 ```
 
-AR comes after the canvas on purpose: the scan only produces a width and a height, so it is worth nothing until the design screen exists. Android goes first in week 9 because SceneView is stable there; iOS follows in week 10. If a week slips, cut from the Later band, not from tests or the README.
+AR comes after the canvas on purpose: the scan only produces a width and a height, so it is worth nothing until the design screen exists. Android goes first in week 10 because SceneView is stable there; iOS follows in week 11. If a week slips, cut from the Later band, not from tests or the README.
 
 Paint colours are in 0.2 but have no weeks in the chart yet. Paint colours need days of their own, added after the AR weeks or alongside them, before `v0.2.0` is tagged.
 
 ## Day by day
 
-Every day lands at least one commit that builds and passes CI. That's a floor, not a cap: where a day's work splits cleanly, it goes in as several small commits, and nothing is held back to keep the streak going. Day 14 still ends with a draggable chair rail on Android and iPhone, and day 53 tags v0.1.0.
+Every day lands at least one commit that builds and passes CI. That's a floor, not a cap: where a day's work splits cleanly, it goes in as several small commits, and nothing is held back to keep the streak going. Day 14 still ends with a draggable chair rail on Android and iPhone, and day 60 tags v0.1.0.
 
 **Week 1: skeleton and core types**
 
@@ -637,7 +640,7 @@ Every day lands at least one commit that builds and passes CI. That's a floor, n
 - [x] Day 31, sample: `feat(sample): the ruler in the sample`, `test(compose): Roborazzi screenshots of the ruler in light and dark`.
 - [x] Day 32, API docs: `docs: Dokka API docs for both modules`, `ci: build the docs`.
 - [x] Day 33, README: `docs: README with the GIF, install line, quick start and parsing rules`.
-- [ ] Day 34, slipped-day slot. Publishing moved to day 50; any slipped day from this week lands here.
+- [ ] Day 34, slipped-day slot. Publishing moved to day 57; any slipped day from this week lands here.
 - [x] Day 35, changelog: `docs: CHANGELOG for 0.1.0`. Any slipped day from this week lands here.
 
 **Week 6: panel trims and their handles, all in trimlab**
@@ -650,30 +653,40 @@ Every day lands at least one commit that builds and passes CI. That's a floor, n
 - [ ] Day 41, live numbers: `feat(ui): box size and spacing while dragging`, `test(ui): runComposeUiTest drags for each panel trim`.
 - [ ] Day 42, wall guides and handle grips: `feat(scene): 16" stud mark and centred guides`, `feat(ui): draw the selected layer's handles` (a small grip for each handle of the selected layer, drawn from the scene's handles, showing which way it drags and highlighted while dragged; nothing shows on an unselected wall), `test(ui): selecting picture frames shows their margin, gap and box count grips and deselecting hides them`. Any slipped day from this week lands here.
 
-**Week 7: cut list, colours and polish, all in trimlab**
+**Week 7: cut list, colours and the design screen, all in trimlab**
 
 - [ ] Day 43, cuts: `feat(cutlist): one cut per piece` (length, quantity, and square or 45° miter ends), `feat(cutlist): picture-frame boxes as four mitered pieces measured on the long edge`.
 - [ ] Day 44, buy list: `feat(cutlist): pack cuts into 8, 12 or 16 ft stock` (first-fit decreasing with a 1/8" kerf and 10% waste, leftovers listed), with tests.
 - [ ] Day 45, cut list screen: `feat(ui): cut list screen` (cuts per layer with miter angles, then the buy list), `test(ui): the cut list matches the design`.
 - [ ] Day 46, colours: `feat(ui): wall and trim colour picker` (a small fixed palette; brand paint colours come in 0.2).
-- [ ] Day 47, accessibility: `feat(ui): handles as adjustable controls` (`progressBarRangeInfo` and custom actions that step by the snap step, with a spoken label and value), `test(ui): semantics actions move the chair rail`.
-- [ ] Day 48, checks: `ci: Spotless with ktlint, and detekt`, `test(ui): Roborazzi screenshots of each trim type in light and dark`.
-- [ ] Day 49, README: `docs: screenshots and the 0.1 feature list in the README`, then `docs: new README GIF of the panel trims and the cut list` (picture frames, board and batten and shiplap being added and dragged, then the cut list; it replaces the day 14 chair rail drag GIF, which no longer shows the app). Any slipped day from this week lands here.
+- [ ] Day 47, design screen shell: `feat(ui): top app bar with undo, redo and a menu` (wall size, cut list and units move into the menu), `feat(ui): layers in a bottom sheet over the canvas`, `feat(ui): icons as vector resources` (undo, redo, add, delete, more and expand; `material-icons-core` is deprecated in Compose Multiplatform), `feat(ui): an empty wall invites the first trim`.
+- [ ] Day 48, layer rows: `feat(ui): layer rows with a colour swatch and a one-line summary`, `feat(ui): the selected layer expands into its settings` (Size chips, Layout values, and segmented buttons for region and shiplap balance), `feat(ui): swipe to delete a layer with an undo snackbar`.
+- [ ] Day 49, drag the wall: `feat(scene): wall width and height handles` (drag the wall's right and top edges to a custom size, snapping to whole inches and to 8', 9' and 10' heights, with the canvas zooming out to make room), `feat(scene): top and bottom margin handles for picture frames`, `feat(ui): a value pill beside each grip` (tapping it opens the keypad).
 
-**Week 8: both releases, in tapeline then trimlab**
+**Week 8: the drag-first design screen, all in trimlab**
 
-- [ ] Day 50, in **tapeline**: `build: Maven Central publishing` (`com.vanniktech.maven.publish`, POM values and in-memory signing), then a signed `publishToMavenLocal` dry run that checks the POM, signatures and file list. This needs the Central Portal steps under Your steps done. Then `ci: release workflow on v* tags` (check, publish to Maven Central, GitHub release from the changelog), `ci: deploy the docs and web sample to GitHub Pages`.
-- [ ] Day 51, in **tapeline**: the `v0.1.0` tag after your go-ahead, which publishes to Maven Central for good.
-- [ ] Day 52, in **trimlab**: `build: depend on Tapeline 0.1.0 from Maven Central`, `ci: drop the tapeline checkout`, with the `includeBuild` kept behind `tapeline.local=true`.
-- [ ] Day 53, in **trimlab**: `ci: release workflow builds a signed APK` (needs an upload key from you, kept in GitHub secrets), `docs: v0.1.0 release notes`, then the `v0.1.0` tag.
-- [ ] Days 54 to 56: room for days that slipped in weeks 4 to 7.
+- [ ] Day 50, small things drag too: `feat(ui): zoom to the selected layer and pinch to zoom` (a baseboard or crown inch becomes about 20 dp, so they drag like everything else), `feat(model): stock lumber sizes` (batten width, top rail, cap, molding width and shiplap gap), `feat(ui): lumber chips in the layer settings`.
+- [ ] Day 51, values without the keypad: `feat(ui): drag a value row sideways to scrub it, with − and + steppers`, `feat(ui): the keypad as a sheet over the live wall` (it replaces the full-screen measurement screen), `test(ui): every measurement can change without the keypad`.
+- [ ] Day 52, adding and teaching: `feat(ui): one Add trim button and a sheet of trim cards with live previews` (runs and panels, each drawn by `WallCanvas`; it replaces the chip row), `feat(ui): touching a setting highlights its grip`, `feat(ui): a one-time drag hint`, `feat(ui): haptics on guides and animated layout changes`.
+- [ ] Day 53, accessibility: `feat(ui): handles as adjustable controls` (`progressBarRangeInfo` and custom actions that step by the snap step, with a spoken label and value), `test(ui): semantics actions move the chair rail`.
+- [ ] Day 54, checks: `ci: Spotless with ktlint, and detekt`, `test(ui): Roborazzi screenshots of each trim type in light and dark`.
+- [ ] Day 55, README: `docs: screenshots and the 0.1 feature list in the README`, then `docs: new README GIF of the panel trims and the cut list` (picture frames, board and batten and shiplap being added and dragged, then the cut list; it replaces the day 14 chair rail drag GIF, which no longer shows the app).
+- [ ] Day 56, slipped-day slot. Any slipped day from weeks 7 and 8 lands here.
+
+**Week 9: both releases, in tapeline then trimlab**
+
+- [ ] Day 57, in **tapeline**: `build: Maven Central publishing` (`com.vanniktech.maven.publish`, POM values and in-memory signing), then a signed `publishToMavenLocal` dry run that checks the POM, signatures and file list. This needs the Central Portal steps under Your steps done. Then `ci: release workflow on v* tags` (check, publish to Maven Central, GitHub release from the changelog), `ci: deploy the docs and web sample to GitHub Pages`.
+- [ ] Day 58, in **tapeline**: the `v0.1.0` tag after your go-ahead, which publishes to Maven Central for good.
+- [ ] Day 59, in **trimlab**: `build: depend on Tapeline 0.1.0 from Maven Central`, `ci: drop the tapeline checkout`, with the `includeBuild` kept behind `tapeline.local=true`.
+- [ ] Day 60, in **trimlab**: `ci: release workflow builds a signed APK` (needs an upload key from you, kept in GitHub secrets), `docs: v0.1.0 release notes`, then the `v0.1.0` tag.
+- [ ] Days 61 to 63: room for days that slipped in weeks 4 to 8.
 
 **Two repos for the daily build.** From day 6 the daily build works with jacob-peterson/trimlab and jacob-peterson/tapeline cloned side by side, and pushes each day's commits to the main branch of the repo named above. On a day that touches both, it pushes tapeline first, so TrimLab's CI checkout already has the new code. Days 1 to 5 touch trimlab only.
 
-**AR weeks at a glance (weeks 9 and 10)**
+**AR weeks at a glance (weeks 10 and 11)**
 
-- Week 9, Android: `WallGeometry` math and tests, `expect` scanner and AR support check, SceneView scanner with taps and dots, camera permission, confirm screen, `applyMeasurement`.
-- Week 10, iOS: `WallScannerFactory` interface, Swift `ARSCNView` scanner with coaching overlay and raycasts, `UIKitViewController` host, `Info.plist` camera text, real-device checklist, AR GIF, tag `v0.2.0`.
+- Week 10, Android: `WallGeometry` math and tests, `expect` scanner and AR support check, SceneView scanner with taps and dots, camera permission, confirm screen, `applyMeasurement`.
+- Week 11, iOS: `WallScannerFactory` interface, Swift `ARSCNView` scanner with coaching overlay and raycasts, `UIKitViewController` host, `Info.plist` camera text, real-device checklist, AR GIF, tag `v0.2.0`.
 - Paint colours, days not yet scheduled: brand data folder and build script, the on-device database (Room KMP or SQLDelight, to decide), the picker with search by name or code and the trademark disclaimer, favourites saved on the device, and painting the wall and each trim layer.
 
 ## Decided choices
