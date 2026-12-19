@@ -9,6 +9,7 @@ import io.github.jacobpeterson.trimlab.model.Wall
 import io.github.jacobpeterson.trimlab.model.WallDesign
 import io.github.jacobpeterson.trimlab.model.trim.Balance
 import io.github.jacobpeterson.trimlab.model.trim.Baseboard
+import io.github.jacobpeterson.trimlab.model.trim.BeadBoard
 import io.github.jacobpeterson.trimlab.model.trim.BoardAndBatten
 import io.github.jacobpeterson.trimlab.model.trim.ChairRail
 import io.github.jacobpeterson.trimlab.model.trim.PictureFrame
@@ -65,6 +66,21 @@ class CutListTest {
         val cuts = design("shiplap" to shiplap, wall = Wall(Length.inches(96), Length.inches(23))).cutList().cuts
 
         assertEquals(listOf(Cut(material("shiplap", Part.BOARD, Length.inches(5)), Length.inches(96), 5, EndCut.SQUARE)), cuts)
+    }
+
+    @Test
+    fun beadBoardIsFullBoardsTheHeightOfTheRegionUnderOneCap() {
+        val beadBoard = BeadBoard(Length.inches(2), Length.inches(6), Length.inches(1), Region.FULL_HEIGHT)
+
+        val cuts = design("bead-board" to beadBoard, wall = Wall(Length.inches(26), Length.inches(40))).cutList().cuts
+
+        assertEquals(
+            listOf(
+                Cut(material("bead-board", Part.BEADED_BOARD, Length.inches(6)), Length.inches(39), 5, EndCut.SQUARE),
+                Cut(material("bead-board", Part.CAP, Length.inches(1)), Length.inches(26), 1, EndCut.SQUARE),
+            ),
+            cuts,
+        )
     }
 
     @Test

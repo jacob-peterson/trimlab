@@ -17,6 +17,9 @@ enum class Part {
     BATTEN,
     RAIL,
     BOARD,
+    BEADED_BOARD,
+    BEAD,
+    CAP,
 }
 
 internal val Wall.bounds: Rect get() = Rect(Length.Zero, Length.Zero, width, height)

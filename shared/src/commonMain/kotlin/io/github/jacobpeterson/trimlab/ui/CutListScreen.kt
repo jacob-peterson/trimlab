@@ -146,6 +146,9 @@ internal fun WallDesign.nameOf(material: Material, format: MeasurementFormat): S
         Part.BATTEN -> "batten"
         Part.RAIL -> "rail"
         Part.BOARD -> "board"
+        Part.BEADED_BOARD -> "bead board"
+        Part.BEAD -> "bead"
+        Part.CAP -> "cap"
         Part.BACKING -> "backing"
     }
     return "${material.face.format(format)} $piece"

@@ -49,7 +49,7 @@ class SceneBuilder(private val wallColor: Rgb = DefaultWallColor) {
             layout.pictureFrameHandles(grid) +
             layout.battenSpacingHandles(grid) +
             layout.boardFaceHandles(grid)
-        val pieces = layout.pieces.map { ScenePiece(it.layer.id, it.bounds) }
+        val pieces = layout.pieces.filter { it.part != Part.BEAD }.map { ScenePiece(it.layer.id, it.bounds) }
         return Scene(bounds, elements, handles, pieces)
     }
 
@@ -82,7 +82,9 @@ class SceneBuilder(private val wallColor: Rgb = DefaultWallColor) {
         Part.RUN -> listOf(shape())
         Part.BOX -> frame((layer.spec as? PictureFrame)?.moldingWidth ?: Length.Zero)
         Part.BACKING -> listOf(Fill(bounds, layer.color))
-        Part.BATTEN, Part.RAIL -> listOf(shape()) + bounds.outline(shade)
+        Part.BATTEN, Part.RAIL, Part.CAP -> listOf(shape()) + bounds.outline(shade)
+        Part.BEADED_BOARD -> listOf(Fill(bounds, layer.color)) + bounds.outline(shade)
+        Part.BEAD -> listOf(bounds.centreLine(shade))
         Part.BOARD -> bounds.outline(shade).let { (bottom, _, top) -> listOf(shape(), bottom, top) }
     }
 
@@ -138,6 +140,11 @@ class SceneBuilder(private val wallColor: Rgb = DefaultWallColor) {
 private fun Rect.outline(color: Rgb): List<Line> {
     val corners = listOf(Point(left, bottom), Point(right, bottom), Point(right, top), Point(left, top))
     return corners.zip(corners.drop(1) + corners.first()) { start, end -> Line(start, end, color) }
+}
+
+private fun Rect.centreLine(color: Rgb): Line {
+    val x = left + width / 2
+    return Line(Point(x, bottom), Point(x, top), color)
 }
 
 private val Profile.edgeDivisor: Int?
