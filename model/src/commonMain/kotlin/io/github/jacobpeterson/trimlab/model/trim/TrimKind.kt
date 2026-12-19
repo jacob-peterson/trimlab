@@ -8,6 +8,7 @@ enum class TrimKind(val slug: String) {
     CROWN("crown"),
     PICTURE_FRAME("picture-frame"),
     BOARD_AND_BATTEN("board-and-batten"),
+    SHIPLAP("shiplap"),
     ;
 
     fun forWall(wall: Wall): TrimSpec = when (this) {
@@ -16,5 +17,6 @@ enum class TrimKind(val slug: String) {
         CROWN -> Crown.forWall(wall)
         PICTURE_FRAME -> PictureFrame.forWall(wall)
         BOARD_AND_BATTEN -> BoardAndBatten.forWall(wall)
+        SHIPLAP -> Shiplap.forWall(wall)
     }
 }

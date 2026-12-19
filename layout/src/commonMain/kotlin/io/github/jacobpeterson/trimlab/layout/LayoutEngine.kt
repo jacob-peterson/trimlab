@@ -7,6 +7,7 @@ import io.github.jacobpeterson.trimlab.model.trim.BoardAndBatten
 import io.github.jacobpeterson.trimlab.model.trim.PanelSpec
 import io.github.jacobpeterson.trimlab.model.trim.PictureFrame
 import io.github.jacobpeterson.trimlab.model.trim.RunSpec
+import io.github.jacobpeterson.trimlab.model.trim.Shiplap
 
 fun WallDesign.layout(): Layout {
     val wallBounds = wall.bounds
@@ -31,5 +32,6 @@ private fun WallDesign.panelPieces(layer: TrimLayer, spec: PanelSpec): List<Piec
     return when (spec) {
         is PictureFrame -> spec.boxesIn(region).map { Piece(layer, it, Part.BOX) }
         is BoardAndBatten -> spec.partsIn(region).map { (rect, part) -> Piece(layer, rect, part) }
+        is Shiplap -> emptyList()
     }
 }

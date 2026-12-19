@@ -14,4 +14,6 @@ enum class Measurement {
     BATTEN_SPACING,
     TOP_RAIL_HEIGHT,
     CAP_HEIGHT,
+    BOARD_FACE,
+    BOARD_GAP,
 }

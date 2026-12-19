@@ -20,5 +20,6 @@ class TrimKindTest {
         assertEquals(Crown(Length.inches(3, 5, 8)), TrimKind.CROWN.forWall(wall))
         assertEquals(PictureFrame.forWall(wall), TrimKind.PICTURE_FRAME.forWall(wall))
         assertEquals(BoardAndBatten.forWall(wall), TrimKind.BOARD_AND_BATTEN.forWall(wall))
+        assertEquals(Shiplap.forWall(wall), TrimKind.SHIPLAP.forWall(wall))
     }
 }
