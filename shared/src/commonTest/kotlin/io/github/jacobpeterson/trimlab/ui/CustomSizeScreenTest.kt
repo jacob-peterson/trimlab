@@ -1,0 +1,80 @@
+package io.github.jacobpeterson.trimlab.ui
+
+import androidx.compose.runtime.getValue
+import androidx.compose.ui.semantics.Role
+import androidx.compose.ui.semantics.SemanticsProperties
+import androidx.compose.ui.test.ExperimentalTestApi
+import androidx.compose.ui.test.SemanticsMatcher
+import androidx.compose.ui.test.assert
+import androidx.compose.ui.test.hasText
+import androidx.compose.ui.test.onNodeWithTag
+import androidx.compose.ui.test.onNodeWithText
+import androidx.compose.ui.test.performClick
+import androidx.compose.ui.test.performScrollTo
+import androidx.compose.ui.test.performTextClearance
+import androidx.compose.ui.test.v2.runComposeUiTest
+import androidx.compose.ui.unit.dp
+import androidx.lifecycle.compose.collectAsStateWithLifecycle
+import io.github.jacobpeterson.tapeline.Length
+import io.github.jacobpeterson.trimlab.model.LayerId
+import io.github.jacobpeterson.trimlab.model.trim.Baseboard
+import kotlin.test.Test
+import kotlin.test.assertEquals
+import kotlin.test.assertTrue
+import androidx.compose.ui.test.ComposeUiTest as Ui
+
+@OptIn(ExperimentalTestApi::class)
+class CustomSizeScreenTest : ComposeUiTest() {
+    private var closed = false
+
+    @Test
+    fun theKeypadTypesAnyHeightThatFits() = runComposeUiTest {
+        val viewModel = showScreen()
+
+        onNodeWithTag(CUSTOM_SIZE_FIELD).performTextClearance()
+        tap("6", "1/2", "Done")
+
+        assertEquals(Length.inches(6, 1, 2), viewModel.baseboardHeight())
+        assertTrue(viewModel.state.value.canUndo)
+    }
+
+    @Test
+    fun aBaseboardTallerThanTheRailAllowsIsRefused() = runComposeUiTest {
+        val viewModel = showScreen()
+        onNodeWithText("Up to 2' 6 1/2\"").assertExists()
+
+        onNodeWithTag(CUSTOM_SIZE_FIELD).performTextClearance()
+        tap("4", "0", "Done")
+
+        assertEquals(Baseboard.StockHeights.default, viewModel.baseboardHeight())
+        onNodeWithTag(CUSTOM_SIZE_FIELD).assert(hasText("4 1/4\""))
+    }
+
+    @Test
+    fun namesTheMeasurementAndGoesBackToTheDesign() = runComposeUiTest {
+        showScreen()
+        onNodeWithText("Baseboard height").assertExists()
+
+        onNodeWithText("Back to design").performClick()
+
+        assertTrue(closed)
+    }
+
+    private fun Ui.showScreen(): WallEditorViewModel {
+        val viewModel = WallEditorViewModel(SampleDesigns.chairRailWall)
+        viewModel.onAction(EditorAction.Select(LayerId("baseboard")))
+        setContent {
+            val state by viewModel.state.collectAsStateWithLifecycle()
+            CustomSizeScreen(state, viewModel::onAction, onClose = { closed = true }, wallHeight = 120.dp)
+        }
+        waitForIdle()
+        return viewModel
+    }
+
+    private fun Ui.tap(vararg labels: String) {
+        for (label in labels) {
+            onNode(hasText(label) and SemanticsMatcher.expectValue(SemanticsProperties.Role, Role.Button)).performScrollTo().performClick()
+        }
+        waitForIdle()
+    }
+}

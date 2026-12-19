@@ -1,20 +1,13 @@
 package io.github.jacobpeterson.trimlab.ui
 
 import androidx.compose.runtime.getValue
-import androidx.compose.ui.semantics.Role
-import androidx.compose.ui.semantics.SemanticsProperties
 import androidx.compose.ui.test.ExperimentalTestApi
-import androidx.compose.ui.test.SemanticsMatcher
-import androidx.compose.ui.test.assert
 import androidx.compose.ui.test.assertIsEnabled
 import androidx.compose.ui.test.assertIsNotEnabled
 import androidx.compose.ui.test.assertIsNotSelected
 import androidx.compose.ui.test.assertIsSelected
-import androidx.compose.ui.test.hasText
-import androidx.compose.ui.test.onNodeWithTag
 import androidx.compose.ui.test.onNodeWithText
 import androidx.compose.ui.test.performClick
-import androidx.compose.ui.test.performTextClearance
 import androidx.compose.ui.test.v2.runComposeUiTest
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import io.github.jacobpeterson.tapeline.Length
@@ -29,6 +22,8 @@ import androidx.compose.ui.test.ComposeUiTest as Ui
 
 @OptIn(ExperimentalTestApi::class)
 class StockSizeSelectorTest : ComposeUiTest() {
+    private var customTaps = 0
+
     @Test
     fun pickingFiveAndAQuarterResizesTheBaseboard() = runComposeUiTest {
         val viewModel = showSelector(LayerId("baseboard"))
@@ -44,31 +39,25 @@ class StockSizeSelectorTest : ComposeUiTest() {
     }
 
     @Test
-    fun customOpensTheFieldAndKeypad() = runComposeUiTest {
+    fun customAsksForTheCustomSizeScreen() = runComposeUiTest {
         val viewModel = showSelector(LayerId("baseboard"))
-        onNodeWithTag(CUSTOM_SIZE_FIELD).assertDoesNotExist()
         onNodeWithText("Custom").assertIsNotSelected()
 
         onNodeWithText("Custom").performClick()
-        onNodeWithTag(CUSTOM_SIZE_FIELD).performTextClearance()
-        tap("6", "1/2", "Done")
 
-        assertEquals(Length.inches(6, 1, 2), viewModel.baseboardHeight())
-        onNodeWithText("Custom").assertIsSelected()
-        onNodeWithText("4 1/4\"").assertIsNotSelected()
+        assertEquals(1, customTaps)
+        assertFalse(viewModel.state.value.canUndo)
     }
 
     @Test
-    fun customRefusesABaseboardTallerThanTheRailAllows() = runComposeUiTest {
+    fun aHeightThatIsNotStockSelectsCustom() = runComposeUiTest {
         val viewModel = showSelector(LayerId("baseboard"))
 
-        onNodeWithText("Custom").performClick()
-        onNodeWithText("Size, up to 2' 6 1/2\"").assertExists()
-        onNodeWithTag(CUSTOM_SIZE_FIELD).performTextClearance()
-        tap("4", "0", "Done")
+        viewModel.onAction(EditorAction.SetMeasurement(LayerId("baseboard"), Measurement.BASEBOARD_HEIGHT, Length.inches(6)))
+        waitForIdle()
 
-        assertEquals(Baseboard.StockHeights.default, viewModel.baseboardHeight())
-        onNodeWithTag(CUSTOM_SIZE_FIELD).assert(hasText("4 1/4\""))
+        onNodeWithText("Custom").assertIsSelected()
+        onNodeWithText("4 1/4\"").assertIsNotSelected()
     }
 
     @Test
@@ -92,10 +81,9 @@ class StockSizeSelectorTest : ComposeUiTest() {
 
     @Test
     fun nothingSelectedShowsNoSelector() = runComposeUiTest {
-        val viewModel = showSelector(null)
+        showSelector(null)
 
         onNodeWithText("Custom").assertDoesNotExist()
-        assertFalse(viewModel.state.value.canUndo)
     }
 
     private fun Ui.showSelector(selection: LayerId?): WallEditorViewModel {
@@ -103,17 +91,12 @@ class StockSizeSelectorTest : ComposeUiTest() {
         viewModel.onAction(EditorAction.Select(selection))
         setContent {
             val state by viewModel.state.collectAsStateWithLifecycle()
-            StockSizeSelector(state, viewModel::onAction)
+            StockSizeSelector(state, viewModel::onAction, onCustom = { customTaps++ })
         }
         waitForIdle()
         return viewModel
     }
-
-    private fun Ui.tap(vararg labels: String) {
-        for (label in labels) onNode(hasText(label) and SemanticsMatcher.expectValue(SemanticsProperties.Role, Role.Button)).performClick()
-        waitForIdle()
-    }
-
-    private fun WallEditorViewModel.baseboardHeight(): Length =
-        (state.value.design.layer(LayerId("baseboard"))!!.spec as Baseboard).height
 }
+
+internal fun WallEditorViewModel.baseboardHeight(): Length =
+    (state.value.design.layer(LayerId("baseboard"))!!.spec as Baseboard).height

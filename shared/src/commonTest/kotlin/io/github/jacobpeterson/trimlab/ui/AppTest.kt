@@ -3,6 +3,7 @@ package io.github.jacobpeterson.trimlab.ui
 import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.ui.test.ExperimentalTestApi
 import androidx.compose.ui.test.assertIsNotSelected
+import androidx.compose.ui.test.assertIsSelected
 import androidx.compose.ui.test.onNodeWithTag
 import androidx.compose.ui.test.onNodeWithText
 import androidx.compose.ui.test.performClick
@@ -36,15 +37,36 @@ class AppTest : ComposeUiTest() {
     }
 
     @Test
-    fun backClosesTheSizeKeypadAndClearsTheSelection() = runComposeUiTest {
+    fun customOpensItsOwnScreenInPlaceOfTheLayers() = runComposeUiTest {
+        showApp()
+        onNodeWithText("Baseboard").performClick()
+
+        onNodeWithText("Custom").performClick()
+
+        onNodeWithText("Baseboard height").assertExists()
+        onNodeWithText("Done").assertExists()
+        onNodeWithText("Chair rail").assertDoesNotExist()
+        onNodeWithText("Wall size").assertDoesNotExist()
+
+        onNodeWithText("Back to design").performClick()
+
+        onNodeWithText("Baseboard").assertIsSelected()
+        onNodeWithText("Done").assertDoesNotExist()
+    }
+
+    @Test
+    fun backLeavesTheCustomSizeScreenThenClearsTheSelection() = runComposeUiTest {
         showApp()
         onNodeWithText("Baseboard").performClick()
         onNodeWithText("Custom").performClick()
-        onNodeWithText("Done").assertExists()
 
         pressBack()
 
         onNodeWithText("Done").assertDoesNotExist()
+        onNodeWithText("Baseboard").assertIsSelected()
+
+        pressBack()
+
         onNodeWithText("Custom").assertDoesNotExist()
         onNodeWithText("Baseboard").assertIsNotSelected()
         assertFalse(backFellThrough)

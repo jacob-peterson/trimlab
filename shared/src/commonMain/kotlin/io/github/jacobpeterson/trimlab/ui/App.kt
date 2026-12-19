@@ -35,35 +35,46 @@ import io.github.jacobpeterson.trimlab.ui.theme.TrimLabTheme
 fun App() {
     val viewModel = viewModel { WallEditorViewModel(SampleDesigns.chairRailWall) }
     val state by viewModel.state.collectAsStateWithLifecycle()
-    var settingUpWall by rememberSaveable { mutableStateOf(false) }
+    var screen by rememberSaveable { mutableStateOf(Screen.DESIGN) }
+    val sizable = state.selectedLayer?.stockSizes != null
+    val showing = if (screen == Screen.CUSTOM_SIZE && !sizable) Screen.DESIGN else screen
 
     NavigationBackHandler(
         state = rememberNavigationEventState(NavigationEventInfo.None),
-        isBackEnabled = settingUpWall || state.selection != null,
+        isBackEnabled = showing != Screen.DESIGN || state.selection != null,
         onBackCompleted = {
-            if (settingUpWall) settingUpWall = false else viewModel.onAction(EditorAction.Select(null))
+            if (showing != Screen.DESIGN) screen = Screen.DESIGN else viewModel.onAction(EditorAction.Select(null))
         },
     )
 
     TrimLabTheme {
         Surface(modifier = Modifier.fillMaxSize()) {
             BoxWithConstraints(Modifier.windowInsetsPadding(WindowInsets.safeDrawing).padding(top = 8.dp)) {
-                val wallHeight = maxHeight * WallShare
-                if (settingUpWall) {
-                    WallSetupScreen(
+                val wallHeight = minOf(maxOf(maxHeight - EditingControlsHeight, MinWallHeight), maxHeight * MaxWallShare)
+                val close = { screen = Screen.DESIGN }
+                val sides = PaddingValues(horizontal = ScreenPadding)
+                when (showing) {
+                    Screen.WALL_SIZE -> WallSetupScreen(
                         state = state,
                         onAction = viewModel::onAction,
-                        onClose = { settingUpWall = false },
+                        onClose = close,
                         wallHeight = wallHeight,
                         modifier = Modifier.fillMaxSize(),
-                        contentPadding = PaddingValues(horizontal = ScreenPadding),
+                        contentPadding = sides,
                     )
-                } else {
-                    Column(Modifier.fillMaxSize()) {
+                    Screen.CUSTOM_SIZE -> CustomSizeScreen(
+                        state = state,
+                        onAction = viewModel::onAction,
+                        onClose = close,
+                        wallHeight = wallHeight,
+                        modifier = Modifier.fillMaxSize(),
+                        contentPadding = sides,
+                    )
+                    Screen.DESIGN -> Column(Modifier.fillMaxSize()) {
                         EditableWall(
                             state = state,
                             onAction = viewModel::onAction,
-                            modifier = Modifier.fillMaxWidth().height(wallHeight).padding(horizontal = ScreenPadding).testTag(WALL),
+                            modifier = Modifier.fillMaxWidth().height(wallHeight).padding(sides).testTag(WALL),
                         )
                         Column(
                             Modifier.fillMaxWidth().weight(1f).verticalScroll(rememberScrollState()),
@@ -77,10 +88,11 @@ fun App() {
                             StockSizeSelector(
                                 state = state,
                                 onAction = viewModel::onAction,
-                                modifier = Modifier.fillMaxWidth().padding(bottom = 8.dp),
-                                contentPadding = PaddingValues(horizontal = ScreenPadding),
+                                onCustom = { screen = Screen.CUSTOM_SIZE },
+                                modifier = Modifier.padding(bottom = 8.dp),
+                                contentPadding = sides,
                             )
-                            OutlinedButton(onClick = { settingUpWall = true }, Modifier.padding(bottom = 8.dp)) {
+                            OutlinedButton(onClick = { screen = Screen.WALL_SIZE }, Modifier.padding(bottom = 8.dp)) {
                                 Text("Wall size")
                             }
                         }
@@ -91,7 +103,15 @@ fun App() {
     }
 }
 
+private enum class Screen {
+    DESIGN,
+    WALL_SIZE,
+    CUSTOM_SIZE,
+}
+
 internal const val WALL = "wall"
 
 private val ScreenPadding = 16.dp
-private const val WallShare = 0.4f
+private val EditingControlsHeight = 540.dp
+private val MinWallHeight = 160.dp
+private const val MaxWallShare = 0.45f

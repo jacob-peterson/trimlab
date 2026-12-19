@@ -1,17 +1,10 @@
 package io.github.jacobpeterson.trimlab.ui
 
 import androidx.compose.foundation.layout.Arrangement
-import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Row
-import androidx.compose.foundation.layout.fillMaxWidth
-import androidx.compose.foundation.layout.height
-import androidx.compose.foundation.rememberScrollState
-import androidx.compose.foundation.verticalScroll
 import androidx.compose.foundation.layout.padding
-import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
-import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
@@ -19,7 +12,6 @@ import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.rememberUpdatedState
 import androidx.compose.runtime.setValue
-import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.focus.onFocusChanged
 import androidx.compose.ui.platform.testTag
@@ -55,27 +47,23 @@ fun WallSetupScreen(
         for (field in listOf(width, height)) if (field.format.system != system) field.switchTo(system)
     }
 
-    val sides = Modifier.padding(contentPadding)
-    Column(modifier, verticalArrangement = Arrangement.spacedBy(12.dp)) {
-        Row(sides.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {
-            Text("Wall size", style = MaterialTheme.typography.titleLarge, modifier = Modifier.weight(1f))
-            TextButton(onClick = onClose) { Text("Back to design") }
-        }
-        WallCanvas(scene = state.scene, units = units, modifier = sides.fillMaxWidth().height(wallHeight))
-        Column(
-            Modifier.fillMaxWidth().weight(1f).verticalScroll(rememberScrollState()),
-            verticalArrangement = Arrangement.spacedBy(12.dp),
-        ) {
-            Row(sides, horizontalArrangement = Arrangement.spacedBy(12.dp)) {
-                WallSideField(width, { wall.width }, "Width", WIDTH_FIELD, onFocus = { active = width }, Modifier.weight(1f)) {
-                    send(EditorAction.SetWall(it, wall.height))
-                }
-                WallSideField(height, { wall.height }, "Height", HEIGHT_FIELD, onFocus = { active = height }, Modifier.weight(1f)) {
-                    send(EditorAction.SetWall(wall.width, it))
-                }
+    EditingScreen(
+        title = "Wall size",
+        onClose = onClose,
+        wallHeight = wallHeight,
+        wall = { WallCanvas(scene = state.scene, units = units, modifier = it) },
+        modifier = modifier,
+        contentPadding = contentPadding,
+    ) {
+        Row(Modifier.padding(contentPadding), horizontalArrangement = Arrangement.spacedBy(12.dp)) {
+            WallSideField(width, { wall.width }, "Width", WIDTH_FIELD, onFocus = { active = width }, Modifier.weight(1f)) {
+                send(EditorAction.SetWall(it, wall.height))
             }
-            FractionKeypad(active, contentPadding = contentPadding)
+            WallSideField(height, { wall.height }, "Height", HEIGHT_FIELD, onFocus = { active = height }, Modifier.weight(1f)) {
+                send(EditorAction.SetWall(wall.width, it))
+            }
         }
+        FractionKeypad(active, contentPadding = contentPadding)
     }
 }
 

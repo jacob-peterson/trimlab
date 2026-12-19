@@ -1,0 +1,46 @@
+package io.github.jacobpeterson.trimlab.ui
+
+import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.ColumnScope
+import androidx.compose.foundation.layout.PaddingValues
+import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.rememberScrollState
+import androidx.compose.foundation.verticalScroll
+import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.Text
+import androidx.compose.material3.TextButton
+import androidx.compose.runtime.Composable
+import androidx.compose.ui.Alignment
+import androidx.compose.ui.Modifier
+import androidx.compose.ui.platform.testTag
+import androidx.compose.ui.unit.Dp
+import androidx.compose.ui.unit.dp
+
+@Composable
+internal fun EditingScreen(
+    title: String,
+    onClose: () -> Unit,
+    wallHeight: Dp,
+    wall: @Composable (Modifier) -> Unit,
+    modifier: Modifier,
+    contentPadding: PaddingValues,
+    controls: @Composable ColumnScope.() -> Unit,
+) {
+    val sides = Modifier.padding(contentPadding)
+    Column(modifier, verticalArrangement = Arrangement.spacedBy(12.dp)) {
+        Row(sides.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {
+            Text(title, style = MaterialTheme.typography.titleLarge, modifier = Modifier.weight(1f))
+            TextButton(onClick = onClose) { Text("Back to design") }
+        }
+        wall(sides.fillMaxWidth().height(wallHeight).testTag(WALL))
+        Column(
+            Modifier.fillMaxWidth().weight(1f).verticalScroll(rememberScrollState()),
+            verticalArrangement = Arrangement.spacedBy(12.dp),
+            content = controls,
+        )
+    }
+}
