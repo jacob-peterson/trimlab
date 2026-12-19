@@ -59,6 +59,12 @@ fun App() {
                         onAction = viewModel::onAction,
                         modifier = Modifier.fillMaxWidth().padding(horizontal = ScreenPadding, vertical = 8.dp),
                     )
+                    StockSizeSelector(
+                        state = state,
+                        onAction = viewModel::onAction,
+                        modifier = Modifier.fillMaxWidth().padding(bottom = 8.dp),
+                        contentPadding = PaddingValues(horizontal = ScreenPadding),
+                    )
                     OutlinedButton(onClick = { settingUpWall = true }) { Text("Wall size") }
                 }
             }
