@@ -112,6 +112,6 @@ private enum class Screen {
 internal const val WALL = "wall"
 
 private val ScreenPadding = 16.dp
-private val EditingControlsHeight = 540.dp
+private val EditingControlsHeight = 440.dp
 private val MinWallHeight = 160.dp
 private const val MaxWallShare = 0.45f

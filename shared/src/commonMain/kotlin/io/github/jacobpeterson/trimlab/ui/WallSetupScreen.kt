@@ -12,6 +12,7 @@ import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.rememberUpdatedState
 import androidx.compose.runtime.setValue
+import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.focus.onFocusChanged
 import androidx.compose.ui.platform.testTag
@@ -22,6 +23,7 @@ import io.github.jacobpeterson.tapeline.MeasurementFormat
 import io.github.jacobpeterson.tapeline.compose.FractionKeypad
 import io.github.jacobpeterson.tapeline.compose.MeasurementField
 import io.github.jacobpeterson.tapeline.compose.MeasurementFieldState
+import io.github.jacobpeterson.tapeline.compose.UnitSwitch
 import io.github.jacobpeterson.tapeline.compose.rememberMeasurementFieldState
 import io.github.jacobpeterson.trimlab.editor.EditorState
 
@@ -55,15 +57,20 @@ fun WallSetupScreen(
         modifier = modifier,
         contentPadding = contentPadding,
     ) {
-        Row(Modifier.padding(contentPadding), horizontalArrangement = Arrangement.spacedBy(12.dp)) {
+        Row(
+            Modifier.padding(contentPadding),
+            horizontalArrangement = Arrangement.spacedBy(12.dp),
+            verticalAlignment = Alignment.CenterVertically,
+        ) {
             WallSideField(width, { wall.width }, "Width", WIDTH_FIELD, onFocus = { active = width }, Modifier.weight(1f)) {
                 send(EditorAction.SetWall(it, wall.height))
             }
             WallSideField(height, { wall.height }, "Height", HEIGHT_FIELD, onFocus = { active = height }, Modifier.weight(1f)) {
                 send(EditorAction.SetWall(wall.width, it))
             }
+            UnitSwitch(active)
         }
-        FractionKeypad(active, contentPadding = contentPadding)
+        FractionKeypad(active, contentPadding = contentPadding, unitSwitch = false)
     }
 }
 
