@@ -5,6 +5,8 @@ import io.github.jacobpeterson.trimlab.model.LayerId
 import io.github.jacobpeterson.trimlab.model.Measurement
 import io.github.jacobpeterson.trimlab.model.Rgb
 import io.github.jacobpeterson.trimlab.model.UnitSystem
+import io.github.jacobpeterson.trimlab.model.trim.Balance
+import io.github.jacobpeterson.trimlab.model.trim.Region
 import io.github.jacobpeterson.trimlab.model.trim.TrimSpec
 import io.github.jacobpeterson.trimlab.scene.HandleId
 
@@ -24,6 +26,10 @@ sealed interface EditorAction {
     data class SetLayerColor(val layer: LayerId, val color: Rgb) : EditorAction
 
     data class SetMeasurement(val layer: LayerId, val measurement: Measurement, val value: Length) : EditorAction
+
+    data class SetRegion(val layer: LayerId, val region: Region) : EditorAction
+
+    data class SetBalance(val layer: LayerId, val balance: Balance) : EditorAction
 
     data class SetBoxRows(val layer: LayerId, val rows: Int) : EditorAction
 

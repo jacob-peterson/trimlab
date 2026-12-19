@@ -6,16 +6,19 @@ import io.github.jacobpeterson.trimlab.model.TrimLayer
 import io.github.jacobpeterson.trimlab.model.UnitSystem
 import io.github.jacobpeterson.trimlab.model.Wall
 import io.github.jacobpeterson.trimlab.model.WallDesign
+import io.github.jacobpeterson.trimlab.model.trim.Balance
 import io.github.jacobpeterson.trimlab.model.trim.BeadBoard
 import io.github.jacobpeterson.trimlab.model.trim.BoardAndBatten
 import io.github.jacobpeterson.trimlab.model.trim.ChairRail
 import io.github.jacobpeterson.trimlab.model.trim.PictureFrame
+import io.github.jacobpeterson.trimlab.model.trim.Region
 import io.github.jacobpeterson.trimlab.model.trim.Shiplap
 import io.github.jacobpeterson.trimlab.scene.Geometry
 import io.github.jacobpeterson.trimlab.scene.Guide
 import io.github.jacobpeterson.trimlab.scene.HandleId
 import kotlin.test.Test
 import kotlin.test.assertEquals
+import kotlin.test.assertFalse
 import kotlin.test.assertTrue
 
 class PanelDragTest {
@@ -200,6 +203,50 @@ class PanelDragTest {
 
         assertEquals(Length.inches(24), (editor.state.value.design.layer(battens)?.spec as BoardAndBatten).targetSpacing)
         assertEquals(6, count())
+    }
+
+    @Test
+    fun movingPictureFramesAboveTheRailRefitsTheirRowsInOneUndoEntry() {
+        val design = WallDesign(
+            wall,
+            listOf(
+                TrimLayer(LayerId("rail"), ChairRail(Length.inches(32), Length.inches(2)), TrimLayer.DefaultColor),
+                TrimLayer(frames, PictureFrame.forWall(wall).withRows(2, Length.inches(31)), TrimLayer.DefaultColor),
+            ),
+            UnitSystem.IMPERIAL,
+        )
+        val editor = WallEditor(design)
+
+        editor.setRegion(frames, Region.ABOVE_RAIL)
+
+        assertEquals(Region.ABOVE_RAIL, editor.frame.region)
+        assertTrue(editor.frame.upperRowHeights.single() > Length.inches(10))
+        editor.undo()
+        assertEquals(design, editor.state.value.design)
+    }
+
+    @Test
+    fun shiplapBalanceChangesAndRunsHaveNoRegion() {
+        val shiplap = LayerId("shiplap")
+        val rail = LayerId("rail")
+        val editor = WallEditor(
+            WallDesign(
+                wall,
+                listOf(
+                    TrimLayer(shiplap, Shiplap.forWall(wall), TrimLayer.DefaultColor),
+                    TrimLayer(rail, ChairRail(Length.inches(32), Length.inches(2)), TrimLayer.DefaultColor),
+                ),
+                UnitSystem.IMPERIAL,
+            ),
+        )
+
+        editor.setBalance(shiplap, Balance.TOP)
+        editor.setRegion(rail, Region.ABOVE_RAIL)
+        editor.setBalance(rail, Balance.TOP)
+
+        assertEquals(Balance.TOP, (editor.state.value.design.layer(shiplap)?.spec as Shiplap).balance)
+        editor.undo()
+        assertFalse(editor.state.value.canUndo)
     }
 
     @Test

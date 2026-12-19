@@ -21,7 +21,7 @@ import androidx.compose.ui.test.ComposeUiTest as Ui
 @OptIn(ExperimentalTestApi::class)
 class ColorPickerTest : ComposeUiTest() {
     @Test
-    fun withNothingSelectedTheSwatchesPaintTheWall() = runComposeUiTest {
+    fun theWallPickerPaintsTheWall() = runComposeUiTest {
         val viewModel = showPickers()
 
         onNodeWithText("Wall colour").assertExists()
@@ -37,12 +37,16 @@ class ColorPickerTest : ComposeUiTest() {
     }
 
     @Test
-    fun withALayerSelectedTheSwatchesPaintThatLayer() = runComposeUiTest {
-        val viewModel = showPickers()
+    fun aSelectedLayersSettingsPaintThatLayer() = runComposeUiTest {
+        val viewModel = WallEditorViewModel(SampleDesigns.chairRailWall)
         viewModel.onAction(EditorAction.Select(SampleDesigns.chairRail))
+        setContent {
+            val state by viewModel.state.collectAsStateWithLifecycle()
+            LayerPanel(state, viewModel::onAction)
+        }
         waitForIdle()
 
-        onNodeWithText("Chair rail colour").assertExists()
+        onNodeWithText("Colour").assertExists()
         onNodeWithContentDescription("Navy").performScrollTo().performClick()
         waitForIdle()
 
@@ -56,7 +60,7 @@ class ColorPickerTest : ComposeUiTest() {
         val viewModel = WallEditorViewModel(SampleDesigns.chairRailWall)
         setContent {
             val state by viewModel.state.collectAsStateWithLifecycle()
-            ColorPickers(state, viewModel::onAction)
+            WallColorPicker(state, viewModel::onAction)
         }
         waitForIdle()
         return viewModel

@@ -46,25 +46,13 @@ val BasicColors: List<PaintColor> = listOf(
 )
 
 @Composable
-fun ColorPickers(
+fun WallColorPicker(
     state: EditorState,
     onAction: (EditorAction) -> Unit,
     modifier: Modifier = Modifier,
     contentPadding: PaddingValues = PaddingValues(),
 ) {
-    val layer = state.selectedLayer
-    Column(modifier, verticalArrangement = Arrangement.spacedBy(8.dp)) {
-        if (layer == null) {
-            ColorPicker("Wall colour", state.design.wallColor, { onAction(EditorAction.SetWallColor(it)) }, contentPadding = contentPadding)
-        } else {
-            ColorPicker(
-                "${state.design.layers.nameOf(layer)} colour",
-                layer.color,
-                { onAction(EditorAction.SetLayerColor(layer.id, it)) },
-                contentPadding = contentPadding,
-            )
-        }
-    }
+    ColorPicker("Wall colour", state.design.wallColor, { onAction(EditorAction.SetWallColor(it)) }, modifier, contentPadding)
 }
 
 @Composable
@@ -108,11 +96,11 @@ private val SwatchSize = 40.dp
 @Preview(widthDp = 400)
 @Composable
 private fun WallColorPickerPreview() = TrimLabPreview {
-    ColorPickers(SampleDesigns.state(), onAction = {}, contentPadding = PaddingValues(horizontal = 16.dp))
+    WallColorPicker(SampleDesigns.state(), onAction = {}, contentPadding = PaddingValues(horizontal = 16.dp))
 }
 
 @Preview(widthDp = 400)
 @Composable
-private fun TrimColorPickerPreview() = TrimLabPreview {
-    ColorPickers(SampleDesigns.state(selection = SampleDesigns.chairRail), onAction = {}, contentPadding = PaddingValues(horizontal = 16.dp))
+private fun ColorPickerPreview() = TrimLabPreview {
+    ColorPicker("Colour", BasicColors[7].rgb, onPick = {}, contentPadding = PaddingValues(horizontal = 16.dp))
 }

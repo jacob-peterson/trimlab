@@ -26,6 +26,8 @@ data class PictureFrame(
 
     override val standards: List<Standard> get() = emptyList()
 
+    override fun withRegion(region: Region): PictureFrame = copy(region = region)
+
     override val measurements: Map<Measurement, Length>
         get() = mapOf(
             Measurement.SIDE_MARGIN to sideMargin,

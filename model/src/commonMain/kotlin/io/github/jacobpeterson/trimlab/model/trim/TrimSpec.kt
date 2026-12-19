@@ -24,4 +24,6 @@ sealed interface RunSpec : TrimSpec {
 
 sealed interface PanelSpec : TrimSpec {
     val region: Region
+
+    fun withRegion(region: Region): PanelSpec
 }

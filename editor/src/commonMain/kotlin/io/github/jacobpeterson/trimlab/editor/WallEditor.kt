@@ -11,7 +11,11 @@ import io.github.jacobpeterson.trimlab.model.Wall
 import io.github.jacobpeterson.trimlab.model.WallDesign
 import io.github.jacobpeterson.trimlab.model.allows
 import io.github.jacobpeterson.trimlab.model.spanOf
+import io.github.jacobpeterson.trimlab.model.trim.Balance
+import io.github.jacobpeterson.trimlab.model.trim.PanelSpec
 import io.github.jacobpeterson.trimlab.model.trim.PictureFrame
+import io.github.jacobpeterson.trimlab.model.trim.Region
+import io.github.jacobpeterson.trimlab.model.trim.Shiplap
 import io.github.jacobpeterson.trimlab.model.trim.TrimSpec
 import io.github.jacobpeterson.trimlab.model.validate
 import io.github.jacobpeterson.trimlab.scene.Guide
@@ -69,6 +73,14 @@ class WallEditor(initial: WallDesign, private val sceneBuilder: SceneBuilder = S
     fun setMeasurement(layer: LayerId, measurement: Measurement, value: Length) {
         if (!design.allows(layer, measurement, value)) return
         edit(design.withMeasurement(layer, measurement, value) ?: return)
+    }
+
+    fun setRegion(layer: LayerId, region: Region) {
+        edit(design.withSpec(layer) { (it as? PanelSpec)?.withRegion(region) } ?: return)
+    }
+
+    fun setBalance(layer: LayerId, balance: Balance) {
+        edit(design.withSpec(layer) { (it as? Shiplap)?.copy(balance = balance) } ?: return)
     }
 
     fun setBoxRows(layer: LayerId, rows: Int) {
@@ -178,7 +190,8 @@ private fun WallDesign.moved(handle: HandleId, from: Length, to: Length): WallDe
 private fun WallDesign.withRowsRefittedFrom(before: WallDesign): WallDesign = copy(
     layers = layers.map { layer ->
         val frame = layer.spec as? PictureFrame ?: return@map layer
-        val from = before.spanOf(frame.region) ?: return@map layer
+        val region = (before.layer(layer.id)?.spec as? PanelSpec)?.region ?: frame.region
+        val from = before.spanOf(region) ?: return@map layer
         val to = spanOf(frame.region) ?: return@map layer
         layer.copy(spec = frame.withRowsRefitted(from.endInclusive - from.start, to.endInclusive - to.start, units.snapGrid))
     },

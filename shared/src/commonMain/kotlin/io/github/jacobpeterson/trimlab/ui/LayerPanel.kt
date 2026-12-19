@@ -1,5 +1,7 @@
 package io.github.jacobpeterson.trimlab.ui
 
+import androidx.compose.animation.AnimatedVisibility
+import androidx.compose.animation.core.animateFloatAsState
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
 import androidx.compose.foundation.layout.Arrangement
@@ -15,11 +17,13 @@ import androidx.compose.foundation.selection.selectableGroup
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
-import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.key
 import androidx.compose.runtime.remember
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.draw.rotate
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.text.style.TextOverflow
@@ -28,6 +32,8 @@ import androidx.compose.ui.unit.dp
 import io.github.jacobpeterson.trimlab.editor.EditorState
 import io.github.jacobpeterson.tapeline.MeasurementFormat
 import io.github.jacobpeterson.tapeline.format
+import io.github.jacobpeterson.trimlab.model.LayerId
+import io.github.jacobpeterson.trimlab.model.Measurement
 import io.github.jacobpeterson.trimlab.model.TrimLayer
 import io.github.jacobpeterson.trimlab.model.trim.Baseboard
 import io.github.jacobpeterson.trimlab.model.trim.BeadBoard
@@ -39,7 +45,12 @@ import io.github.jacobpeterson.trimlab.model.trim.Shiplap
 import io.github.jacobpeterson.trimlab.ui.theme.TrimLabPreview
 
 @Composable
-fun LayerPanel(state: EditorState, onAction: (EditorAction) -> Unit, modifier: Modifier = Modifier) {
+fun LayerPanel(
+    state: EditorState,
+    onAction: (EditorAction) -> Unit,
+    modifier: Modifier = Modifier,
+    onEditMeasurement: (LayerId, Measurement) -> Unit = { _, _ -> },
+) {
     val layers = state.design.layers
     val format = remember(state.design.units) { MeasurementFormat(system = state.design.units.toTapeline()) }
     Column(modifier.selectableGroup()) {
@@ -52,27 +63,38 @@ fun LayerPanel(state: EditorState, onAction: (EditorAction) -> Unit, modifier: M
             )
         }
         layers.asReversed().forEach { layer ->
-            val selected = layer.id == state.selection
-            LayerRow(
-                layer = layer,
-                name = layers.nameOf(layer),
-                summary = layer.summary(state, format),
-                selected = selected,
-                onClick = { onAction(EditorAction.Select(if (selected) null else layer.id)) },
-                onDelete = { onAction(EditorAction.DeleteLayer(layer.id)) },
-            )
+            key(layer.id) {
+                val selected = layer.id == state.selection
+                val delete = { onAction(EditorAction.DeleteLayer(layer.id)) }
+                Column(
+                    Modifier
+                        .fillMaxWidth()
+                        .background(if (selected) MaterialTheme.colorScheme.secondaryContainer else Color.Transparent, RoundedCornerShape(12.dp)),
+                ) {
+                    LayerRow(
+                        layer = layer,
+                        name = layers.nameOf(layer),
+                        summary = layer.summary(state, format),
+                        selected = selected,
+                        onClick = { onAction(EditorAction.Select(if (selected) null else layer.id)) },
+                    )
+                    AnimatedVisibility(visible = selected) {
+                        LayerSettings(state, layer, onAction, onEditMeasurement, delete, Modifier.padding(start = 12.dp, end = 12.dp, bottom = 12.dp))
+                    }
+                }
+            }
         }
     }
 }
 
 @Composable
-private fun LayerRow(layer: TrimLayer, name: String, summary: String, selected: Boolean, onClick: () -> Unit, onDelete: () -> Unit) {
+private fun LayerRow(layer: TrimLayer, name: String, summary: String, selected: Boolean, onClick: () -> Unit) {
     val colors = MaterialTheme.colorScheme
+    val turn by animateFloatAsState(if (selected) 180f else 0f)
     Row(
         modifier = Modifier
             .fillMaxWidth()
-            .heightIn(min = 48.dp)
-            .background(if (selected) colors.secondaryContainer else Color.Transparent, RoundedCornerShape(8.dp))
+            .heightIn(min = 56.dp)
             .selectable(selected = selected, role = Role.RadioButton, onClick = onClick)
             .padding(horizontal = 12.dp),
         verticalAlignment = Alignment.CenterVertically,
@@ -94,7 +116,7 @@ private fun LayerRow(layer: TrimLayer, name: String, summary: String, selected: 
                 overflow = TextOverflow.Ellipsis,
             )
         }
-        if (selected) TextButton(onClick = onDelete) { Text("Delete") }
+        AppIcon(AppIcon.EXPAND, contentDescription = null, modifier = Modifier.rotate(turn))
     }
 }
 

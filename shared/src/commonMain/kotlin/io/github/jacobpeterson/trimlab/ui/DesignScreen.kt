@@ -85,10 +85,9 @@ private fun LayerSheet(
             state = state,
             onAction = onAction,
             modifier = Modifier.fillMaxWidth().padding(contentPadding).padding(bottom = 8.dp),
+            onEditMeasurement = onCustom,
         )
-        ColorPickers(state, onAction, Modifier.padding(bottom = 8.dp), contentPadding)
-        StockSizeSelector(state, onAction, onCustom, Modifier.padding(bottom = 8.dp), contentPadding)
-        BoxRowsStepper(state, onAction, Modifier.padding(bottom = 8.dp), contentPadding)
+        if (state.selection == null) WallColorPicker(state, onAction, Modifier.padding(bottom = 8.dp), contentPadding)
         TrimPicker(state, onAction, Modifier.padding(bottom = 8.dp), contentPadding)
     }
 }

@@ -15,6 +15,8 @@ data class Shiplap(
 
     override val standards: List<Standard> get() = emptyList()
 
+    override fun withRegion(region: Region): Shiplap = copy(region = region)
+
     override val measurements: Map<Measurement, Length>
         get() = mapOf(Measurement.BOARD_FACE to boardFace, Measurement.BOARD_GAP to gap)
 

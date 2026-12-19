@@ -1,18 +1,28 @@
 package io.github.jacobpeterson.trimlab.ui
 
+import androidx.compose.foundation.rememberScrollState
+import androidx.compose.foundation.verticalScroll
 import androidx.compose.runtime.getValue
+import androidx.compose.ui.Modifier
 import androidx.compose.ui.test.ExperimentalTestApi
 import androidx.compose.ui.test.assertIsNotSelected
 import androidx.compose.ui.test.assertIsSelected
+import androidx.compose.ui.test.onNodeWithTag
 import androidx.compose.ui.test.onNodeWithText
+import androidx.compose.ui.test.performScrollTo
 import androidx.compose.ui.test.performClick
 import androidx.compose.ui.test.v2.runComposeUiTest
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import io.github.jacobpeterson.tapeline.Length
 import io.github.jacobpeterson.trimlab.model.LayerId
+import io.github.jacobpeterson.trimlab.model.Measurement
 import io.github.jacobpeterson.trimlab.model.TrimLayer
 import io.github.jacobpeterson.trimlab.model.WallDesign
+import io.github.jacobpeterson.trimlab.model.trim.Balance
 import io.github.jacobpeterson.trimlab.model.trim.ChairRail
+import io.github.jacobpeterson.trimlab.model.trim.PictureFrame
+import io.github.jacobpeterson.trimlab.model.trim.Region
+import io.github.jacobpeterson.trimlab.model.trim.Shiplap
 import kotlin.test.Test
 import kotlin.test.assertEquals
 import kotlin.test.assertNull
@@ -21,6 +31,8 @@ import androidx.compose.ui.test.ComposeUiTest as Ui
 
 @OptIn(ExperimentalTestApi::class)
 class LayerPanelTest : ComposeUiTest() {
+    private val edited = mutableListOf<Pair<LayerId, Measurement>>()
+
     @Test
     fun listsTheLayersTopmostFirst() = runComposeUiTest {
         showPanel(SampleDesigns.chairRailWall)
@@ -73,7 +85,7 @@ class LayerPanelTest : ComposeUiTest() {
         onNodeWithText("Delete").assertDoesNotExist()
 
         onNodeWithText("Chair rail").performClick()
-        onNodeWithText("Delete").performClick()
+        onNodeWithText("Delete").performScrollTo().performClick()
         waitForIdle()
 
         assertEquals(listOf(LayerId("baseboard")), viewModel.state.value.design.layers.map { it.id })
@@ -106,6 +118,47 @@ class LayerPanelTest : ComposeUiTest() {
     }
 
     @Test
+    fun onlyTheSelectedLayerExpandsIntoItsSettings() = runComposeUiTest {
+        val viewModel = showPanel(SampleDesigns.chairRailWall)
+        onNodeWithTag(LAYER_SETTINGS).assertDoesNotExist()
+
+        viewModel.onAction(EditorAction.Select(SampleDesigns.baseboard))
+        waitForIdle()
+
+        onNodeWithTag(LAYER_SETTINGS).assertExists()
+        onNodeWithText("Size").assertExists()
+        onNodeWithText("Covers").assertDoesNotExist()
+    }
+
+    @Test
+    fun panelSettingsMoveTheRegionAndListTheLayoutValues() = runComposeUiTest {
+        val viewModel = showPanel(SampleDesigns.pictureFrameWall)
+        viewModel.onAction(EditorAction.Select(SampleDesigns.pictureFrames))
+        waitForIdle()
+
+        onNodeWithText("Above rail").performScrollTo().performClick()
+        waitForIdle()
+        assertEquals(Region.ABOVE_RAIL, (viewModel.state.value.design.layer(SampleDesigns.pictureFrames)?.spec as PictureFrame).region)
+        onNodeWithText("Above rail").assertIsSelected()
+
+        onNodeWithText("Side margin").performScrollTo().performClick()
+        assertEquals(listOf(SampleDesigns.pictureFrames to Measurement.SIDE_MARGIN), edited)
+    }
+
+    @Test
+    fun shiplapSettingsChooseWhereTheRippedBoardGoes() = runComposeUiTest {
+        val viewModel = showPanel(SampleDesigns.shiplapWall)
+        viewModel.onAction(EditorAction.Select(SampleDesigns.shiplap))
+        waitForIdle()
+        onNodeWithText("Split").assertIsSelected()
+
+        onNodeWithText("At top").performScrollTo().performClick()
+        waitForIdle()
+
+        assertEquals(Balance.TOP, (viewModel.state.value.design.layer(SampleDesigns.shiplap)?.spec as Shiplap).balance)
+    }
+
+    @Test
     fun anEmptyWallSaysSo() = runComposeUiTest {
         showPanel(SampleDesigns.emptyWall)
 
@@ -116,7 +169,7 @@ class LayerPanelTest : ComposeUiTest() {
         val viewModel = WallEditorViewModel(design)
         setContent {
             val state by viewModel.state.collectAsStateWithLifecycle()
-            LayerPanel(state, viewModel::onAction)
+            LayerPanel(state, viewModel::onAction, Modifier.verticalScroll(rememberScrollState()), onEditMeasurement = { layer, measurement -> edited += layer to measurement })
         }
         waitForIdle()
         return viewModel

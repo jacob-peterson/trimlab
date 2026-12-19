@@ -17,6 +17,8 @@ data class BoardAndBatten(
 
     override val standards: List<Standard> get() = emptyList()
 
+    override fun withRegion(region: Region): BoardAndBatten = copy(region = region)
+
     override val measurements: Map<Measurement, Length>
         get() = mapOf(
             Measurement.BATTEN_WIDTH to battenWidth,

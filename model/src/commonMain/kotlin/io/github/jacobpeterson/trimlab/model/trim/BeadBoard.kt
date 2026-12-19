@@ -15,6 +15,8 @@ data class BeadBoard(
 
     override val standards: List<Standard> get() = emptyList()
 
+    override fun withRegion(region: Region): BeadBoard = copy(region = region)
+
     override val measurements: Map<Measurement, Length>
         get() = mapOf(
             Measurement.BEAD_SPACING to beadSpacing,

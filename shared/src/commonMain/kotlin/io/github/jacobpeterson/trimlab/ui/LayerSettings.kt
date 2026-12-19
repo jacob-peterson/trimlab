@@ -1,0 +1,156 @@
+package io.github.jacobpeterson.trimlab.ui
+
+import androidx.compose.foundation.clickable
+import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.Spacer
+import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.heightIn
+import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.size
+import androidx.compose.foundation.layout.width
+import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.SegmentedButton
+import androidx.compose.material3.SegmentedButtonDefaults
+import androidx.compose.material3.SingleChoiceSegmentedButtonRow
+import androidx.compose.material3.Text
+import androidx.compose.material3.TextButton
+import androidx.compose.runtime.Composable
+import androidx.compose.runtime.remember
+import androidx.compose.ui.Alignment
+import androidx.compose.ui.Modifier
+import androidx.compose.ui.platform.testTag
+import androidx.compose.ui.semantics.Role
+import androidx.compose.ui.semantics.semantics
+import androidx.compose.ui.tooling.preview.Preview
+import androidx.compose.ui.unit.dp
+import io.github.jacobpeterson.tapeline.MeasurementFormat
+import io.github.jacobpeterson.tapeline.format
+import io.github.jacobpeterson.trimlab.editor.EditorState
+import io.github.jacobpeterson.trimlab.model.LayerId
+import io.github.jacobpeterson.trimlab.model.Measurement
+import io.github.jacobpeterson.trimlab.model.TrimLayer
+import io.github.jacobpeterson.trimlab.model.trim.Balance
+import io.github.jacobpeterson.trimlab.model.trim.PanelSpec
+import io.github.jacobpeterson.trimlab.model.trim.Region
+import io.github.jacobpeterson.trimlab.model.trim.Shiplap
+import io.github.jacobpeterson.trimlab.ui.theme.TrimLabPreview
+
+@Composable
+internal fun LayerSettings(
+    state: EditorState,
+    layer: TrimLayer,
+    onAction: (EditorAction) -> Unit,
+    onEditMeasurement: (LayerId, Measurement) -> Unit,
+    onDelete: () -> Unit,
+    modifier: Modifier = Modifier,
+) {
+    val format = remember(state.design.units) { MeasurementFormat(system = state.design.units.toTapeline()) }
+    val spec = layer.spec
+    val stock = layer.stockSizes?.measurement
+    Column(modifier.fillMaxWidth().testTag(LAYER_SETTINGS), verticalArrangement = Arrangement.spacedBy(12.dp)) {
+        if (stock != null) {
+            Section("Size") { StockSizeSelector(state, onAction, onEditMeasurement) }
+        }
+        BoxRowsStepper(state, onAction)
+        if (spec is PanelSpec) {
+            Section("Covers") {
+                Segmented(Region.entries, spec.region, { it.label }) { onAction(EditorAction.SetRegion(layer.id, it)) }
+            }
+        }
+        if (spec is Shiplap) {
+            Section("Ripped board") {
+                Segmented(Balance.entries, spec.balance, { it.label }) { onAction(EditorAction.SetBalance(layer.id, it)) }
+            }
+        }
+        val values = spec.measurements.filterKeys { it != stock }
+        if (values.isNotEmpty()) {
+            Section("Layout") {
+                values.forEach { (measurement, value) ->
+                    ValueRow(measurement.displayName, value.format(format)) { onEditMeasurement(layer.id, measurement) }
+                }
+            }
+        }
+        ColorPicker("Colour", layer.color, { onAction(EditorAction.SetLayerColor(layer.id, it)) })
+        TextButton(onClick = onDelete, modifier = Modifier.align(Alignment.End)) {
+            AppIcon(AppIcon.DELETE, contentDescription = null, modifier = Modifier.size(18.dp))
+            Spacer(Modifier.width(8.dp))
+            Text("Delete")
+        }
+    }
+}
+
+@Composable
+private fun Section(title: String, content: @Composable () -> Unit) {
+    Column(verticalArrangement = Arrangement.spacedBy(6.dp)) {
+        Text(title, style = MaterialTheme.typography.labelLarge)
+        content()
+    }
+}
+
+@Composable
+private fun <T> Segmented(options: List<T>, selected: T, label: (T) -> String, onPick: (T) -> Unit) {
+    SingleChoiceSegmentedButtonRow(Modifier.fillMaxWidth()) {
+        options.forEachIndexed { index, option ->
+            SegmentedButton(
+                selected = option == selected,
+                onClick = { if (option != selected) onPick(option) },
+                shape = SegmentedButtonDefaults.itemShape(index, options.size),
+                label = { Text(label(option), maxLines = 1) },
+            )
+        }
+    }
+}
+
+@Composable
+private fun ValueRow(name: String, value: String, onClick: () -> Unit) {
+    Row(
+        Modifier
+            .fillMaxWidth()
+            .heightIn(min = 40.dp)
+            .clickable(role = Role.Button, onClickLabel = "Edit ${name.lowercase()}", onClick = onClick)
+            .semantics(mergeDescendants = true) {},
+        verticalAlignment = Alignment.CenterVertically,
+    ) {
+        Text(name, style = MaterialTheme.typography.bodyMedium, modifier = Modifier.weight(1f))
+        Text(value, style = MaterialTheme.typography.bodyLarge, color = MaterialTheme.colorScheme.primary, modifier = Modifier.padding(start = 12.dp))
+    }
+}
+
+private val Region.label: String
+    get() = when (this) {
+        Region.BELOW_RAIL -> "Below rail"
+        Region.ABOVE_RAIL -> "Above rail"
+        Region.FULL_HEIGHT -> "Full height"
+    }
+
+private val Balance.label: String
+    get() = when (this) {
+        Balance.TOP -> "At top"
+        Balance.BOTTOM -> "At bottom"
+        Balance.SPLIT -> "Split"
+    }
+
+internal const val LAYER_SETTINGS = "layer-settings"
+
+@Preview(widthDp = 360, heightDp = 640)
+@Composable
+private fun PictureFrameSettingsPreview() = TrimLabPreview {
+    val state = SampleDesigns.state(SampleDesigns.pictureFrameWall, selection = SampleDesigns.pictureFrames)
+    LayerSettings(state, state.selectedLayer!!, {}, { _, _ -> }, {}, Modifier.padding(16.dp))
+}
+
+@Preview(widthDp = 360, heightDp = 640)
+@Composable
+private fun ShiplapSettingsPreview() = TrimLabPreview {
+    val state = SampleDesigns.state(SampleDesigns.shiplapWall, selection = SampleDesigns.shiplap)
+    LayerSettings(state, state.selectedLayer!!, {}, { _, _ -> }, {}, Modifier.padding(16.dp))
+}
+
+@Preview(widthDp = 360, heightDp = 480)
+@Composable
+private fun BaseboardSettingsPreview() = TrimLabPreview {
+    val state = SampleDesigns.state(selection = SampleDesigns.baseboard)
+    LayerSettings(state, state.selectedLayer!!, {}, { _, _ -> }, {}, Modifier.padding(16.dp))
+}
