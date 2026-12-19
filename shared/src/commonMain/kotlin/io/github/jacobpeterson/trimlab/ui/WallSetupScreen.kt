@@ -2,8 +2,10 @@ package io.github.jacobpeterson.trimlab.ui
 
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.padding
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
@@ -33,6 +35,7 @@ fun WallSetupScreen(
     onAction: (EditorAction) -> Unit,
     onClose: () -> Unit,
     modifier: Modifier = Modifier,
+    contentPadding: PaddingValues = PaddingValues(),
 ) {
     val wall by rememberUpdatedState(state.design.wall)
     val send by rememberUpdatedState(onAction)
@@ -46,13 +49,14 @@ fun WallSetupScreen(
         for (field in listOf(width, height)) if (field.format.system != system) field.switchTo(system)
     }
 
+    val sides = Modifier.padding(contentPadding)
     Column(modifier, verticalArrangement = Arrangement.spacedBy(12.dp)) {
-        Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {
+        Row(sides.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {
             Text("Wall size", style = MaterialTheme.typography.titleLarge, modifier = Modifier.weight(1f))
             TextButton(onClick = onClose) { Text("Back to design") }
         }
-        WallCanvas(scene = state.scene, units = state.design.units, modifier = Modifier.fillMaxWidth().weight(1f))
-        Row(horizontalArrangement = Arrangement.spacedBy(12.dp)) {
+        WallCanvas(scene = state.scene, units = state.design.units, modifier = sides.fillMaxWidth().weight(1f))
+        Row(sides, horizontalArrangement = Arrangement.spacedBy(12.dp)) {
             WallSideField(width, "Width", WIDTH_FIELD, onFocus = { active = width }, Modifier.weight(1f)) { committed ->
                 if (committed == null) width.setValue(wall.width) else send(EditorAction.SetWall(committed, wall.height))
             }
@@ -60,7 +64,7 @@ fun WallSetupScreen(
                 if (committed == null) height.setValue(wall.height) else send(EditorAction.SetWall(wall.width, committed))
             }
         }
-        FractionKeypad(active)
+        FractionKeypad(active, contentPadding = contentPadding)
     }
 }
 

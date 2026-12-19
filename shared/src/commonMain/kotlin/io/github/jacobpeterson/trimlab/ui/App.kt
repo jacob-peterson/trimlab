@@ -1,6 +1,7 @@
 package io.github.jacobpeterson.trimlab.ui
 
 import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.WindowInsets
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
@@ -32,7 +33,7 @@ fun App() {
     TrimLabTheme {
         Surface(modifier = Modifier.fillMaxSize()) {
             Column(
-                modifier = Modifier.windowInsetsPadding(WindowInsets.safeDrawing).padding(16.dp),
+                modifier = Modifier.windowInsetsPadding(WindowInsets.safeDrawing).padding(vertical = ScreenPadding),
                 horizontalAlignment = Alignment.CenterHorizontally,
             ) {
                 Text(
@@ -45,17 +46,18 @@ fun App() {
                         onAction = viewModel::onAction,
                         onClose = { settingUpWall = false },
                         modifier = Modifier.fillMaxWidth().weight(1f),
+                        contentPadding = PaddingValues(horizontal = ScreenPadding),
                     )
                 } else {
                     EditableWall(
                         state = state,
                         onAction = viewModel::onAction,
-                        modifier = Modifier.fillMaxWidth().weight(1f),
+                        modifier = Modifier.fillMaxWidth().weight(1f).padding(horizontal = ScreenPadding),
                     )
                     LayerPanel(
                         state = state,
                         onAction = viewModel::onAction,
-                        modifier = Modifier.fillMaxWidth().padding(vertical = 8.dp),
+                        modifier = Modifier.fillMaxWidth().padding(horizontal = ScreenPadding, vertical = 8.dp),
                     )
                     OutlinedButton(onClick = { settingUpWall = true }) { Text("Wall size") }
                 }
@@ -63,3 +65,5 @@ fun App() {
         }
     }
 }
+
+private val ScreenPadding = 16.dp
