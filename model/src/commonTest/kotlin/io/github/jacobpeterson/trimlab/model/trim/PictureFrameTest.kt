@@ -43,9 +43,8 @@ class PictureFrameTest {
     @Test
     fun everyLengthIsAMeasurementItCanChange() {
         val changed = Length.inches(3)
-        val stacked = frame.copy(upperBoxHeight = Length.inches(6))
-        for (measurement in stacked.measurements.keys) {
-            assertEquals(changed, stacked.withMeasurement(measurement, changed)?.measurements?.get(measurement))
+        for (measurement in frame.measurements.keys) {
+            assertEquals(changed, frame.withMeasurement(measurement, changed)?.measurements?.get(measurement))
         }
         assertNull(frame.withMeasurement(Measurement.CROWN_DROP, changed))
     }
@@ -61,14 +60,20 @@ class PictureFrameTest {
         val stacked = frame.withRows(2, Length.inches(30))
 
         assertEquals(2, stacked.rows)
-        assertEquals(Length.inches(6), stacked.upperBoxHeight)
+        assertEquals(listOf(Length.inches(6)), stacked.upperRowHeights)
         assertEquals(listOf(Length.inches(12), Length.inches(6)), stacked.boxHeightsIn(Length.inches(30)))
-        assertEquals(Length.inches(6), stacked.measurements[Measurement.UPPER_BOX_HEIGHT])
     }
 
     @Test
-    fun aSecondRowKeepsItsHeightAndOneRowDropsIt() {
-        val stacked = frame.copy(upperBoxHeight = Length.inches(8))
+    fun moreRowsAreEqualAboveABottomRowTwiceAsTall() {
+        val stacked = frame.withRows(4, Length.inches(60))
+
+        assertEquals(listOf(Length.inches(16), Length.inches(8), Length.inches(8), Length.inches(8)), stacked.boxHeightsIn(Length.inches(60)))
+    }
+
+    @Test
+    fun theRowCountKeepsItsHeightsAndOneRowDropsThem() {
+        val stacked = frame.copy(upperRowHeights = listOf(Length.inches(8)))
 
         assertEquals(stacked, stacked.withRows(2, Length.inches(30)))
         assertEquals(frame, stacked.withRows(1, Length.inches(30)))
@@ -76,9 +81,19 @@ class PictureFrameTest {
     }
 
     @Test
-    fun oneRowHasNoUpperBoxHeightToChange() {
-        assertNull(frame.measurements[Measurement.UPPER_BOX_HEIGHT])
-        assertNull(frame.withMeasurement(Measurement.UPPER_BOX_HEIGHT, Length.inches(3)))
+    fun rowsStopWhereTheyWouldBeShorterThanThreeMoldings() {
+        assertEquals(1, frame.mostRowsIn(Length.inches(12)))
+        assertEquals(2, frame.mostRowsIn(Length.inches(30)))
+        assertEquals(11, frame.mostRowsIn(Length.feetAndInches(8)))
+    }
+
+    @Test
+    fun movingASplitUpTradesHeightBetweenTheRowsBesideIt() {
+        val stacked = frame.copy(upperRowHeights = listOf(Length.inches(8), Length.inches(6), Length.inches(5)))
+
+        assertEquals(listOf(Length.inches(10), Length.inches(4), Length.inches(5)), stacked.withSplitMoved(1, Length.inches(2))?.upperRowHeights)
+        assertEquals(listOf(Length.inches(6), Length.inches(6), Length.inches(5)), stacked.withSplitMoved(0, Length.inches(2))?.upperRowHeights)
+        assertNull(stacked.withSplitMoved(3, Length.inches(2)))
     }
 
     @Test

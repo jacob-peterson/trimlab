@@ -139,11 +139,11 @@ class PictureFrameSceneTest {
 
     @Test
     fun theRowSplitSitsUnderTheUpperBoxAndCatchesEqualRows() {
-        val scene = scene(frame.copy(boxCount = 2, upperBoxHeight = Length.inches(6)))
+        val scene = scene(frame.copy(boxCount = 2, upperRowHeights = listOf(Length.inches(6))))
 
         assertEquals(
             Handle(
-                id = HandleId.RowSplit(LayerId("frames")),
+                id = HandleId.RowSplit(LayerId("frames"), 0),
                 axis = Axis.VERTICAL,
                 at = Point(Length.inches(11), Length.inches(19)),
                 value = Length.inches(19),

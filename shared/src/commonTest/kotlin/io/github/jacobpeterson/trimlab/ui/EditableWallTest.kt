@@ -272,11 +272,11 @@ class EditableWallTest : ComposeUiTest() {
 
         press(viewport, split, Offset(0f, viewport.toScreen(Length.inches(2, 1, 2))))
 
-        assertEquals(Length.inches(7, 1, 8), viewModel.frames().upperBoxHeight)
+        assertEquals(listOf(Length.inches(7, 1, 8)), viewModel.frames().upperRowHeights)
         onNodeWithTag(DIMENSION_BUBBLE).assertTextEquals("7 1/8\" · equal rows\nBoxes 2' 7\" × 7 1/8\" over 7 1/8\"")
         onNodeWithTag(WALL).performTouchInput { up() }
         waitForIdle()
-        assertEquals(Length.inches(7, 1, 8), viewModel.frames().upperBoxHeight)
+        assertEquals(listOf(Length.inches(7, 1, 8)), viewModel.frames().upperRowHeights)
         assertTrue(viewModel.state.value.canUndo)
     }
 

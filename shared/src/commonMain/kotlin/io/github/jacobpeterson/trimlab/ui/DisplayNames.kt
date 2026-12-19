@@ -25,7 +25,6 @@ internal val Measurement.displayName: String
         Measurement.TOP_MARGIN -> "Top margin"
         Measurement.BOTTOM_MARGIN -> "Bottom margin"
         Measurement.MOLDING_WIDTH -> "Molding width"
-        Measurement.UPPER_BOX_HEIGHT -> "Upper box height"
         Measurement.BATTEN_WIDTH -> "Batten width"
         Measurement.BATTEN_SPACING -> "Batten spacing"
         Measurement.TOP_RAIL_HEIGHT -> "Top rail height"
@@ -57,7 +56,7 @@ internal val HandleId.displayName: String
         is HandleId.BoxCount -> "Box count"
         is HandleId.SideMargin -> Measurement.SIDE_MARGIN.displayName
         is HandleId.BoxGap -> Measurement.BOX_GAP.displayName
-        is HandleId.RowSplit -> Measurement.UPPER_BOX_HEIGHT.displayName
+        is HandleId.RowSplit -> "Split between rows ${split + 1} and ${split + 2}"
         is HandleId.BattenSpacing -> Measurement.BATTEN_SPACING.displayName
         is HandleId.BoardFace -> Measurement.BOARD_FACE.displayName
     }

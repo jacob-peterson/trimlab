@@ -70,7 +70,7 @@ private fun PictureFrame.rowSplit(layer: LayerId, lower: List<Rect>, upper: List
     val range = bottom + smallest + gap..maxOf(bottom + smallest + gap, top - smallest)
     val stacked = top - bottom - gap
     return Handle(
-        id = HandleId.RowSplit(layer),
+        id = HandleId.RowSplit(layer, 0),
         axis = Axis.VERTICAL,
         at = Point(box.left + box.width / 2, box.bottom),
         value = box.bottom,

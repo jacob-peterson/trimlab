@@ -61,7 +61,7 @@ class WallEditor(initial: WallDesign, private val sceneBuilder: SceneBuilder = S
         val frame = design.layer(layer)?.spec as? PictureFrame ?: return
         val span = design.spanOf(frame.region) ?: return
         val stacked = frame.withRows(rows, span.endInclusive - span.start)
-        val next = stacked.copy(upperBoxHeight = stacked.upperBoxHeight?.roundTo(design.units.snapGrid))
+        val next = stacked.copy(upperRowHeights = stacked.upperRowHeights.map { it.roundTo(design.units.snapGrid) })
         if (next == frame) return
         edit(design.withSpec(layer) { next } ?: return)
     }
@@ -154,9 +154,7 @@ private fun WallDesign.moved(handle: HandleId, from: Length, to: Length): WallDe
     is HandleId.BattenSpacing -> withMeasurement(handle.layer, Measurement.BATTEN_SPACING, to)
     is HandleId.BoardFace -> withMeasurement(handle.layer, Measurement.BOARD_FACE, to)
     is HandleId.BoxCount -> withSpec(handle.layer) { (it as? PictureFrame)?.widenedBy(to - from, wall.width) }
-    is HandleId.RowSplit -> withSpec(handle.layer) { spec ->
-        (spec as? PictureFrame)?.upperBoxHeight?.let { spec.withMeasurement(Measurement.UPPER_BOX_HEIGHT, it + from - to) }
-    }
+    is HandleId.RowSplit -> withSpec(handle.layer) { (it as? PictureFrame)?.withSplitMoved(handle.split, to - from) }
 } ?: this
 
 private fun WallDesign.withMeasurement(layer: LayerId, measurement: Measurement, value: Length): WallDesign? =

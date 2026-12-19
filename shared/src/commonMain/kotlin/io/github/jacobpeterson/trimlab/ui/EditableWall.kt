@@ -164,9 +164,9 @@ private fun DimensionBubble(text: String, modifier: Modifier) {
 private fun Handle.bubbleText(state: EditorState, format: MeasurementFormat): String {
     val spec = state.design.layer(id.layer)?.spec
     val frame = spec as? PictureFrame
-    val shown = when (id) {
+    val shown = when (val handle = id) {
         is HandleId.BoxCount -> frame?.let { boxes(it.boxCount) }
-        is HandleId.RowSplit -> frame?.upperBoxHeight?.format(format)
+        is HandleId.RowSplit -> frame?.upperRowHeights?.getOrNull(handle.split)?.format(format)
         else -> null
     } ?: value.format(format)
     val dragged = listOfNotNull(shown, state.activeGuide?.displayName).joinToString(" · ")

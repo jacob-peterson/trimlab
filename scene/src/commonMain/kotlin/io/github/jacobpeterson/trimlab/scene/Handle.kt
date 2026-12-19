@@ -14,7 +14,7 @@ sealed interface HandleId {
 
     data class BoxGap(override val layer: LayerId) : HandleId
 
-    data class RowSplit(override val layer: LayerId) : HandleId
+    data class RowSplit(override val layer: LayerId, val split: Int) : HandleId
 
     data class BattenSpacing(override val layer: LayerId) : HandleId
 

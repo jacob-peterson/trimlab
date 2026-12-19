@@ -90,7 +90,7 @@ class CutListTest {
 
     @Test
     fun stackedBoxesShareTheirWidthCutsAndAddTheUpperHeight() {
-        val frames = PictureFrame(2, Length.inches(4), Length.inches(4), Length.inches(5), Length.inches(5), Length.inches(1), Region.FULL_HEIGHT, upperBoxHeight = Length.inches(6))
+        val frames = PictureFrame(2, Length.inches(4), Length.inches(4), Length.inches(5), Length.inches(5), Length.inches(1), Region.FULL_HEIGHT, upperRowHeights = listOf(Length.inches(6)))
 
         val cuts = design("frames" to frames, wall = Wall(Length.inches(40), Length.inches(30))).cutList().cuts
 

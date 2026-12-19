@@ -41,7 +41,7 @@ internal object SampleDesigns {
     val stackedFrameWall = chairRailWall.copy(
         layers = chairRailWall.layers + TrimLayer(
             pictureFrames,
-            PictureFrame.forWall(wall).copy(upperBoxHeight = Length.inches(4, 3, 4)),
+            PictureFrame.forWall(wall).copy(upperRowHeights = listOf(Length.inches(4, 3, 4))),
             TrimLayer.DefaultColor,
         ),
     )

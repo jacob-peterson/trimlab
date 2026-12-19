@@ -54,10 +54,10 @@ class PanelDragTest {
 
         editor.setBoxRows(frames, 2)
 
-        assertEquals(Length.inches(28), editor.frame.upperBoxHeight)
+        assertEquals(listOf(Length.inches(28)), editor.frame.upperRowHeights)
         assertTrue(editor.state.value.canUndo)
         editor.undo()
-        assertEquals(null, editor.frame.upperBoxHeight)
+        assertEquals(emptyList(), editor.frame.upperRowHeights)
     }
 
     @Test
@@ -66,7 +66,7 @@ class PanelDragTest {
 
         editor.setBoxRows(frames, 2)
 
-        assertEquals(Length.inches(27, 15, 16), editor.frame.upperBoxHeight)
+        assertEquals(listOf(Length.inches(27, 15, 16)), editor.frame.upperRowHeights)
     }
 
     @Test
@@ -80,11 +80,11 @@ class PanelDragTest {
 
     @Test
     fun raisingTheSplitBetweenRowsShortensTheUpperBox() {
-        val editor = editor(PictureFrame.forWall(wall).copy(upperBoxHeight = Length.inches(6)))
+        val editor = editor(PictureFrame.forWall(wall).copy(upperRowHeights = listOf(Length.inches(6))))
 
-        editor.drag(HandleId.RowSplit(frames), Length.inches(2))
+        editor.drag(HandleId.RowSplit(frames, 0), Length.inches(2))
 
-        assertEquals(Length.inches(4), editor.frame.upperBoxHeight)
+        assertEquals(listOf(Length.inches(4)), editor.frame.upperRowHeights)
     }
 
     @Test
