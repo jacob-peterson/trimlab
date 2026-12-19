@@ -1,0 +1,85 @@
+package io.github.jacobpeterson.trimlab.ui
+
+import androidx.compose.foundation.Canvas
+import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.size
+import androidx.compose.material3.MaterialTheme
+import androidx.compose.runtime.Composable
+import androidx.compose.ui.Modifier
+import androidx.compose.ui.geometry.CornerRadius
+import androidx.compose.ui.geometry.Offset
+import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.graphics.Path
+import androidx.compose.ui.graphics.drawscope.DrawScope
+import androidx.compose.ui.graphics.drawscope.Stroke
+import androidx.compose.ui.platform.testTag
+import androidx.compose.ui.semantics.selected
+import androidx.compose.ui.semantics.semantics
+import androidx.compose.ui.tooling.preview.Preview
+import androidx.compose.ui.unit.DpSize
+import androidx.compose.ui.unit.dp
+import io.github.jacobpeterson.trimlab.scene.Axis
+import io.github.jacobpeterson.trimlab.ui.theme.TrimLabPreview
+
+@Composable
+internal fun HandleGrip(axis: Axis, dragged: Boolean, description: String, modifier: Modifier = Modifier) {
+    val colors = MaterialTheme.colorScheme
+    val fill = if (dragged) colors.primary else colors.surface
+    val arrows = if (dragged) colors.onPrimary else colors.primary
+    val outline = colors.primary
+    Canvas(
+        modifier.size(axis.gripSize).testTag(GRIP).semantics { selected = dragged },
+        contentDescription = description,
+    ) {
+        val corner = CornerRadius(minOf(size.width, size.height) / 2)
+        drawRoundRect(fill, cornerRadius = corner)
+        drawRoundRect(outline, cornerRadius = corner, style = Stroke(1.dp.toPx()))
+        val along = when (axis) {
+            Axis.HORIZONTAL -> Offset(1f, 0f)
+            Axis.VERTICAL -> Offset(0f, 1f)
+        }
+        val reach = maxOf(size.width, size.height) * ArrowReach
+        drawArrow(center + along * reach, along, arrows)
+        drawArrow(center - along * reach, -along, arrows)
+    }
+}
+
+private fun DrawScope.drawArrow(tip: Offset, pointing: Offset, color: Color) {
+    val length = ArrowLength.toPx()
+    val across = Offset(-pointing.y, pointing.x) * (length * ArrowSpread)
+    val base = tip - pointing * length
+    val path = Path().apply {
+        moveTo(tip.x, tip.y)
+        lineTo(base.x + across.x, base.y + across.y)
+        lineTo(base.x - across.x, base.y - across.y)
+        close()
+    }
+    drawPath(path, color)
+}
+
+private val Axis.gripSize: DpSize
+    get() = when (this) {
+        Axis.HORIZONTAL -> DpSize(GripLong, GripShort)
+        Axis.VERTICAL -> DpSize(GripShort, GripLong)
+    }
+
+internal const val GRIP = "grip"
+
+private val GripLong = 28.dp
+private val GripShort = 16.dp
+private val ArrowLength = 5.dp
+private const val ArrowReach = 0.36f
+private const val ArrowSpread = 0.8f
+
+@Preview
+@Composable
+private fun HandleGripPreview() = TrimLabPreview {
+    Row(Modifier.padding(16.dp), horizontalArrangement = Arrangement.spacedBy(16.dp)) {
+        HandleGrip(Axis.HORIZONTAL, dragged = false, description = "Side margin")
+        HandleGrip(Axis.HORIZONTAL, dragged = true, description = "Side margin")
+        HandleGrip(Axis.VERTICAL, dragged = false, description = "Chair rail height")
+        HandleGrip(Axis.VERTICAL, dragged = true, description = "Chair rail height")
+    }
+}

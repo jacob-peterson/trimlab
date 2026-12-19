@@ -12,6 +12,7 @@ import io.github.jacobpeterson.trimlab.model.trim.TrimKind
 import io.github.jacobpeterson.trimlab.scene.Dimension
 import io.github.jacobpeterson.trimlab.scene.Geometry
 import io.github.jacobpeterson.trimlab.scene.Guide
+import io.github.jacobpeterson.trimlab.scene.HandleId
 
 internal val Measurement.displayName: String
     get() = when (this) {
@@ -47,6 +48,16 @@ internal val Dimension.displayName: String
         Dimension.WallWidth -> "Wall width"
         Dimension.WallHeight -> "Wall height"
         is Dimension.Of -> measurement.displayName
+    }
+
+internal val HandleId.displayName: String
+    get() = when (this) {
+        is HandleId.ChairRailHeight -> Measurement.RAIL_CENTER_HEIGHT.displayName
+        is HandleId.BoxCount -> "Box count"
+        is HandleId.SideMargin -> Measurement.SIDE_MARGIN.displayName
+        is HandleId.BoxGap -> Measurement.BOX_GAP.displayName
+        is HandleId.BattenSpacing -> Measurement.BATTEN_SPACING.displayName
+        is HandleId.BoardFace -> Measurement.BOARD_FACE.displayName
     }
 
 internal val Guide.displayName: String

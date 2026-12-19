@@ -57,6 +57,7 @@ internal object SampleDesigns {
         WallEditor(design).apply { select(selection) }.state.value
 
     fun dragging(design: WallDesign, handle: HandleId, to: Length): EditorState = WallEditor(design).apply {
+        select(handle.layer)
         beginDrag(handle)
         dragTo(handle, to, Length.Zero)
     }.state.value

@@ -79,6 +79,7 @@ fun EditableWall(
     val format = remember(state.design.units) { MeasurementFormat(system = state.design.units.toTapeline()) }
     val dragged = state.scene.handles.firstOrNull { it.id == state.dragging }
     val warnings = state.problems.map { it.message(state.design, format) }
+    val grips = state.scene.handles.filter { it.id.layer == state.selection }
 
     Layout(
         modifier = modifier
@@ -100,6 +101,7 @@ fun EditableWall(
                 selection = state.selection,
                 warnings = state.problems.mapNotNullTo(mutableSetOf()) { it.layerId },
             )
+            grips.forEach { HandleGrip(it.axis, it.id == state.dragging, it.id.displayName, Modifier.layoutId(it.id)) }
             if (dragged != null) DimensionBubble(dragged.bubbleText(state, format), Modifier.layoutId(BubbleSlot))
             if (warnings.isNotEmpty()) Warnings(warnings, Modifier.layoutId(WarningsSlot))
         },
@@ -108,10 +110,17 @@ fun EditableWall(
         val canvas = measurables.first { it.layoutId == CanvasSlot }.measure(constraints)
         val bubble = measurables.firstOrNull { it.layoutId == BubbleSlot }?.measure(loose)
         val notes = measurables.firstOrNull { it.layoutId == WarningsSlot }?.measure(loose)
+        val placedGrips = grips.mapNotNull { handle -> measurables.firstOrNull { it.layoutId == handle.id }?.measure(loose)?.let { handle to it } }
         layout(canvas.width, canvas.height) {
             canvas.place(0, 0)
-            notes?.place((canvas.width - notes.width) / 2, 0)
             val viewport = wallViewport(state.scene.bounds, canvas.width.toFloat(), canvas.height.toFloat())
+            if (viewport != null) {
+                placedGrips.forEach { (handle, grip) ->
+                    val at = viewport.toScreen(handle.at)
+                    grip.place((at.x - grip.width / 2f).roundToInt(), (at.y - grip.height / 2f).roundToInt())
+                }
+            }
+            notes?.place((canvas.width - notes.width) / 2, 0)
             if (bubble != null && dragged != null && viewport != null) {
                 val at = viewport.toScreen(dragged.at)
                 val x = (at.x - bubble.width / 2f).roundToInt().coerceIn(0, maxOf(0, canvas.width - bubble.width))
@@ -257,6 +266,16 @@ private val SnapPull = 8.dp
 @Composable
 private fun EditableWallPreview() = TrimLabPreview {
     EditableWall(SampleDesigns.state(selection = SampleDesigns.chairRail), onAction = {}, modifier = Modifier.size(400.dp, 300.dp))
+}
+
+@Preview
+@Composable
+private fun SelectedFramesPreview() = TrimLabPreview {
+    EditableWall(
+        SampleDesigns.state(SampleDesigns.pictureFrameWall, selection = SampleDesigns.pictureFrames),
+        onAction = {},
+        modifier = Modifier.size(400.dp, 300.dp),
+    )
 }
 
 @Preview
