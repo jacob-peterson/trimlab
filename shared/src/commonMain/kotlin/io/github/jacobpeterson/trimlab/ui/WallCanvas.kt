@@ -20,6 +20,7 @@ import androidx.compose.ui.unit.Density
 import androidx.compose.ui.unit.dp
 import io.github.jacobpeterson.tapeline.MeasurementFormat
 import io.github.jacobpeterson.tapeline.format
+import io.github.jacobpeterson.tapeline.spoken
 import io.github.jacobpeterson.trimlab.layout.Rect
 import io.github.jacobpeterson.trimlab.model.LayerId
 import io.github.jacobpeterson.trimlab.model.Rgb
@@ -61,8 +62,9 @@ fun WallCanvas(
         line = MaterialTheme.colorScheme.outline,
     )
     val accent = MaterialTheme.colorScheme.primary
+    val description = remember(scene, format) { scene.spokenDimensions(format) }
 
-    Canvas(modifier) {
+    Canvas(modifier, contentDescription = description) {
         val viewport = wallViewport(scene.bounds, size.width, size.height) ?: return@Canvas
         scene.elements.forEach { element ->
             when (element) {
@@ -79,6 +81,9 @@ fun WallCanvas(
         guide?.let { drawGuide(viewport, scene.bounds, it, accent) }
     }
 }
+
+internal fun Scene.spokenDimensions(format: MeasurementFormat): String =
+    elements.filterIsInstance<Label>().joinToString(". ") { "${it.dimension.displayName} ${it.value.spoken(format)}" }
 
 internal fun Density.wallViewport(bounds: Rect, width: Float, height: Float): Viewport? =
     Viewport.fitting(bounds, width, height, WallPadding.toPx())

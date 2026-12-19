@@ -23,7 +23,6 @@ import io.github.jacobpeterson.tapeline.compose.UnitSwitch
 import io.github.jacobpeterson.tapeline.compose.rememberMeasurementFieldState
 import io.github.jacobpeterson.tapeline.format
 import io.github.jacobpeterson.trimlab.editor.EditorState
-import io.github.jacobpeterson.trimlab.model.Measurement
 import io.github.jacobpeterson.trimlab.model.allows
 import io.github.jacobpeterson.trimlab.model.rangeOf
 import androidx.compose.ui.tooling.preview.Preview
@@ -82,13 +81,6 @@ fun CustomSizeScreen(
         }
     }
 }
-
-private val Measurement.displayName: String
-    get() = when (this) {
-        Measurement.BASEBOARD_HEIGHT -> "Baseboard height"
-        Measurement.RAIL_CENTER_HEIGHT -> "Chair rail height"
-        Measurement.RAIL_HEIGHT -> "Chair rail size"
-    }
 
 internal const val CUSTOM_SIZE_FIELD = "custom-size"
 

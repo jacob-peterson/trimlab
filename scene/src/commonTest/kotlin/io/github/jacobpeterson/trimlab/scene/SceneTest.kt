@@ -29,8 +29,8 @@ class SceneTest {
     fun labelsEndValueAwayAlongTheirAxis() {
         val start = Point(Length.inches(2), Length.inches(3))
 
-        assertEquals(Point(Length.inches(12), Length.inches(3)), Label(start, Axis.HORIZONTAL, Length.inches(10)).end)
-        assertEquals(Point(Length.inches(2), Length.inches(13)), Label(start, Axis.VERTICAL, Length.inches(10)).end)
+        assertEquals(Point(Length.inches(12), Length.inches(3)), Label(start, Axis.HORIZONTAL, Length.inches(10), Dimension.WallWidth).end)
+        assertEquals(Point(Length.inches(2), Length.inches(13)), Label(start, Axis.VERTICAL, Length.inches(10), Dimension.WallWidth).end)
     }
 
     @Test

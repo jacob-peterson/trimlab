@@ -24,7 +24,6 @@ import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.unit.dp
 import io.github.jacobpeterson.trimlab.editor.EditorState
 import io.github.jacobpeterson.trimlab.model.TrimLayer
-import io.github.jacobpeterson.trimlab.model.trim.TrimKind
 import androidx.compose.ui.tooling.preview.Preview
 import io.github.jacobpeterson.trimlab.ui.theme.TrimLabPreview
 
@@ -87,12 +86,6 @@ private fun List<TrimLayer>.nameOf(layer: TrimLayer): String {
     val kind = layer.spec.kind.displayName
     return if (sameKind.size == 1) kind else "$kind ${sameKind.indexOf(layer) + 1}"
 }
-
-private val TrimKind.displayName: String
-    get() = when (this) {
-        TrimKind.BASEBOARD -> "Baseboard"
-        TrimKind.CHAIR_RAIL -> "Chair rail"
-    }
 
 @Preview(widthDp = 360)
 @Composable

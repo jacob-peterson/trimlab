@@ -6,6 +6,7 @@ import io.github.jacobpeterson.trimlab.layout.Layout
 import io.github.jacobpeterson.trimlab.layout.Rect
 import io.github.jacobpeterson.trimlab.layout.layout
 import io.github.jacobpeterson.trimlab.model.LayerId
+import io.github.jacobpeterson.trimlab.model.Measurement
 import io.github.jacobpeterson.trimlab.model.Rgb
 import io.github.jacobpeterson.trimlab.model.TrimLayer
 import io.github.jacobpeterson.trimlab.model.UnitSystem
@@ -37,8 +38,8 @@ class SceneBuilderTest {
     private fun run(bottom: Length, top: Length) = Rect(Length.Zero, bottom, wall.width, top)
 
     private val wallLabels = listOf(
-        Label(Point(Length.Zero, Length.Zero), Axis.HORIZONTAL, wall.width),
-        Label(Point(wall.width, Length.Zero), Axis.VERTICAL, wall.height),
+        Label(Point(Length.Zero, Length.Zero), Axis.HORIZONTAL, wall.width, Dimension.WallWidth),
+        Label(Point(wall.width, Length.Zero), Axis.VERTICAL, wall.height, Dimension.WallHeight),
     )
 
     @Test
@@ -112,8 +113,8 @@ class SceneBuilderTest {
                 Fill(run(Length.Zero, Length.inches(5)), trim),
                 Fill(run(Length.inches(30, 1, 2), Length.inches(33, 1, 2)), trim),
             ) + wallLabels + listOf(
-                Label(Point(Length.Zero, Length.Zero), Axis.VERTICAL, Length.inches(5)),
-                Label(Point(Length.Zero, Length.Zero), Axis.VERTICAL, Length.inches(32)),
+                Label(Point(Length.Zero, Length.Zero), Axis.VERTICAL, Length.inches(5), Dimension.Of(LayerId("base"), Measurement.BASEBOARD_HEIGHT)),
+                Label(Point(Length.Zero, Length.Zero), Axis.VERTICAL, Length.inches(32), Dimension.Of(LayerId("rail"), Measurement.RAIL_CENTER_HEIGHT)),
             ),
             scene.elements,
         )

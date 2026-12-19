@@ -27,8 +27,8 @@ class SceneBuilder(private val wallColor: Rgb = DefaultWallColor) {
         val elements = buildList {
             add(Fill(bounds, wallColor))
             layout.pieces.forEach { add(it.shape()) }
-            add(Label(Point(bounds.left, bounds.bottom), Axis.HORIZONTAL, bounds.width))
-            add(Label(Point(bounds.right, bounds.bottom), Axis.VERTICAL, bounds.height))
+            add(Label(Point(bounds.left, bounds.bottom), Axis.HORIZONTAL, bounds.width, Dimension.WallWidth))
+            add(Label(Point(bounds.right, bounds.bottom), Axis.VERTICAL, bounds.height, Dimension.WallHeight))
             layout.pieces.forEach { add(it.label()) }
         }
         val railFloor = layout.pieces
@@ -78,11 +78,11 @@ class SceneBuilder(private val wallColor: Rgb = DefaultWallColor) {
     }
 
     private fun Piece.label(): Label {
-        val height = when (val spec = layer.spec) {
-            is Baseboard -> bounds.top
-            is ChairRail -> spec.centerHeight.coerceIn(bounds.bottom, bounds.top)
+        val (height, measurement) = when (val spec = layer.spec) {
+            is Baseboard -> bounds.top to Measurement.BASEBOARD_HEIGHT
+            is ChairRail -> spec.centerHeight.coerceIn(bounds.bottom, bounds.top) to Measurement.RAIL_CENTER_HEIGHT
         }
-        return Label(Point(bounds.left, Length.Zero), Axis.VERTICAL, height)
+        return Label(Point(bounds.left, Length.Zero), Axis.VERTICAL, height, Dimension.Of(layer.id, measurement))
     }
 
     companion object {

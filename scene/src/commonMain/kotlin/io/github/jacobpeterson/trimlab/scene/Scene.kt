@@ -3,6 +3,7 @@ package io.github.jacobpeterson.trimlab.scene
 import io.github.jacobpeterson.tapeline.Length
 import io.github.jacobpeterson.trimlab.layout.Rect
 import io.github.jacobpeterson.trimlab.model.LayerId
+import io.github.jacobpeterson.trimlab.model.Measurement
 import io.github.jacobpeterson.trimlab.model.Rgb
 
 data class Scene(
@@ -44,10 +45,18 @@ sealed interface SceneElement {
         val darkBand: Rect get() = rect.copy(top = rect.bottom + edge)
     }
 
-    data class Label(val start: Point, val axis: Axis, val value: Length) : SceneElement {
+    data class Label(val start: Point, val axis: Axis, val value: Length, val dimension: Dimension) : SceneElement {
         val end: Point get() = when (axis) {
             Axis.HORIZONTAL -> start.copy(x = start.x + value)
             Axis.VERTICAL -> start.copy(y = start.y + value)
         }
     }
+}
+
+sealed interface Dimension {
+    data object WallWidth : Dimension
+
+    data object WallHeight : Dimension
+
+    data class Of(val layer: LayerId, val measurement: Measurement) : Dimension
 }
