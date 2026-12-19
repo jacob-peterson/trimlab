@@ -29,9 +29,11 @@ data class ChairRail(
     companion object {
         val StandardCenterHeight = Standard.WallHeightFraction(Measurement.RAIL_CENTER_HEIGHT, 1, 3)
 
+        val DefaultRailHeight = Length.inches(2, 1, 2)
+
         private val Standards: List<Standard> = listOf(StandardCenterHeight)
 
-        fun forWall(wall: Wall, railHeight: Length, profile: Profile = Profile.FLAT): ChairRail =
+        fun forWall(wall: Wall, railHeight: Length = DefaultRailHeight, profile: Profile = Profile.FLAT): ChairRail =
             ChairRail(StandardCenterHeight.valueOn(wall), railHeight, profile)
     }
 }

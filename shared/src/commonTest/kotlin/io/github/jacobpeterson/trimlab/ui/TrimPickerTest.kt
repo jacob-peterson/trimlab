@@ -1,0 +1,53 @@
+package io.github.jacobpeterson.trimlab.ui
+
+import androidx.compose.runtime.getValue
+import androidx.compose.ui.test.ExperimentalTestApi
+import androidx.compose.ui.test.assertIsEnabled
+import androidx.compose.ui.test.assertIsNotEnabled
+import androidx.compose.ui.test.onNodeWithContentDescription
+import androidx.compose.ui.test.performClick
+import androidx.compose.ui.test.v2.runComposeUiTest
+import androidx.lifecycle.compose.collectAsStateWithLifecycle
+import io.github.jacobpeterson.tapeline.Length
+import io.github.jacobpeterson.trimlab.model.LayerId
+import io.github.jacobpeterson.trimlab.model.WallDesign
+import io.github.jacobpeterson.trimlab.model.trim.ChairRail
+import io.github.jacobpeterson.trimlab.model.trim.TrimKind
+import kotlin.test.Test
+import kotlin.test.assertEquals
+import kotlin.test.assertTrue
+import androidx.compose.ui.test.ComposeUiTest as Ui
+
+@OptIn(ExperimentalTestApi::class)
+class TrimPickerTest : ComposeUiTest() {
+    @Test
+    fun addingAChairRailPutsItAtAThirdOfTheWallAndSelectsIt() = runComposeUiTest {
+        val viewModel = showPicker(SampleDesigns.emptyWall)
+
+        onNodeWithContentDescription("Add chair rail").performClick()
+        waitForIdle()
+
+        val state = viewModel.state.value
+        assertEquals(LayerId("chair-rail"), state.selection)
+        assertEquals(Length.feetAndInches(2, 8), (state.design.layers.single().spec as ChairRail).centerHeight)
+        assertTrue(state.canUndo)
+    }
+
+    @Test
+    fun aKindAlreadyOnTheWallCannotBeAddedAgain() = runComposeUiTest {
+        showPicker(SampleDesigns.chairRailWall.copy(layers = SampleDesigns.chairRailWall.layers.filter { it.spec.kind == TrimKind.BASEBOARD }))
+
+        onNodeWithContentDescription("Add baseboard").assertIsNotEnabled()
+        onNodeWithContentDescription("Add chair rail").assertIsEnabled()
+    }
+
+    private fun Ui.showPicker(design: WallDesign): WallEditorViewModel {
+        val viewModel = WallEditorViewModel(design)
+        setContent {
+            val state by viewModel.state.collectAsStateWithLifecycle()
+            TrimPicker(state, viewModel::onAction)
+        }
+        waitForIdle()
+        return viewModel
+    }
+}
