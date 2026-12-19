@@ -11,21 +11,23 @@ import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.remember
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
 import io.github.jacobpeterson.tapeline.MeasurementFormat
 import io.github.jacobpeterson.tapeline.format
 import io.github.jacobpeterson.trimlab.editor.EditorState
+import io.github.jacobpeterson.trimlab.model.LayerId
+import io.github.jacobpeterson.trimlab.model.Measurement
 import io.github.jacobpeterson.trimlab.model.TrimLayer
 import io.github.jacobpeterson.trimlab.model.allows
 import io.github.jacobpeterson.trimlab.model.trim.Standard
-import androidx.compose.ui.tooling.preview.Preview
 import io.github.jacobpeterson.trimlab.ui.theme.TrimLabPreview
 
 @Composable
 fun StockSizeSelector(
     state: EditorState,
     onAction: (EditorAction) -> Unit,
-    onCustom: () -> Unit,
+    onCustom: (LayerId, Measurement) -> Unit,
     modifier: Modifier = Modifier,
     contentPadding: PaddingValues = PaddingValues(),
 ) {
@@ -47,7 +49,7 @@ fun StockSizeSelector(
                 enabled = design.allows(layer.id, stock.measurement, size),
             )
         }
-        FilterChip(selected = current !in stock.sizes, onClick = onCustom, label = { Text("Custom") })
+        FilterChip(selected = current !in stock.sizes, onClick = { onCustom(layer.id, stock.measurement) }, label = { Text("Custom") })
     }
 }
 
@@ -59,5 +61,5 @@ internal val TrimLayer.stockSizes: Standard.StockSizes?
 @Preview(widthDp = 360)
 @Composable
 private fun StockSizeSelectorPreview() = TrimLabPreview {
-    StockSizeSelector(SampleDesigns.state(selection = SampleDesigns.baseboard), onAction = {}, onCustom = {})
+    StockSizeSelector(SampleDesigns.state(selection = SampleDesigns.baseboard), onAction = {}, onCustom = { _, _ -> })
 }

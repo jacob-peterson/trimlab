@@ -22,7 +22,7 @@ import androidx.compose.ui.test.ComposeUiTest as Ui
 
 @OptIn(ExperimentalTestApi::class)
 class StockSizeSelectorTest : ComposeUiTest() {
-    private var customTaps = 0
+    private val customTaps = mutableListOf<Pair<LayerId, Measurement>>()
 
     @Test
     fun pickingFiveAndAQuarterResizesTheBaseboard() = runComposeUiTest {
@@ -39,13 +39,13 @@ class StockSizeSelectorTest : ComposeUiTest() {
     }
 
     @Test
-    fun customAsksForTheCustomSizeScreen() = runComposeUiTest {
+    fun customAsksToTypeTheLayersStockMeasurement() = runComposeUiTest {
         val viewModel = showSelector(LayerId("baseboard"))
         onNodeWithText("Custom").assertIsNotSelected()
 
         onNodeWithText("Custom").performClick()
 
-        assertEquals(1, customTaps)
+        assertEquals(listOf(LayerId("baseboard") to Measurement.BASEBOARD_HEIGHT), customTaps)
         assertFalse(viewModel.state.value.canUndo)
     }
 
@@ -91,7 +91,7 @@ class StockSizeSelectorTest : ComposeUiTest() {
         viewModel.onAction(EditorAction.Select(selection))
         setContent {
             val state by viewModel.state.collectAsStateWithLifecycle()
-            StockSizeSelector(state, viewModel::onAction, onCustom = { customTaps++ })
+            StockSizeSelector(state, viewModel::onAction, onCustom = { layer, measurement -> customTaps += layer to measurement })
         }
         waitForIdle()
         return viewModel

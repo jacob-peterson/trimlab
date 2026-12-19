@@ -14,8 +14,11 @@ import androidx.compose.runtime.rememberUpdatedState
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.focus.FocusRequester
+import androidx.compose.ui.focus.focusRequester
 import androidx.compose.ui.focus.onFocusChanged
 import androidx.compose.ui.platform.testTag
+import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 import io.github.jacobpeterson.tapeline.Length
@@ -26,7 +29,7 @@ import io.github.jacobpeterson.tapeline.compose.MeasurementFieldState
 import io.github.jacobpeterson.tapeline.compose.UnitSwitch
 import io.github.jacobpeterson.tapeline.compose.rememberMeasurementFieldState
 import io.github.jacobpeterson.trimlab.editor.EditorState
-import androidx.compose.ui.tooling.preview.Preview
+import io.github.jacobpeterson.trimlab.scene.Dimension
 import io.github.jacobpeterson.trimlab.ui.theme.TrimLabPreview
 
 @Composable
@@ -37,6 +40,7 @@ fun WallSetupScreen(
     wallHeight: Dp,
     modifier: Modifier = Modifier,
     contentPadding: PaddingValues = PaddingValues(),
+    initialFocus: Dimension? = null,
 ) {
     val wall by rememberUpdatedState(state.design.wall)
     val send by rememberUpdatedState(onAction)
@@ -44,7 +48,17 @@ fun WallSetupScreen(
     val format = remember(units) { MeasurementFormat(system = units.toTapeline()) }
     val width = rememberMeasurementFieldState(wall.width, format)
     val height = rememberMeasurementFieldState(wall.height, format)
-    var active by remember { mutableStateOf(width) }
+    var active by remember { mutableStateOf(if (initialFocus == Dimension.WallHeight) height else width) }
+    val widthFocus = remember { FocusRequester() }
+    val heightFocus = remember { FocusRequester() }
+
+    LaunchedEffect(Unit) {
+        when (initialFocus) {
+            Dimension.WallWidth -> widthFocus.requestFocus()
+            Dimension.WallHeight -> heightFocus.requestFocus()
+            else -> {}
+        }
+    }
 
     val system = active.format.system
     LaunchedEffect(system) {
@@ -64,10 +78,10 @@ fun WallSetupScreen(
             horizontalArrangement = Arrangement.spacedBy(12.dp),
             verticalAlignment = Alignment.CenterVertically,
         ) {
-            WallSideField(width, { wall.width }, "Width", WIDTH_FIELD, onFocus = { active = width }, Modifier.weight(1f)) {
+            WallSideField(width, { wall.width }, "Width", WIDTH_FIELD, onFocus = { active = width }, Modifier.weight(1f).focusRequester(widthFocus)) {
                 send(EditorAction.SetWall(it, wall.height))
             }
-            WallSideField(height, { wall.height }, "Height", HEIGHT_FIELD, onFocus = { active = height }, Modifier.weight(1f)) {
+            WallSideField(height, { wall.height }, "Height", HEIGHT_FIELD, onFocus = { active = height }, Modifier.weight(1f).focusRequester(heightFocus)) {
                 send(EditorAction.SetWall(wall.width, it))
             }
             UnitSwitch(active)

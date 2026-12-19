@@ -17,6 +17,7 @@ import androidx.compose.ui.unit.dp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import io.github.jacobpeterson.tapeline.Length
 import io.github.jacobpeterson.trimlab.model.LayerId
+import io.github.jacobpeterson.trimlab.model.Measurement
 import io.github.jacobpeterson.trimlab.model.trim.Baseboard
 import kotlin.test.Test
 import kotlin.test.assertEquals
@@ -24,14 +25,14 @@ import kotlin.test.assertTrue
 import androidx.compose.ui.test.ComposeUiTest as Ui
 
 @OptIn(ExperimentalTestApi::class)
-class CustomSizeScreenTest : ComposeUiTest() {
+class MeasurementScreenTest : ComposeUiTest() {
     private var closed = false
 
     @Test
     fun theKeypadTypesAnyHeightThatFits() = runComposeUiTest {
         val viewModel = showScreen()
 
-        onNodeWithTag(CUSTOM_SIZE_FIELD).performTextClearance()
+        onNodeWithTag(MEASUREMENT_FIELD).performTextClearance()
         tap("6", "1/2", "Done")
 
         assertEquals(Length.inches(6, 1, 2), viewModel.baseboardHeight())
@@ -43,11 +44,11 @@ class CustomSizeScreenTest : ComposeUiTest() {
         val viewModel = showScreen()
         onNodeWithText("Up to 2' 6 1/2\"").assertExists()
 
-        onNodeWithTag(CUSTOM_SIZE_FIELD).performTextClearance()
+        onNodeWithTag(MEASUREMENT_FIELD).performTextClearance()
         tap("4", "0", "Done")
 
         assertEquals(Baseboard.StockHeights.default, viewModel.baseboardHeight())
-        onNodeWithTag(CUSTOM_SIZE_FIELD).assert(hasText("4 1/4\""))
+        onNodeWithTag(MEASUREMENT_FIELD).assert(hasText("4 1/4\""))
     }
 
     @Test
@@ -65,7 +66,7 @@ class CustomSizeScreenTest : ComposeUiTest() {
         viewModel.onAction(EditorAction.Select(LayerId("baseboard")))
         setContent {
             val state by viewModel.state.collectAsStateWithLifecycle()
-            CustomSizeScreen(state, viewModel::onAction, onClose = { closed = true }, wallHeight = 120.dp)
+            MeasurementScreen(state, Measurement.BASEBOARD_HEIGHT, viewModel::onAction, onClose = { closed = true }, wallHeight = 120.dp)
         }
         waitForIdle()
         return viewModel

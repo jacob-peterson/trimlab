@@ -11,6 +11,7 @@ import androidx.compose.ui.hapticfeedback.HapticFeedback
 import androidx.compose.ui.hapticfeedback.HapticFeedbackType
 import androidx.compose.ui.platform.LocalHapticFeedback
 import androidx.compose.ui.platform.testTag
+import androidx.compose.ui.semantics.SemanticsActions
 import androidx.compose.ui.test.ExperimentalTestApi
 import androidx.compose.ui.test.assertTextEquals
 import androidx.compose.ui.test.click
@@ -22,8 +23,10 @@ import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import io.github.jacobpeterson.tapeline.Length
 import io.github.jacobpeterson.tapeline.Precision
 import io.github.jacobpeterson.trimlab.model.LayerId
+import io.github.jacobpeterson.trimlab.model.Measurement
 import io.github.jacobpeterson.trimlab.model.WallDesign
 import io.github.jacobpeterson.trimlab.model.trim.ChairRail
+import io.github.jacobpeterson.trimlab.scene.Dimension
 import io.github.jacobpeterson.trimlab.scene.Handle
 import io.github.jacobpeterson.trimlab.scene.Point
 import io.github.jacobpeterson.trimlab.scene.Viewport
@@ -38,6 +41,7 @@ import androidx.compose.ui.test.ComposeUiTest as Ui
 @OptIn(ExperimentalTestApi::class)
 class EditableWallTest : ComposeUiTest() {
     private val haptics = RecordingHaptics()
+    private val tappedDimensions = mutableListOf<Dimension>()
 
     @Test
     fun draggingTheRailUpRaisesItOntoTheGrid() = runComposeUiTest {
@@ -153,6 +157,50 @@ class EditableWallTest : ComposeUiTest() {
     }
 
     @Test
+    fun tappingADimensionAsksToTypeItAndSelectsNothing() = runComposeUiTest {
+        val viewModel = WallEditorViewModel(SampleDesigns.chairRailWall)
+        showWall(viewModel)
+        val viewport = viewport(viewModel)
+        val bounds = viewport.bounds
+        val textGap = with(density) { 20.dp.toPx() }
+
+        val below = viewport.toScreen(Point(bounds.width / 2, Length.Zero))
+        tapAt(Offset(below.x, below.y + textGap))
+        val right = viewport.toScreen(Point(bounds.width, bounds.height / 2))
+        tapAt(Offset(right.x + textGap, right.y))
+        val rail = viewport.toScreen(Point(Length.Zero, Length.inches(16)))
+        tapAt(Offset(rail.x - textGap, rail.y))
+        val baseboard = viewport.toScreen(Point(Length.Zero, Length.inches(2)))
+        tapAt(Offset(baseboard.x - textGap, baseboard.y))
+
+        assertEquals(
+            listOf(
+                Dimension.WallWidth,
+                Dimension.WallHeight,
+                Dimension.Of(SampleDesigns.chairRail, Measurement.RAIL_CENTER_HEIGHT),
+                Dimension.Of(SampleDesigns.baseboard, Measurement.BASEBOARD_HEIGHT),
+            ),
+            tappedDimensions,
+        )
+        assertNull(viewModel.state.value.selection)
+    }
+
+    @Test
+    fun eachDimensionCanBeEditedFromAnAccessibilityAction() = runComposeUiTest {
+        val viewModel = WallEditorViewModel(SampleDesigns.chairRailWall)
+        showWall(viewModel)
+
+        val actions = onNodeWithTag(WALL).fetchSemanticsNode().config[SemanticsActions.CustomActions]
+        assertEquals(
+            listOf("Edit wall width", "Edit wall height", "Edit baseboard height", "Edit chair rail height"),
+            actions.map { it.label },
+        )
+
+        runOnIdle { actions.last().action() }
+        assertEquals(listOf<Dimension>(Dimension.Of(SampleDesigns.chairRail, Measurement.RAIL_CENTER_HEIGHT)), tappedDimensions)
+    }
+
+    @Test
     fun aTapJustOffAThinRailStillSelectsIt() = runComposeUiTest {
         val viewModel = WallEditorViewModel(SampleDesigns.chairRailWall)
         showWall(viewModel)
@@ -178,7 +226,7 @@ class EditableWallTest : ComposeUiTest() {
         setContent {
             val state by viewModel.state.collectAsStateWithLifecycle()
             CompositionLocalProvider(LocalHapticFeedback provides haptics) {
-                if (shown()) EditableWall(state, viewModel::onAction, Modifier.size(300.dp, 240.dp).testTag(WALL))
+                if (shown()) EditableWall(state, viewModel::onAction, Modifier.size(300.dp, 240.dp).testTag(WALL)) { tappedDimensions += it }
             }
         }
         waitForIdle()
@@ -210,6 +258,11 @@ class EditableWallTest : ComposeUiTest() {
     private fun Ui.tap(viewport: Viewport, height: Length) {
         val at = viewport.toScreen(Point(viewport.bounds.width / 2, height))
         onNodeWithTag(WALL).performTouchInput { click(Offset(at.x, at.y)) }
+        waitForIdle()
+    }
+
+    private fun Ui.tapAt(at: Offset) {
+        onNodeWithTag(WALL).performTouchInput { click(at) }
         waitForIdle()
     }
 

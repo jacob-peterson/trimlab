@@ -1,9 +1,13 @@
 package io.github.jacobpeterson.trimlab.ui
 
 import androidx.compose.runtime.CompositionLocalProvider
+import androidx.compose.ui.semantics.SemanticsActions
 import androidx.compose.ui.test.ExperimentalTestApi
+import androidx.compose.ui.test.assert
+import androidx.compose.ui.test.assertIsFocused
 import androidx.compose.ui.test.assertIsNotSelected
 import androidx.compose.ui.test.assertIsSelected
+import androidx.compose.ui.test.hasText
 import androidx.compose.ui.test.onNodeWithTag
 import androidx.compose.ui.test.onNodeWithText
 import androidx.compose.ui.test.performClick
@@ -85,6 +89,29 @@ class AppTest : ComposeUiTest() {
     }
 
     @Test
+    fun tappingTheRailsDimensionSelectsItAndOpensItsHeight() = runComposeUiTest {
+        showApp()
+
+        editDimension("Edit chair rail height")
+
+        onNodeWithText("Chair rail height").assertExists()
+        onNodeWithTag(MEASUREMENT_FIELD).assert(hasText("2' 8\""))
+
+        onNodeWithText("Back to design").performClick()
+        onNodeWithText("Chair rail").assertIsSelected()
+    }
+
+    @Test
+    fun tappingTheWallHeightOpensWallSizeOnTheHeightField() = runComposeUiTest {
+        showApp()
+
+        editDimension("Edit wall height")
+
+        onNodeWithText("Wall size").assertExists()
+        onNodeWithTag(HEIGHT_FIELD).assertIsFocused()
+    }
+
+    @Test
     fun backWithNothingToCloseLeavesTheApp() = runComposeUiTest {
         showApp()
 
@@ -100,6 +127,12 @@ class AppTest : ComposeUiTest() {
         setContent {
             CompositionLocalProvider(LocalNavigationEventDispatcherOwner provides owner) { App() }
         }
+        waitForIdle()
+    }
+
+    private fun Ui.editDimension(label: String) {
+        val actions = onNodeWithTag(WALL).fetchSemanticsNode().config[SemanticsActions.CustomActions]
+        runOnIdle { actions.single { it.label == label }.action() }
         waitForIdle()
     }
 

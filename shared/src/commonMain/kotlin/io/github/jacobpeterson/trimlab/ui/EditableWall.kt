@@ -25,7 +25,9 @@ import androidx.compose.ui.input.pointer.pointerInput
 import androidx.compose.ui.layout.Layout
 import androidx.compose.ui.platform.LocalHapticFeedback
 import androidx.compose.ui.platform.testTag
+import androidx.compose.ui.semantics.CustomAccessibilityAction
 import androidx.compose.ui.semantics.LiveRegionMode
+import androidx.compose.ui.semantics.customActions
 import androidx.compose.ui.semantics.liveRegion
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.tooling.preview.Preview
@@ -34,9 +36,11 @@ import io.github.jacobpeterson.tapeline.MeasurementFormat
 import io.github.jacobpeterson.tapeline.format
 import io.github.jacobpeterson.trimlab.editor.EditorState
 import io.github.jacobpeterson.trimlab.scene.Axis
+import io.github.jacobpeterson.trimlab.scene.Dimension
 import io.github.jacobpeterson.trimlab.scene.Guide
 import io.github.jacobpeterson.trimlab.scene.Handle
 import io.github.jacobpeterson.trimlab.scene.Scene
+import io.github.jacobpeterson.trimlab.scene.SceneElement.Label
 import io.github.jacobpeterson.trimlab.scene.ScreenPoint
 import io.github.jacobpeterson.trimlab.scene.Viewport
 import io.github.jacobpeterson.trimlab.ui.theme.TrimLabPreview
@@ -44,9 +48,15 @@ import kotlin.math.abs
 import kotlin.math.roundToInt
 
 @Composable
-fun EditableWall(state: EditorState, onAction: (EditorAction) -> Unit, modifier: Modifier = Modifier) {
+fun EditableWall(
+    state: EditorState,
+    onAction: (EditorAction) -> Unit,
+    modifier: Modifier = Modifier,
+    onDimension: (Dimension) -> Unit = {},
+) {
     val scene by rememberUpdatedState(state.scene)
     val send by rememberUpdatedState(onAction)
+    val openDimension by rememberUpdatedState(onDimension)
     val haptics = LocalHapticFeedback.current
 
     LaunchedEffect(state.activeGuide) {
@@ -57,7 +67,16 @@ fun EditableWall(state: EditorState, onAction: (EditorAction) -> Unit, modifier:
     val dragged = state.scene.handles.firstOrNull { it.id == state.dragging }
 
     Layout(
-        modifier = modifier.pointerInput(Unit) { selectOrDrag({ scene }, { send(it) }) },
+        modifier = modifier
+            .pointerInput(Unit) { selectOrDrag({ scene }, { send(it) }, { openDimension(it) }) }
+            .semantics {
+                customActions = state.scene.elements.filterIsInstance<Label>().map { label ->
+                    CustomAccessibilityAction("Edit ${label.dimension.displayName.lowercase()}") {
+                        openDimension(label.dimension)
+                        true
+                    }
+                }
+            },
         content = {
             WallCanvas(
                 modifier = Modifier.fillMaxSize(),
@@ -101,7 +120,11 @@ private fun DimensionBubble(text: String) {
 private fun Handle.bubbleText(guide: Guide?, format: MeasurementFormat): String =
     listOfNotNull(value.format(format), guide?.displayName).joinToString(" · ")
 
-private suspend fun PointerInputScope.selectOrDrag(scene: () -> Scene, send: (EditorAction) -> Unit) = awaitEachGesture {
+private suspend fun PointerInputScope.selectOrDrag(
+    scene: () -> Scene,
+    send: (EditorAction) -> Unit,
+    openDimension: (Dimension) -> Unit,
+) = awaitEachGesture {
     val down = awaitFirstDown()
     val current = scene()
     val viewport = wallViewport(current.bounds, size.width.toFloat(), size.height.toFloat()) ?: return@awaitEachGesture
@@ -110,8 +133,13 @@ private suspend fun PointerInputScope.selectOrDrag(scene: () -> Scene, send: (Ed
     val start = awaitTouchSlopOrCancellation(down.id) { change, _ -> change.consume() }
     if (start == null) {
         if (currentEvent.changes.any { it.id == down.id && it.changedToUpIgnoreConsumed() }) {
-            val at = viewport.toWall(ScreenPoint(down.position.x, down.position.y))
-            send(EditorAction.Select(current.layerAt(at, viewport.toWall(reach))))
+            val dimension = dimensionAt(current, viewport, down.position)
+            if (dimension != null) {
+                openDimension(dimension)
+            } else {
+                val at = viewport.toWall(ScreenPoint(down.position.x, down.position.y))
+                send(EditorAction.Select(current.layerAt(at, viewport.toWall(reach))))
+            }
         }
         return@awaitEachGesture
     }

@@ -1,6 +1,7 @@
 package io.github.jacobpeterson.trimlab.ui
 
 import androidx.compose.foundation.Canvas
+import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.remember
@@ -16,6 +17,7 @@ import androidx.compose.ui.text.TextMeasurer
 import androidx.compose.ui.text.TextStyle
 import androidx.compose.ui.text.drawText
 import androidx.compose.ui.text.rememberTextMeasurer
+import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.Density
 import androidx.compose.ui.unit.dp
 import io.github.jacobpeterson.tapeline.MeasurementFormat
@@ -27,6 +29,7 @@ import io.github.jacobpeterson.trimlab.model.Rgb
 import io.github.jacobpeterson.trimlab.model.UnitSystem
 import io.github.jacobpeterson.trimlab.model.WallDesign
 import io.github.jacobpeterson.trimlab.scene.Axis
+import io.github.jacobpeterson.trimlab.scene.Dimension
 import io.github.jacobpeterson.trimlab.scene.Guide
 import io.github.jacobpeterson.trimlab.scene.Point
 import io.github.jacobpeterson.trimlab.scene.Scene
@@ -36,10 +39,8 @@ import io.github.jacobpeterson.trimlab.scene.SceneElement.Fill
 import io.github.jacobpeterson.trimlab.scene.SceneElement.Label
 import io.github.jacobpeterson.trimlab.scene.ScreenPoint
 import io.github.jacobpeterson.trimlab.scene.Viewport
-import io.github.jacobpeterson.tapeline.UnitSystem as TapelineUnits
-import androidx.compose.ui.tooling.preview.Preview
 import io.github.jacobpeterson.trimlab.ui.theme.TrimLabPreview
-import androidx.compose.foundation.layout.fillMaxSize
+import io.github.jacobpeterson.tapeline.UnitSystem as TapelineUnits
 
 @Composable
 fun WallCanvas(design: WallDesign, modifier: Modifier = Modifier) {
@@ -103,14 +104,7 @@ private fun DrawScope.drawDimension(
     textMeasurer: TextMeasurer,
     style: DimensionStyle,
 ) {
-    val outward = when {
-        label.axis == Axis.HORIZONTAL -> Offset(0f, 1f)
-        label.start.x <= wall.left -> Offset(-1f, 0f)
-        else -> Offset(1f, 0f)
-    }
-    val lineOffset = outward * DimensionGap.toPx()
-    val start = viewport.toScreen(label.start).toOffset() + lineOffset
-    val end = viewport.toScreen(label.end).toOffset() + lineOffset
+    val (start, end, outward) = dimensionLine(viewport, wall, label)
     val tick = outward * (TickLength.toPx() / 2)
     val stroke = 1.dp.toPx()
 
@@ -126,6 +120,45 @@ private fun DrawScope.drawDimension(
     } else {
         rotate(-90f, pivot = textCenter) { drawText(layout, topLeft = topLeft) }
     }
+}
+
+internal data class DimensionLine(val start: Offset, val end: Offset, val outward: Offset)
+
+internal fun Density.dimensionLine(viewport: Viewport, wall: Rect, label: Label): DimensionLine {
+    val outward = when {
+        label.axis == Axis.HORIZONTAL -> Offset(0f, 1f)
+        label.start.x <= wall.left -> Offset(-1f, 0f)
+        else -> Offset(1f, 0f)
+    }
+    val lineOffset = outward * DimensionGap.toPx()
+    return DimensionLine(
+        start = viewport.toScreen(label.start).toOffset() + lineOffset,
+        end = viewport.toScreen(label.end).toOffset() + lineOffset,
+        outward = outward,
+    )
+}
+
+internal fun Density.dimensionAt(scene: Scene, viewport: Viewport, position: Offset): Dimension? {
+    val wall = viewport.toScreen(scene.bounds)
+    if (position.x in wall.left..wall.right && position.y in wall.top..wall.bottom) return null
+    val reach = DimensionReach.toPx()
+    return scene.elements.filterIsInstance<Label>()
+        .map { label ->
+            val (start, end, outward) = dimensionLine(viewport, scene.bounds, label)
+            val shift = outward * LabelCenterGap.toPx()
+            Triple(label, distanceToSegment(position, start + shift, end + shift), (position - ((start + end) / 2f + shift)).getDistance())
+        }
+        .filter { (_, toLine, _) -> toLine <= reach }
+        .minByOrNull { (_, _, toText) -> toText }
+        ?.first
+        ?.dimension
+}
+
+private fun distanceToSegment(point: Offset, start: Offset, end: Offset): Float {
+    val along = end - start
+    val lengthSquared = along.x * along.x + along.y * along.y
+    val t = if (lengthSquared == 0f) 0f else (((point - start).x * along.x + (point - start).y * along.y) / lengthSquared).coerceIn(0f, 1f)
+    return (point - (start + along * t)).getDistance()
 }
 
 private fun DrawScope.drawOutline(viewport: Viewport, rect: Rect, color: Color) {
@@ -156,6 +189,8 @@ internal fun UnitSystem.toTapeline(): TapelineUnits = when (this) {
 private val WallPadding = 36.dp
 private val DimensionGap = 10.dp
 private val TickLength = 8.dp
+private val LabelCenterGap = 10.dp
+private val DimensionReach = 16.dp
 private val TextGap = 3.dp
 private val GuideStroke = 1.5.dp
 private val GuideDash = 6.dp

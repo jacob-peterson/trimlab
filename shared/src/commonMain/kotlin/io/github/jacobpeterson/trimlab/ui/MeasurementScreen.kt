@@ -14,6 +14,7 @@ import androidx.compose.runtime.rememberUpdatedState
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.testTag
+import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 import io.github.jacobpeterson.tapeline.MeasurementFormat
@@ -23,14 +24,15 @@ import io.github.jacobpeterson.tapeline.compose.UnitSwitch
 import io.github.jacobpeterson.tapeline.compose.rememberMeasurementFieldState
 import io.github.jacobpeterson.tapeline.format
 import io.github.jacobpeterson.trimlab.editor.EditorState
+import io.github.jacobpeterson.trimlab.model.Measurement
 import io.github.jacobpeterson.trimlab.model.allows
 import io.github.jacobpeterson.trimlab.model.rangeOf
-import androidx.compose.ui.tooling.preview.Preview
 import io.github.jacobpeterson.trimlab.ui.theme.TrimLabPreview
 
 @Composable
-fun CustomSizeScreen(
+fun MeasurementScreen(
     state: EditorState,
+    measurement: Measurement,
     onAction: (EditorAction) -> Unit,
     onClose: () -> Unit,
     wallHeight: Dp,
@@ -38,11 +40,10 @@ fun CustomSizeScreen(
     contentPadding: PaddingValues = PaddingValues(),
 ) {
     val layer = state.selectedLayer ?: return
-    val measurement = layer.stockSizes?.measurement ?: return
+    val current = layer.spec.measurements[measurement] ?: return
     key(layer.id, measurement) {
         val design by rememberUpdatedState(state.design)
         val send by rememberUpdatedState(onAction)
-        val current = layer.spec.measurements.getValue(measurement)
         val latest by rememberUpdatedState(current)
         val format = remember(state.design.units) { MeasurementFormat(system = state.design.units.toTapeline()) }
         val field = rememberMeasurementFieldState(current, format)
@@ -65,7 +66,7 @@ fun CustomSizeScreen(
             ) {
                 MeasurementField(
                     state = field,
-                    modifier = Modifier.weight(1f).testTag(CUSTOM_SIZE_FIELD),
+                    modifier = Modifier.weight(1f).testTag(MEASUREMENT_FIELD),
                     label = { Text(if (tallest == null) "Size" else "Up to ${tallest.format(format)}") },
                     onCommit = { committed ->
                         if (committed != null && committed != latest && design.allows(layer.id, measurement, committed)) {
@@ -82,10 +83,10 @@ fun CustomSizeScreen(
     }
 }
 
-internal const val CUSTOM_SIZE_FIELD = "custom-size"
+internal const val MEASUREMENT_FIELD = "measurement"
 
 @Preview(widthDp = 400, heightDp = 800)
 @Composable
-private fun CustomSizeScreenPreview() = TrimLabPreview {
-    CustomSizeScreen(SampleDesigns.state(selection = SampleDesigns.baseboard), onAction = {}, onClose = {}, wallHeight = 240.dp)
+private fun MeasurementScreenPreview() = TrimLabPreview {
+    MeasurementScreen(SampleDesigns.state(selection = SampleDesigns.baseboard), Measurement.BASEBOARD_HEIGHT, onAction = {}, onClose = {}, wallHeight = 240.dp)
 }
