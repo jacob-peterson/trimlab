@@ -1,0 +1,185 @@
+package io.github.jacobpeterson.trimlab.ui
+
+import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.PaddingValues
+import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.fillMaxSize
+import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.padding
+import androidx.compose.material3.HorizontalDivider
+import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.Text
+import androidx.compose.runtime.Composable
+import androidx.compose.runtime.remember
+import androidx.compose.ui.Modifier
+import androidx.compose.ui.platform.testTag
+import androidx.compose.ui.semantics.heading
+import androidx.compose.ui.semantics.semantics
+import androidx.compose.ui.text.style.TextAlign
+import androidx.compose.ui.tooling.preview.Preview
+import androidx.compose.ui.unit.Dp
+import androidx.compose.ui.unit.dp
+import io.github.jacobpeterson.tapeline.Length
+import io.github.jacobpeterson.tapeline.MeasurementFormat
+import io.github.jacobpeterson.tapeline.format
+import io.github.jacobpeterson.trimlab.cutlist.Cut
+import io.github.jacobpeterson.trimlab.cutlist.EndCut
+import io.github.jacobpeterson.trimlab.cutlist.Material
+import io.github.jacobpeterson.trimlab.cutlist.Purchase
+import io.github.jacobpeterson.trimlab.cutlist.buyList
+import io.github.jacobpeterson.trimlab.editor.EditorState
+import io.github.jacobpeterson.trimlab.layout.Part
+import io.github.jacobpeterson.trimlab.model.UnitSystem
+import io.github.jacobpeterson.trimlab.model.WallDesign
+import io.github.jacobpeterson.trimlab.ui.theme.TrimLabPreview
+
+@Composable
+fun CutListScreen(
+    state: EditorState,
+    onClose: () -> Unit,
+    wallHeight: Dp,
+    modifier: Modifier = Modifier,
+    contentPadding: PaddingValues = PaddingValues(),
+) {
+    val design = state.design
+    val format = remember(design.units) { MeasurementFormat(system = design.units.toTapeline()) }
+    val buyList = remember(state.cutList) { state.cutList.buyList() }
+    val sides = Modifier.padding(contentPadding)
+
+    EditingScreen(
+        title = "Cut list",
+        onClose = onClose,
+        wallHeight = wallHeight,
+        wall = { WallCanvas(scene = state.scene, units = design.units, modifier = it) },
+        modifier = modifier,
+        contentPadding = contentPadding,
+    ) {
+        if (state.cutList.cuts.isEmpty()) {
+            Text(
+                "Add trim to see what to cut",
+                style = MaterialTheme.typography.bodyMedium,
+                color = MaterialTheme.colorScheme.onSurfaceVariant,
+                modifier = sides,
+            )
+            return@EditingScreen
+        }
+        state.cutList.byLayer.forEach { (layer, cuts) ->
+            Section(design.nameOf(layer), sides) {
+                cuts.forEach { CutRow(it, design, format) }
+            }
+        }
+        HorizontalDivider(sides)
+        Section("Buy", sides) {
+            buyList.purchases.forEach { PurchaseRow(it, design, format) }
+        }
+        if (buyList.leftovers.isNotEmpty()) {
+            Section("Offcuts", sides) {
+                buyList.leftovers.groupBy { it.material }.forEach { (material, offcuts) ->
+                    Line(
+                        offcuts.joinToString(", ") { it.length.format(format) },
+                        design.nameOf(material, format),
+                        tag = OFFCUT,
+                    )
+                }
+            }
+        }
+    }
+}
+
+@Composable
+private fun Section(title: String, modifier: Modifier, rows: @Composable () -> Unit) {
+    Column(modifier.fillMaxWidth(), verticalArrangement = Arrangement.spacedBy(4.dp)) {
+        Text(title, style = MaterialTheme.typography.titleMedium, modifier = Modifier.semantics { heading() })
+        rows()
+    }
+}
+
+@Composable
+private fun CutRow(cut: Cut, design: WallDesign, format: MeasurementFormat) {
+    Line(
+        "${cut.quantity} × ${cut.length.format(format)}",
+        design.nameOf(cut.material, format),
+        cut.ends.displayName,
+        tag = CUT,
+    )
+}
+
+@Composable
+private fun PurchaseRow(purchase: Purchase, design: WallDesign, format: MeasurementFormat) {
+    Line(
+        "${purchase.count} × ${purchase.stock.stockName(design.units, format)}",
+        design.nameOf(purchase.material, format),
+        if (purchase.spare > 0) "${purchase.spare} spare" else "",
+        tag = PURCHASE,
+    )
+}
+
+@Composable
+private fun Line(amount: String, material: String, detail: String = "", tag: String) {
+    Row(
+        Modifier.fillMaxWidth().testTag(tag).semantics(mergeDescendants = true) {},
+        horizontalArrangement = Arrangement.spacedBy(12.dp),
+    ) {
+        Text(amount, style = MaterialTheme.typography.bodyLarge, modifier = Modifier.weight(1f))
+        Text(material, style = MaterialTheme.typography.bodyMedium, modifier = Modifier.weight(1.4f))
+        Text(
+            detail,
+            style = MaterialTheme.typography.bodyMedium,
+            color = MaterialTheme.colorScheme.onSurfaceVariant,
+            textAlign = TextAlign.End,
+            modifier = Modifier.weight(1f),
+        )
+    }
+}
+
+internal val EndCut.displayName: String
+    get() = when (this) {
+        EndCut.SQUARE -> "Square"
+        EndCut.MITER -> "$degrees° miters"
+    }
+
+internal fun WallDesign.nameOf(material: Material, format: MeasurementFormat): String {
+    val piece = when (material.part) {
+        Part.RUN -> layer(material.layer)?.spec?.kind?.displayName?.lowercase() ?: "trim"
+        Part.BOX -> "molding"
+        Part.BATTEN -> "batten"
+        Part.RAIL -> "rail"
+        Part.BOARD -> "board"
+        Part.BACKING -> "backing"
+    }
+    return "${material.face.format(format)} $piece"
+}
+
+private fun Length.stockName(units: UnitSystem, format: MeasurementFormat): String = when (units) {
+    UnitSystem.IMPERIAL -> "${ticks / Length.feetAndInches(1).ticks} ft"
+    UnitSystem.METRIC -> format(format)
+}
+
+internal const val CUT = "cut"
+internal const val PURCHASE = "purchase"
+internal const val OFFCUT = "offcut"
+
+@Preview(widthDp = 400, heightDp = 900)
+@Composable
+private fun CutListScreenPreview() = TrimLabPreview {
+    CutListScreen(
+        SampleDesigns.state(SampleDesigns.pictureFrameWall),
+        onClose = {},
+        wallHeight = 200.dp,
+        modifier = Modifier.fillMaxSize(),
+        contentPadding = PaddingValues(horizontal = 16.dp),
+    )
+}
+
+@Preview(widthDp = 400, heightDp = 600)
+@Composable
+private fun EmptyCutListScreenPreview() = TrimLabPreview {
+    CutListScreen(
+        SampleDesigns.state(SampleDesigns.emptyWall),
+        onClose = {},
+        wallHeight = 200.dp,
+        modifier = Modifier.fillMaxSize(),
+        contentPadding = PaddingValues(horizontal = 16.dp),
+    )
+}

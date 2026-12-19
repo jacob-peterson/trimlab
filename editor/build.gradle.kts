@@ -6,6 +6,7 @@ kotlin {
     sourceSets {
         commonMain.dependencies {
             api(projects.scene)
+            api(projects.cutlist)
             api(libs.kotlinx.coroutines.core)
         }
         commonTest.dependencies {

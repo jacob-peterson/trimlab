@@ -1,6 +1,7 @@
 package io.github.jacobpeterson.trimlab.editor
 
 import io.github.jacobpeterson.tapeline.Length
+import io.github.jacobpeterson.trimlab.cutlist.cutList
 import io.github.jacobpeterson.trimlab.model.LayerId
 import io.github.jacobpeterson.trimlab.model.Measurement
 import io.github.jacobpeterson.trimlab.model.Rgb
@@ -117,6 +118,7 @@ class WallEditor(initial: WallDesign, private val sceneBuilder: SceneBuilder = S
     private fun snapshot() = EditorState(
         design = design,
         scene = sceneBuilder.build(design),
+        cutList = design.cutList(),
         problems = design.validate(),
         selection = selection,
         activeGuide = drag?.guide,

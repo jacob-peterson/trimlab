@@ -93,6 +93,18 @@ class AppTest : ComposeUiTest() {
     }
 
     @Test
+    fun theCutListOpensFromTheDesignAndBackClosesIt() = runComposeUiTest {
+        showApp()
+        onNodeWithText("Cut list").performScrollTo().performClick()
+        onNodeWithText("Buy").assertExists()
+
+        pressBack()
+
+        onNodeWithText("Buy").assertDoesNotExist()
+        assertFalse(backFellThrough)
+    }
+
+    @Test
     fun tappingTheRailsDimensionSelectsItAndOpensItsHeight() = runComposeUiTest {
         showApp()
 

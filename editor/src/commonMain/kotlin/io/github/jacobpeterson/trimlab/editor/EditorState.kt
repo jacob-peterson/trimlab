@@ -1,5 +1,6 @@
 package io.github.jacobpeterson.trimlab.editor
 
+import io.github.jacobpeterson.trimlab.cutlist.CutList
 import io.github.jacobpeterson.trimlab.model.DesignProblem
 import io.github.jacobpeterson.trimlab.model.LayerId
 import io.github.jacobpeterson.trimlab.model.WallDesign
@@ -10,6 +11,7 @@ import io.github.jacobpeterson.trimlab.scene.Scene
 data class EditorState(
     val design: WallDesign,
     val scene: Scene,
+    val cutList: CutList,
     val problems: List<DesignProblem>,
     val selection: LayerId?,
     val activeGuide: Guide?,

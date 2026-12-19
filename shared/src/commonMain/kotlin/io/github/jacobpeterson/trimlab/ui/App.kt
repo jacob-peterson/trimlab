@@ -1,8 +1,10 @@
 package io.github.jacobpeterson.trimlab.ui
 
+import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.BoxWithConstraints
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.PaddingValues
+import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.WindowInsets
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
@@ -85,6 +87,13 @@ fun TrimLabApp(state: EditorState, onAction: (EditorAction) -> Unit) {
                         contentPadding = sides,
                         initialFocus = wallFocus,
                     )
+                    Screen.CUT_LIST -> CutListScreen(
+                        state = state,
+                        onClose = close,
+                        wallHeight = wallHeight,
+                        modifier = Modifier.fillMaxSize(),
+                        contentPadding = sides,
+                    )
                     Screen.MEASUREMENT -> MeasurementScreen(
                         state = state,
                         measurement = editing ?: return@BoxWithConstraints,
@@ -133,8 +142,9 @@ fun TrimLabApp(state: EditorState, onAction: (EditorAction) -> Unit) {
                                 modifier = Modifier.padding(bottom = 8.dp),
                                 contentPadding = sides,
                             )
-                            OutlinedButton(onClick = { openWallSize(null) }, Modifier.padding(bottom = 8.dp)) {
-                                Text("Wall size")
+                            Row(Modifier.padding(bottom = 8.dp), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                                OutlinedButton(onClick = { openWallSize(null) }) { Text("Wall size") }
+                                OutlinedButton(onClick = { screen = Screen.CUT_LIST }) { Text("Cut list") }
                             }
                         }
                     }
@@ -152,6 +162,7 @@ private enum class Screen {
     DESIGN,
     WALL_SIZE,
     MEASUREMENT,
+    CUT_LIST,
 }
 
 internal const val WALL = "wall"

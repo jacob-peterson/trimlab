@@ -2,6 +2,7 @@ package io.github.jacobpeterson.trimlab.editor
 
 import app.cash.turbine.test
 import io.github.jacobpeterson.tapeline.Length
+import io.github.jacobpeterson.trimlab.cutlist.cutList
 import io.github.jacobpeterson.trimlab.model.DesignProblem
 import io.github.jacobpeterson.trimlab.model.LayerId
 import io.github.jacobpeterson.trimlab.model.Measurement
@@ -50,6 +51,16 @@ class WallEditorTest {
             assertFalse(state.canUndo)
             assertFalse(state.canRedo)
         }
+    }
+
+    @Test
+    fun theCutListFollowsTheDesign() {
+        val editor = WallEditor(railed)
+
+        editor.setWall(Length.feetAndInches(10), wall.height)
+
+        assertEquals(editor.state.value.design.cutList(), editor.state.value.cutList)
+        assertEquals(Length.feetAndInches(10), editor.state.value.cutList.cuts.single().length)
     }
 
     @Test
