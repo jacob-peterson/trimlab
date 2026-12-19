@@ -7,6 +7,8 @@ import io.github.jacobpeterson.trimlab.model.UnitSystem
 import io.github.jacobpeterson.trimlab.model.Wall
 import io.github.jacobpeterson.trimlab.model.WallDesign
 import io.github.jacobpeterson.trimlab.model.trim.PictureFrame
+import io.github.jacobpeterson.trimlab.scene.Geometry
+import io.github.jacobpeterson.trimlab.scene.Guide
 import io.github.jacobpeterson.trimlab.scene.HandleId
 import kotlin.test.Test
 import kotlin.test.assertEquals
@@ -57,5 +59,29 @@ class PanelDragTest {
 
         editor.undo()
         assertEquals(4, editor.frame.boxCount)
+    }
+
+    @Test
+    fun theSideMarginDragsOntoTheGapAndNamesTheGuide() {
+        val editor = editor(PictureFrame.forWall(wall).copy(sideMargin = Length.inches(6)))
+        val margin = HandleId.SideMargin(frames)
+
+        editor.drag(margin, -Length.inches(1, 1, 2))
+
+        assertEquals(Length.inches(4), editor.frame.sideMargin)
+        assertEquals(Guide.FromGeometry(Geometry.EQUAL_MARGIN_AND_GAP, Length.inches(4)), editor.state.value.activeGuide)
+    }
+
+    @Test
+    fun theGapDragsOntoTheMarginAndOffItOntoTheGrid() {
+        val editor = editor(PictureFrame.forWall(wall).copy(gap = Length.inches(2)))
+        val gap = HandleId.BoxGap(frames)
+
+        editor.drag(gap, Length.inches(1, 1, 2))
+        assertEquals(Length.inches(4), editor.frame.gap)
+
+        editor.dragTo(gap, Length.inches(7) + Length(5), pull)
+        assertEquals(Length.inches(7), editor.frame.gap)
+        assertEquals(null, editor.state.value.activeGuide)
     }
 }

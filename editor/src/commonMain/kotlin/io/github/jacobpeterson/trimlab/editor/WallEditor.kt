@@ -136,6 +136,8 @@ class WallEditor(initial: WallDesign, private val sceneBuilder: SceneBuilder = S
 
 private fun WallDesign.moved(handle: HandleId, from: Length, to: Length): WallDesign = when (handle) {
     is HandleId.ChairRailHeight -> withMeasurement(handle.layer, Measurement.RAIL_CENTER_HEIGHT, to)
+    is HandleId.SideMargin -> withMeasurement(handle.layer, Measurement.SIDE_MARGIN, to)
+    is HandleId.BoxGap -> withMeasurement(handle.layer, Measurement.BOX_GAP, to)
     is HandleId.BoxCount -> withSpec(handle.layer) { (it as? PictureFrame)?.widenedBy(to - from, wall.width) }
 } ?: this
 

@@ -28,9 +28,11 @@ import io.github.jacobpeterson.trimlab.model.LayerId
 import io.github.jacobpeterson.trimlab.model.Measurement
 import io.github.jacobpeterson.trimlab.model.WallDesign
 import io.github.jacobpeterson.trimlab.model.trim.ChairRail
+import io.github.jacobpeterson.trimlab.model.trim.PictureFrame
 import io.github.jacobpeterson.trimlab.scene.Guide
 import io.github.jacobpeterson.trimlab.scene.Dimension
 import io.github.jacobpeterson.trimlab.scene.Handle
+import io.github.jacobpeterson.trimlab.scene.HandleId
 import io.github.jacobpeterson.trimlab.scene.Point
 import io.github.jacobpeterson.trimlab.scene.Viewport
 import kotlin.test.Test
@@ -120,6 +122,35 @@ class EditableWallTest : ComposeUiTest() {
         onNodeWithTag(WALL).performTouchInput { up() }
         waitForIdle()
         onNodeWithTag(DIMENSION_BUBBLE).assertDoesNotExist()
+    }
+
+    @Test
+    fun withFramesBelowItTheRailStillComesWithAGrabAlongIt() = runComposeUiTest {
+        val viewModel = WallEditorViewModel(SampleDesigns.pictureFrameWall)
+        showWall(viewModel)
+        val rail = viewModel.state.value.scene.handles.single { it.id is HandleId.ChairRailHeight }
+        val viewport = viewport(viewModel)
+        val nearTheMargin = rail.copy(at = rail.at.copy(x = Length.inches(4)))
+
+        drag(viewport, nearTheMargin, Offset(0f, -viewport.toScreen(Length.inches(6))))
+
+        assertTrue(viewModel.railHeight() > rail.value)
+        assertEquals(PictureFrame.forWall(viewModel.state.value.design.wall), viewModel.frames())
+    }
+
+    @Test
+    fun draggingTheFirstBoxEdgeChangesTheMarginAndCatchesEqualGaps() = runComposeUiTest {
+        val design = SampleDesigns.pictureFrameWall
+        val viewModel = WallEditorViewModel(design.withFrames { it.copy(sideMargin = Length.inches(6)) })
+        showWall(viewModel)
+        val margin = viewModel.state.value.scene.handles.single { it.id is HandleId.SideMargin }
+        val viewport = viewport(viewModel)
+
+        press(viewport, margin, Offset(-viewport.toScreen(Length.inches(1, 3, 4)), 0f))
+
+        assertEquals(Length.inches(4), viewModel.frames().sideMargin)
+        onNodeWithTag(DIMENSION_BUBBLE).assertTextEquals("4\" · equal margins and gaps")
+        onNodeWithTag(WALL).performTouchInput { up() }
     }
 
     @Test
@@ -289,6 +320,13 @@ class EditableWallTest : ComposeUiTest() {
 
     private fun WallEditorViewModel.railHeight(): Length =
         state.value.design.layers.firstNotNullOf { it.spec as? ChairRail }.centerHeight
+
+    private fun WallEditorViewModel.frames(): PictureFrame =
+        state.value.design.layer(SampleDesigns.pictureFrames)?.spec as PictureFrame
+
+    private fun WallDesign.withFrames(change: (PictureFrame) -> PictureFrame): WallDesign = copy(
+        layers = layers.map { if (it.id == SampleDesigns.pictureFrames) it.copy(spec = change(it.spec as PictureFrame)) else it },
+    )
 
     private fun WallDesign.withRailAt(height: Length): WallDesign = copy(
         layers = layers.map { layer ->

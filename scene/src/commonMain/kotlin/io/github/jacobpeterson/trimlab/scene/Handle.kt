@@ -9,6 +9,10 @@ sealed interface HandleId {
     data class ChairRailHeight(override val layer: LayerId) : HandleId
 
     data class BoxCount(override val layer: LayerId) : HandleId
+
+    data class SideMargin(override val layer: LayerId) : HandleId
+
+    data class BoxGap(override val layer: LayerId) : HandleId
 }
 
 data class Handle(
@@ -18,6 +22,7 @@ data class Handle(
     val value: Length,
     val range: ClosedRange<Length>,
     val rules: SnapRules,
+    val span: ClosedRange<Length>? = null,
 ) {
     fun snap(raw: Length, pull: Length): Snapped {
         val snapped = rules.snap(raw.coerceIn(range), pull)

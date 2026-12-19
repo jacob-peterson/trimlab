@@ -45,6 +45,7 @@ import io.github.jacobpeterson.trimlab.scene.Dimension
 import io.github.jacobpeterson.trimlab.scene.Guide
 import io.github.jacobpeterson.trimlab.scene.Handle
 import io.github.jacobpeterson.trimlab.scene.HandleId
+import io.github.jacobpeterson.trimlab.scene.Point
 import io.github.jacobpeterson.trimlab.scene.Scene
 import io.github.jacobpeterson.trimlab.scene.SceneElement.Label
 import io.github.jacobpeterson.trimlab.scene.ScreenPoint
@@ -148,7 +149,7 @@ private fun DimensionBubble(text: String, modifier: Modifier) {
 private fun Handle.bubbleText(design: WallDesign, guide: Guide?, format: MeasurementFormat): String {
     val shown = when (id) {
         is HandleId.BoxCount -> (design.layer(id.layer)?.spec as? PictureFrame)?.boxCount?.let(::boxes)
-        is HandleId.ChairRailHeight -> null
+        is HandleId.ChairRailHeight, is HandleId.SideMargin, is HandleId.BoxGap -> null
     } ?: value.format(format)
     return listOfNotNull(shown, guide?.displayName).joinToString(" · ")
 }
@@ -166,7 +167,7 @@ private suspend fun PointerInputScope.selectOrDrag(
     val reach = TouchReach.toPx()
     val handle = current.handles
         .filter { viewport.grabs(it, down.position, reach) }
-        .minByOrNull { (viewport.toScreen(it.at).toOffset() - down.position).getDistance() }
+        .minByOrNull { abs(it.axis.along(down.position - viewport.toScreen(it.at).toOffset())) }
     val start = awaitTouchSlopOrCancellation(down.id) { change, _ -> change.consume() }
     if (start == null) {
         if (currentEvent.changes.any { it.id == down.id && it.changedToUpIgnoreConsumed() }) {
@@ -203,10 +204,19 @@ private suspend fun PointerInputScope.selectOrDrag(
 
 private fun Viewport.grabs(handle: Handle, position: Offset, reach: Float): Boolean {
     val at = toScreen(handle.at)
-    val wall = toScreen(bounds)
     return when (handle.axis) {
-        Axis.VERTICAL -> abs(position.y - at.y) <= reach && position.x in wall.left - reach..wall.right + reach
-        Axis.HORIZONTAL -> abs(position.x - at.x) <= reach && position.y in wall.top - reach..wall.bottom + reach
+        Axis.VERTICAL -> {
+            val span = handle.span ?: bounds.left..bounds.right
+            val from = toScreen(Point(span.start, handle.at.y)).x
+            val to = toScreen(Point(span.endInclusive, handle.at.y)).x
+            abs(position.y - at.y) <= reach && position.x in from - reach..to + reach
+        }
+        Axis.HORIZONTAL -> {
+            val span = handle.span ?: bounds.bottom..bounds.top
+            val top = toScreen(Point(handle.at.x, span.endInclusive)).y
+            val bottom = toScreen(Point(handle.at.x, span.start)).y
+            abs(position.x - at.x) <= reach && position.y in top - reach..bottom + reach
+        }
     }
 }
 

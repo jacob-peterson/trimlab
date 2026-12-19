@@ -86,8 +86,56 @@ class PictureFrameSceneTest {
                 value = Length.inches(18),
                 range = Length.Zero..wall.width,
                 rules = SnapRules(Precision.Sixteenth),
+                span = Length.inches(5)..Length.inches(25),
             ),
             handle,
         )
+    }
+
+    @Test
+    fun theSideMarginHandleSitsOnTheLeftEdgeOfTheFirstBoxWithTheGapAsAMagnet() {
+        val handle = scene(frame.copy(boxCount = 2, gap = Length.inches(3))).handles.single { it.id is HandleId.SideMargin }
+
+        assertEquals(
+            Handle(
+                id = HandleId.SideMargin(LayerId("frames")),
+                axis = Axis.HORIZONTAL,
+                at = Point(Length.inches(4), Length.inches(15)),
+                value = Length.inches(4),
+                range = Length.inches(0, 1, 16)..Length.inches(12, 1, 2),
+                rules = SnapRules(
+                    Precision.Sixteenth,
+                    listOf(Guide.FromGeometry(Geometry.EQUAL_MARGIN_AND_GAP, Length.inches(3))),
+                ),
+                span = Length.inches(5)..Length.inches(25),
+            ),
+            handle,
+        )
+    }
+
+    @Test
+    fun theGapHandleSitsOnTheLeftEdgeOfTheLastBoxWithTheMarginAsAMagnet() {
+        val scene = scene(frame.copy(boxCount = 3, gap = Length.inches(3)))
+        val handle = scene.handles.single { it.id is HandleId.BoxGap }
+
+        assertEquals(scene.pieces.last().rect.left, handle.at.x)
+        assertEquals(Length.inches(3), handle.value)
+        assertEquals(Length.inches(0, 1, 16)..Length.inches(7), handle.range)
+        assertEquals(listOf(Guide.FromGeometry(Geometry.EQUAL_MARGIN_AND_GAP, Length.inches(4))), handle.rules.magnets)
+    }
+
+    @Test
+    fun aSingleBoxHasNoGapHandle() {
+        assertEquals(
+            listOf(HandleId.SideMargin(LayerId("frames")), HandleId.BoxCount(LayerId("frames"))),
+            scene(frame).handles.map { it.id },
+        )
+    }
+
+    @Test
+    fun anEqualMarginOrGapOutOfReachIsNoMagnet() {
+        val handle = scene(frame.copy(boxCount = 2, sideMargin = Length.inches(12), gap = Length.inches(2))).handles.single { it.id is HandleId.BoxGap }
+
+        assertEquals(emptyList(), handle.rules.magnets)
     }
 }
