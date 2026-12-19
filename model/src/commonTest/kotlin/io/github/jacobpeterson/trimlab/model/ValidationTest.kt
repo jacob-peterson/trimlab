@@ -3,6 +3,7 @@ package io.github.jacobpeterson.trimlab.model
 import io.github.jacobpeterson.tapeline.Length
 import io.github.jacobpeterson.trimlab.model.DesignProblem.Side
 import io.github.jacobpeterson.trimlab.model.trim.Baseboard
+import io.github.jacobpeterson.trimlab.model.trim.BoardAndBatten
 import io.github.jacobpeterson.trimlab.model.trim.ChairRail
 import io.github.jacobpeterson.trimlab.model.trim.Crown
 import io.github.jacobpeterson.trimlab.model.trim.PictureFrame
@@ -237,5 +238,16 @@ class ValidationTest {
         )
 
         assertEquals(emptyList(), design.validate())
+    }
+
+    @Test
+    fun boardAndBattenWithNoRoomForABattenAtEachEndIsReported() {
+        val narrow = Wall(width = Length.inches(4), height = Length.feetAndInches(8))
+
+        assertEquals(emptyList(), design(layer("battens", BoardAndBatten.forWall(wall))).validate())
+        assertEquals(
+            listOf(DesignProblem.BattensDoNotFit(LayerId("battens"))),
+            design(layer("battens", BoardAndBatten.forWall(narrow)), wall = narrow).validate(),
+        )
     }
 }

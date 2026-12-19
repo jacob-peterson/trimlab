@@ -3,6 +3,7 @@ package io.github.jacobpeterson.trimlab.layout
 import io.github.jacobpeterson.trimlab.model.TrimLayer
 import io.github.jacobpeterson.trimlab.model.WallDesign
 import io.github.jacobpeterson.trimlab.model.spanOf
+import io.github.jacobpeterson.trimlab.model.trim.BoardAndBatten
 import io.github.jacobpeterson.trimlab.model.trim.PanelSpec
 import io.github.jacobpeterson.trimlab.model.trim.PictureFrame
 import io.github.jacobpeterson.trimlab.model.trim.RunSpec
@@ -29,5 +30,6 @@ private fun WallDesign.panelPieces(layer: TrimLayer, spec: PanelSpec): List<Piec
     val region = regionOf(spec) ?: return emptyList()
     return when (spec) {
         is PictureFrame -> spec.boxesIn(region).map { Piece(layer, it, Part.BOX) }
+        is BoardAndBatten -> emptyList()
     }
 }

@@ -10,4 +10,8 @@ enum class Measurement {
     TOP_MARGIN,
     BOTTOM_MARGIN,
     MOLDING_WIDTH,
+    BATTEN_WIDTH,
+    BATTEN_SPACING,
+    TOP_RAIL_HEIGHT,
+    CAP_HEIGHT,
 }

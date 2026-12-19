@@ -3,6 +3,7 @@ package io.github.jacobpeterson.trimlab.model
 import io.github.jacobpeterson.tapeline.Length
 import io.github.jacobpeterson.trimlab.model.DesignProblem.Side
 import io.github.jacobpeterson.trimlab.model.trim.Baseboard
+import io.github.jacobpeterson.trimlab.model.trim.BoardAndBatten
 import io.github.jacobpeterson.trimlab.model.trim.ChairRail
 import io.github.jacobpeterson.trimlab.model.trim.Crown
 import io.github.jacobpeterson.trimlab.model.trim.PictureFrame
@@ -20,6 +21,7 @@ fun WallDesign.validate(): List<DesignProblem> = buildList {
     addAll(railOverlaps())
     addAll(crownOverlaps())
     addAll(smallBoxes())
+    addAll(crampedBattens())
 }
 
 private fun WallDesign.smallBoxes(): List<DesignProblem> = layers.mapNotNull { layer ->
@@ -27,6 +29,11 @@ private fun WallDesign.smallBoxes(): List<DesignProblem> = layers.mapNotNull { l
     val span = spanOf(frame.region) ?: return@mapNotNull null
     val smallest = minOf(frame.boxWidthIn(wall.width), frame.boxHeightIn(span.endInclusive - span.start))
     DesignProblem.BoxTooSmall(layer.id, frame.moldingWidth).takeIf { smallest <= frame.moldingWidth * 2 }
+}
+
+private fun WallDesign.crampedBattens(): List<DesignProblem> = layers.mapNotNull { layer ->
+    val spec = layer.spec as? BoardAndBatten ?: return@mapNotNull null
+    DesignProblem.BattensDoNotFit(layer.id).takeIf { spec.battenCountIn(wall.width) < 2 }
 }
 
 private fun WallDesign.crownOverlaps(): List<DesignProblem> = layers.flatMap { crown ->

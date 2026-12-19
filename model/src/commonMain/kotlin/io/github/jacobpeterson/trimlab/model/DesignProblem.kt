@@ -30,6 +30,8 @@ sealed interface DesignProblem {
 
     data class BoxTooSmall(override val layerId: LayerId, val moldingWidth: Length) : DesignProblem
 
+    data class BattensDoNotFit(override val layerId: LayerId) : DesignProblem
+
     enum class Side {
         TOP,
         BOTTOM,

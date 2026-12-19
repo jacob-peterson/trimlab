@@ -19,5 +19,6 @@ class TrimKindTest {
         assertEquals(ChairRail(Length.feetAndInches(2, 8), Length.inches(2, 1, 2)), TrimKind.CHAIR_RAIL.forWall(wall))
         assertEquals(Crown(Length.inches(3, 5, 8)), TrimKind.CROWN.forWall(wall))
         assertEquals(PictureFrame.forWall(wall), TrimKind.PICTURE_FRAME.forWall(wall))
+        assertEquals(BoardAndBatten.forWall(wall), TrimKind.BOARD_AND_BATTEN.forWall(wall))
     }
 }
