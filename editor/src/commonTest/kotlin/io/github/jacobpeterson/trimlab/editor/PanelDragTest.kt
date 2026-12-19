@@ -70,6 +70,17 @@ class PanelDragTest {
     }
 
     @Test
+    fun noRowIsAddedPastTheMostThatFit() {
+        val editor = editor()
+        val most = editor.frame.mostRowsIn(wall.height)
+
+        editor.setBoxRows(frames, most)
+        editor.setBoxRows(frames, most + 1)
+
+        assertEquals(most, editor.frame.rows)
+    }
+
+    @Test
     fun choosingTheRowsAlreadyThereRecordsNothing() {
         val editor = editor()
 

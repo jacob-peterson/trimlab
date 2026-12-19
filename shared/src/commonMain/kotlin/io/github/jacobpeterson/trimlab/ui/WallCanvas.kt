@@ -229,6 +229,10 @@ private fun StackedFrameWallPreview() = WallCanvasPreview(SampleDesigns.stackedF
 
 @Preview(widthDp = 400, heightDp = 300)
 @Composable
+private fun FullHeightFrameWallPreview() = WallCanvasPreview(SampleDesigns.fullHeightFrameWall)
+
+@Preview(widthDp = 400, heightDp = 300)
+@Composable
 private fun BoardAndBattenWallPreview() = WallCanvasPreview(SampleDesigns.boardAndBattenWall)
 
 @Preview(widthDp = 400, heightDp = 300)

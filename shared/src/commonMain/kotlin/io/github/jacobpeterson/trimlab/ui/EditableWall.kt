@@ -175,9 +175,9 @@ private fun Handle.bubbleText(state: EditorState, format: MeasurementFormat): St
 
 private fun TrimSpec.liveNumbers(layer: LayerId, state: EditorState, format: MeasurementFormat): String? = when (this) {
     is PictureFrame -> {
-        val boxes = state.scene.pieces.filter { it.layer == layer }.map { it.rect }
-        boxes.firstOrNull()?.let { lower ->
-            val heights = listOfNotNull(boxes.getOrNull(boxCount), lower).joinToString(" over ") { it.height.format(format) }
+        val rows = state.scene.pieces.filter { it.layer == layer }.map { it.rect }.chunked(boxCount).map { it.first() }
+        rows.firstOrNull()?.let { lower ->
+            val heights = rows.asReversed().joinToString(" over ") { it.height.format(format) }
             "Boxes ${lower.width.format(format)} × $heights"
         }
     }

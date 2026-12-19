@@ -136,7 +136,7 @@ fun TrimLabApp(state: EditorState, onAction: (EditorAction) -> Unit) {
                                 modifier = Modifier.padding(bottom = 8.dp),
                                 contentPadding = sides,
                             )
-                            BoxRowsSelector(
+                            BoxRowsStepper(
                                 state = state,
                                 onAction = onAction,
                                 modifier = Modifier.padding(bottom = 8.dp),

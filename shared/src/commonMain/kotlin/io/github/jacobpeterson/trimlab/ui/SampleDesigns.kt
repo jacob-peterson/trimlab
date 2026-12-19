@@ -13,6 +13,7 @@ import io.github.jacobpeterson.trimlab.model.trim.BoardAndBatten
 import io.github.jacobpeterson.trimlab.model.trim.ChairRail
 import io.github.jacobpeterson.trimlab.model.trim.PictureFrame
 import io.github.jacobpeterson.trimlab.model.trim.Profile
+import io.github.jacobpeterson.trimlab.model.trim.Region
 import io.github.jacobpeterson.trimlab.model.trim.Shiplap
 import io.github.jacobpeterson.trimlab.scene.HandleId
 
@@ -43,6 +44,17 @@ internal object SampleDesigns {
             pictureFrames,
             PictureFrame.forWall(wall).copy(upperRowHeights = listOf(Length.inches(4, 3, 4))),
             TrimLayer.DefaultColor,
+        ),
+    )
+
+    val fullHeightFrameWall = emptyWall.copy(
+        layers = listOf(
+            TrimLayer(baseboard, Baseboard.forWall(wall, Profile.BEVELED), TrimLayer.DefaultColor),
+            TrimLayer(
+                pictureFrames,
+                PictureFrame.forWall(wall, Region.FULL_HEIGHT).withRows(3, Length.inches(91, 3, 4)),
+                TrimLayer.DefaultColor,
+            ),
         ),
     )
 

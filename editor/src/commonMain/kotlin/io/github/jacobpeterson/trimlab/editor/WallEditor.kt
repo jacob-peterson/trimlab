@@ -60,7 +60,9 @@ class WallEditor(initial: WallDesign, private val sceneBuilder: SceneBuilder = S
     fun setBoxRows(layer: LayerId, rows: Int) {
         val frame = design.layer(layer)?.spec as? PictureFrame ?: return
         val span = design.spanOf(frame.region) ?: return
-        val stacked = frame.withRows(rows, span.endInclusive - span.start)
+        val height = span.endInclusive - span.start
+        if (rows > frame.rows && rows > frame.mostRowsIn(height)) return
+        val stacked = frame.withRows(rows, height)
         val next = stacked.copy(upperRowHeights = stacked.upperRowHeights.map { it.roundTo(design.units.snapGrid) })
         if (next == frame) return
         edit(design.withSpec(layer) { next } ?: return)
