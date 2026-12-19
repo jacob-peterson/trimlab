@@ -38,10 +38,13 @@ import androidx.compose.ui.unit.dp
 import io.github.jacobpeterson.tapeline.MeasurementFormat
 import io.github.jacobpeterson.tapeline.format
 import io.github.jacobpeterson.trimlab.editor.EditorState
+import io.github.jacobpeterson.trimlab.model.WallDesign
+import io.github.jacobpeterson.trimlab.model.trim.PictureFrame
 import io.github.jacobpeterson.trimlab.scene.Axis
 import io.github.jacobpeterson.trimlab.scene.Dimension
 import io.github.jacobpeterson.trimlab.scene.Guide
 import io.github.jacobpeterson.trimlab.scene.Handle
+import io.github.jacobpeterson.trimlab.scene.HandleId
 import io.github.jacobpeterson.trimlab.scene.Scene
 import io.github.jacobpeterson.trimlab.scene.SceneElement.Label
 import io.github.jacobpeterson.trimlab.scene.ScreenPoint
@@ -90,7 +93,7 @@ fun EditableWall(
                 selection = state.selection,
                 warnings = state.problems.mapNotNullTo(mutableSetOf()) { it.layerId },
             )
-            if (dragged != null) DimensionBubble(dragged.bubbleText(state.activeGuide, format), Modifier.layoutId(BubbleSlot))
+            if (dragged != null) DimensionBubble(dragged.bubbleText(state.design, state.activeGuide, format), Modifier.layoutId(BubbleSlot))
             if (warnings.isNotEmpty()) Warnings(warnings, Modifier.layoutId(WarningsSlot))
         },
     ) { measurables, constraints ->
@@ -142,8 +145,15 @@ private fun DimensionBubble(text: String, modifier: Modifier) {
     )
 }
 
-private fun Handle.bubbleText(guide: Guide?, format: MeasurementFormat): String =
-    listOfNotNull(value.format(format), guide?.displayName).joinToString(" · ")
+private fun Handle.bubbleText(design: WallDesign, guide: Guide?, format: MeasurementFormat): String {
+    val shown = when (id) {
+        is HandleId.BoxCount -> (design.layer(id.layer)?.spec as? PictureFrame)?.boxCount?.let(::boxes)
+        is HandleId.ChairRailHeight -> null
+    } ?: value.format(format)
+    return listOfNotNull(shown, guide?.displayName).joinToString(" · ")
+}
+
+private fun boxes(count: Int): String = if (count == 1) "1 box" else "$count boxes"
 
 private suspend fun PointerInputScope.selectOrDrag(
     scene: () -> Scene,
@@ -154,7 +164,9 @@ private suspend fun PointerInputScope.selectOrDrag(
     val current = scene()
     val viewport = wallViewport(current.bounds, size.width.toFloat(), size.height.toFloat()) ?: return@awaitEachGesture
     val reach = TouchReach.toPx()
-    val handle = current.handles.firstOrNull { viewport.grabs(it, down.position, reach) }
+    val handle = current.handles
+        .filter { viewport.grabs(it, down.position, reach) }
+        .minByOrNull { (viewport.toScreen(it.at).toOffset() - down.position).getDistance() }
     val start = awaitTouchSlopOrCancellation(down.id) { change, _ -> change.consume() }
     if (start == null) {
         if (currentEvent.changes.any { it.id == down.id && it.changedToUpIgnoreConsumed() }) {

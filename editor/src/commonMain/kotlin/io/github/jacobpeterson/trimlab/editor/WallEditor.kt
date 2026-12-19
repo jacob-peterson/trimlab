@@ -8,6 +8,7 @@ import io.github.jacobpeterson.trimlab.model.TrimLayer
 import io.github.jacobpeterson.trimlab.model.Wall
 import io.github.jacobpeterson.trimlab.model.WallDesign
 import io.github.jacobpeterson.trimlab.model.allows
+import io.github.jacobpeterson.trimlab.model.trim.PictureFrame
 import io.github.jacobpeterson.trimlab.model.trim.TrimSpec
 import io.github.jacobpeterson.trimlab.model.validate
 import io.github.jacobpeterson.trimlab.scene.Guide
@@ -55,14 +56,14 @@ class WallEditor(initial: WallDesign, private val sceneBuilder: SceneBuilder = S
 
     fun beginDrag(handle: HandleId) {
         settleDrag()
-        if (_state.value.scene.handles.none { it.id == handle }) return
-        drag = Drag(handle, design, guide = null)
+        val grabbed = _state.value.scene.handles.firstOrNull { it.id == handle } ?: return
+        drag = Drag(handle, start = design, from = grabbed.value, design = design, guide = null)
     }
 
     fun dragTo(handle: HandleId, value: Length, pull: Length) {
         val current = drag?.takeIf { it.handle == handle } ?: return
         val snapped = _state.value.scene.handles.firstOrNull { it.id == handle }?.snap(value, pull) ?: return
-        drag = current.copy(design = design.moved(handle, snapped.value), guide = snapped.guide)
+        drag = current.copy(design = current.start.moved(handle, current.from, snapped.value), guide = snapped.guide)
         publish()
     }
 
@@ -124,14 +125,24 @@ class WallEditor(initial: WallDesign, private val sceneBuilder: SceneBuilder = S
         canRedo = history.canRedo,
     )
 
-    private data class Drag(val handle: HandleId, val design: WallDesign, val guide: Guide?)
+    private data class Drag(
+        val handle: HandleId,
+        val start: WallDesign,
+        val from: Length,
+        val design: WallDesign,
+        val guide: Guide?,
+    )
 }
 
-private fun WallDesign.moved(handle: HandleId, value: Length): WallDesign = when (handle) {
-    is HandleId.ChairRailHeight -> withMeasurement(handle.layer, Measurement.RAIL_CENTER_HEIGHT, value) ?: this
-}
+private fun WallDesign.moved(handle: HandleId, from: Length, to: Length): WallDesign = when (handle) {
+    is HandleId.ChairRailHeight -> withMeasurement(handle.layer, Measurement.RAIL_CENTER_HEIGHT, to)
+    is HandleId.BoxCount -> withSpec(handle.layer) { (it as? PictureFrame)?.widenedBy(to - from, wall.width) }
+} ?: this
 
-private fun WallDesign.withMeasurement(layer: LayerId, measurement: Measurement, value: Length): WallDesign? {
-    val spec = layer(layer)?.spec?.withMeasurement(measurement, value) ?: return null
+private fun WallDesign.withMeasurement(layer: LayerId, measurement: Measurement, value: Length): WallDesign? =
+    withSpec(layer) { it.withMeasurement(measurement, value) }
+
+private fun WallDesign.withSpec(layer: LayerId, change: (TrimSpec) -> TrimSpec?): WallDesign? {
+    val spec = layer(layer)?.spec?.let(change) ?: return null
     return copy(layers = layers.map { if (it.id == layer) it.copy(spec = spec) else it })
 }

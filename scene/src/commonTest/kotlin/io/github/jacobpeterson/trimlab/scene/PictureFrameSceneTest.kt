@@ -1,6 +1,7 @@
 package io.github.jacobpeterson.trimlab.scene
 
 import io.github.jacobpeterson.tapeline.Length
+import io.github.jacobpeterson.tapeline.Precision
 import io.github.jacobpeterson.trimlab.layout.Rect
 import io.github.jacobpeterson.trimlab.model.LayerId
 import io.github.jacobpeterson.trimlab.model.Rgb
@@ -71,5 +72,22 @@ class PictureFrameSceneTest {
         assertEquals(listOf(rect(4, 5, 18, 25), rect(22, 5, 36, 25)), scene.pieces.map { it.rect })
         assertEquals(LayerId("frames"), scene.layerAt(Point(Length.inches(10), Length.inches(6))))
         assertEquals(null, scene.layerAt(Point(Length.inches(20), Length.inches(15))))
+    }
+
+    @Test
+    fun theBoxCountHandleSitsOnTheRightEdgeOfTheFirstBox() {
+        val handle = scene(frame.copy(boxCount = 2)).handles.single { it.id is HandleId.BoxCount }
+
+        assertEquals(
+            Handle(
+                id = HandleId.BoxCount(LayerId("frames")),
+                axis = Axis.HORIZONTAL,
+                at = Point(Length.inches(18), Length.inches(15)),
+                value = Length.inches(18),
+                range = Length.Zero..wall.width,
+                rules = SnapRules(Precision.Sixteenth),
+            ),
+            handle,
+        )
     }
 }

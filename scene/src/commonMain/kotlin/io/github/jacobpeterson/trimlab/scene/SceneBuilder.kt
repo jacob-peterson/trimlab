@@ -45,7 +45,8 @@ class SceneBuilder(private val wallColor: Rgb = DefaultWallColor) {
             .filter { it.layer.spec is Crown }
             .minOfOrNull { it.bounds.bottom }
             ?: bounds.top
-        val handles = layout.pieces.mapNotNull { it.heightHandle(layout.wall, railFloor, railCeiling, grid) }
+        val handles = layout.pieces.mapNotNull { it.heightHandle(layout.wall, railFloor, railCeiling, grid) } +
+            layout.pictureFrameHandles(grid)
         val pieces = layout.pieces.map { ScenePiece(it.layer.id, it.bounds) }
         return Scene(bounds, elements, handles, pieces)
     }

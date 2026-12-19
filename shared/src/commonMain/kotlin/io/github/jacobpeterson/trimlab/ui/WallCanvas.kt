@@ -193,7 +193,7 @@ private fun DrawScope.drawGuide(viewport: Viewport, wall: Rect, handle: Handle, 
     drawLine(color, start, end, GuideStroke.toPx(), pathEffect = PathEffect.dashPathEffect(floatArrayOf(dash, dash)))
 }
 
-private fun ScreenPoint.toOffset() = Offset(x, y)
+internal fun ScreenPoint.toOffset() = Offset(x, y)
 
 internal fun UnitSystem.toTapeline(): TapelineUnits = when (this) {
     UnitSystem.IMPERIAL -> TapelineUnits.Imperial

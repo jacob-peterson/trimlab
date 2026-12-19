@@ -59,4 +59,22 @@ class PictureFrameTest {
     fun aFrameNeedsABox() {
         assertFailsWith<IllegalArgumentException> { frame.copy(boxCount = 0) }
     }
+
+    @Test
+    fun wideningOrNarrowingPastHalfABoxRemovesOrAddsABox() {
+        val half = Length.inches(15, 1, 2)
+
+        assertEquals(4, frame.widenedBy(half, wall.width).boxCount)
+        assertEquals(4, frame.widenedBy(-half, wall.width).boxCount)
+        assertEquals(3, frame.widenedBy(half + Length(1), wall.width).boxCount)
+        assertEquals(5, frame.widenedBy(-half - Length(1), wall.width).boxCount)
+        assertEquals(6, frame.widenedBy(-Length.inches(62), wall.width).boxCount)
+    }
+
+    @Test
+    fun boxesNeverGetNarrowerThanThreeMoldingsOrFewerThanOne() {
+        assertEquals(1, frame.widenedBy(Length.feetAndInches(20), wall.width).boxCount)
+        assertEquals(18, frame.mostBoxesIn(wall.width))
+        assertEquals(18, frame.widenedBy(-Length.feetAndInches(100), wall.width).boxCount)
+    }
 }

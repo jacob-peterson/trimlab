@@ -1,0 +1,61 @@
+package io.github.jacobpeterson.trimlab.editor
+
+import io.github.jacobpeterson.tapeline.Length
+import io.github.jacobpeterson.trimlab.model.LayerId
+import io.github.jacobpeterson.trimlab.model.TrimLayer
+import io.github.jacobpeterson.trimlab.model.UnitSystem
+import io.github.jacobpeterson.trimlab.model.Wall
+import io.github.jacobpeterson.trimlab.model.WallDesign
+import io.github.jacobpeterson.trimlab.model.trim.PictureFrame
+import io.github.jacobpeterson.trimlab.scene.HandleId
+import kotlin.test.Test
+import kotlin.test.assertEquals
+import kotlin.test.assertTrue
+
+class PanelDragTest {
+    private val wall = Wall(width = Length.feetAndInches(12), height = Length.feetAndInches(8))
+    private val frames = LayerId("frames")
+    private val pull = Length.inches(1, 1, 2)
+
+    private fun editor(frame: PictureFrame = PictureFrame.forWall(wall)) =
+        WallEditor(WallDesign(wall, listOf(TrimLayer(frames, frame, TrimLayer.DefaultColor)), UnitSystem.IMPERIAL))
+
+    private val WallEditor.frame: PictureFrame get() = state.value.design.layer(frames)?.spec as PictureFrame
+
+    private fun WallEditor.drag(handle: HandleId, by: Length) {
+        val from = state.value.scene.handles.single { it.id == handle }.value
+        beginDrag(handle)
+        dragTo(handle, from + by, pull)
+    }
+
+    @Test
+    fun draggingTheFirstBoxEdgePastHalfABoxAddsOrRemovesOne() {
+        val editor = editor()
+        val count = HandleId.BoxCount(frames)
+        val edge = Length.inches(35)
+
+        editor.drag(count, -Length.inches(15))
+        assertEquals(4, editor.frame.boxCount)
+
+        editor.dragTo(count, edge - Length.inches(16), pull)
+        assertEquals(5, editor.frame.boxCount)
+
+        editor.dragTo(count, edge + Length.inches(16), pull)
+        assertEquals(3, editor.frame.boxCount)
+    }
+
+    @Test
+    fun aBoxCountDragIsOneUndoEntry() {
+        val editor = editor()
+        val count = HandleId.BoxCount(frames)
+
+        editor.drag(count, -Length.inches(16))
+        editor.dragTo(count, Length.inches(5), pull)
+        editor.endDrag()
+        assertEquals(5, editor.frame.boxCount)
+        assertTrue(editor.state.value.canUndo)
+
+        editor.undo()
+        assertEquals(4, editor.frame.boxCount)
+    }
+}

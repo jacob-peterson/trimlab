@@ -4,7 +4,11 @@ import io.github.jacobpeterson.tapeline.Length
 import io.github.jacobpeterson.trimlab.model.LayerId
 
 sealed interface HandleId {
-    data class ChairRailHeight(val layer: LayerId) : HandleId
+    val layer: LayerId
+
+    data class ChairRailHeight(override val layer: LayerId) : HandleId
+
+    data class BoxCount(override val layer: LayerId) : HandleId
 }
 
 data class Handle(

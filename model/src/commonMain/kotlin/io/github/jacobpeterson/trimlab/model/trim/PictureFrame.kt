@@ -3,6 +3,8 @@ package io.github.jacobpeterson.trimlab.model.trim
 import io.github.jacobpeterson.tapeline.Length
 import io.github.jacobpeterson.trimlab.model.Measurement
 import io.github.jacobpeterson.trimlab.model.Wall
+import kotlin.math.abs
+import kotlin.math.sign
 
 data class PictureFrame(
     val boxCount: Int,
@@ -44,12 +46,28 @@ data class PictureFrame(
 
     fun boxHeightIn(height: Length): Length = height - topMargin - bottomMargin
 
+    fun mostBoxesIn(width: Length): Int {
+        val pitch = (moldingWidth * SMALLEST_BOX_IN_MOLDINGS + gap).ticks
+        if (pitch <= 0) return boxCount
+        return ((width - sideMargin * 2 + gap).ticks / pitch).toInt().coerceAtLeast(1)
+    }
+
+    fun widenedBy(distance: Length, width: Length): PictureFrame {
+        val box = boxWidthIn(width).ticks
+        if (box <= 0) return this
+        val steps = ((abs(distance.ticks) + box / 2 - 1) / box).toInt() * distance.ticks.sign
+        val count = (boxCount - steps).coerceIn(1, maxOf(boxCount, mostBoxesIn(width)))
+        return copy(boxCount = count)
+    }
+
     companion object {
         val DefaultMargin = Length.inches(4)
 
         val DefaultMoldingWidth = Length.inches(1, 1, 4)
 
         val TargetBoxWidth = Length.inches(30)
+
+        const val SMALLEST_BOX_IN_MOLDINGS = 3
 
         fun forWall(wall: Wall, region: Region = Region.BELOW_RAIL, profile: Profile = Profile.FLAT): PictureFrame =
             PictureFrame(
