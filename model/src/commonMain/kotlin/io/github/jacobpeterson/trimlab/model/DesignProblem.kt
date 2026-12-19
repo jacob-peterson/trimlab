@@ -26,6 +26,8 @@ sealed interface DesignProblem {
         val baseboardHeight: Length,
     ) : DesignProblem
 
+    data class CrownOverlaps(override val layerId: LayerId, val otherId: LayerId) : DesignProblem
+
     enum class Side {
         TOP,
         BOTTOM,

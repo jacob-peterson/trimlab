@@ -4,6 +4,7 @@ import io.github.jacobpeterson.tapeline.Length
 import io.github.jacobpeterson.trimlab.model.DesignProblem.Side
 import io.github.jacobpeterson.trimlab.model.trim.Baseboard
 import io.github.jacobpeterson.trimlab.model.trim.ChairRail
+import io.github.jacobpeterson.trimlab.model.trim.Crown
 import io.github.jacobpeterson.trimlab.model.trim.TrimSpec
 import kotlin.test.Test
 import kotlin.test.assertEquals
@@ -185,5 +186,27 @@ class ValidationTest {
         )
 
         assertTrue(design.validate().none { it is DesignProblem.RailOverlapsBaseboard })
+    }
+
+    @Test
+    fun aCrownOverARailOnAShortWallIsReported() {
+        val design = design(
+            layer("rail", ChairRail(Length.inches(32), Length.inches(3))),
+            layer("crown", Crown(Length.inches(3, 5, 8))),
+            wall = wall.copy(height = Length.inches(36)),
+        )
+
+        assertEquals(listOf<DesignProblem>(DesignProblem.CrownOverlaps(LayerId("crown"), LayerId("rail"))), design.validate())
+    }
+
+    @Test
+    fun aCrownClearOfTheTrimBelowIsAllowed() {
+        val design = design(
+            layer("base", Baseboard(Length.inches(5, 1, 4))),
+            layer("rail", ChairRail.forWall(wall, Length.inches(3))),
+            layer("crown", Crown(Length.inches(7, 1, 4))),
+        )
+
+        assertEquals(emptyList(), design.validate())
     }
 }

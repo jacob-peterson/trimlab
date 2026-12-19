@@ -4,6 +4,7 @@ import io.github.jacobpeterson.tapeline.Length
 import io.github.jacobpeterson.trimlab.model.DesignProblem.Side
 import io.github.jacobpeterson.trimlab.model.trim.Baseboard
 import io.github.jacobpeterson.trimlab.model.trim.ChairRail
+import io.github.jacobpeterson.trimlab.model.trim.Crown
 
 fun WallDesign.validate(): List<DesignProblem> = buildList {
     if (wall.width <= Length.Zero || wall.height <= Length.Zero) {
@@ -15,6 +16,14 @@ fun WallDesign.validate(): List<DesignProblem> = buildList {
         .forEach { add(DesignProblem.DuplicateLayerId(it)) }
     layers.forEach { addAll(it.validateOn(wall)) }
     addAll(railOverlaps())
+    addAll(crownOverlaps())
+}
+
+private fun WallDesign.crownOverlaps(): List<DesignProblem> = layers.flatMap { crown ->
+    val spec = crown.spec as? Crown
+    if (spec == null || spec.drop <= Length.Zero) return@flatMap emptyList()
+    layers.filter { it.spec !is Crown && it.spec.topOn(wall) > spec.bottomOn(wall) && it.spec.topOn(wall) > it.spec.bottomOn(wall) }
+        .map { DesignProblem.CrownOverlaps(crown.id, it.id) }
 }
 
 private fun WallDesign.railOverlaps(): List<DesignProblem> {

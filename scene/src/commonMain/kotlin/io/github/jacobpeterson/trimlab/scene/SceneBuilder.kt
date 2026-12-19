@@ -5,12 +5,13 @@ import io.github.jacobpeterson.tapeline.Precision
 import io.github.jacobpeterson.trimlab.layout.Layout
 import io.github.jacobpeterson.trimlab.layout.Piece
 import io.github.jacobpeterson.trimlab.layout.layout
-import io.github.jacobpeterson.trimlab.model.Rgb
-import io.github.jacobpeterson.trimlab.model.WallDesign
 import io.github.jacobpeterson.trimlab.model.Measurement
+import io.github.jacobpeterson.trimlab.model.Rgb
 import io.github.jacobpeterson.trimlab.model.Wall
+import io.github.jacobpeterson.trimlab.model.WallDesign
 import io.github.jacobpeterson.trimlab.model.trim.Baseboard
 import io.github.jacobpeterson.trimlab.model.trim.ChairRail
+import io.github.jacobpeterson.trimlab.model.trim.Crown
 import io.github.jacobpeterson.trimlab.model.trim.Profile
 import io.github.jacobpeterson.trimlab.model.trim.TrimSpec
 import io.github.jacobpeterson.trimlab.scene.SceneElement.Bevel
@@ -35,17 +36,21 @@ class SceneBuilder(private val wallColor: Rgb = DefaultWallColor) {
             .filter { it.layer.spec is Baseboard }
             .maxOfOrNull { it.bounds.top }
             ?: bounds.bottom
-        val handles = layout.pieces.mapNotNull { it.heightHandle(layout.wall, railFloor, grid) }
+        val railCeiling = layout.pieces
+            .filter { it.layer.spec is Crown }
+            .minOfOrNull { it.bounds.bottom }
+            ?: bounds.top
+        val handles = layout.pieces.mapNotNull { it.heightHandle(layout.wall, railFloor, railCeiling, grid) }
         val pieces = layout.pieces.map { ScenePiece(it.layer.id, it.bounds) }
         return Scene(bounds, elements, handles, pieces)
     }
 
-    private fun Piece.heightHandle(wall: Wall, floor: Length, grid: Precision): Handle? {
+    private fun Piece.heightHandle(wall: Wall, floor: Length, ceiling: Length, grid: Precision): Handle? {
         val spec = layer.spec as? ChairRail ?: return null
         if (spec.railHeight <= Length.Zero) return null
         val below = spec.railHeight / 2
         val lowest = floor + below
-        val highest = wall.height - spec.railHeight + below
+        val highest = ceiling - spec.railHeight + below
         if (lowest > highest) return null
         val range = lowest..highest
         return Handle(
@@ -81,6 +86,7 @@ class SceneBuilder(private val wallColor: Rgb = DefaultWallColor) {
         val (height, measurement) = when (val spec = layer.spec) {
             is Baseboard -> bounds.top to Measurement.BASEBOARD_HEIGHT
             is ChairRail -> spec.centerHeight.coerceIn(bounds.bottom, bounds.top) to Measurement.RAIL_CENTER_HEIGHT
+            is Crown -> return Label(Point(bounds.left, bounds.bottom), Axis.VERTICAL, bounds.height, Dimension.Of(layer.id, Measurement.CROWN_DROP))
         }
         return Label(Point(bounds.left, Length.Zero), Axis.VERTICAL, height, Dimension.Of(layer.id, measurement))
     }

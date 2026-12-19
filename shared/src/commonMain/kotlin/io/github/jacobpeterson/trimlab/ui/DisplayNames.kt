@@ -17,12 +17,14 @@ internal val Measurement.displayName: String
         Measurement.BASEBOARD_HEIGHT -> "Baseboard height"
         Measurement.RAIL_CENTER_HEIGHT -> "Chair rail height"
         Measurement.RAIL_HEIGHT -> "Chair rail size"
+        Measurement.CROWN_DROP -> "Crown drop"
     }
 
 internal val TrimKind.displayName: String
     get() = when (this) {
         TrimKind.BASEBOARD -> "Baseboard"
         TrimKind.CHAIR_RAIL -> "Chair rail"
+        TrimKind.CROWN -> "Crown"
     }
 
 internal val Dimension.displayName: String
@@ -56,4 +58,5 @@ internal fun DesignProblem.message(design: WallDesign, format: MeasurementFormat
     }
     is DesignProblem.RailOverlapsBaseboard ->
         "${design.nameOf(layerId)} overlaps the ${design.nameOf(baseboardId).lowercase()}"
+    is DesignProblem.CrownOverlaps -> "${design.nameOf(layerId)} overlaps the ${design.nameOf(otherId).lowercase()}"
 }

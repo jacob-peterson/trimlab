@@ -30,7 +30,7 @@ fun TrimPicker(
         modifier.padding(contentPadding).fillMaxWidth(),
         horizontalArrangement = Arrangement.spacedBy(8.dp),
     ) {
-        for (kind in TrimKind.entries) {
+        for (kind in Pickable) {
             AssistChip(
                 onClick = { onAction(EditorAction.AddLayer(kind.forWall(state.design.wall), TrimLayer.DefaultColor)) },
                 label = { Text("+ ${kind.displayName}") },
@@ -40,6 +40,8 @@ fun TrimPicker(
         }
     }
 }
+
+private val Pickable = listOf(TrimKind.BASEBOARD, TrimKind.CHAIR_RAIL)
 
 @Preview(widthDp = 360)
 @Composable
