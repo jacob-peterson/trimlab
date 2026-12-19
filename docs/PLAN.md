@@ -674,7 +674,7 @@ Every day lands at least one commit that builds and passes CI. That's a floor, n
 - [x] Day 49, colours: `feat(ui): wall and trim colour picker` (a small fixed palette; brand paint colours come in 0.2).
 - [x] Day 50, design screen shell: `feat(ui): top app bar with undo, redo and a menu` (wall size, cut list and units move into the menu), `feat(ui): layers in a bottom sheet over the canvas`, `feat(ui): icons as vector resources` (undo, redo, add, delete, more and expand; `material-icons-core` is deprecated in Compose Multiplatform), `feat(ui): an empty wall invites the first trim`.
 - [x] Day 51, layer rows: `feat(ui): layer rows with a colour swatch and a one-line summary`, `feat(ui): the selected layer expands into its settings` (Size chips, Layout values, and segmented buttons for region and shiplap balance), `feat(ui): swipe to delete a layer with an undo snackbar`.
-- [ ] Day 52, drag the wall: `feat(scene): wall width and height handles` (drag the wall's right and top edges to a custom size, snapping to whole inches and to 8', 9' and 10' heights, with the canvas zooming out to make room), `feat(scene): top and bottom margin handles for picture frames`, `feat(ui): a value pill beside each grip` (tapping it opens the keypad).
+- [x] Day 52, drag the wall: `feat(scene): wall width and height handles` (drag the wall's right and top edges to a custom size, snapping to whole inches and to 8', 9' and 10' heights, with the canvas zooming out to make room), `feat(scene): top and bottom margin handles for picture frames`, `feat(ui): a value pill beside each grip` (tapping it opens the keypad).
 
 **Week 8: the drag-first design screen and light, all in trimlab**
 
