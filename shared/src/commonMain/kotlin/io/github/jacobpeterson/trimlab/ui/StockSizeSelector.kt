@@ -1,6 +1,8 @@
 package io.github.jacobpeterson.trimlab.ui
 
 import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.relocation.BringIntoViewRequester
+import androidx.compose.foundation.relocation.bringIntoViewRequester
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.FlowRow
@@ -18,6 +20,7 @@ import androidx.compose.runtime.remember
 import androidx.compose.runtime.rememberUpdatedState
 import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
+import androidx.compose.runtime.withFrameNanos
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.unit.dp
@@ -67,7 +70,15 @@ private fun StockSizes(
     var typing by rememberSaveable { mutableStateOf(false) }
     val custom = typing || current !in stock.sizes
 
+    val keypad = remember { BringIntoViewRequester() }
+
     LaunchedEffect(current) { field.setValue(current) }
+    LaunchedEffect(typing) {
+        if (typing) {
+            withFrameNanos {}
+            keypad.bringIntoView()
+        }
+    }
 
     fun fits(size: Length) = latestDesign.allows(layer.id, stock.measurement, size)
 
@@ -94,15 +105,17 @@ private fun StockSizes(
             FilterChip(selected = custom, onClick = { typing = true }, label = { Text("Custom") })
         }
         if (custom) {
-            MeasurementField(
-                state = field,
-                modifier = Modifier.padding(contentPadding).fillMaxWidth().testTag(CUSTOM_SIZE_FIELD),
-                label = { Text(if (tallest == null) "Size" else "Size, up to ${tallest.format(format)}") },
-                onCommit = { committed ->
-                    if (committed != null && fits(committed)) pick(committed) else field.setValue(latest)
-                },
-            )
-            FractionKeypad(field, contentPadding = contentPadding)
+            Column(Modifier.bringIntoViewRequester(keypad), verticalArrangement = Arrangement.spacedBy(8.dp)) {
+                MeasurementField(
+                    state = field,
+                    modifier = Modifier.padding(contentPadding).fillMaxWidth().testTag(CUSTOM_SIZE_FIELD),
+                    label = { Text(if (tallest == null) "Size" else "Size, up to ${tallest.format(format)}") },
+                    onCommit = { committed ->
+                        if (committed != null && fits(committed)) pick(committed) else field.setValue(latest)
+                    },
+                )
+                FractionKeypad(field, contentPadding = contentPadding)
+            }
         }
     }
 }
