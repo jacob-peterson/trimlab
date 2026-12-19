@@ -14,6 +14,7 @@ import io.github.jacobpeterson.trimlab.model.trim.ChairRail
 import io.github.jacobpeterson.trimlab.model.trim.PictureFrame
 import io.github.jacobpeterson.trimlab.model.trim.Profile
 import io.github.jacobpeterson.trimlab.model.trim.Shiplap
+import io.github.jacobpeterson.trimlab.scene.HandleId
 
 internal object SampleDesigns {
     val baseboard = LayerId("baseboard")
@@ -37,17 +38,26 @@ internal object SampleDesigns {
         layers = chairRailWall.layers + TrimLayer(pictureFrames, PictureFrame.forWall(wall), TrimLayer.DefaultColor),
     )
 
+    val boardAndBatten = LayerId("board-and-batten")
+
     val boardAndBattenWall = chairRailWall.copy(
-        layers = chairRailWall.layers + TrimLayer(LayerId("board-and-batten"), BoardAndBatten.forWall(wall), TrimLayer.DefaultColor),
+        layers = chairRailWall.layers + TrimLayer(boardAndBatten, BoardAndBatten.forWall(wall), TrimLayer.DefaultColor),
     )
+
+    val shiplap = LayerId("shiplap")
 
     val shiplapWall = emptyWall.copy(
         layers = listOf(
-            TrimLayer(LayerId("shiplap"), Shiplap.forWall(wall), TrimLayer.DefaultColor),
+            TrimLayer(shiplap, Shiplap.forWall(wall), TrimLayer.DefaultColor),
             TrimLayer(baseboard, Baseboard.forWall(wall, Profile.BEVELED), TrimLayer.DefaultColor),
         ),
     )
 
     fun state(design: WallDesign = chairRailWall, selection: LayerId? = null): EditorState =
         WallEditor(design).apply { select(selection) }.state.value
+
+    fun dragging(design: WallDesign, handle: HandleId, to: Length): EditorState = WallEditor(design).apply {
+        beginDrag(handle)
+        dragTo(handle, to, Length.Zero)
+    }.state.value
 }

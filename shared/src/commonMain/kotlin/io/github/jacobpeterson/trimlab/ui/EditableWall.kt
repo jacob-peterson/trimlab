@@ -35,14 +35,20 @@ import androidx.compose.ui.semantics.liveRegion
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
+import io.github.jacobpeterson.tapeline.Length
 import io.github.jacobpeterson.tapeline.MeasurementFormat
 import io.github.jacobpeterson.tapeline.format
 import io.github.jacobpeterson.trimlab.editor.EditorState
-import io.github.jacobpeterson.trimlab.model.WallDesign
+import io.github.jacobpeterson.trimlab.model.LayerId
+import io.github.jacobpeterson.trimlab.model.trim.Baseboard
+import io.github.jacobpeterson.trimlab.model.trim.BoardAndBatten
+import io.github.jacobpeterson.trimlab.model.trim.ChairRail
+import io.github.jacobpeterson.trimlab.model.trim.Crown
 import io.github.jacobpeterson.trimlab.model.trim.PictureFrame
+import io.github.jacobpeterson.trimlab.model.trim.Shiplap
+import io.github.jacobpeterson.trimlab.model.trim.TrimSpec
 import io.github.jacobpeterson.trimlab.scene.Axis
 import io.github.jacobpeterson.trimlab.scene.Dimension
-import io.github.jacobpeterson.trimlab.scene.Guide
 import io.github.jacobpeterson.trimlab.scene.Handle
 import io.github.jacobpeterson.trimlab.scene.HandleId
 import io.github.jacobpeterson.trimlab.scene.Point
@@ -94,7 +100,7 @@ fun EditableWall(
                 selection = state.selection,
                 warnings = state.problems.mapNotNullTo(mutableSetOf()) { it.layerId },
             )
-            if (dragged != null) DimensionBubble(dragged.bubbleText(state.design, state.activeGuide, format), Modifier.layoutId(BubbleSlot))
+            if (dragged != null) DimensionBubble(dragged.bubbleText(state, format), Modifier.layoutId(BubbleSlot))
             if (warnings.isNotEmpty()) Warnings(warnings, Modifier.layoutId(WarningsSlot))
         },
     ) { measurables, constraints ->
@@ -146,17 +152,23 @@ private fun DimensionBubble(text: String, modifier: Modifier) {
     )
 }
 
-private fun Handle.bubbleText(design: WallDesign, guide: Guide?, format: MeasurementFormat): String {
-    val shown = when (id) {
-        is HandleId.BoxCount -> (design.layer(id.layer)?.spec as? PictureFrame)?.boxCount?.let(::boxes)
-        is HandleId.ChairRailHeight,
-        is HandleId.SideMargin,
-        is HandleId.BoxGap,
-        is HandleId.BattenSpacing,
-        is HandleId.BoardFace,
-        -> null
-    } ?: value.format(format)
-    return listOfNotNull(shown, guide?.displayName).joinToString(" · ")
+private fun Handle.bubbleText(state: EditorState, format: MeasurementFormat): String {
+    val spec = state.design.layer(id.layer)?.spec
+    val shown = (spec as? PictureFrame)?.takeIf { id is HandleId.BoxCount }?.let { boxes(it.boxCount) } ?: value.format(format)
+    val dragged = listOfNotNull(shown, state.activeGuide?.displayName).joinToString(" · ")
+    return listOfNotNull(dragged, spec?.liveNumbers(id.layer, state, format)).joinToString("\n")
+}
+
+private fun TrimSpec.liveNumbers(layer: LayerId, state: EditorState, format: MeasurementFormat): String? = when (this) {
+    is PictureFrame -> state.scene.pieces.firstOrNull { it.layer == layer }?.rect
+        ?.let { "Boxes ${it.width.format(format)} × ${it.height.format(format)}" }
+    is BoardAndBatten -> {
+        val width = state.design.wall.width
+        val count = battenCountIn(width)
+        if (count < 2) null else "$count battens ${((width - battenWidth * count) / (count - 1)).format(format)} apart"
+    }
+    is Shiplap -> state.scene.pieces.count { it.layer == layer }.let { if (it == 1) "1 board" else "$it boards" }
+    is Baseboard, is ChairRail, is Crown -> null
 }
 
 private fun boxes(count: Int): String = if (count == 1) "1 box" else "$count boxes"
@@ -245,4 +257,14 @@ private val SnapPull = 8.dp
 @Composable
 private fun EditableWallPreview() = TrimLabPreview {
     EditableWall(SampleDesigns.state(selection = SampleDesigns.chairRail), onAction = {}, modifier = Modifier.size(400.dp, 300.dp))
+}
+
+@Preview
+@Composable
+private fun DraggingFrameMarginPreview() = TrimLabPreview {
+    EditableWall(
+        SampleDesigns.dragging(SampleDesigns.pictureFrameWall, HandleId.SideMargin(SampleDesigns.pictureFrames), Length.inches(6)),
+        onAction = {},
+        modifier = Modifier.size(400.dp, 300.dp),
+    )
 }

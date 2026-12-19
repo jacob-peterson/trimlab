@@ -149,7 +149,7 @@ class EditableWallTest : ComposeUiTest() {
         press(viewport, margin, Offset(-viewport.toScreen(Length.inches(1, 3, 4)), 0f))
 
         assertEquals(Length.inches(4), viewModel.frames().sideMargin)
-        onNodeWithTag(DIMENSION_BUBBLE).assertTextEquals("4\" · equal margins and gaps")
+        onNodeWithTag(DIMENSION_BUBBLE).assertTextEquals("4\" · equal margins and gaps\nBoxes 2' 7\" × 1' 6 1/4\"")
         onNodeWithTag(WALL).performTouchInput { up() }
     }
 
