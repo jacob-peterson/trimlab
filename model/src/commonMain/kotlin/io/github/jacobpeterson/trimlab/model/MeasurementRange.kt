@@ -32,4 +32,4 @@ fun WallDesign.allows(layer: LayerId, measurement: Measurement, value: Length): 
     value > Length.Zero && rangeOf(layer, measurement)?.contains(value) == true
 
 private val Measurement.runsAcross: Boolean
-    get() = this in setOf(Measurement.SIDE_MARGIN, Measurement.BOX_GAP, Measurement.BATTEN_WIDTH, Measurement.BATTEN_SPACING)
+    get() = this in setOf(Measurement.SIDE_MARGIN, Measurement.BOX_GAP, Measurement.BATTEN_WIDTH, Measurement.BATTEN_SPACING, Measurement.BEAD_SPACING, Measurement.BOARD_WIDTH)

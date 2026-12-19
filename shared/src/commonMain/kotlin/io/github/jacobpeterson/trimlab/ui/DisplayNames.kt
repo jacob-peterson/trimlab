@@ -31,6 +31,8 @@ internal val Measurement.displayName: String
         Measurement.CAP_HEIGHT -> "Cap height"
         Measurement.BOARD_FACE -> "Board face"
         Measurement.BOARD_GAP -> "Gap between boards"
+        Measurement.BEAD_SPACING -> "Bead spacing"
+        Measurement.BOARD_WIDTH -> "Board width"
     }
 
 internal val TrimKind.displayName: String
@@ -41,6 +43,7 @@ internal val TrimKind.displayName: String
         TrimKind.PICTURE_FRAME -> "Picture frames"
         TrimKind.BOARD_AND_BATTEN -> "Board and batten"
         TrimKind.SHIPLAP -> "Shiplap"
+        TrimKind.BEAD_BOARD -> "Bead board"
     }
 
 internal val Dimension.displayName: String

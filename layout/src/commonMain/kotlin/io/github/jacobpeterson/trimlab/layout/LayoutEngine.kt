@@ -3,6 +3,7 @@ package io.github.jacobpeterson.trimlab.layout
 import io.github.jacobpeterson.trimlab.model.TrimLayer
 import io.github.jacobpeterson.trimlab.model.WallDesign
 import io.github.jacobpeterson.trimlab.model.spanOf
+import io.github.jacobpeterson.trimlab.model.trim.BeadBoard
 import io.github.jacobpeterson.trimlab.model.trim.BoardAndBatten
 import io.github.jacobpeterson.trimlab.model.trim.PanelSpec
 import io.github.jacobpeterson.trimlab.model.trim.PictureFrame
@@ -33,5 +34,6 @@ private fun WallDesign.panelPieces(layer: TrimLayer, spec: PanelSpec): List<Piec
         is PictureFrame -> spec.boxesIn(region).map { Piece(layer, it, Part.BOX) }
         is BoardAndBatten -> spec.partsIn(region).map { (rect, part) -> Piece(layer, rect, part) }
         is Shiplap -> spec.rowsIn(region).map { Piece(layer, it, Part.BOARD) }
+        is BeadBoard -> emptyList()
     }
 }

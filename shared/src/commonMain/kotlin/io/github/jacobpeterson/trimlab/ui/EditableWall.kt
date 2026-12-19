@@ -41,6 +41,7 @@ import io.github.jacobpeterson.tapeline.format
 import io.github.jacobpeterson.trimlab.editor.EditorState
 import io.github.jacobpeterson.trimlab.model.LayerId
 import io.github.jacobpeterson.trimlab.model.trim.Baseboard
+import io.github.jacobpeterson.trimlab.model.trim.BeadBoard
 import io.github.jacobpeterson.trimlab.model.trim.BoardAndBatten
 import io.github.jacobpeterson.trimlab.model.trim.ChairRail
 import io.github.jacobpeterson.trimlab.model.trim.Crown
@@ -186,6 +187,7 @@ private fun TrimSpec.liveNumbers(layer: LayerId, state: EditorState, format: Mea
         val count = battenCountIn(width)
         if (count < 2) null else "$count battens ${((width - battenWidth * count) / (count - 1)).format(format)} apart"
     }
+    is BeadBoard -> null
     is Shiplap -> state.scene.pieces.count { it.layer == layer }.let { if (it == 1) "1 board" else "$it boards" }
     is Baseboard, is ChairRail, is Crown -> null
 }

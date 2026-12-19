@@ -16,4 +16,6 @@ enum class Measurement {
     CAP_HEIGHT,
     BOARD_FACE,
     BOARD_GAP,
+    BEAD_SPACING,
+    BOARD_WIDTH,
 }
