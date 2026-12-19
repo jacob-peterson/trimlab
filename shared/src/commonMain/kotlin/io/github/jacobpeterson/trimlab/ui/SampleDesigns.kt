@@ -10,6 +10,7 @@ import io.github.jacobpeterson.trimlab.model.Wall
 import io.github.jacobpeterson.trimlab.model.WallDesign
 import io.github.jacobpeterson.trimlab.model.trim.Baseboard
 import io.github.jacobpeterson.trimlab.model.trim.ChairRail
+import io.github.jacobpeterson.trimlab.model.trim.PictureFrame
 import io.github.jacobpeterson.trimlab.model.trim.Profile
 
 internal object SampleDesigns {
@@ -26,6 +27,12 @@ internal object SampleDesigns {
             TrimLayer(baseboard, Baseboard.forWall(wall, Profile.BEVELED), TrimLayer.DefaultColor),
             TrimLayer(chairRail, ChairRail.forWall(wall, Length.inches(3), Profile.ROUNDED), TrimLayer.DefaultColor),
         ),
+    )
+
+    val pictureFrames = LayerId("picture-frame")
+
+    val pictureFrameWall = chairRailWall.copy(
+        layers = chairRailWall.layers + TrimLayer(pictureFrames, PictureFrame.forWall(wall), TrimLayer.DefaultColor),
     )
 
     fun state(design: WallDesign = chairRailWall, selection: LayerId? = null): EditorState =

@@ -34,6 +34,21 @@ class TrimPickerTest : ComposeUiTest() {
     }
 
     @Test
+    fun addingPictureFramesPutsBoxesBelowTheChairRail() = runComposeUiTest {
+        val viewModel = showPicker(SampleDesigns.chairRailWall)
+
+        onNodeWithContentDescription("Add picture frames").performClick()
+        waitForIdle()
+
+        val state = viewModel.state.value
+        val rail = state.scene.pieces.single { it.layer == SampleDesigns.chairRail }.rect
+        val boxes = state.scene.pieces.filter { it.layer == LayerId("picture-frame") }
+        assertEquals(LayerId("picture-frame"), state.selection)
+        assertEquals(4, boxes.size)
+        assertTrue(boxes.all { it.rect.top < rail.bottom })
+    }
+
+    @Test
     fun aKindAlreadyOnTheWallCannotBeAddedAgain() = runComposeUiTest {
         showPicker(SampleDesigns.chairRailWall.copy(layers = SampleDesigns.chairRailWall.layers.filter { it.spec.kind == TrimKind.BASEBOARD }))
 

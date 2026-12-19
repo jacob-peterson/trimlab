@@ -215,6 +215,10 @@ private fun EmptyWallPreview() = WallCanvasPreview(SampleDesigns.emptyWall)
 @Composable
 private fun ChairRailWallPreview() = WallCanvasPreview(SampleDesigns.chairRailWall)
 
+@Preview(widthDp = 400, heightDp = 300)
+@Composable
+private fun PictureFrameWallPreview() = WallCanvasPreview(SampleDesigns.pictureFrameWall)
+
 @Composable
 private fun WallCanvasPreview(design: WallDesign) = TrimLabPreview {
     WallCanvas(design, Modifier.fillMaxSize())
