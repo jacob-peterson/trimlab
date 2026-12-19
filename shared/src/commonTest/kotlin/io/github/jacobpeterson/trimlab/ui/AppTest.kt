@@ -1,17 +1,82 @@
 package io.github.jacobpeterson.trimlab.ui
 
+import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.ui.test.ExperimentalTestApi
 import androidx.compose.ui.test.assertIsDisplayed
+import androidx.compose.ui.test.assertIsNotSelected
 import androidx.compose.ui.test.onNodeWithText
+import androidx.compose.ui.test.performClick
 import androidx.compose.ui.test.v2.runComposeUiTest
+import androidx.navigationevent.DirectNavigationEventInput
+import androidx.navigationevent.NavigationEventDispatcher
+import androidx.navigationevent.NavigationEventDispatcherOwner
+import androidx.navigationevent.compose.LocalNavigationEventDispatcherOwner
 import kotlin.test.Test
+import kotlin.test.assertFalse
+import kotlin.test.assertTrue
+import androidx.compose.ui.test.ComposeUiTest as Ui
 
 @OptIn(ExperimentalTestApi::class)
 class AppTest : ComposeUiTest() {
+    private var backFellThrough = false
+    private val dispatcher = NavigationEventDispatcher { backFellThrough = true }
+    private val systemBack = DirectNavigationEventInput().also(dispatcher::addInput)
+
     @Test
     fun showsTheAppName() = runComposeUiTest {
-        setContent { App() }
+        showApp()
 
         onNodeWithText("TrimLab").assertIsDisplayed()
+    }
+
+    @Test
+    fun backClosesTheSizeKeypadAndClearsTheSelection() = runComposeUiTest {
+        showApp()
+        onNodeWithText("Baseboard").performClick()
+        onNodeWithText("Custom").performClick()
+        onNodeWithText("Done").assertExists()
+
+        pressBack()
+
+        onNodeWithText("Done").assertDoesNotExist()
+        onNodeWithText("Custom").assertDoesNotExist()
+        onNodeWithText("Baseboard").assertIsNotSelected()
+        assertFalse(backFellThrough)
+    }
+
+    @Test
+    fun backLeavesTheWallSizeScreen() = runComposeUiTest {
+        showApp()
+        onNodeWithText("Wall size").performClick()
+        onNodeWithText("Back to design").assertExists()
+
+        pressBack()
+
+        onNodeWithText("Back to design").assertDoesNotExist()
+        assertFalse(backFellThrough)
+    }
+
+    @Test
+    fun backWithNothingToCloseLeavesTheApp() = runComposeUiTest {
+        showApp()
+
+        pressBack()
+
+        assertTrue(backFellThrough)
+    }
+
+    private fun Ui.showApp() {
+        val owner = object : NavigationEventDispatcherOwner {
+            override val navigationEventDispatcher = dispatcher
+        }
+        setContent {
+            CompositionLocalProvider(LocalNavigationEventDispatcherOwner provides owner) { App() }
+        }
+        waitForIdle()
+    }
+
+    private fun Ui.pressBack() {
+        runOnIdle { systemBack.backCompleted() }
+        waitForIdle()
     }
 }

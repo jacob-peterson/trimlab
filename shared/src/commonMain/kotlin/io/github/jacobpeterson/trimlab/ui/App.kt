@@ -22,6 +22,9 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.unit.dp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.lifecycle.viewmodel.compose.viewModel
+import androidx.navigationevent.NavigationEventInfo
+import androidx.navigationevent.compose.NavigationBackHandler
+import androidx.navigationevent.compose.rememberNavigationEventState
 import io.github.jacobpeterson.trimlab.ui.theme.TrimLabTheme
 
 @Composable
@@ -29,6 +32,14 @@ fun App() {
     val viewModel = viewModel { WallEditorViewModel(SampleDesigns.chairRailWall) }
     val state by viewModel.state.collectAsStateWithLifecycle()
     var settingUpWall by rememberSaveable { mutableStateOf(false) }
+
+    NavigationBackHandler(
+        state = rememberNavigationEventState(NavigationEventInfo.None),
+        isBackEnabled = settingUpWall || state.selection != null,
+        onBackCompleted = {
+            if (settingUpWall) settingUpWall = false else viewModel.onAction(EditorAction.Select(null))
+        },
+    )
 
     TrimLabTheme {
         Surface(modifier = Modifier.fillMaxSize()) {
