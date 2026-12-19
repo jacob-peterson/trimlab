@@ -621,7 +621,7 @@ Every day lands at least one commit that builds and passes CI. That's a floor, n
 
 **Week 4: Tapeline's field in the app, and editing layers, all in trimlab**
 
-- [ ] Day 22, wall setup: `feat(ui): wall setup screen` (width and height in `MeasurementField` with `FractionKeypad`, in inches or millimetres, sending `EditorAction.SetWall`), `test(ui): typing a wall size resizes the design`.
+- [x] Day 22, wall setup: `feat(ui): wall setup screen` (width and height in `MeasurementField` with `FractionKeypad`, in inches or millimetres, sending `EditorAction.SetWall`), `test(ui): typing a wall size resizes the design`.
 - [ ] Day 23, selection: `feat(ui): tap a layer to select it` (hit-tests the pieces and outlines the selected one), `feat(ui): layer panel under the canvas`, `feat(editor): delete a layer`.
 - [ ] Day 24, measurements: `feat(editor): SetMeasurement action` (any `Measurement` of any layer, one undo entry), `feat(model): StockSizes standard`, `feat(model): baseboard stock sizes with the 4 1/4" default`.
 - [ ] Day 25, selector: `feat(ui): stock-size selector with Custom` (one chip per stock size; Custom opens the field and keypad), `test(ui): picking 5 1/4" resizes the baseboard`.
