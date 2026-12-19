@@ -3,6 +3,8 @@ package io.github.jacobpeterson.trimlab.ui
 import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.ui.semantics.SemanticsActions
 import androidx.compose.ui.test.ExperimentalTestApi
+import androidx.compose.ui.test.SemanticsMatcher
+import androidx.compose.ui.test.performSemanticsAction
 import androidx.compose.ui.test.assert
 import androidx.compose.ui.test.assertIsFocused
 import androidx.compose.ui.test.assertIsNotEnabled
@@ -161,6 +163,13 @@ class AppTest : ComposeUiTest() {
         setContent {
             CompositionLocalProvider(LocalNavigationEventDispatcherOwner provides owner) { App() }
         }
+        waitForIdle()
+        expandLayers()
+    }
+
+    private fun Ui.expandLayers() {
+        val expand = SemanticsMatcher.keyIsDefined(SemanticsActions.Expand)
+        if (onAllNodes(expand).fetchSemanticsNodes().isNotEmpty()) onNode(expand).performSemanticsAction(SemanticsActions.Expand)
         waitForIdle()
     }
 

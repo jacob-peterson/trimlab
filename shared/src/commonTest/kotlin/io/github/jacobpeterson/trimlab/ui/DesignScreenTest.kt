@@ -1,0 +1,57 @@
+package io.github.jacobpeterson.trimlab.ui
+
+import androidx.compose.foundation.layout.size
+import androidx.compose.runtime.getValue
+import androidx.compose.ui.Modifier
+import androidx.compose.ui.semantics.SemanticsActions
+import androidx.compose.ui.test.ExperimentalTestApi
+import androidx.compose.ui.test.SemanticsMatcher
+import androidx.compose.ui.test.assertIsDisplayed
+import androidx.compose.ui.test.onNodeWithContentDescription
+import androidx.compose.ui.test.onNodeWithTag
+import androidx.compose.ui.test.performSemanticsAction
+import androidx.compose.ui.test.v2.runComposeUiTest
+import androidx.compose.ui.unit.dp
+import androidx.lifecycle.compose.collectAsStateWithLifecycle
+import io.github.jacobpeterson.trimlab.model.WallDesign
+import kotlin.test.Test
+import kotlin.test.assertEquals
+import kotlin.test.assertTrue
+import androidx.compose.ui.test.ComposeUiTest as Ui
+
+@OptIn(ExperimentalTestApi::class)
+class DesignScreenTest : ComposeUiTest() {
+    @Test
+    fun theLayersPeekBelowTheWallAndExpandOverIt() = runComposeUiTest {
+        showDesign(SampleDesigns.pictureFrameWall)
+        val wall = onNodeWithTag(WALL).fetchSemanticsNode().boundsInRoot
+        assertTrue(onNodeWithTag(LAYER_SHEET).fetchSemanticsNode().boundsInRoot.top >= wall.bottom)
+
+        onNode(SemanticsMatcher.keyIsDefined(SemanticsActions.Expand)).performSemanticsAction(SemanticsActions.Expand)
+        waitForIdle()
+
+        assertTrue(onNodeWithTag(LAYER_SHEET).fetchSemanticsNode().boundsInRoot.top < wall.bottom)
+        assertEquals(wall, onNodeWithTag(WALL).fetchSemanticsNode().boundsInRoot)
+        onNodeWithContentDescription("More").assertIsDisplayed()
+    }
+
+    private fun Ui.showDesign(design: WallDesign): WallEditorViewModel {
+        val viewModel = WallEditorViewModel(design)
+        viewModel.onAction(EditorAction.Select(SampleDesigns.pictureFrames))
+        setContent {
+            val state by viewModel.state.collectAsStateWithLifecycle()
+            DesignScreen(
+                state = state,
+                onAction = viewModel::onAction,
+                wallHeight = 360.dp,
+                onWallSize = {},
+                onCutList = {},
+                onDimension = {},
+                onCustom = { _, _ -> },
+                modifier = Modifier.size(400.dp, 640.dp),
+            )
+        }
+        waitForIdle()
+        return viewModel
+    }
+}
