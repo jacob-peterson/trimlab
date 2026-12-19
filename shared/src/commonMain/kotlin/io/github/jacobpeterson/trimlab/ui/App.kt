@@ -52,6 +52,11 @@ fun App() {
                         onAction = viewModel::onAction,
                         modifier = Modifier.fillMaxWidth().weight(1f),
                     )
+                    LayerPanel(
+                        state = state,
+                        onAction = viewModel::onAction,
+                        modifier = Modifier.fillMaxWidth().padding(vertical = 8.dp),
+                    )
                     OutlinedButton(onClick = { settingUpWall = true }) { Text("Wall size") }
                 }
             }
