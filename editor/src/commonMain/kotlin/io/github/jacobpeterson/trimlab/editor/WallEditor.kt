@@ -119,6 +119,7 @@ class WallEditor(initial: WallDesign, private val sceneBuilder: SceneBuilder = S
         problems = design.validate(),
         selection = selection,
         activeGuide = drag?.guide,
+        dragging = drag?.handle,
         canUndo = history.canUndo,
         canRedo = history.canRedo,
     )

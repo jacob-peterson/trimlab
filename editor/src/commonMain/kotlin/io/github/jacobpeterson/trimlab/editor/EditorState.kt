@@ -4,6 +4,7 @@ import io.github.jacobpeterson.trimlab.model.DesignProblem
 import io.github.jacobpeterson.trimlab.model.LayerId
 import io.github.jacobpeterson.trimlab.model.WallDesign
 import io.github.jacobpeterson.trimlab.scene.Guide
+import io.github.jacobpeterson.trimlab.scene.HandleId
 import io.github.jacobpeterson.trimlab.scene.Scene
 
 data class EditorState(
@@ -12,6 +13,7 @@ data class EditorState(
     val problems: List<DesignProblem>,
     val selection: LayerId?,
     val activeGuide: Guide?,
+    val dragging: HandleId?,
     val canUndo: Boolean,
     val canRedo: Boolean,
 )

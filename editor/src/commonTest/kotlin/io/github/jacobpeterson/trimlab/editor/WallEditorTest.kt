@@ -565,6 +565,33 @@ class WallEditorTest {
     }
 
     @Test
+    fun theDraggedHandleIsNamedFromItsFirstMoveUntilTheDragEnds() = runTest {
+        val editor = WallEditor(railed)
+
+        editor.state.test {
+            assertNull(awaitItem().dragging)
+
+            editor.beginDrag(railHandle)
+            editor.dragTo(railHandle, Length.inches(36), pull)
+            assertEquals(railHandle, awaitItem().dragging)
+
+            editor.endDrag()
+            assertNull(awaitItem().dragging)
+        }
+    }
+
+    @Test
+    fun aCancelledDragNamesNoHandle() = runTest {
+        val editor = WallEditor(railed)
+
+        editor.beginDrag(railHandle)
+        editor.dragTo(railHandle, Length.inches(36), pull)
+        editor.cancelDrag()
+
+        assertNull(editor.state.value.dragging)
+    }
+
+    @Test
     fun aDragOffTheGridLandsOnTheNearestSixteenth() = runTest {
         val editor = WallEditor(railed)
 

@@ -1,12 +1,20 @@
 package io.github.jacobpeterson.trimlab.ui
 
+import androidx.compose.foundation.background
 import androidx.compose.foundation.gestures.awaitEachGesture
 import androidx.compose.foundation.gestures.awaitFirstDown
 import androidx.compose.foundation.gestures.awaitTouchSlopOrCancellation
 import androidx.compose.foundation.gestures.drag
+import androidx.compose.foundation.layout.fillMaxSize
+import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.size
+import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.remember
 import androidx.compose.runtime.rememberUpdatedState
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.geometry.Offset
@@ -14,18 +22,26 @@ import androidx.compose.ui.hapticfeedback.HapticFeedbackType
 import androidx.compose.ui.input.pointer.PointerInputScope
 import androidx.compose.ui.input.pointer.changedToUpIgnoreConsumed
 import androidx.compose.ui.input.pointer.pointerInput
+import androidx.compose.ui.layout.Layout
 import androidx.compose.ui.platform.LocalHapticFeedback
+import androidx.compose.ui.platform.testTag
+import androidx.compose.ui.semantics.LiveRegionMode
+import androidx.compose.ui.semantics.liveRegion
+import androidx.compose.ui.semantics.semantics
+import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
+import io.github.jacobpeterson.tapeline.MeasurementFormat
+import io.github.jacobpeterson.tapeline.format
 import io.github.jacobpeterson.trimlab.editor.EditorState
 import io.github.jacobpeterson.trimlab.scene.Axis
+import io.github.jacobpeterson.trimlab.scene.Guide
 import io.github.jacobpeterson.trimlab.scene.Handle
 import io.github.jacobpeterson.trimlab.scene.Scene
 import io.github.jacobpeterson.trimlab.scene.ScreenPoint
 import io.github.jacobpeterson.trimlab.scene.Viewport
-import kotlin.math.abs
-import androidx.compose.ui.tooling.preview.Preview
 import io.github.jacobpeterson.trimlab.ui.theme.TrimLabPreview
-import androidx.compose.foundation.layout.size
+import kotlin.math.abs
+import kotlin.math.roundToInt
 
 @Composable
 fun EditableWall(state: EditorState, onAction: (EditorAction) -> Unit, modifier: Modifier = Modifier) {
@@ -37,14 +53,53 @@ fun EditableWall(state: EditorState, onAction: (EditorAction) -> Unit, modifier:
         if (state.activeGuide != null) haptics.performHapticFeedback(HapticFeedbackType.SegmentTick)
     }
 
-    WallCanvas(
-        scene = state.scene,
-        units = state.design.units,
+    val format = remember(state.design.units) { MeasurementFormat(system = state.design.units.toTapeline()) }
+    val dragged = state.scene.handles.firstOrNull { it.id == state.dragging }
+
+    Layout(
         modifier = modifier.pointerInput(Unit) { selectOrDrag({ scene }, { send(it) }) },
-        guide = state.activeGuide,
-        selection = state.selection,
+        content = {
+            WallCanvas(
+                modifier = Modifier.fillMaxSize(),
+                scene = state.scene,
+                units = state.design.units,
+                guide = state.activeGuide,
+                selection = state.selection,
+            )
+            if (dragged != null) DimensionBubble(dragged.bubbleText(state.activeGuide, format))
+        },
+    ) { measurables, constraints ->
+        val canvas = measurables[0].measure(constraints)
+        val bubble = measurables.getOrNull(1)?.measure(constraints.copy(minWidth = 0, minHeight = 0))
+        layout(canvas.width, canvas.height) {
+            canvas.place(0, 0)
+            val viewport = wallViewport(state.scene.bounds, canvas.width.toFloat(), canvas.height.toFloat())
+            if (bubble != null && dragged != null && viewport != null) {
+                val at = viewport.toScreen(dragged.at)
+                val x = (at.x - bubble.width / 2f).roundToInt().coerceIn(0, maxOf(0, canvas.width - bubble.width))
+                val y = (at.y - BubbleLift.toPx() - bubble.height).roundToInt().coerceIn(0, maxOf(0, canvas.height - bubble.height))
+                bubble.place(x, y)
+            }
+        }
+    }
+}
+
+@Composable
+private fun DimensionBubble(text: String) {
+    Text(
+        text,
+        style = MaterialTheme.typography.labelLarge,
+        color = MaterialTheme.colorScheme.onPrimary,
+        modifier = Modifier
+            .testTag(DIMENSION_BUBBLE)
+            .semantics { liveRegion = LiveRegionMode.Polite }
+            .background(MaterialTheme.colorScheme.primary, RoundedCornerShape(12.dp))
+            .padding(horizontal = 10.dp, vertical = 4.dp),
     )
 }
+
+private fun Handle.bubbleText(guide: Guide?, format: MeasurementFormat): String =
+    listOfNotNull(value.format(format), guide?.displayName).joinToString(" · ")
 
 private suspend fun PointerInputScope.selectOrDrag(scene: () -> Scene, send: (EditorAction) -> Unit) = awaitEachGesture {
     val down = awaitFirstDown()
@@ -95,6 +150,9 @@ private fun Axis.along(offset: Offset): Float = when (this) {
     Axis.HORIZONTAL -> offset.x
 }
 
+internal const val DIMENSION_BUBBLE = "dimension-bubble"
+
+private val BubbleLift = 16.dp
 private val TouchReach = 24.dp
 private val SnapPull = 8.dp
 

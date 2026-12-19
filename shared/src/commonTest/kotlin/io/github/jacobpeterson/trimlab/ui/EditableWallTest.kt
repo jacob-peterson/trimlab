@@ -12,6 +12,7 @@ import androidx.compose.ui.hapticfeedback.HapticFeedbackType
 import androidx.compose.ui.platform.LocalHapticFeedback
 import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.test.ExperimentalTestApi
+import androidx.compose.ui.test.assertTextEquals
 import androidx.compose.ui.test.click
 import androidx.compose.ui.test.onNodeWithTag
 import androidx.compose.ui.test.performTouchInput
@@ -28,8 +29,8 @@ import io.github.jacobpeterson.trimlab.scene.Point
 import io.github.jacobpeterson.trimlab.scene.Viewport
 import kotlin.test.Test
 import kotlin.test.assertEquals
-import kotlin.test.assertNotNull
 import kotlin.test.assertFalse
+import kotlin.test.assertNotNull
 import kotlin.test.assertNull
 import kotlin.test.assertTrue
 import androidx.compose.ui.test.ComposeUiTest as Ui
@@ -92,6 +93,26 @@ class EditableWallTest : ComposeUiTest() {
 
         assertEquals(handle.value, viewModel.railHeight())
         assertFalse(viewModel.state.value.canUndo)
+    }
+
+    @Test
+    fun aBubbleFollowsTheDragWithTheValueAndTheGuideItSnappedTo() = runComposeUiTest {
+        val viewModel = WallEditorViewModel(SampleDesigns.chairRailWall.withRailAt(Length.inches(40)))
+        showWall(viewModel)
+        val handle = viewModel.state.value.scene.handles.single()
+        val viewport = viewport(viewModel)
+        onNodeWithTag(DIMENSION_BUBBLE).assertDoesNotExist()
+
+        press(viewport, handle, Offset(0f, viewport.toScreen(Length.inches(8))))
+        onNodeWithTag(DIMENSION_BUBBLE).assertTextEquals("2' 8\" · 1/3 height")
+
+        onNodeWithTag(WALL).performTouchInput { moveTo(viewport.grip(handle) + Offset(0f, -viewport.toScreen(Length.inches(4)))) }
+        waitForIdle()
+        onNodeWithTag(DIMENSION_BUBBLE).assertTextEquals("3' 8\"")
+
+        onNodeWithTag(WALL).performTouchInput { up() }
+        waitForIdle()
+        onNodeWithTag(DIMENSION_BUBBLE).assertDoesNotExist()
     }
 
     @Test
