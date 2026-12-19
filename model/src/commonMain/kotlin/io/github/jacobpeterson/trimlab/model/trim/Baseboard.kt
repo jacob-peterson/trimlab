@@ -9,9 +9,9 @@ data class Baseboard(val height: Length, override val profile: Profile = Profile
 
     override val standards: List<Standard> get() = Standards
 
-    override val bottom: Length get() = Length.Zero
+    override fun bottomOn(wall: Wall): Length = Length.Zero
 
-    override val top: Length get() = height
+    override fun topOn(wall: Wall): Length = height
 
     override val measurements: Map<Measurement, Length> get() = mapOf(Measurement.BASEBOARD_HEIGHT to height)
 

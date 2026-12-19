@@ -35,11 +35,13 @@ private fun TrimLayer.validateOn(wall: Wall): List<DesignProblem> = buildList {
     spec.measurements.forEach { (measurement, value) ->
         if (value <= Length.Zero) add(DesignProblem.MeasurementNotPositive(id, measurement))
     }
-    if (spec.top <= spec.bottom) return@buildList
-    if (spec.top > wall.height) {
-        add(DesignProblem.LayerOutOfBounds(id, Side.TOP, spec.top - wall.height))
+    val top = spec.topOn(wall)
+    val bottom = spec.bottomOn(wall)
+    if (top <= bottom) return@buildList
+    if (top > wall.height) {
+        add(DesignProblem.LayerOutOfBounds(id, Side.TOP, top - wall.height))
     }
-    if (spec.bottom < Length.Zero) {
-        add(DesignProblem.LayerOutOfBounds(id, Side.BOTTOM, -spec.bottom))
+    if (bottom < Length.Zero) {
+        add(DesignProblem.LayerOutOfBounds(id, Side.BOTTOM, -bottom))
     }
 }

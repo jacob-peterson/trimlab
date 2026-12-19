@@ -2,6 +2,7 @@ package io.github.jacobpeterson.trimlab.model.trim
 
 import io.github.jacobpeterson.tapeline.Length
 import io.github.jacobpeterson.trimlab.model.Measurement
+import io.github.jacobpeterson.trimlab.model.Wall
 
 sealed interface TrimSpec {
     val kind: TrimKind
@@ -10,9 +11,9 @@ sealed interface TrimSpec {
 
     val standards: List<Standard>
 
-    val bottom: Length
+    fun bottomOn(wall: Wall): Length
 
-    val top: Length
+    fun topOn(wall: Wall): Length
 
     val measurements: Map<Measurement, Length>
 

@@ -13,9 +13,13 @@ data class ChairRail(
 
     override val standards: List<Standard> get() = Standards
 
-    override val bottom: Length get() = centerHeight - railHeight / 2
+    val bottom: Length get() = centerHeight - railHeight / 2
 
-    override val top: Length get() = bottom + railHeight
+    val top: Length get() = bottom + railHeight
+
+    override fun bottomOn(wall: Wall): Length = bottom
+
+    override fun topOn(wall: Wall): Length = top
 
     override val measurements: Map<Measurement, Length>
         get() = mapOf(Measurement.RAIL_CENTER_HEIGHT to centerHeight, Measurement.RAIL_HEIGHT to railHeight)

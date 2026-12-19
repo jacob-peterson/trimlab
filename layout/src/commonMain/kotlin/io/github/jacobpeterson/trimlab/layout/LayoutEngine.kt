@@ -5,7 +5,7 @@ import io.github.jacobpeterson.trimlab.model.WallDesign
 fun WallDesign.layout(): Layout {
     val wallBounds = wall.bounds
     val pieces = layers.mapNotNull { layer ->
-        Rect(wallBounds.left, layer.spec.bottom, wallBounds.right, layer.spec.top)
+        Rect(wallBounds.left, layer.spec.bottomOn(wall), wallBounds.right, layer.spec.topOn(wall))
             .intersect(wallBounds)
             ?.let { Piece(layer, it) }
     }
