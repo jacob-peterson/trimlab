@@ -120,6 +120,22 @@ class SceneBuilderTest {
     }
 
     @Test
+    fun eachPieceIsListedUnderItsLayerInLayerOrder() {
+        val scene = scene(
+            layer("base", Baseboard(Length.inches(5))),
+            layer("rail", ChairRail(centerHeight = Length.inches(32), railHeight = Length.inches(3))),
+        )
+
+        assertEquals(
+            listOf(
+                ScenePiece(LayerId("base"), run(Length.Zero, Length.inches(5))),
+                ScenePiece(LayerId("rail"), run(Length.inches(30, 1, 2), Length.inches(33, 1, 2))),
+            ),
+            scene.pieces,
+        )
+    }
+
+    @Test
     fun labelsMeasureOnlyWhatIsOnTheWall() {
         val scene = scene(
             layer("base", Baseboard(Length.feetAndInches(9))),

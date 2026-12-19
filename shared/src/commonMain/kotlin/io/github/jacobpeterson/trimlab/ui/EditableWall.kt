@@ -12,6 +12,7 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.hapticfeedback.HapticFeedbackType
 import androidx.compose.ui.input.pointer.PointerInputScope
+import androidx.compose.ui.input.pointer.changedToUpIgnoreConsumed
 import androidx.compose.ui.input.pointer.pointerInput
 import androidx.compose.ui.platform.LocalHapticFeedback
 import androidx.compose.ui.unit.dp
@@ -19,6 +20,7 @@ import io.github.jacobpeterson.trimlab.editor.EditorState
 import io.github.jacobpeterson.trimlab.scene.Axis
 import io.github.jacobpeterson.trimlab.scene.Handle
 import io.github.jacobpeterson.trimlab.scene.Scene
+import io.github.jacobpeterson.trimlab.scene.ScreenPoint
 import io.github.jacobpeterson.trimlab.scene.Viewport
 import kotlin.math.abs
 
@@ -35,19 +37,28 @@ fun EditableWall(state: EditorState, onAction: (EditorAction) -> Unit, modifier:
     WallCanvas(
         scene = state.scene,
         units = state.design.units,
-        modifier = modifier.pointerInput(Unit) { dragHandles({ scene }, { send(it) }) },
+        modifier = modifier.pointerInput(Unit) { selectOrDrag({ scene }, { send(it) }) },
         guide = state.activeGuide,
+        selection = state.selection,
     )
 }
 
-private suspend fun PointerInputScope.dragHandles(scene: () -> Scene, send: (EditorAction) -> Unit) = awaitEachGesture {
+private suspend fun PointerInputScope.selectOrDrag(scene: () -> Scene, send: (EditorAction) -> Unit) = awaitEachGesture {
     val down = awaitFirstDown()
     val current = scene()
     val viewport = fitViewport(current.bounds, size.width.toFloat(), size.height.toFloat(), WallPadding.toPx())
         ?: return@awaitEachGesture
-    val reach = HandleReach.toPx()
-    val handle = current.handles.firstOrNull { viewport.grabs(it, down.position, reach) } ?: return@awaitEachGesture
-    val start = awaitTouchSlopOrCancellation(down.id) { change, _ -> change.consume() } ?: return@awaitEachGesture
+    val reach = TouchReach.toPx()
+    val handle = current.handles.firstOrNull { viewport.grabs(it, down.position, reach) }
+    val start = awaitTouchSlopOrCancellation(down.id) { change, _ -> change.consume() }
+    if (start == null) {
+        if (currentEvent.changes.any { it.id == down.id && it.changedToUpIgnoreConsumed() }) {
+            val at = viewport.toWall(ScreenPoint(down.position.x, down.position.y))
+            send(EditorAction.Select(current.layerAt(at, viewport.toWall(reach))))
+        }
+        return@awaitEachGesture
+    }
+    if (handle == null) return@awaitEachGesture
 
     val pull = viewport.toWall(SnapPull.toPx())
     fun moveTo(position: Offset) {
@@ -82,5 +93,5 @@ private fun Axis.along(offset: Offset): Float = when (this) {
     Axis.HORIZONTAL -> offset.x
 }
 
-private val HandleReach = 24.dp
+private val TouchReach = 24.dp
 private val SnapPull = 8.dp

@@ -2,9 +2,29 @@ package io.github.jacobpeterson.trimlab.scene
 
 import io.github.jacobpeterson.tapeline.Length
 import io.github.jacobpeterson.trimlab.layout.Rect
+import io.github.jacobpeterson.trimlab.model.LayerId
 import io.github.jacobpeterson.trimlab.model.Rgb
 
-data class Scene(val bounds: Rect, val elements: List<SceneElement>, val handles: List<Handle> = emptyList())
+data class Scene(
+    val bounds: Rect,
+    val elements: List<SceneElement>,
+    val handles: List<Handle> = emptyList(),
+    val pieces: List<ScenePiece> = emptyList(),
+) {
+    fun layerAt(point: Point, reach: Length = Length.Zero): LayerId? = pieces.asReversed()
+        .map { it to it.rect.distanceTo(point) }
+        .filter { (_, distance) -> distance <= reach }
+        .minByOrNull { (_, distance) -> distance }
+        ?.first
+        ?.layer
+}
+
+data class ScenePiece(val layer: LayerId, val rect: Rect)
+
+private fun Rect.distanceTo(point: Point): Length = maxOf(
+    maxOf(left - point.x, point.x - right, Length.Zero),
+    maxOf(bottom - point.y, point.y - top, Length.Zero),
+)
 
 data class Point(val x: Length, val y: Length)
 

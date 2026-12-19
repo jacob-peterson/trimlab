@@ -12,6 +12,7 @@ import androidx.compose.ui.hapticfeedback.HapticFeedbackType
 import androidx.compose.ui.platform.LocalHapticFeedback
 import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.test.ExperimentalTestApi
+import androidx.compose.ui.test.click
 import androidx.compose.ui.test.onNodeWithTag
 import androidx.compose.ui.test.performTouchInput
 import androidx.compose.ui.test.v2.runComposeUiTest
@@ -19,9 +20,11 @@ import androidx.compose.ui.unit.dp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import io.github.jacobpeterson.tapeline.Length
 import io.github.jacobpeterson.tapeline.Precision
+import io.github.jacobpeterson.trimlab.model.LayerId
 import io.github.jacobpeterson.trimlab.model.WallDesign
 import io.github.jacobpeterson.trimlab.model.trim.ChairRail
 import io.github.jacobpeterson.trimlab.scene.Handle
+import io.github.jacobpeterson.trimlab.scene.Point
 import io.github.jacobpeterson.trimlab.scene.Viewport
 import kotlin.test.Test
 import kotlin.test.assertEquals
@@ -110,6 +113,45 @@ class EditableWallTest : ComposeUiTest() {
         assertTrue(haptics.performed.isEmpty())
     }
 
+    @Test
+    fun tappingAPieceSelectsItsLayerAndTappingBareWallClearsIt() = runComposeUiTest {
+        val viewModel = WallEditorViewModel(SampleDesigns.chairRailWall)
+        showWall(viewModel)
+        val viewport = viewport(viewModel)
+
+        tap(viewport, Length.inches(2))
+        assertEquals(LayerId("baseboard"), viewModel.state.value.selection)
+
+        tap(viewport, Length.inches(32))
+        assertEquals(LayerId("chair-rail"), viewModel.state.value.selection)
+
+        tap(viewport, Length.inches(70))
+        assertNull(viewModel.state.value.selection)
+        assertFalse(viewModel.state.value.canUndo)
+    }
+
+    @Test
+    fun aTapJustOffAThinRailStillSelectsIt() = runComposeUiTest {
+        val viewModel = WallEditorViewModel(SampleDesigns.chairRailWall)
+        showWall(viewModel)
+
+        tap(viewport(viewModel), Length.inches(40))
+
+        assertEquals(LayerId("chair-rail"), viewModel.state.value.selection)
+    }
+
+    @Test
+    fun draggingTheRailDoesNotChangeTheSelection() = runComposeUiTest {
+        val viewModel = WallEditorViewModel(SampleDesigns.chairRailWall)
+        showWall(viewModel)
+        val handle = viewModel.state.value.scene.handles.single()
+        val viewport = viewport(viewModel)
+
+        drag(viewport, handle, Offset(0f, -viewport.toScreen(Length.inches(6))))
+
+        assertNull(viewModel.state.value.selection)
+    }
+
     private fun Ui.showWall(viewModel: WallEditorViewModel, shown: () -> Boolean = { true }) {
         setContent {
             val state by viewModel.state.collectAsStateWithLifecycle()
@@ -140,6 +182,12 @@ class EditableWallTest : ComposeUiTest() {
             moveTo(grip + Offset(0f, -BeyondSlop.toPx()))
             moveTo(grip + by)
         }
+        waitForIdle()
+    }
+
+    private fun Ui.tap(viewport: Viewport, height: Length) {
+        val at = viewport.toScreen(Point(viewport.bounds.width / 2, height))
+        onNodeWithTag(WALL).performTouchInput { click(Offset(at.x, at.y)) }
         waitForIdle()
     }
 

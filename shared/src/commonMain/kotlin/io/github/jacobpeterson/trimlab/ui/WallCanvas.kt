@@ -10,6 +10,7 @@ import androidx.compose.ui.geometry.Size
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.PathEffect
 import androidx.compose.ui.graphics.drawscope.DrawScope
+import androidx.compose.ui.graphics.drawscope.Stroke
 import androidx.compose.ui.graphics.drawscope.rotate
 import androidx.compose.ui.text.TextMeasurer
 import androidx.compose.ui.text.TextStyle
@@ -19,6 +20,7 @@ import androidx.compose.ui.unit.dp
 import io.github.jacobpeterson.tapeline.MeasurementFormat
 import io.github.jacobpeterson.tapeline.format
 import io.github.jacobpeterson.trimlab.layout.Rect
+import io.github.jacobpeterson.trimlab.model.LayerId
 import io.github.jacobpeterson.trimlab.model.Rgb
 import io.github.jacobpeterson.trimlab.model.UnitSystem
 import io.github.jacobpeterson.trimlab.model.WallDesign
@@ -41,14 +43,20 @@ fun WallCanvas(design: WallDesign, modifier: Modifier = Modifier) {
 }
 
 @Composable
-fun WallCanvas(scene: Scene, units: UnitSystem, modifier: Modifier = Modifier, guide: Guide? = null) {
+fun WallCanvas(
+    scene: Scene,
+    units: UnitSystem,
+    modifier: Modifier = Modifier,
+    guide: Guide? = null,
+    selection: LayerId? = null,
+) {
     val format = remember(units) { MeasurementFormat(system = units.toTapeline()) }
     val textMeasurer = rememberTextMeasurer()
     val dimensions = DimensionStyle(
         text = MaterialTheme.typography.labelSmall.copy(color = MaterialTheme.colorScheme.onSurfaceVariant),
         line = MaterialTheme.colorScheme.outline,
     )
-    val guideColor = MaterialTheme.colorScheme.primary
+    val accent = MaterialTheme.colorScheme.primary
 
     Canvas(modifier) {
         val viewport = fitViewport(scene.bounds, size.width, size.height, WallPadding.toPx()) ?: return@Canvas
@@ -63,7 +71,8 @@ fun WallCanvas(scene: Scene, units: UnitSystem, modifier: Modifier = Modifier, g
                 is Label -> drawDimension(viewport, scene.bounds, element, element.value.format(format), textMeasurer, dimensions)
             }
         }
-        guide?.let { drawGuide(viewport, scene.bounds, it, guideColor) }
+        scene.pieces.filter { it.layer == selection }.forEach { drawOutline(viewport, it.rect, accent) }
+        guide?.let { drawGuide(viewport, scene.bounds, it, accent) }
     }
 }
 
@@ -114,6 +123,17 @@ private fun DrawScope.drawDimension(
     }
 }
 
+private fun DrawScope.drawOutline(viewport: Viewport, rect: Rect, color: Color) {
+    val screen = viewport.toScreen(rect)
+    val stroke = OutlineStroke.toPx()
+    drawRect(
+        color,
+        Offset(screen.left - stroke / 2, screen.top - stroke / 2),
+        Size(screen.width + stroke, screen.height + stroke),
+        style = Stroke(stroke),
+    )
+}
+
 private fun DrawScope.drawGuide(viewport: Viewport, wall: Rect, guide: Guide, color: Color) {
     val start = viewport.toScreen(Point(wall.left, guide.at)).toOffset()
     val end = viewport.toScreen(Point(wall.right, guide.at)).toOffset()
@@ -134,3 +154,4 @@ private val TickLength = 8.dp
 private val TextGap = 3.dp
 private val GuideStroke = 1.5.dp
 private val GuideDash = 6.dp
+private val OutlineStroke = 2.dp
