@@ -14,7 +14,7 @@ Defaults chosen in this plan (each can be changed later):
 - **UI:** Compose Multiplatform on both phones. Very little Swift is left, so the earlier Swift export question drops out; the classic framework export is enough.
 - **AR measuring:** a full-screen scan step, not Compose drawn over the camera. Android uses SceneView's Compose `ARSceneView` on ARCore. iOS uses an ARKit scanner written in Swift and hosted in Compose with `UIKitViewController`. Both return a measured width and height to the shared editor.
 - **Units:** one integer length type that is exact for both 1/64 inch and 1 mm, so cut lists never drift.
-- **Order:** the trim canvas ships first as v0.1.0 at the end of week 9; openings follow in week 10, and AR measuring in weeks 11 and 12, with v0.2.0 at the end of week 12; your wall in a photo follows in week 13 as v0.3.0.
+- **Order:** the trim canvas ships first as v0.1.0 at the end of week 9; openings follow in week 10, paint colours in week 11, and AR measuring in weeks 12 and 13, with v0.2.0 at the end of week 13; your wall in a photo follows in week 14 as v0.3.0.
 - Tapeline: length input (an exact length type, a fraction parser, a field, a fraction keypad and a ruler) is its own Compose Multiplatform library in its own repo, github.com/jacob-peterson/tapeline, published to Maven Central under `io.github.jacob-peterson`.
 
 ## Product scope
@@ -44,7 +44,7 @@ Version 0.1 shows a single wall with trim on it, lets you drag the trim into the
 - A colour picker with brand paint colours from Behr, Sherwin-Williams and Benjamin Moore. Search by name or by code (for example "Creamy" or "SW 7012") across all three brands. No onboarding screen: the picker opens straight to search.
 - Favourite colours with a tap. Favourites are saved on the device and shown first in the picker.
 - Paint the wall and each trim layer separately, so baseboard, chair rail and boxes can each take their own colour.
-- Paint data ships with the app as an on-device database, built by a small script from brand data that lives in its own folder, one file per brand. Swapping or removing a brand is one change to that folder. The database library, Room KMP or SQLDelight, is still an open choice.
+- Paint data ships with the app as one generated catalogue file, built by a Gradle task from brand data that lives in its own folder, one CSV per brand. Swapping or removing a brand is one change to that folder. There is no database: the three brands come to roughly 10,000 colours, a few hundred KB, which load into memory and search well inside a frame, so Room or SQLDelight would only add a dependency and migrations. SQLDelight with full-text search is the fallback if the catalogue outgrows that.
 - Colours are named in plain text, no logos, as a match: "Close to Sherwin-Williams Creamy (SW 7012)". A disclaimer line in the picker says the names are trademarks of their owners, TrimLab isn't affiliated with any paint brand, and on-screen colours are approximate.
 
 **In 0.3: your wall in a photo**
@@ -58,7 +58,6 @@ Version 0.1 shows a single wall with trim on it, lets you drag the trim into the
 - Several walls in a room, with inside and outside corners.
 - Non-rectangular walls, after openings: sloped ceilings, stair walls and gables. A region gets a slanted edge, box and batten spacing follows the slope, and cut lists gain angled cuts beside 45° miters.
 - Saved designs, and PDF or image export.
-- Paint colours are scoped for 0.2 but not yet on the week-by-week schedule. They need their own days: the brand data folder and build script, the database once the library is chosen, the picker with search and favourites, and painting the wall and each trim layer.
 
 ## Tech stack and versions
 
@@ -501,7 +500,7 @@ Formatting rules:
 
 - **Days 6 and 7:** core's `Length`, parser and formatter take the place of the planned `units` package.
 - **Weeks 3 and 4:** the wall setup screen's width and height use `MeasurementField` and `FractionKeypad`. Live dimension bubbles and handle labels use `format()` and `spoken()`, and tapping a dimension lets you type an exact value. The baseboard's size selector uses the same field for its Custom option.
-- **Week 11:** the AR confirm screen edits the measured width and height with the same field.
+- **Week 12:** the AR confirm screen edits the measured width and height with the same field.
 - **Ruler picker:** chair rail height in the trim sheet, if it earns its place there.
 
 ## Publishing Tapeline
@@ -570,7 +569,7 @@ Public repos get GitHub-hosted runners free, macOS included. Add Renovate and a 
 
 ## Milestones
 
-The trim canvas ships as v0.1.0 at the end of week 9 and openings and AR measuring as v0.2.0 at the end of week 12, and the photo view as v0.3.0 at the end of week 13. Tapeline's first Maven Central release, 0.1.0, goes out with TrimLab v0.1.0 in week 9. The first draft had v0.1.0 in week 6, but scheduling every 0.1 feature day by day came to about 21 TrimLab days, so weeks 6 and 7 became TrimLab weeks and Tapeline's release moved to week 8. On Dec 19 a drag-first design screen added a week, so both releases moved to week 9. Openings then got week 10, ahead of AR, which moved to weeks 11 and 12.
+The trim canvas ships as v0.1.0 at the end of week 9 and openings, paint colours and AR measuring as v0.2.0 at the end of week 13, and the photo view as v0.3.0 at the end of week 14. Tapeline's first Maven Central release, 0.1.0, goes out with TrimLab v0.1.0 in week 9. The first draft had v0.1.0 in week 6, but scheduling every 0.1 feature day by day came to about 21 TrimLab days, so weeks 6 and 7 became TrimLab weeks and Tapeline's release moved to week 8. On Dec 19 a drag-first design screen added a week, so both releases moved to week 9. Openings then got week 10 and paint colours week 11, ahead of AR, which moved to weeks 12 and 13.
 
 ```mermaid
 gantt
@@ -585,20 +584,19 @@ gantt
   Drag-first screen and light (week 8)        :7, 8
   v0.1.0 trim canvas                           :milestone, 9, 0
   Openings (week 10)                           :9, 10
-  AR on Android (week 11)                      :10, 11
-  AR on iOS (week 12)                          :11, 12
-  v0.2.0 with openings and AR                  :milestone, 12, 0
-  Your wall in a photo (week 13)              :12, 13
-  v0.3.0 photo view                            :milestone, 13, 0
+  Paint colours (week 11)                      :10, 11
+  AR on Android (week 12)                      :11, 12
+  AR on iOS (week 13)                          :12, 13
+  v0.2.0 with openings, paint and AR           :milestone, 13, 0
+  Your wall in a photo (week 14)               :13, 14
+  v0.3.0 photo view                            :milestone, 14, 0
   section Tapeline
   Compose module (week 3)                      :2, 3
   RulerPicker, docs, publishing (week 5)       :4, 5
   Tapeline 0.1.0 on Maven Central (week 9)     :8, 9
 ```
 
-AR comes after the canvas on purpose: the scan only produces a width and a height, so it is worth nothing until the design screen exists. Openings come just before AR so the scan can pick them out, and while the layout code is fresh from weeks 6 to 8. Android goes first in week 11 because SceneView is stable there; iOS follows in week 12. If a week slips, cut from the Later band, not from tests or the README.
-
-Paint colours are in 0.2 but have no weeks in the chart yet. Paint colours need days of their own, added after the AR weeks or alongside them, before `v0.2.0` is tagged.
+AR comes after the canvas on purpose: the scan only produces a width and a height, so it is worth nothing until the design screen exists. Openings come before AR so the scan can pick them out, and while the layout code is fresh from weeks 6 to 8. Paint colours come before AR too, so v0.2.0 ships with everything it promises. Android goes first in week 12 because SceneView is stable there; iOS follows in week 13. If a week slips, cut from the Later band, not from tests or the README.
 
 ## Day by day
 
@@ -701,14 +699,22 @@ Every day lands at least one commit that builds and passes CI. That's a floor, n
 - [ ] Day 67, dragging openings: `feat(scene): openings drawn on the wall`, `feat(scene): move and resize handles for openings` (snapping to the floor, to centred and into line with other openings), `feat(ui): openings in the Add sheet`.
 - [ ] Day 68, cut list: `feat(cutlist): split runs, casing cuts and shiplap notches`, `test(cutlist): openings in every trim type`.
 
+**Week 11: paint colours, all in trimlab**
+
+- [ ] Day 69, paint data: `docs: paint data sources and terms` (where each brand's names, codes and colour values can be taken from, and what their terms allow, researched and recorded here first; a brand whose terms rule it out is left out), `chore(paint): brand data folder` (one CSV per brand with name, code and sRGB hex), `test(paint): every brand file parses and has no duplicate codes`.
+- [ ] Day 70, catalogue: `build(paint): generate the colour catalogue` (a Gradle task that reads the folder and writes one compact Compose resource), `feat(paint): PaintColour and a catalogue loaded into memory`.
+- [ ] Day 71, search: `feat(paint): search by name or code across brands` ("SW 7012", "sw7012", "7012" and "creamy" all find Sherwin-Williams Creamy; exact codes first, then names that start with the query, then words inside names), `test(paint): search finds codes in every format`, `test(paint): a search over the whole catalogue fits in a frame`.
+- [ ] Day 72, picker: `feat(ui): paint picker in a bottom sheet that opens straight to search` (swatches named as a match, like "Close to Sherwin-Williams Creamy (SW 7012)", brand filter chips, and the disclaimer line; Day 46's small palette stays as Basics), `test(ui): searching and picking a colour`.
+- [ ] Day 73, favourites: `feat(paint): favourites and recent colours saved on the device` (DataStore, which runs on Android and iOS), `feat(ui): favourites and recents first in the picker`.
+- [ ] Day 74, painting: `feat(model): a paint colour on the wall and on each layer` (kept with its brand and code, so the cut list can name it), `feat(ui): paint the wall and each layer from its settings`, `feat(cutlist): paint colours listed with the buy list`.
+
 **Two repos for the daily build.** From day 6 the daily build works with jacob-peterson/trimlab and jacob-peterson/tapeline cloned side by side, and pushes each day's commits to the main branch of the repo named above. On a day that touches both, it pushes tapeline first, so TrimLab's CI checkout already has the new code. Days 1 to 5 touch trimlab only.
 
-**AR and photo weeks at a glance (weeks 11 to 13)**
+**AR and photo weeks at a glance (weeks 12 to 14)**
 
-- Week 11, Android: `WallGeometry` math and tests, `expect` scanner and AR support check, SceneView scanner with taps and dots, camera permission, confirm screen, `applyMeasurement`, then picking out doors and windows by tapping their corners.
-- Week 12, iOS: `WallScannerFactory` interface, Swift `ARSCNView` scanner with coaching overlay and raycasts, `UIKitViewController` host, `Info.plist` camera text, picking out doors and windows, real-device checklist, AR GIF, tag `v0.2.0`.
-- Week 13, your wall in a photo: capture a photo with the four corners during the AR scan, a perspective warp (homography) of the scene onto the photo, a "See it in my room" toggle on the design screen, dragging four corners onto a plain photo on phones without AR, matching the drawing's brightness to the photo, sharing the image, and tag `v0.3.0`.
-- Paint colours, days not yet scheduled: brand data folder and build script, the on-device database (Room KMP or SQLDelight, to decide), the picker with search by name or code and the trademark disclaimer, favourites saved on the device, and painting the wall and each trim layer.
+- Week 12, Android: `WallGeometry` math and tests, `expect` scanner and AR support check, SceneView scanner with taps and dots, camera permission, confirm screen, `applyMeasurement`, then picking out doors and windows by tapping their corners.
+- Week 13, iOS: `WallScannerFactory` interface, Swift `ARSCNView` scanner with coaching overlay and raycasts, `UIKitViewController` host, `Info.plist` camera text, picking out doors and windows, real-device checklist, AR GIF, tag `v0.2.0`.
+- Week 14, your wall in a photo: capture a photo with the four corners during the AR scan, a perspective warp (homography) of the scene onto the photo, a "See it in my room" toggle on the design screen, dragging four corners onto a plain photo on phones without AR, matching the drawing's brightness to the photo, sharing the image, and tag `v0.3.0`.
 
 ## Decided choices
 
