@@ -84,6 +84,28 @@ class LayerPanelTest : ComposeUiTest() {
     }
 
     @Test
+    fun eachRowSumsUpItsLayerInOneLine() = runComposeUiTest {
+        showPanel(
+            SampleDesigns.pictureFrameWall.copy(
+                layers = SampleDesigns.pictureFrameWall.layers + SampleDesigns.beadBoardWall.layers.last() + SampleDesigns.shiplapWall.layers.first(),
+            ),
+        )
+
+        onNodeWithText("4 1/4\" tall").assertExists()
+        onNodeWithText("3\" rail at 2' 8\"").assertExists()
+        onNodeWithText("4 boxes · below the rail").assertExists()
+        onNodeWithText("42 boards · below the rail").assertExists()
+        onNodeWithText("full height", substring = true).assertExists()
+    }
+
+    @Test
+    fun stackedBoxesCountTheirRows() = runComposeUiTest {
+        showPanel(SampleDesigns.fullHeightFrameWall)
+
+        onNodeWithText("4 boxes in 3 rows · full height").assertExists()
+    }
+
+    @Test
     fun anEmptyWallSaysSo() = runComposeUiTest {
         showPanel(SampleDesigns.emptyWall)
 

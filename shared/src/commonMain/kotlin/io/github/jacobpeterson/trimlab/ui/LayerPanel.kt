@@ -17,19 +17,31 @@ import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.remember
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.semantics.Role
+import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
 import io.github.jacobpeterson.trimlab.editor.EditorState
+import io.github.jacobpeterson.tapeline.MeasurementFormat
+import io.github.jacobpeterson.tapeline.format
 import io.github.jacobpeterson.trimlab.model.TrimLayer
+import io.github.jacobpeterson.trimlab.model.trim.Baseboard
+import io.github.jacobpeterson.trimlab.model.trim.BeadBoard
+import io.github.jacobpeterson.trimlab.model.trim.BoardAndBatten
+import io.github.jacobpeterson.trimlab.model.trim.ChairRail
+import io.github.jacobpeterson.trimlab.model.trim.Crown
+import io.github.jacobpeterson.trimlab.model.trim.PictureFrame
+import io.github.jacobpeterson.trimlab.model.trim.Shiplap
 import io.github.jacobpeterson.trimlab.ui.theme.TrimLabPreview
 
 @Composable
 fun LayerPanel(state: EditorState, onAction: (EditorAction) -> Unit, modifier: Modifier = Modifier) {
     val layers = state.design.layers
+    val format = remember(state.design.units) { MeasurementFormat(system = state.design.units.toTapeline()) }
     Column(modifier.selectableGroup()) {
         if (layers.isEmpty()) {
             Text(
@@ -44,6 +56,7 @@ fun LayerPanel(state: EditorState, onAction: (EditorAction) -> Unit, modifier: M
             LayerRow(
                 layer = layer,
                 name = layers.nameOf(layer),
+                summary = layer.summary(state, format),
                 selected = selected,
                 onClick = { onAction(EditorAction.Select(if (selected) null else layer.id)) },
                 onDelete = { onAction(EditorAction.DeleteLayer(layer.id)) },
@@ -53,7 +66,7 @@ fun LayerPanel(state: EditorState, onAction: (EditorAction) -> Unit, modifier: M
 }
 
 @Composable
-private fun LayerRow(layer: TrimLayer, name: String, selected: Boolean, onClick: () -> Unit, onDelete: () -> Unit) {
+private fun LayerRow(layer: TrimLayer, name: String, summary: String, selected: Boolean, onClick: () -> Unit, onDelete: () -> Unit) {
     val colors = MaterialTheme.colorScheme
     Row(
         modifier = Modifier
@@ -67,19 +80,41 @@ private fun LayerRow(layer: TrimLayer, name: String, selected: Boolean, onClick:
     ) {
         Box(
             Modifier
-                .size(20.dp)
+                .size(24.dp)
                 .background(layer.color.toColor(), RoundedCornerShape(4.dp))
                 .border(1.dp, colors.outline, RoundedCornerShape(4.dp)),
         )
-        Text(
-            name,
-            style = MaterialTheme.typography.bodyLarge,
-            color = if (selected) colors.onSecondaryContainer else colors.onSurface,
-            modifier = Modifier.weight(1f),
-        )
+        Column(Modifier.weight(1f).padding(vertical = 6.dp)) {
+            Text(name, style = MaterialTheme.typography.bodyLarge, color = if (selected) colors.onSecondaryContainer else colors.onSurface)
+            Text(
+                summary,
+                style = MaterialTheme.typography.bodySmall,
+                color = if (selected) colors.onSecondaryContainer else colors.onSurfaceVariant,
+                maxLines = 1,
+                overflow = TextOverflow.Ellipsis,
+            )
+        }
         if (selected) TextButton(onClick = onDelete) { Text("Delete") }
     }
 }
+
+internal fun TrimLayer.summary(state: EditorState, format: MeasurementFormat): String {
+    val pieces = state.scene.pieces.count { it.layer == id }
+    return when (val spec = spec) {
+        is Baseboard -> "${spec.height.format(format)} tall"
+        is ChairRail -> "${spec.railHeight.format(format)} rail at ${spec.centerHeight.format(format)}"
+        is Crown -> "${spec.drop.format(format)} drop"
+        is PictureFrame -> {
+            val rows = if (spec.rows > 1) " in ${spec.rows} rows" else ""
+            "${count(spec.boxCount, "box", "boxes")}$rows · ${spec.region.displayName}"
+        }
+        is BoardAndBatten -> "${count(spec.battenCountIn(state.design.wall.width), "batten", "battens")} · ${spec.region.displayName}"
+        is Shiplap -> "${count(pieces, "board", "boards")} · ${spec.region.displayName}"
+        is BeadBoard -> "${count(pieces - 1, "board", "boards")} · ${spec.region.displayName}"
+    }
+}
+
+private fun count(n: Int, one: String, many: String): String = if (n == 1) "1 $one" else "$n $many"
 
 @Preview(widthDp = 360)
 @Composable

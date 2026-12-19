@@ -7,6 +7,7 @@ import io.github.jacobpeterson.trimlab.model.LayerId
 import io.github.jacobpeterson.trimlab.model.Measurement
 import io.github.jacobpeterson.trimlab.model.TrimLayer
 import io.github.jacobpeterson.trimlab.model.WallDesign
+import io.github.jacobpeterson.trimlab.model.trim.Region
 import io.github.jacobpeterson.trimlab.model.trim.Standard
 import io.github.jacobpeterson.trimlab.model.trim.TrimKind
 import io.github.jacobpeterson.trimlab.scene.Dimension
@@ -44,6 +45,13 @@ internal val TrimKind.displayName: String
         TrimKind.BOARD_AND_BATTEN -> "Board and batten"
         TrimKind.SHIPLAP -> "Shiplap"
         TrimKind.BEAD_BOARD -> "Bead board"
+    }
+
+internal val Region.displayName: String
+    get() = when (this) {
+        Region.BELOW_RAIL -> "below the rail"
+        Region.ABOVE_RAIL -> "above the rail"
+        Region.FULL_HEIGHT -> "full height"
     }
 
 internal val Dimension.displayName: String
