@@ -1,6 +1,7 @@
 package io.github.jacobpeterson.trimlab.model.trim
 
 import io.github.jacobpeterson.tapeline.Length
+import io.github.jacobpeterson.tapeline.Precision
 import io.github.jacobpeterson.trimlab.model.Measurement
 import io.github.jacobpeterson.trimlab.model.Wall
 import kotlin.math.abs
@@ -75,6 +76,15 @@ data class PictureFrame(
         if (split > 0) heights[split - 1] += up
         return copy(upperRowHeights = heights)
     }
+
+    fun withRowsRefitted(from: Length, to: Length, precision: Precision): PictureFrame {
+        val before = rowRoomIn(from)
+        val after = rowRoomIn(to)
+        if (upperRowHeights.isEmpty() || before == after || before <= Length.Zero || after <= Length.Zero) return this
+        return copy(upperRowHeights = upperRowHeights.map { Length(it.ticks * after.ticks / before.ticks).roundTo(precision) })
+    }
+
+    private fun rowRoomIn(height: Length): Length = boxHeightIn(height) - gap * upperRowHeights.size
 
     private fun defaultRowHeightIn(height: Length, rows: Int): Length =
         (boxHeightIn(height) - gap * (rows - 1)) / (rows + 1)

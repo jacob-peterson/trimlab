@@ -77,7 +77,8 @@ class WallEditor(initial: WallDesign, private val sceneBuilder: SceneBuilder = S
     fun dragTo(handle: HandleId, value: Length, pull: Length) {
         val current = drag?.takeIf { it.handle == handle } ?: return
         val snapped = _state.value.scene.handles.firstOrNull { it.id == handle }?.snap(value, pull) ?: return
-        drag = current.copy(design = current.start.moved(handle, current.from, snapped.value), guide = snapped.guide)
+        val moved = current.start.moved(handle, current.from, snapped.value).withRowsRefittedFrom(current.start)
+        drag = current.copy(design = moved, guide = snapped.guide)
         publish()
     }
 
@@ -99,7 +100,7 @@ class WallEditor(initial: WallDesign, private val sceneBuilder: SceneBuilder = S
 
     private fun edit(next: WallDesign) {
         settleDrag()
-        history = history.record(next)
+        history = history.record(next.withRowsRefittedFrom(design))
         publish()
     }
 
@@ -158,6 +159,15 @@ private fun WallDesign.moved(handle: HandleId, from: Length, to: Length): WallDe
     is HandleId.BoxCount -> withSpec(handle.layer) { (it as? PictureFrame)?.widenedBy(to - from, wall.width) }
     is HandleId.RowSplit -> withSpec(handle.layer) { (it as? PictureFrame)?.withSplitMoved(handle.split, to - from) }
 } ?: this
+
+private fun WallDesign.withRowsRefittedFrom(before: WallDesign): WallDesign = copy(
+    layers = layers.map { layer ->
+        val frame = layer.spec as? PictureFrame ?: return@map layer
+        val from = before.spanOf(frame.region) ?: return@map layer
+        val to = spanOf(frame.region) ?: return@map layer
+        layer.copy(spec = frame.withRowsRefitted(from.endInclusive - from.start, to.endInclusive - to.start, units.snapGrid))
+    },
+)
 
 private fun WallDesign.withMeasurement(layer: LayerId, measurement: Measurement, value: Length): WallDesign? =
     withSpec(layer) { it.withMeasurement(measurement, value) }

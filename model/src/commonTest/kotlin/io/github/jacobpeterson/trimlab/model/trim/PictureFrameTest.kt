@@ -1,6 +1,7 @@
 package io.github.jacobpeterson.trimlab.model.trim
 
 import io.github.jacobpeterson.tapeline.Length
+import io.github.jacobpeterson.tapeline.Precision
 import io.github.jacobpeterson.trimlab.model.Measurement
 import io.github.jacobpeterson.trimlab.model.Wall
 import kotlin.test.Test
@@ -94,6 +95,18 @@ class PictureFrameTest {
         assertEquals(listOf(Length.inches(10), Length.inches(4), Length.inches(5)), stacked.withSplitMoved(1, Length.inches(2))?.upperRowHeights)
         assertEquals(listOf(Length.inches(6), Length.inches(6), Length.inches(5)), stacked.withSplitMoved(0, Length.inches(2))?.upperRowHeights)
         assertNull(stacked.withSplitMoved(3, Length.inches(2)))
+    }
+
+    @Test
+    fun refittedRowsKeepTheirShareOfTheRoomOnTheGrid() {
+        val stacked = frame.copy(upperRowHeights = listOf(Length.inches(10), Length.inches(5)))
+
+        assertEquals(
+            listOf(Length.inches(5), Length.inches(2, 1, 2)),
+            stacked.withRowsRefitted(Length.inches(46), Length.inches(31), Precision.Sixteenth).upperRowHeights,
+        )
+        assertEquals(stacked, stacked.withRowsRefitted(Length.inches(46), Length.inches(46), Precision.Sixteenth))
+        assertEquals(frame, frame.withRowsRefitted(Length.inches(46), Length.inches(31), Precision.Sixteenth))
     }
 
     @Test

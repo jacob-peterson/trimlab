@@ -7,6 +7,7 @@ import io.github.jacobpeterson.trimlab.model.UnitSystem
 import io.github.jacobpeterson.trimlab.model.Wall
 import io.github.jacobpeterson.trimlab.model.WallDesign
 import io.github.jacobpeterson.trimlab.model.trim.BoardAndBatten
+import io.github.jacobpeterson.trimlab.model.trim.ChairRail
 import io.github.jacobpeterson.trimlab.model.trim.PictureFrame
 import io.github.jacobpeterson.trimlab.model.trim.Shiplap
 import io.github.jacobpeterson.trimlab.scene.Geometry
@@ -78,6 +79,43 @@ class PanelDragTest {
         editor.setBoxRows(frames, most + 1)
 
         assertEquals(most, editor.frame.rows)
+    }
+
+    @Test
+    fun addingAChairRailOverTwoRowsKeepsTheirProportions() {
+        val editor = editor()
+        editor.setBoxRows(frames, 2)
+
+        editor.addLayer(ChairRail.forWall(wall))
+
+        assertEquals(emptyList(), editor.state.value.problems)
+        assertEquals(8, editor.state.value.scene.pieces.count { it.layer == frames })
+        assertEquals(listOf(Length.inches(6, 1, 4)), editor.frame.upperRowHeights)
+    }
+
+    @Test
+    fun removingTheRailGivesTheRowsTheirHeightBack() {
+        val editor = editor()
+        editor.setBoxRows(frames, 2)
+        val tall = editor.frame.upperRowHeights
+
+        editor.addLayer(ChairRail.forWall(wall))
+        editor.deleteLayer(editor.state.value.design.layers.last().id)
+
+        assertEquals(tall, editor.frame.upperRowHeights)
+    }
+
+    @Test
+    fun draggingTheRailDownSqueezesTheRowsBelowItInProportion() {
+        val editor = editor()
+        editor.setBoxRows(frames, 2)
+        editor.addLayer(ChairRail.forWall(wall))
+        val rail = HandleId.ChairRailHeight(editor.state.value.design.layers.last().id)
+
+        editor.drag(rail, -Length.inches(5))
+
+        assertEquals(emptyList(), editor.state.value.problems)
+        assertEquals(listOf(Length.inches(4, 9, 16)), editor.frame.upperRowHeights)
     }
 
     @Test
