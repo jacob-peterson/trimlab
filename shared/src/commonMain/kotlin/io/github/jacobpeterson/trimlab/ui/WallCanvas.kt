@@ -123,7 +123,7 @@ private fun DrawScope.drawGuide(viewport: Viewport, wall: Rect, guide: Guide, co
 
 private fun ScreenPoint.toOffset() = Offset(x, y)
 
-private fun UnitSystem.toTapeline(): TapelineUnits = when (this) {
+internal fun UnitSystem.toTapeline(): TapelineUnits = when (this) {
     UnitSystem.IMPERIAL -> TapelineUnits.Imperial
     UnitSystem.METRIC -> TapelineUnits.Metric
 }

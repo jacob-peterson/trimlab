@@ -8,10 +8,14 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.safeDrawing
 import androidx.compose.foundation.layout.windowInsetsPadding
 import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.OutlinedButton
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.saveable.rememberSaveable
+import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.unit.dp
@@ -23,6 +27,7 @@ import io.github.jacobpeterson.trimlab.ui.theme.TrimLabTheme
 fun App() {
     val viewModel = viewModel { WallEditorViewModel(SampleDesigns.chairRailWall) }
     val state by viewModel.state.collectAsStateWithLifecycle()
+    var settingUpWall by rememberSaveable { mutableStateOf(false) }
 
     TrimLabTheme {
         Surface(modifier = Modifier.fillMaxSize()) {
@@ -34,11 +39,21 @@ fun App() {
                     text = "TrimLab",
                     style = MaterialTheme.typography.headlineLarge,
                 )
-                EditableWall(
-                    state = state,
-                    onAction = viewModel::onAction,
-                    modifier = Modifier.fillMaxWidth().weight(1f),
-                )
+                if (settingUpWall) {
+                    WallSetupScreen(
+                        state = state,
+                        onAction = viewModel::onAction,
+                        onClose = { settingUpWall = false },
+                        modifier = Modifier.fillMaxWidth().weight(1f),
+                    )
+                } else {
+                    EditableWall(
+                        state = state,
+                        onAction = viewModel::onAction,
+                        modifier = Modifier.fillMaxWidth().weight(1f),
+                    )
+                    OutlinedButton(onClick = { settingUpWall = true }) { Text("Wall size") }
+                }
             }
         }
     }
