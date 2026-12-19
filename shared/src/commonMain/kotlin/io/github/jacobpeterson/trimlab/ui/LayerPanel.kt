@@ -8,6 +8,8 @@ import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.RowScope
+import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
@@ -16,6 +18,8 @@ import androidx.compose.foundation.selection.selectable
 import androidx.compose.foundation.selection.selectableGroup
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.SwipeToDismissBox
+import androidx.compose.material3.rememberSwipeToDismissBoxState
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
@@ -24,8 +28,10 @@ import androidx.compose.runtime.remember
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.rotate
-import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.semantics.CustomAccessibilityAction
 import androidx.compose.ui.semantics.Role
+import androidx.compose.ui.semantics.customActions
+import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
@@ -50,6 +56,7 @@ fun LayerPanel(
     onAction: (EditorAction) -> Unit,
     modifier: Modifier = Modifier,
     onEditMeasurement: (LayerId, Measurement) -> Unit = { _, _ -> },
+    onDeleted: (String) -> Unit = {},
 ) {
     val layers = state.design.layers
     val format = remember(state.design.units) { MeasurementFormat(system = state.design.units.toTapeline()) }
@@ -65,25 +72,53 @@ fun LayerPanel(
         layers.asReversed().forEach { layer ->
             key(layer.id) {
                 val selected = layer.id == state.selection
-                val delete = { onAction(EditorAction.DeleteLayer(layer.id)) }
-                Column(
-                    Modifier
-                        .fillMaxWidth()
-                        .background(if (selected) MaterialTheme.colorScheme.secondaryContainer else Color.Transparent, RoundedCornerShape(12.dp)),
+                val name = layers.nameOf(layer)
+                val delete = {
+                    onAction(EditorAction.DeleteLayer(layer.id))
+                    onDeleted(name)
+                }
+                SwipeToDismissBox(
+                    state = rememberSwipeToDismissBoxState(),
+                    backgroundContent = { DeleteBackground() },
+                    modifier = Modifier.padding(vertical = 2.dp).semantics {
+                        customActions = listOf(CustomAccessibilityAction("Delete ${name.lowercase()}") { delete(); true })
+                    },
+                    enableDismissFromStartToEnd = false,
+                    onDismiss = { delete() },
                 ) {
-                    LayerRow(
-                        layer = layer,
-                        name = layers.nameOf(layer),
-                        summary = layer.summary(state, format),
-                        selected = selected,
-                        onClick = { onAction(EditorAction.Select(if (selected) null else layer.id)) },
-                    )
-                    AnimatedVisibility(visible = selected) {
-                        LayerSettings(state, layer, onAction, onEditMeasurement, delete, Modifier.padding(start = 12.dp, end = 12.dp, bottom = 12.dp))
+                    Column(
+                        Modifier
+                            .fillMaxWidth()
+                            .background(if (selected) MaterialTheme.colorScheme.secondaryContainer else MaterialTheme.colorScheme.surfaceContainerLow, RoundedCornerShape(12.dp)),
+                    ) {
+                        LayerRow(
+                            layer = layer,
+                            name = name,
+                            summary = layer.summary(state, format),
+                            selected = selected,
+                            onClick = { onAction(EditorAction.Select(if (selected) null else layer.id)) },
+                        )
+                        AnimatedVisibility(visible = selected) {
+                            LayerSettings(state, layer, onAction, onEditMeasurement, delete, Modifier.padding(start = 12.dp, end = 12.dp, bottom = 12.dp))
+                        }
                     }
                 }
             }
         }
+    }
+}
+
+@Composable
+private fun RowScope.DeleteBackground() {
+    Row(
+        Modifier
+            .fillMaxSize()
+            .background(MaterialTheme.colorScheme.errorContainer, RoundedCornerShape(12.dp))
+            .padding(horizontal = 20.dp),
+        horizontalArrangement = Arrangement.End,
+        verticalAlignment = Alignment.CenterVertically,
+    ) {
+        AppIcon(AppIcon.DELETE, contentDescription = null, modifier = Modifier, tint = MaterialTheme.colorScheme.onErrorContainer)
     }
 }
 

@@ -11,6 +11,8 @@ import androidx.compose.ui.test.onNodeWithContentDescription
 import androidx.compose.ui.test.onNodeWithTag
 import androidx.compose.ui.test.onNodeWithText
 import androidx.compose.ui.test.performClick
+import androidx.compose.ui.test.performTouchInput
+import androidx.compose.ui.test.swipeLeft
 import androidx.compose.ui.test.performSemanticsAction
 import androidx.compose.ui.test.v2.runComposeUiTest
 import androidx.compose.ui.unit.dp
@@ -48,6 +50,39 @@ class DesignScreenTest : ComposeUiTest() {
 
         assertEquals(1, viewModel.state.value.design.layers.size)
         onNodeWithText("Add trim").assertDoesNotExist()
+    }
+
+    @Test
+    fun swipingALayerAwayDeletesItAndTheSnackbarBringsItBack() = runComposeUiTest {
+        val viewModel = showDesign(SampleDesigns.chairRailWall)
+
+        onNodeWithText("Baseboard").performTouchInput { swipeLeft() }
+        waitForIdle()
+
+        assertEquals(listOf(SampleDesigns.chairRail), viewModel.state.value.design.layers.map { it.id })
+        onNodeWithText("Baseboard deleted").assertIsDisplayed()
+
+        onNodeWithText("Undo").performClick()
+        waitForIdle()
+
+        assertEquals(SampleDesigns.chairRailWall, viewModel.state.value.design)
+        onNodeWithText("Baseboard").assertIsDisplayed()
+    }
+
+    @Test
+    fun aLayerCanBeDeletedWithoutSwiping() = runComposeUiTest {
+        val viewModel = showDesign(SampleDesigns.chairRailWall)
+
+        val delete = onNode(hasDeleteAction("Delete chair rail")).fetchSemanticsNode().config[SemanticsActions.CustomActions]
+        runOnIdle { delete.single { it.label == "Delete chair rail" }.action() }
+        waitForIdle()
+
+        assertEquals(listOf(SampleDesigns.baseboard), viewModel.state.value.design.layers.map { it.id })
+        onNodeWithText("Chair rail deleted").assertIsDisplayed()
+    }
+
+    private fun hasDeleteAction(label: String) = SemanticsMatcher("has $label") { node ->
+        node.config.getOrElseNullable(SemanticsActions.CustomActions) { null }.orEmpty().any { it.label == label }
     }
 
     private fun Ui.showDesign(design: WallDesign): WallEditorViewModel {

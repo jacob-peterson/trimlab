@@ -13,6 +13,8 @@ import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material3.BottomSheetScaffold
 import androidx.compose.material3.ExperimentalMaterial3Api
+import androidx.compose.material3.SnackbarDuration
+import androidx.compose.material3.SnackbarResult
 import androidx.compose.material3.TopAppBarDefaults
 import androidx.compose.material3.rememberBottomSheetScaffoldState
 import androidx.compose.runtime.Composable
@@ -52,7 +54,21 @@ fun DesignScreen(
             scaffoldState = scaffold,
             topBar = { DesignTopBar(state, onAction, onWallSize, onCutList) },
             sheetPeekHeight = peek,
-            sheetContent = { LayerSheet(state, onAction, onCustom, contentPadding, Modifier.heightIn(max = belowBar - DragHandleHeight)) },
+            sheetContent = {
+                LayerSheet(
+                    state = state,
+                    onAction = onAction,
+                    onCustom = onCustom,
+                    onDeleted = { name ->
+                        scope.launch {
+                            val result = scaffold.snackbarHostState.showSnackbar("$name deleted", actionLabel = "Undo", duration = SnackbarDuration.Short)
+                            if (result == SnackbarResult.ActionPerformed) onAction(EditorAction.Undo)
+                        }
+                    },
+                    contentPadding = contentPadding,
+                    modifier = Modifier.heightIn(max = belowBar - DragHandleHeight),
+                )
+            },
         ) { padding ->
             Box(Modifier.padding(padding).fillMaxSize()) {
                 EditableWall(
@@ -77,6 +93,7 @@ private fun LayerSheet(
     state: EditorState,
     onAction: (EditorAction) -> Unit,
     onCustom: (LayerId, Measurement) -> Unit,
+    onDeleted: (String) -> Unit,
     contentPadding: PaddingValues,
     modifier: Modifier,
 ) {
@@ -86,6 +103,7 @@ private fun LayerSheet(
             onAction = onAction,
             modifier = Modifier.fillMaxWidth().padding(contentPadding).padding(bottom = 8.dp),
             onEditMeasurement = onCustom,
+            onDeleted = onDeleted,
         )
         if (state.selection == null) WallColorPicker(state, onAction, Modifier.padding(bottom = 8.dp), contentPadding)
         TrimPicker(state, onAction, Modifier.padding(bottom = 8.dp), contentPadding)
