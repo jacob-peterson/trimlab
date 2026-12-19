@@ -239,6 +239,10 @@ private fun BoardAndBattenWallPreview() = WallCanvasPreview(SampleDesigns.boardA
 @Composable
 private fun ShiplapWallPreview() = WallCanvasPreview(SampleDesigns.shiplapWall)
 
+@Preview(widthDp = 400, heightDp = 300)
+@Composable
+private fun BeadBoardWallPreview() = WallCanvasPreview(SampleDesigns.beadBoardWall)
+
 @Composable
 private fun WallCanvasPreview(design: WallDesign) = TrimLabPreview {
     WallCanvas(design, Modifier.fillMaxSize())

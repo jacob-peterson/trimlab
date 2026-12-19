@@ -81,6 +81,24 @@ class TrimPickerTest : ComposeUiTest() {
     }
 
     @Test
+    fun addingBeadBoardPutsBoardsUnderACapBelowTheChairRail() = runComposeUiTest {
+        val viewModel = showPicker(SampleDesigns.chairRailWall)
+
+        onNodeWithContentDescription("Add bead board").performClick()
+        waitForIdle()
+
+        val state = viewModel.state.value
+        val rail = state.scene.pieces.single { it.layer == SampleDesigns.chairRail }.rect
+        val baseboard = state.scene.pieces.single { it.layer == SampleDesigns.baseboard }.rect
+        val pieces = state.scene.pieces.filter { it.layer == LayerId("bead-board") }
+        assertEquals(LayerId("bead-board"), state.selection)
+        assertEquals(baseboard.top, pieces.minOf { it.rect.bottom })
+        assertEquals(rail.bottom, pieces.maxOf { it.rect.top })
+        assertEquals(state.design.wall.width, pieces.maxOf { it.rect.right })
+        assertTrue(state.cutList.cuts.any { it.material.layer == LayerId("bead-board") })
+    }
+
+    @Test
     fun aKindAlreadyOnTheWallCannotBeAddedAgain() = runComposeUiTest {
         showPicker(SampleDesigns.chairRailWall.copy(layers = SampleDesigns.chairRailWall.layers.filter { it.spec.kind == TrimKind.BASEBOARD }))
 

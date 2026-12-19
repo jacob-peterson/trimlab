@@ -48,6 +48,7 @@ private val Pickable = listOf(
     TrimKind.PICTURE_FRAME,
     TrimKind.BOARD_AND_BATTEN,
     TrimKind.SHIPLAP,
+    TrimKind.BEAD_BOARD,
 )
 
 @Preview(widthDp = 360)

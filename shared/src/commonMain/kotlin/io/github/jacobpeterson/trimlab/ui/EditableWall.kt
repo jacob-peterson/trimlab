@@ -187,10 +187,12 @@ private fun TrimSpec.liveNumbers(layer: LayerId, state: EditorState, format: Mea
         val count = battenCountIn(width)
         if (count < 2) null else "$count battens ${((width - battenWidth * count) / (count - 1)).format(format)} apart"
     }
-    is BeadBoard -> null
-    is Shiplap -> state.scene.pieces.count { it.layer == layer }.let { if (it == 1) "1 board" else "$it boards" }
+    is BeadBoard -> boards(state.scene.pieces.count { it.layer == layer } - 1)
+    is Shiplap -> boards(state.scene.pieces.count { it.layer == layer })
     is Baseboard, is ChairRail, is Crown -> null
 }
+
+private fun boards(count: Int): String = if (count == 1) "1 board" else "$count boards"
 
 private fun boxes(count: Int): String = if (count == 1) "1 box" else "$count boxes"
 
