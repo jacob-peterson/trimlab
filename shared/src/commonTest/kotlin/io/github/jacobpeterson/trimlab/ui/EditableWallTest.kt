@@ -21,6 +21,8 @@ import androidx.compose.ui.test.assertIsNotSelected
 import androidx.compose.ui.test.assertCountEquals
 import androidx.compose.ui.semantics.SemanticsProperties
 import androidx.compose.ui.test.ExperimentalTestApi
+import androidx.compose.ui.test.hasContentDescription
+import androidx.compose.ui.test.hasTestTag
 import androidx.compose.ui.test.assertIsDisplayed
 import androidx.compose.ui.test.assertTextEquals
 import androidx.compose.ui.test.onNodeWithText
@@ -116,23 +118,21 @@ class EditableWallTest : ComposeUiTest() {
     }
 
     @Test
-    fun aBubbleFollowsTheDragWithTheValueAndTheGuideItSnappedTo() = runComposeUiTest {
+    fun itsPillFollowsTheDragWithTheValue() = runComposeUiTest {
         val viewModel = WallEditorViewModel(SampleDesigns.chairRailWall.withRailAt(Length.inches(40)))
         showWall(viewModel)
         val handle = viewModel.state.value.scene.handles.single { it.id.layer != null }
         val viewport = viewport(viewModel)
-        onNodeWithTag(DIMENSION_BUBBLE).assertDoesNotExist()
 
         press(viewport, handle, Offset(0f, viewport.toScreen(Length.inches(8))))
-        onNodeWithTag(DIMENSION_BUBBLE).assertTextEquals("2' 8\" · 1/3 height")
+        pill(handle).assertTextEquals("2' 8\"")
 
         onNodeWithTag(WALL).performTouchInput { moveTo(viewport.grip(handle) + Offset(0f, -viewport.toScreen(Length.inches(4)))) }
         waitForIdle()
-        onNodeWithTag(DIMENSION_BUBBLE).assertTextEquals("3' 8\"")
+        pill(handle).assertTextEquals("3' 8\"")
 
         onNodeWithTag(WALL).performTouchInput { up() }
         waitForIdle()
-        onNodeWithTag(DIMENSION_BUBBLE).assertDoesNotExist()
     }
 
     @Test
@@ -160,7 +160,7 @@ class EditableWallTest : ComposeUiTest() {
         press(viewport, margin, Offset(-viewport.toScreen(Length.inches(1, 3, 4)), 0f))
 
         assertEquals(Length.inches(4), viewModel.frames().sideMargin)
-        onNodeWithTag(DIMENSION_BUBBLE).assertTextEquals("4\" · equal margins and gaps\nBoxes 2' 7\" × 1' 6 1/4\"")
+        pill(margin).assertTextEquals("4\"")
         onNodeWithTag(WALL).performTouchInput { up() }
     }
 
@@ -174,7 +174,7 @@ class EditableWallTest : ComposeUiTest() {
         press(viewport, gap, Offset(viewport.toScreen(Length.inches(6)), 0f))
 
         assertEquals(Length.inches(10), viewModel.frames().gap)
-        onNodeWithTag(DIMENSION_BUBBLE).assertTextEquals("10\"\nBoxes 2' 2 1/2\" × 1' 6 1/4\"")
+        pill(gap).assertTextEquals("10\"")
         onNodeWithTag(WALL).performTouchInput { up() }
         waitForIdle()
         assertTrue(viewModel.state.value.canUndo)
@@ -190,7 +190,7 @@ class EditableWallTest : ComposeUiTest() {
         press(viewport, count, Offset(viewport.toScreen(Length.inches(20)), 0f))
 
         assertEquals(3, viewModel.frames().boxCount)
-        onNodeWithTag(DIMENSION_BUBBLE).assertTextEquals("3 boxes\nBoxes 3' 6 11/16\" × 1' 6 1/4\"")
+        pill(count).assertTextEquals("3 boxes")
         onNodeWithTag(WALL).performTouchInput { up() }
         waitForIdle()
         assertEquals(3, viewModel.frames().boxCount)
@@ -207,7 +207,7 @@ class EditableWallTest : ComposeUiTest() {
 
         val battens = viewModel.state.value.design.layer(SampleDesigns.boardAndBatten)?.spec as BoardAndBatten
         assertEquals(Length.inches(24), battens.targetSpacing)
-        onNodeWithTag(DIMENSION_BUBBLE).assertTextEquals("2'\n6 battens 2' 1 13/16\" apart")
+        pill(spacing).assertTextEquals("2'")
         onNodeWithTag(WALL).performTouchInput { up() }
     }
 
@@ -235,7 +235,7 @@ class EditableWallTest : ComposeUiTest() {
 
         val shiplap = viewModel.state.value.design.layer(SampleDesigns.shiplap)?.spec as Shiplap
         assertEquals(Length.inches(6, 1, 4), shiplap.boardFace)
-        onNodeWithTag(DIMENSION_BUBBLE).assertTextEquals("6 1/4\"\n15 boards")
+        pill(face).assertTextEquals("6 1/4\"")
         onNodeWithTag(WALL).performTouchInput { up() }
     }
 
@@ -264,6 +264,33 @@ class EditableWallTest : ComposeUiTest() {
     }
 
     @Test
+    fun eachGripHasAValuePillAndTappingOneOpensItsKeypad() = runComposeUiTest {
+        val viewModel = WallEditorViewModel(SampleDesigns.pictureFrameWall)
+        showWall(viewModel)
+        runOnIdle { viewModel.onAction(EditorAction.Select(SampleDesigns.pictureFrames)) }
+        waitForIdle()
+
+        onNodeWithContentDescription("Box count 4 boxes").assertExists()
+        onNodeWithContentDescription("Side margin 4\"").performClick()
+        waitForIdle()
+
+        assertEquals(listOf<Dimension>(Dimension.Of(SampleDesigns.pictureFrames, Measurement.SIDE_MARGIN)), tappedDimensions)
+        assertEquals(SampleDesigns.pictureFrames, viewModel.state.value.selection)
+    }
+
+    @Test
+    fun withNothingSelectedTheWallPillsOpenWallSize() = runComposeUiTest {
+        val viewModel = WallEditorViewModel(SampleDesigns.chairRailWall)
+        showWall(viewModel)
+
+        onNodeWithContentDescription("Wall height 8'").performClick()
+        waitForIdle()
+
+        assertEquals(listOf<Dimension>(Dimension.WallHeight), tappedDimensions)
+        assertNull(viewModel.state.value.selection)
+    }
+
+    @Test
     fun theGripBeingDraggedIsHighlighted() = runComposeUiTest {
         val viewModel = WallEditorViewModel(SampleDesigns.pictureFrameWall)
         showWall(viewModel)
@@ -289,7 +316,7 @@ class EditableWallTest : ComposeUiTest() {
         press(viewport, split, Offset(0f, viewport.toScreen(Length.inches(2, 1, 2))))
 
         assertEquals(listOf(Length.inches(7, 1, 8)), viewModel.frames().upperRowHeights)
-        onNodeWithTag(DIMENSION_BUBBLE).assertTextEquals("7 1/8\" · equal rows\nBoxes 2' 7\" × 7 1/8\" over 7 1/8\"")
+        pill(split).assertTextEquals("7 1/8\"")
         onNodeWithTag(WALL).performTouchInput { up() }
         waitForIdle()
         assertEquals(listOf(Length.inches(7, 1, 8)), viewModel.frames().upperRowHeights)
@@ -523,4 +550,7 @@ class EditableWallTest : ComposeUiTest() {
         const val WALL = "wall"
         val BeyondSlop = 40.dp
     }
+
+    private fun Ui.pill(handle: Handle) =
+        onNode(hasTestTag(VALUE_PILL) and hasContentDescription(handle.id.displayName, substring = true))
 }

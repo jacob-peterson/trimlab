@@ -22,16 +22,14 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.hapticfeedback.HapticFeedbackType
 import androidx.compose.ui.input.pointer.PointerInputScope
-import androidx.compose.ui.input.pointer.changedToUpIgnoreConsumed
+import androidx.compose.ui.input.pointer.changedToUp
 import androidx.compose.ui.input.pointer.pointerInput
 import androidx.compose.ui.layout.Layout
 import androidx.compose.ui.layout.layoutId
 import androidx.compose.ui.platform.LocalHapticFeedback
 import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.semantics.CustomAccessibilityAction
-import androidx.compose.ui.semantics.LiveRegionMode
 import androidx.compose.ui.semantics.customActions
-import androidx.compose.ui.semantics.liveRegion
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
@@ -39,15 +37,8 @@ import io.github.jacobpeterson.tapeline.Length
 import io.github.jacobpeterson.tapeline.MeasurementFormat
 import io.github.jacobpeterson.tapeline.format
 import io.github.jacobpeterson.trimlab.editor.EditorState
-import io.github.jacobpeterson.trimlab.model.LayerId
-import io.github.jacobpeterson.trimlab.model.trim.Baseboard
-import io.github.jacobpeterson.trimlab.model.trim.BeadBoard
-import io.github.jacobpeterson.trimlab.model.trim.BoardAndBatten
-import io.github.jacobpeterson.trimlab.model.trim.ChairRail
-import io.github.jacobpeterson.trimlab.model.trim.Crown
+import io.github.jacobpeterson.trimlab.model.Measurement
 import io.github.jacobpeterson.trimlab.model.trim.PictureFrame
-import io.github.jacobpeterson.trimlab.model.trim.Shiplap
-import io.github.jacobpeterson.trimlab.model.trim.TrimSpec
 import io.github.jacobpeterson.trimlab.scene.Axis
 import io.github.jacobpeterson.trimlab.scene.Dimension
 import io.github.jacobpeterson.trimlab.scene.Handle
@@ -82,6 +73,7 @@ fun EditableWall(
     val dragged = state.scene.handles.firstOrNull { it.id == state.dragging }
     val warnings = state.problems.map { it.message(state.design, format) }
     val grips = state.scene.handles.filter { it.id.layer == state.selection }
+    val valued = (grips + listOfNotNull(dragged)).distinctBy { it.id }
 
     Layout(
         modifier = modifier
@@ -105,15 +97,23 @@ fun EditableWall(
                 warnings = state.problems.mapNotNullTo(mutableSetOf()) { it.layerId },
             )
             grips.forEach { HandleGrip(it.axis, it.id == state.dragging, it.id.displayName, Modifier.layoutId(it.id)) }
-            if (dragged != null) DimensionBubble(dragged.bubbleText(state, format), Modifier.layoutId(BubbleSlot))
+            valued.forEach { handle ->
+                val dimension = handle.id.dimension
+                ValuePill(
+                    text = handle.shownValue(state, format),
+                    description = handle.id.displayName,
+                    onClick = dimension?.let { { openDimension(it) } },
+                    modifier = Modifier.layoutId(PillSlot(handle.id)),
+                )
+            }
             if (warnings.isNotEmpty()) Warnings(warnings, Modifier.layoutId(WarningsSlot))
         },
     ) { measurables, constraints ->
         val loose = constraints.copy(minWidth = 0, minHeight = 0)
         val canvas = measurables.first { it.layoutId == CanvasSlot }.measure(constraints)
-        val bubble = measurables.firstOrNull { it.layoutId == BubbleSlot }?.measure(loose)
         val notes = measurables.firstOrNull { it.layoutId == WarningsSlot }?.measure(loose)
         val placedGrips = grips.mapNotNull { handle -> measurables.firstOrNull { it.layoutId == handle.id }?.measure(loose)?.let { handle to it } }
+        val pills = valued.mapNotNull { handle -> measurables.firstOrNull { it.layoutId == PillSlot(handle.id) }?.measure(loose)?.let { handle to it } }
         layout(canvas.width, canvas.height) {
             canvas.place(0, 0)
             val viewport = wallViewport(state.frame, canvas.width.toFloat(), canvas.height.toFloat())
@@ -122,14 +122,20 @@ fun EditableWall(
                     val at = viewport.toScreen(handle.at)
                     grip.place((at.x - grip.width / 2f).roundToInt(), (at.y - grip.height / 2f).roundToInt())
                 }
+                pills.forEach { (handle, pill) ->
+                    val at = viewport.toScreen(handle.at)
+                    val gap = PillGap.toPx()
+                    val (x, y) = when (handle.axis) {
+                        Axis.HORIZONTAL -> at.x - pill.width / 2f to at.y - GripHalf.toPx() - gap - pill.height
+                        Axis.VERTICAL -> at.x + GripHalf.toPx() + gap to at.y - pill.height / 2f
+                    }
+                    pill.place(
+                        x.roundToInt().coerceIn(0, maxOf(0, canvas.width - pill.width)),
+                        y.roundToInt().coerceIn(0, maxOf(0, canvas.height - pill.height)),
+                    )
+                }
             }
             notes?.place((canvas.width - notes.width) / 2, 0)
-            if (bubble != null && dragged != null && viewport != null) {
-                val at = viewport.toScreen(dragged.at)
-                val x = (at.x - bubble.width / 2f).roundToInt().coerceIn(0, maxOf(0, canvas.width - bubble.width))
-                val y = (at.y - BubbleLift.toPx() - bubble.height).roundToInt().coerceIn(0, maxOf(0, canvas.height - bubble.height))
-                bubble.place(x, y)
-            }
         }
     }
 }
@@ -150,51 +156,32 @@ private fun Warnings(messages: List<String>, modifier: Modifier) {
     }
 }
 
-@Composable
-private fun DimensionBubble(text: String, modifier: Modifier) {
-    Text(
-        text,
-        style = MaterialTheme.typography.labelLarge,
-        color = MaterialTheme.colorScheme.onPrimary,
-        modifier = modifier
-            .testTag(DIMENSION_BUBBLE)
-            .semantics { liveRegion = LiveRegionMode.Polite }
-            .background(MaterialTheme.colorScheme.primary, RoundedCornerShape(12.dp))
-            .padding(horizontal = 10.dp, vertical = 4.dp),
-    )
-}
-
-private fun Handle.bubbleText(state: EditorState, format: MeasurementFormat): String {
-    val layer = id.layer
-    val spec = layer?.let { state.design.layer(it)?.spec }
-    val frame = spec as? PictureFrame
-    val shown = when (val handle = id) {
+private fun Handle.shownValue(state: EditorState, format: MeasurementFormat): String {
+    val frame = id.layer?.let { state.design.layer(it)?.spec } as? PictureFrame
+    return when (val handle = id) {
         is HandleId.BoxCount -> frame?.let { boxes(it.boxCount) }
         is HandleId.TopMargin -> frame?.topMargin?.format(format)
         is HandleId.RowSplit -> frame?.upperRowHeights?.getOrNull(handle.split)?.format(format)
         else -> null
     } ?: value.format(format)
-    val dragged = listOfNotNull(shown, state.activeGuide?.displayName).joinToString(" · ")
-    return listOfNotNull(dragged, layer?.let { spec?.liveNumbers(it, state, format) }).joinToString("\n")
 }
 
-private fun TrimSpec.liveNumbers(layer: LayerId, state: EditorState, format: MeasurementFormat): String? = when (this) {
-    is PictureFrame -> {
-        val rows = state.scene.pieces.filter { it.layer == layer }.map { it.rect }.chunked(boxCount).map { it.first() }
-        rows.firstOrNull()?.let { lower ->
-            val heights = rows.asReversed().joinToString(" over ") { it.height.format(format) }
-            "Boxes ${lower.width.format(format)} × $heights"
-        }
+internal val HandleId.dimension: Dimension?
+    get() = when (this) {
+        HandleId.WallWidth -> Dimension.WallWidth
+        HandleId.WallHeight -> Dimension.WallHeight
+        is HandleId.ChairRailHeight -> Dimension.Of(layer, Measurement.RAIL_CENTER_HEIGHT)
+        is HandleId.SideMargin -> Dimension.Of(layer, Measurement.SIDE_MARGIN)
+        is HandleId.BoxGap -> Dimension.Of(layer, Measurement.BOX_GAP)
+        is HandleId.TopMargin -> Dimension.Of(layer, Measurement.TOP_MARGIN)
+        is HandleId.BottomMargin -> Dimension.Of(layer, Measurement.BOTTOM_MARGIN)
+        is HandleId.BattenSpacing -> Dimension.Of(layer, Measurement.BATTEN_SPACING)
+        is HandleId.BoardFace -> Dimension.Of(layer, Measurement.BOARD_FACE)
+        is HandleId.BeadSpacing -> Dimension.Of(layer, Measurement.BEAD_SPACING)
+        is HandleId.BoxCount, is HandleId.RowSplit -> null
     }
-    is BoardAndBatten -> {
-        val width = state.design.wall.width
-        val count = battenCountIn(width)
-        if (count < 2) null else "$count battens ${((width - battenWidth * count) / (count - 1)).format(format)} apart"
-    }
-    is BeadBoard -> boards(state.scene.pieces.count { it.layer == layer } - 1)
-    is Shiplap -> boards(state.scene.pieces.count { it.layer == layer })
-    is Baseboard, is ChairRail, is Crown -> null
-}
+
+private data class PillSlot(val handle: HandleId)
 
 private fun boards(count: Int): String = if (count == 1) "1 board" else "$count boards"
 
@@ -215,7 +202,7 @@ private suspend fun PointerInputScope.selectOrDrag(
     val start = awaitTouchSlopOrCancellation(down.id) { change, _ -> change.consume() }
     val held = handle?.let { wallViewport(current.bounds.withRoomFor(it.id), size.width.toFloat(), size.height.toFloat()) } ?: viewport
     if (start == null) {
-        if (currentEvent.changes.any { it.id == down.id && it.changedToUpIgnoreConsumed() }) {
+        if (currentEvent.changes.any { it.id == down.id && it.changedToUp() }) {
             val dimension = dimensionAt(current, viewport, down.position)
             if (dimension != null) {
                 openDimension(dimension)
@@ -270,14 +257,13 @@ private fun Axis.along(offset: Offset): Float = when (this) {
     Axis.HORIZONTAL -> offset.x
 }
 
-internal const val DIMENSION_BUBBLE = "dimension-bubble"
 internal const val WARNINGS = "warnings"
 
 private const val CanvasSlot = "canvas"
-private const val BubbleSlot = "bubble"
 private const val WarningsSlot = "warnings"
 
-private val BubbleLift = 16.dp
+private val PillGap = 4.dp
+private val GripHalf = 8.dp
 private val TouchReach = 24.dp
 private val SnapPull = 8.dp
 
