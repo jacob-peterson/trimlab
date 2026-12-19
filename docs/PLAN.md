@@ -642,8 +642,8 @@ Every day lands at least one commit that builds and passes CI. That's a floor, n
 
 **Week 6: panel trims and their handles, all in trimlab**
 
-- [ ] Day 36, picture frames: `feat(model): Region` (below the chair rail, above it, or full height), `feat(model): PictureFrame spec`, `feat(layout): picture-frame boxes`, `test(layout): box widths add up to the region exactly` with leftover ticks spread from the centre.
-- [ ] Day 37, frames drawn: `feat(scene): Line for reveals and box frames`, `feat(ui): picture frames in the picker`.
+- [x] Day 36, picture frames: `feat(model): Region` (below the chair rail, above it, or full height), `feat(model): PictureFrame spec`, `feat(layout): picture-frame boxes`, `test(layout): box widths add up to the region exactly` with leftover ticks spread from the centre.
+- [x] Day 37, frames drawn: `feat(scene): Line for reveals and box frames`, `feat(ui): picture frames in the picker`.
 - [ ] Day 38, box handles: `feat(scene): Guide from a standard or from geometry` (`Guide` becomes a sealed type), `feat(scene): box count handle` (adds or removes a box past half a box width), `feat(scene): side margin and gap handles with the equal margin and gap guide`.
 - [ ] Day 39, board and batten: `feat(model): BoardAndBatten spec`, `feat(layout): battens at both ends with the count nearest the target spacing`, `feat(scene): batten spacing handle`, `feat(ui): board and batten in the picker`.
 - [ ] Day 40, shiplap: `feat(model): Shiplap spec with Balance`, `feat(layout): shiplap rows with no sliver under half a board`, `feat(scene): board face handle`, `feat(ui): shiplap in the picker`.
