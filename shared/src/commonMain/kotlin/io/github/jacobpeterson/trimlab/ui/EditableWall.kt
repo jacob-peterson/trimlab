@@ -23,6 +23,9 @@ import io.github.jacobpeterson.trimlab.scene.Scene
 import io.github.jacobpeterson.trimlab.scene.ScreenPoint
 import io.github.jacobpeterson.trimlab.scene.Viewport
 import kotlin.math.abs
+import androidx.compose.ui.tooling.preview.Preview
+import io.github.jacobpeterson.trimlab.ui.theme.TrimLabPreview
+import androidx.compose.foundation.layout.size
 
 @Composable
 fun EditableWall(state: EditorState, onAction: (EditorAction) -> Unit, modifier: Modifier = Modifier) {
@@ -94,3 +97,9 @@ private fun Axis.along(offset: Offset): Float = when (this) {
 
 private val TouchReach = 24.dp
 private val SnapPull = 8.dp
+
+@Preview
+@Composable
+private fun EditableWallPreview() = TrimLabPreview {
+    EditableWall(SampleDesigns.state(selection = SampleDesigns.chairRail), onAction = {}, modifier = Modifier.size(400.dp, 300.dp))
+}

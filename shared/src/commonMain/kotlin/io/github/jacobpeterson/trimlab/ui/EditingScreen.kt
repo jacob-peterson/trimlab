@@ -19,6 +19,9 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
+import androidx.compose.ui.tooling.preview.Preview
+import io.github.jacobpeterson.trimlab.ui.theme.TrimLabPreview
+import androidx.compose.foundation.layout.fillMaxSize
 
 @Composable
 internal fun EditingScreen(
@@ -42,5 +45,20 @@ internal fun EditingScreen(
             verticalArrangement = Arrangement.spacedBy(12.dp),
             content = controls,
         )
+    }
+}
+
+@Preview(widthDp = 400, heightDp = 600)
+@Composable
+private fun EditingScreenPreview() = TrimLabPreview {
+    EditingScreen(
+        title = "Wall size",
+        onClose = {},
+        wallHeight = 240.dp,
+        wall = { WallCanvas(SampleDesigns.chairRailWall, it) },
+        modifier = Modifier.fillMaxSize(),
+        contentPadding = PaddingValues(horizontal = 16.dp),
+    ) {
+        Text("Controls", Modifier.padding(horizontal = 16.dp))
     }
 }

@@ -36,6 +36,9 @@ import io.github.jacobpeterson.trimlab.scene.SceneElement.Label
 import io.github.jacobpeterson.trimlab.scene.ScreenPoint
 import io.github.jacobpeterson.trimlab.scene.Viewport
 import io.github.jacobpeterson.tapeline.UnitSystem as TapelineUnits
+import androidx.compose.ui.tooling.preview.Preview
+import io.github.jacobpeterson.trimlab.ui.theme.TrimLabPreview
+import androidx.compose.foundation.layout.fillMaxSize
 
 @Composable
 fun WallCanvas(design: WallDesign, modifier: Modifier = Modifier) {
@@ -152,3 +155,16 @@ private val TextGap = 3.dp
 private val GuideStroke = 1.5.dp
 private val GuideDash = 6.dp
 private val OutlineStroke = 2.dp
+
+@Preview(widthDp = 400, heightDp = 300)
+@Composable
+private fun EmptyWallPreview() = WallCanvasPreview(SampleDesigns.emptyWall)
+
+@Preview(widthDp = 400, heightDp = 300)
+@Composable
+private fun ChairRailWallPreview() = WallCanvasPreview(SampleDesigns.chairRailWall)
+
+@Composable
+private fun WallCanvasPreview(design: WallDesign) = TrimLabPreview {
+    WallCanvas(design, Modifier.fillMaxSize())
+}

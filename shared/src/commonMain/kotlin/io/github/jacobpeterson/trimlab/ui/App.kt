@@ -29,12 +29,19 @@ import androidx.lifecycle.viewmodel.compose.viewModel
 import androidx.navigationevent.NavigationEventInfo
 import androidx.navigationevent.compose.NavigationBackHandler
 import androidx.navigationevent.compose.rememberNavigationEventState
+import androidx.compose.ui.tooling.preview.Preview
+import io.github.jacobpeterson.trimlab.editor.EditorState
 import io.github.jacobpeterson.trimlab.ui.theme.TrimLabTheme
 
 @Composable
 fun App() {
     val viewModel = viewModel { WallEditorViewModel(SampleDesigns.chairRailWall) }
     val state by viewModel.state.collectAsStateWithLifecycle()
+    TrimLabApp(state, viewModel::onAction)
+}
+
+@Composable
+fun TrimLabApp(state: EditorState, onAction: (EditorAction) -> Unit) {
     var screen by rememberSaveable { mutableStateOf(Screen.DESIGN) }
     val sizable = state.selectedLayer?.stockSizes != null
     val showing = if (screen == Screen.CUSTOM_SIZE && !sizable) Screen.DESIGN else screen
@@ -43,7 +50,7 @@ fun App() {
         state = rememberNavigationEventState(NavigationEventInfo.None),
         isBackEnabled = showing != Screen.DESIGN || state.selection != null,
         onBackCompleted = {
-            if (showing != Screen.DESIGN) screen = Screen.DESIGN else viewModel.onAction(EditorAction.Select(null))
+            if (showing != Screen.DESIGN) screen = Screen.DESIGN else onAction(EditorAction.Select(null))
         },
     )
 
@@ -56,7 +63,7 @@ fun App() {
                 when (showing) {
                     Screen.WALL_SIZE -> WallSetupScreen(
                         state = state,
-                        onAction = viewModel::onAction,
+                        onAction = onAction,
                         onClose = close,
                         wallHeight = wallHeight,
                         modifier = Modifier.fillMaxSize(),
@@ -64,7 +71,7 @@ fun App() {
                     )
                     Screen.CUSTOM_SIZE -> CustomSizeScreen(
                         state = state,
-                        onAction = viewModel::onAction,
+                        onAction = onAction,
                         onClose = close,
                         wallHeight = wallHeight,
                         modifier = Modifier.fillMaxSize(),
@@ -73,7 +80,7 @@ fun App() {
                     Screen.DESIGN -> Column(Modifier.fillMaxSize()) {
                         EditableWall(
                             state = state,
-                            onAction = viewModel::onAction,
+                            onAction = onAction,
                             modifier = Modifier.fillMaxWidth().height(wallHeight).padding(sides).testTag(WALL),
                         )
                         Column(
@@ -82,12 +89,12 @@ fun App() {
                         ) {
                             LayerPanel(
                                 state = state,
-                                onAction = viewModel::onAction,
+                                onAction = onAction,
                                 modifier = Modifier.fillMaxWidth().padding(horizontal = ScreenPadding, vertical = 8.dp),
                             )
                             StockSizeSelector(
                                 state = state,
-                                onAction = viewModel::onAction,
+                                onAction = onAction,
                                 onCustom = { screen = Screen.CUSTOM_SIZE },
                                 modifier = Modifier.padding(bottom = 8.dp),
                                 contentPadding = sides,
@@ -102,6 +109,10 @@ fun App() {
         }
     }
 }
+
+@Preview(widthDp = 400, heightDp = 860)
+@Composable
+private fun TrimLabAppPreview() = TrimLabApp(SampleDesigns.state(selection = SampleDesigns.baseboard)) {}
 
 private enum class Screen {
     DESIGN,

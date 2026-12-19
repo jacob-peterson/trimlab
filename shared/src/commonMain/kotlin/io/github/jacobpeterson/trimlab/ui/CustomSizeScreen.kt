@@ -26,6 +26,8 @@ import io.github.jacobpeterson.trimlab.editor.EditorState
 import io.github.jacobpeterson.trimlab.model.Measurement
 import io.github.jacobpeterson.trimlab.model.allows
 import io.github.jacobpeterson.trimlab.model.rangeOf
+import androidx.compose.ui.tooling.preview.Preview
+import io.github.jacobpeterson.trimlab.ui.theme.TrimLabPreview
 
 @Composable
 fun CustomSizeScreen(
@@ -89,3 +91,9 @@ private val Measurement.displayName: String
     }
 
 internal const val CUSTOM_SIZE_FIELD = "custom-size"
+
+@Preview(widthDp = 400, heightDp = 800)
+@Composable
+private fun CustomSizeScreenPreview() = TrimLabPreview {
+    CustomSizeScreen(SampleDesigns.state(selection = SampleDesigns.baseboard), onAction = {}, onClose = {}, wallHeight = 240.dp)
+}

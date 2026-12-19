@@ -1,6 +1,8 @@
 package io.github.jacobpeterson.trimlab.ui
 
 import io.github.jacobpeterson.tapeline.Length
+import io.github.jacobpeterson.trimlab.editor.EditorState
+import io.github.jacobpeterson.trimlab.editor.WallEditor
 import io.github.jacobpeterson.trimlab.model.LayerId
 import io.github.jacobpeterson.trimlab.model.TrimLayer
 import io.github.jacobpeterson.trimlab.model.UnitSystem
@@ -11,14 +13,21 @@ import io.github.jacobpeterson.trimlab.model.trim.ChairRail
 import io.github.jacobpeterson.trimlab.model.trim.Profile
 
 internal object SampleDesigns {
+    val baseboard = LayerId("baseboard")
+
+    val chairRail = LayerId("chair-rail")
+
     private val wall = Wall(width = Length.feetAndInches(12), height = Length.feetAndInches(8))
 
     val emptyWall = WallDesign(wall, emptyList(), UnitSystem.IMPERIAL)
 
     val chairRailWall = emptyWall.copy(
         layers = listOf(
-            TrimLayer(LayerId("baseboard"), Baseboard.forWall(wall, Profile.BEVELED), TrimLayer.DefaultColor),
-            TrimLayer(LayerId("chair-rail"), ChairRail.forWall(wall, Length.inches(3), Profile.ROUNDED), TrimLayer.DefaultColor),
+            TrimLayer(baseboard, Baseboard.forWall(wall, Profile.BEVELED), TrimLayer.DefaultColor),
+            TrimLayer(chairRail, ChairRail.forWall(wall, Length.inches(3), Profile.ROUNDED), TrimLayer.DefaultColor),
         ),
     )
+
+    fun state(design: WallDesign = chairRailWall, selection: LayerId? = null): EditorState =
+        WallEditor(design).apply { select(selection) }.state.value
 }

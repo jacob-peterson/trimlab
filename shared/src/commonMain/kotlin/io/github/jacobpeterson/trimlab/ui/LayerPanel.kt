@@ -25,6 +25,8 @@ import androidx.compose.ui.unit.dp
 import io.github.jacobpeterson.trimlab.editor.EditorState
 import io.github.jacobpeterson.trimlab.model.TrimLayer
 import io.github.jacobpeterson.trimlab.model.trim.TrimKind
+import androidx.compose.ui.tooling.preview.Preview
+import io.github.jacobpeterson.trimlab.ui.theme.TrimLabPreview
 
 @Composable
 fun LayerPanel(state: EditorState, onAction: (EditorAction) -> Unit, modifier: Modifier = Modifier) {
@@ -91,3 +93,15 @@ private val TrimKind.displayName: String
         TrimKind.BASEBOARD -> "Baseboard"
         TrimKind.CHAIR_RAIL -> "Chair rail"
     }
+
+@Preview(widthDp = 360)
+@Composable
+private fun LayerPanelPreview() = TrimLabPreview {
+    LayerPanel(SampleDesigns.state(selection = SampleDesigns.baseboard), onAction = {})
+}
+
+@Preview(widthDp = 360)
+@Composable
+private fun EmptyLayerPanelPreview() = TrimLabPreview {
+    LayerPanel(SampleDesigns.state(SampleDesigns.emptyWall), onAction = {})
+}

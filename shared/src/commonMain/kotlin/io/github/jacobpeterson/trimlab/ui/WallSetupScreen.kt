@@ -26,6 +26,8 @@ import io.github.jacobpeterson.tapeline.compose.MeasurementFieldState
 import io.github.jacobpeterson.tapeline.compose.UnitSwitch
 import io.github.jacobpeterson.tapeline.compose.rememberMeasurementFieldState
 import io.github.jacobpeterson.trimlab.editor.EditorState
+import androidx.compose.ui.tooling.preview.Preview
+import io.github.jacobpeterson.trimlab.ui.theme.TrimLabPreview
 
 @Composable
 fun WallSetupScreen(
@@ -96,3 +98,9 @@ private fun WallSideField(
 
 internal const val WIDTH_FIELD = "wall-width"
 internal const val HEIGHT_FIELD = "wall-height"
+
+@Preview(widthDp = 400, heightDp = 800)
+@Composable
+private fun WallSetupScreenPreview() = TrimLabPreview {
+    WallSetupScreen(SampleDesigns.state(), onAction = {}, onClose = {}, wallHeight = 240.dp)
+}

@@ -18,6 +18,8 @@ import io.github.jacobpeterson.trimlab.editor.EditorState
 import io.github.jacobpeterson.trimlab.model.TrimLayer
 import io.github.jacobpeterson.trimlab.model.allows
 import io.github.jacobpeterson.trimlab.model.trim.Standard
+import androidx.compose.ui.tooling.preview.Preview
+import io.github.jacobpeterson.trimlab.ui.theme.TrimLabPreview
 
 @Composable
 fun StockSizeSelector(
@@ -53,3 +55,9 @@ internal val EditorState.selectedLayer: TrimLayer? get() = selection?.let(design
 
 internal val TrimLayer.stockSizes: Standard.StockSizes?
     get() = spec.standards.firstNotNullOfOrNull { it as? Standard.StockSizes }
+
+@Preview(widthDp = 360)
+@Composable
+private fun StockSizeSelectorPreview() = TrimLabPreview {
+    StockSizeSelector(SampleDesigns.state(selection = SampleDesigns.baseboard), onAction = {}, onCustom = {})
+}
