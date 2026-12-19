@@ -21,7 +21,7 @@ fun WallDesign.layout(): Layout {
     return Layout(wall, panels + runs)
 }
 
-fun WallDesign.regionOf(spec: PanelSpec): Rect? {
+private fun WallDesign.regionOf(spec: PanelSpec): Rect? {
     if (wall.bounds.isEmpty) return null
     val span = spanOf(spec.region) ?: return null
     return Rect(wall.bounds.left, span.start, wall.bounds.right, span.endInclusive)

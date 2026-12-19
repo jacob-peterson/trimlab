@@ -78,13 +78,14 @@ class SceneBuilder(private val wallColor: Rgb = DefaultWallColor) {
         Part.RUN -> listOf(shape())
         Part.BOX -> frame((layer.spec as? PictureFrame)?.moldingWidth ?: Length.Zero)
         Part.BACKING -> listOf(Fill(bounds, layer.color))
-        Part.BATTEN, Part.RAIL -> listOf(shape()) + bounds.outline(layer.color.toward(Black, DARK_PERCENT))
-        Part.BOARD -> bounds.outline(layer.color.toward(Black, DARK_PERCENT)).let { (bottom, _, top) -> listOf(shape(), bottom, top) }
+        Part.BATTEN, Part.RAIL -> listOf(shape()) + bounds.outline(shade)
+        Part.BOARD -> bounds.outline(shade).let { (bottom, _, top) -> listOf(shape(), bottom, top) }
     }
+
+    private val Piece.shade: Rgb get() = layer.color.toward(Black, DARK_PERCENT)
 
     private fun Piece.frame(molding: Length): List<SceneElement> {
         val color = layer.color
-        val shade = color.toward(Black, DARK_PERCENT)
         val opening = Rect(bounds.left + molding, bounds.bottom + molding, bounds.right - molding, bounds.top - molding)
         if (molding <= Length.Zero || opening.isEmpty) return listOf(Fill(bounds, color)) + bounds.outline(shade)
         val strips = listOf(

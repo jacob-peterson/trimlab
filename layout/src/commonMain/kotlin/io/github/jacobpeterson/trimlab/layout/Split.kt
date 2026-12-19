@@ -3,7 +3,7 @@ package io.github.jacobpeterson.trimlab.layout
 import io.github.jacobpeterson.tapeline.Length
 import kotlin.math.abs
 
-fun Length.splitFromCentre(parts: Int): List<Length> {
+internal fun Length.splitFromCentre(parts: Int): List<Length> {
     require(parts > 0) { "cannot split into $parts parts" }
     val base = ticks.floorDiv(parts)
     val leftover = ticks.mod(parts)
