@@ -14,6 +14,7 @@ import io.github.jacobpeterson.trimlab.model.Wall
 import io.github.jacobpeterson.trimlab.model.WallDesign
 import io.github.jacobpeterson.trimlab.model.trim.Baseboard
 import io.github.jacobpeterson.trimlab.model.trim.ChairRail
+import io.github.jacobpeterson.trimlab.model.trim.Crown
 import io.github.jacobpeterson.trimlab.model.trim.Profile
 import io.github.jacobpeterson.trimlab.model.trim.TrimSpec
 import io.github.jacobpeterson.trimlab.scene.SceneElement.Bevel
@@ -240,5 +241,26 @@ class SceneBuilderTest {
         val flat = Wall(width = Length.Zero, height = Length.feetAndInches(8))
 
         assertEquals(emptyList(), scene(layer("base", Baseboard(Length.inches(5))), wall = flat).elements)
+    }
+
+    @Test
+    fun aCrownIsDimensionedDownFromTheCeiling() {
+        val scene = scene(layer("crown", Crown(Length.inches(3, 5, 8))))
+
+        assertEquals(
+            Label(Point(Length.Zero, Length.inches(92, 3, 8)), Axis.VERTICAL, Length.inches(3, 5, 8), Dimension.Of(LayerId("crown"), Measurement.CROWN_DROP)),
+            scene.elements.filterIsInstance<Label>().last(),
+        )
+        assertEquals(emptyList(), scene.handles)
+    }
+
+    @Test
+    fun theCrownSetsTheRailsHighestHeight() {
+        val scene = scene(
+            layer("rail", ChairRail(centerHeight = Length.inches(32), railHeight = Length.inches(3))),
+            layer("crown", Crown(Length.inches(7, 1, 4))),
+        )
+
+        assertEquals(Length.inches(87, 1, 4), scene.handles.single().range.endInclusive)
     }
 }

@@ -9,6 +9,7 @@ import io.github.jacobpeterson.trimlab.model.Wall
 import io.github.jacobpeterson.trimlab.model.WallDesign
 import io.github.jacobpeterson.trimlab.model.trim.Baseboard
 import io.github.jacobpeterson.trimlab.model.trim.ChairRail
+import io.github.jacobpeterson.trimlab.model.trim.Crown
 import io.github.jacobpeterson.trimlab.model.trim.TrimSpec
 import kotlin.test.Test
 import kotlin.test.assertEquals
@@ -113,5 +114,26 @@ class LayoutEngineTest {
         val flat = Wall(width = Length.Zero, height = Length.feetAndInches(8))
 
         assertEquals(emptyList(), design(layer("base", Baseboard(Length.inches(5))), wall = flat).layout().pieces)
+    }
+
+    @Test
+    fun crownRunsAlongTheCeiling() {
+        val crown = layer("crown", Crown(Length.inches(3, 5, 8)))
+
+        assertEquals(
+            listOf(Piece(crown, run(Length.inches(92, 3, 8), wall.height))),
+            design(crown).layout().pieces,
+        )
+    }
+
+    @Test
+    fun crownFollowsTheCeilingWhenTheWallGrows() {
+        val crown = layer("crown", Crown(Length.inches(3, 5, 8)))
+        val tall = wall.copy(height = Length.feetAndInches(10))
+
+        assertEquals(
+            Rect(Length.Zero, Length.inches(116, 3, 8), wall.width, tall.height),
+            design(crown, wall = tall).layout().pieces.single().bounds,
+        )
     }
 }
