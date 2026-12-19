@@ -21,6 +21,7 @@ enum class Geometry {
     CENTRED,
     EQUAL_ROWS,
     UPPER_THIRD,
+    CEILING_HEIGHT,
     CENTRE_BEAD,
 }
 
@@ -33,12 +34,17 @@ internal fun studMarksIn(range: ClosedRange<Length>): List<Guide> =
         .map { Guide.FromGeometry(Geometry.STUD_MARK, it) }
         .toList()
 
-data class SnapRules(val grid: Precision, val magnets: List<Guide> = emptyList()) {
+data class SnapRules(val grid: Precision, val magnets: List<Guide> = emptyList(), val step: Length = Length(grid.stepTicks)) {
     fun snap(raw: Length, pull: Length): Snapped {
         val magnet = magnets
             .filter { distance(it.at, raw) <= pull }
             .minByOrNull { distance(it.at, raw) }
-        return if (magnet != null) Snapped(magnet.at, magnet) else Snapped(raw.roundTo(grid), null)
+        return if (magnet != null) Snapped(magnet.at, magnet) else Snapped(raw.roundToStep(), null)
+    }
+
+    private fun Length.roundToStep(): Length {
+        if (step.ticks == grid.stepTicks) return roundTo(grid)
+        return Length((ticks + step.ticks / 2).floorDiv(step.ticks) * step.ticks)
     }
 }
 

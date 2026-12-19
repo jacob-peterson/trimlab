@@ -55,13 +55,13 @@ class ShiplapSceneTest {
                     rules = SnapRules(Precision.Sixteenth),
                 ),
             ),
-            scene().handles,
+            scene().layerHandles,
         )
-        assertEquals(Length.inches(13), scene(shiplap.copy(boardFace = Length.inches(5), balance = Balance.BOTTOM)).handles.single().at.y)
+        assertEquals(Length.inches(13), scene(shiplap.copy(boardFace = Length.inches(5), balance = Balance.BOTTOM)).layerHandles.single().at.y)
     }
 
     @Test
     fun withNoFullBoardThereIsNoFaceHandle() {
-        assertEquals(emptyList(), scene(shiplap.copy(boardFace = Length.inches(20))).handles)
+        assertEquals(emptyList(), scene(shiplap.copy(boardFace = Length.inches(20))).layerHandles)
     }
 }

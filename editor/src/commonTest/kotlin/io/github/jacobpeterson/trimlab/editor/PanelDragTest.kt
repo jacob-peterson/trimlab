@@ -32,7 +32,7 @@ class PanelDragTest {
     private val WallEditor.frame: PictureFrame get() = state.value.design.layer(frames)?.spec as PictureFrame
 
     private fun WallEditor.drag(handle: HandleId, by: Length) {
-        val from = state.value.scene.handles.single { it.id == handle }.value
+        val from = state.value.scene.layerHandles.single { it.id == handle }.value
         beginDrag(handle)
         dragTo(handle, from + by, pull)
     }

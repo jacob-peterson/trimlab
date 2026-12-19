@@ -76,7 +76,7 @@ class PictureFrameSceneTest {
 
     @Test
     fun theBoxCountHandleSitsOnTheRightEdgeOfTheFirstBox() {
-        val handle = scene(frame.copy(boxCount = 2)).handles.single { it.id is HandleId.BoxCount }
+        val handle = scene(frame.copy(boxCount = 2)).layerHandles.single { it.id is HandleId.BoxCount }
 
         assertEquals(
             Handle(
@@ -94,7 +94,7 @@ class PictureFrameSceneTest {
 
     @Test
     fun theSideMarginHandleSitsOnTheLeftEdgeOfTheFirstBoxWithTheGapAsAMagnet() {
-        val handle = scene(frame.copy(boxCount = 2, gap = Length.inches(3))).handles.single { it.id is HandleId.SideMargin }
+        val handle = scene(frame.copy(boxCount = 2, gap = Length.inches(3))).layerHandles.single { it.id is HandleId.SideMargin }
 
         assertEquals(
             Handle(
@@ -116,7 +116,7 @@ class PictureFrameSceneTest {
     @Test
     fun theGapHandleSitsOnTheLeftEdgeOfTheLastBoxWithTheMarginAsAMagnet() {
         val scene = scene(frame.copy(boxCount = 3, gap = Length.inches(3)))
-        val handle = scene.handles.single { it.id is HandleId.BoxGap }
+        val handle = scene.layerHandles.single { it.id is HandleId.BoxGap }
 
         assertEquals(scene.pieces.last().rect.left, handle.at.x)
         assertEquals(Length.inches(3), handle.value)
@@ -151,9 +151,9 @@ class PictureFrameSceneTest {
                 rules = SnapRules(Precision.Sixteenth, listOf(Guide.FromGeometry(Geometry.EQUAL_ROWS, Length.inches(17)))),
                 span = Length.inches(4)..Length.inches(36),
             ),
-            scene.handles.single { it.id is HandleId.RowSplit },
+            scene.layerHandles.single { it.id is HandleId.RowSplit },
         )
-        assertEquals(Length.inches(22), scene.handles.single { it.id is HandleId.BoxGap }.at.x)
+        assertEquals(Length.inches(22), scene.layerHandles.single { it.id is HandleId.BoxGap }.at.x)
     }
 
     @Test
@@ -178,13 +178,13 @@ class PictureFrameSceneTest {
     fun aSingleBoxHasNoGapHandle() {
         assertEquals(
             listOf(HandleId.SideMargin(LayerId("frames")), HandleId.BoxCount(LayerId("frames"))),
-            scene(frame).handles.map { it.id },
+            scene(frame).layerHandles.map { it.id }.filterNot { it is HandleId.TopMargin || it is HandleId.BottomMargin },
         )
     }
 
     @Test
     fun anEqualMarginOrGapOutOfReachIsNoMagnet() {
-        val handle = scene(frame.copy(boxCount = 2, sideMargin = Length.inches(12), gap = Length.inches(2))).handles.single { it.id is HandleId.BoxGap }
+        val handle = scene(frame.copy(boxCount = 2, sideMargin = Length.inches(12), gap = Length.inches(2))).layerHandles.single { it.id is HandleId.BoxGap }
 
         assertEquals(emptyList(), handle.rules.magnets)
     }

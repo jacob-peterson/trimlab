@@ -174,7 +174,7 @@ class SceneBuilderTest {
                     ),
                 ),
             ),
-            scene.handles,
+            scene.layerHandles,
         )
     }
 
@@ -182,7 +182,7 @@ class SceneBuilderTest {
     fun withNoBaseboardTheRailCanComeDownToTheFloor() {
         val scene = scene(layer("rail", ChairRail(centerHeight = Length.inches(32), railHeight = Length.inches(3))))
 
-        assertEquals(Length.inches(1, 1, 2), scene.handles.single().range.start)
+        assertEquals(Length.inches(1, 1, 2), scene.layerHandles.single().range.start)
     }
 
     @Test
@@ -193,7 +193,7 @@ class SceneBuilderTest {
             layer("rail", ChairRail(centerHeight = Length.inches(32), railHeight = Length.inches(4))),
         )
 
-        assertEquals(Length.inches(9), scene.handles.single().range.start)
+        assertEquals(Length.inches(9), scene.layerHandles.single().range.start)
     }
 
     @Test
@@ -201,7 +201,7 @@ class SceneBuilderTest {
         val rail = layer("rail", ChairRail(centerHeight = Length.inches(32), railHeight = Length.inches(3)))
         val layout = WallDesign(wall, listOf(rail), UnitSystem.METRIC).layout()
 
-        assertEquals(Precision.Millimetre, builder.build(layout, Precision.Millimetre).handles.single().rules.grid)
+        assertEquals(Precision.Millimetre, builder.build(layout, Precision.Millimetre).layerHandles.single().rules.grid)
     }
 
     @Test
@@ -219,7 +219,7 @@ class SceneBuilderTest {
             layer("rail", ChairRail(centerHeight = Length.inches(48), railHeight = Length.inches(3))),
         )
 
-        assertEquals(emptyList(), scene.handles.single().rules.magnets.filterIsInstance<Guide.FromStandard>())
+        assertEquals(emptyList(), scene.layerHandles.single().rules.magnets.filterIsInstance<Guide.FromStandard>())
     }
 
     @Test
@@ -232,7 +232,7 @@ class SceneBuilderTest {
 
         assertEquals(
             Guide.FromGeometry(Geometry.CENTRED, Length.inches(47)),
-            scene.handles.single().rules.magnets.filterIsInstance<Guide.FromGeometry>().single(),
+            scene.layerHandles.single().rules.magnets.filterIsInstance<Guide.FromGeometry>().single(),
         )
     }
 
@@ -243,14 +243,14 @@ class SceneBuilderTest {
             layer("rail", ChairRail(centerHeight = Length.inches(32), railHeight = Length.inches(3))),
         )
 
-        assertEquals(emptyList(), scene.handles)
+        assertEquals(emptyList(), scene.layerHandles)
     }
 
     @Test
     fun aRailWithNoHeightHasNoHandle() {
         val scene = scene(layer("rail", ChairRail(centerHeight = Length.inches(32), railHeight = Length.Zero)))
 
-        assertEquals(emptyList(), scene.handles)
+        assertEquals(emptyList(), scene.layerHandles)
     }
 
     @Test
@@ -268,7 +268,7 @@ class SceneBuilderTest {
             Label(Point(Length.Zero, Length.inches(92, 3, 8)), Axis.VERTICAL, Length.inches(3, 5, 8), Dimension.Of(LayerId("crown"), Measurement.CROWN_DROP)),
             scene.elements.filterIsInstance<Label>().last(),
         )
-        assertEquals(emptyList(), scene.handles)
+        assertEquals(emptyList(), scene.layerHandles)
     }
 
     @Test
@@ -278,6 +278,6 @@ class SceneBuilderTest {
             layer("crown", Crown(Length.inches(7, 1, 4))),
         )
 
-        assertEquals(Length.inches(87, 1, 4), scene.handles.single().range.endInclusive)
+        assertEquals(Length.inches(87, 1, 4), scene.layerHandles.single().range.endInclusive)
     }
 }

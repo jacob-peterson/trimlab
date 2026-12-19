@@ -54,6 +54,7 @@ fun WallCanvas(
     scene: Scene,
     units: UnitSystem,
     modifier: Modifier = Modifier,
+    frame: Rect = scene.bounds,
     guided: Handle? = null,
     selection: LayerId? = null,
     warnings: Set<LayerId> = emptySet(),
@@ -69,7 +70,7 @@ fun WallCanvas(
     val description = remember(scene, format) { scene.spokenDimensions(format) }
 
     Canvas(modifier, contentDescription = description) {
-        val viewport = wallViewport(scene.bounds, size.width, size.height) ?: return@Canvas
+        val viewport = wallViewport(frame, size.width, size.height) ?: return@Canvas
         scene.elements.forEach { element ->
             when (element) {
                 is Fill -> drawWallRect(viewport, element.rect, element.color)

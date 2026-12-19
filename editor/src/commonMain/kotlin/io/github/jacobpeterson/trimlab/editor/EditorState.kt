@@ -1,6 +1,7 @@
 package io.github.jacobpeterson.trimlab.editor
 
 import io.github.jacobpeterson.trimlab.cutlist.CutList
+import io.github.jacobpeterson.trimlab.layout.Rect
 import io.github.jacobpeterson.trimlab.model.DesignProblem
 import io.github.jacobpeterson.trimlab.model.LayerId
 import io.github.jacobpeterson.trimlab.model.WallDesign
@@ -16,6 +17,7 @@ data class EditorState(
     val selection: LayerId?,
     val activeGuide: Guide?,
     val dragging: HandleId?,
+    val frame: Rect,
     val canUndo: Boolean,
     val canRedo: Boolean,
 )

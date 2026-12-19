@@ -51,19 +51,19 @@ class BeadBoardSceneTest {
                     span = Length.Zero..Length.inches(29),
                 ),
             ),
-            scene().handles,
+            scene().layerHandles,
         )
     }
 
     @Test
     fun aRippedFirstBoardPutsTheHandleOnTheSecondBoard() {
-        val handle = scene(wall = wall.copy(width = Length.inches(26))).handles.single()
+        val handle = scene(wall = wall.copy(width = Length.inches(26))).layerHandles.single()
 
         assertEquals(Length.inches(6), handle.at.x)
     }
 
     @Test
     fun withNoBeadThereIsNoSpacingHandle() {
-        assertEquals(emptyList(), scene(beadBoard.copy(beadSpacing = Length.inches(7))).handles)
+        assertEquals(emptyList(), scene(beadBoard.copy(beadSpacing = Length.inches(7))).layerHandles)
     }
 }

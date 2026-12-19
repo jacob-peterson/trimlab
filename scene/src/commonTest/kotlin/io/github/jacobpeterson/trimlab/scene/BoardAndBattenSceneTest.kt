@@ -64,19 +64,19 @@ class BoardAndBattenSceneTest {
                     span = Length.Zero..Length.inches(25),
                 ),
             ),
-            scene().handles,
+            scene().layerHandles,
         )
     }
 
     @Test
     fun battensTooWideForStudSpacingGetNoStudMagnet() {
-        val handle = scene(battens.copy(battenWidth = Length.inches(16))).handles.singleOrNull()
+        val handle = scene(battens.copy(battenWidth = Length.inches(16))).layerHandles.singleOrNull()
 
         assertEquals(emptyList(), handle?.rules?.magnets.orEmpty())
     }
 
     @Test
     fun withNoBattensThereIsNoSpacingHandle() {
-        assertEquals(emptyList(), scene(battens.copy(topRailHeight = Length.inches(40))).handles)
+        assertEquals(emptyList(), scene(battens.copy(topRailHeight = Length.inches(40))).layerHandles)
     }
 }

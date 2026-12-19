@@ -45,7 +45,7 @@ class SceneBuilder {
             .filter { it.layer.spec is Crown }
             .minOfOrNull { it.bounds.bottom }
             ?: bounds.top
-        val handles = layout.pieces.mapNotNull { it.heightHandle(layout.wall, railFloor, railCeiling, grid) } +
+        val handles = bounds.wallHandles(grid) + layout.pieces.mapNotNull { it.heightHandle(layout.wall, railFloor, railCeiling, grid) } +
             layout.pictureFrameHandles(grid) +
             layout.battenSpacingHandles(grid) +
             layout.boardFaceHandles(grid) +

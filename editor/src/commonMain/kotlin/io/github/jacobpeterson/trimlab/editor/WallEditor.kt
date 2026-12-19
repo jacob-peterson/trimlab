@@ -2,6 +2,7 @@ package io.github.jacobpeterson.trimlab.editor
 
 import io.github.jacobpeterson.tapeline.Length
 import io.github.jacobpeterson.trimlab.cutlist.cutList
+import io.github.jacobpeterson.trimlab.layout.Rect
 import io.github.jacobpeterson.trimlab.model.LayerId
 import io.github.jacobpeterson.trimlab.model.Measurement
 import io.github.jacobpeterson.trimlab.model.Rgb
@@ -22,6 +23,7 @@ import io.github.jacobpeterson.trimlab.scene.Guide
 import io.github.jacobpeterson.trimlab.scene.HandleId
 import io.github.jacobpeterson.trimlab.scene.SceneBuilder
 import io.github.jacobpeterson.trimlab.scene.snapGrid
+import io.github.jacobpeterson.trimlab.scene.withRoomFor
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
@@ -98,6 +100,7 @@ class WallEditor(initial: WallDesign, private val sceneBuilder: SceneBuilder = S
         settleDrag()
         val grabbed = _state.value.scene.handles.firstOrNull { it.id == handle } ?: return
         drag = Drag(handle, start = design, from = grabbed.value, design = design, guide = null)
+        if (design.wall.bounds.withRoomFor(handle) != design.wall.bounds) publish()
     }
 
     fun dragTo(handle: HandleId, value: Length, pull: Length) {
@@ -163,6 +166,7 @@ class WallEditor(initial: WallDesign, private val sceneBuilder: SceneBuilder = S
         selection = selection,
         activeGuide = drag?.guide,
         dragging = drag?.handle,
+        frame = drag?.let { it.start.wall.bounds.withRoomFor(it.handle) } ?: design.wall.bounds,
         canUndo = history.canUndo,
         canRedo = history.canRedo,
     )
@@ -177,6 +181,10 @@ class WallEditor(initial: WallDesign, private val sceneBuilder: SceneBuilder = S
 }
 
 private fun WallDesign.moved(handle: HandleId, from: Length, to: Length): WallDesign = when (handle) {
+    HandleId.WallWidth -> copy(wall = wall.copy(width = to))
+    HandleId.WallHeight -> copy(wall = wall.copy(height = to))
+    is HandleId.TopMargin -> withSpec(handle.layer) { (it as? PictureFrame)?.let { frame -> frame.copy(topMargin = frame.topMargin - (to - from)) } }
+    is HandleId.BottomMargin -> withMeasurement(handle.layer, Measurement.BOTTOM_MARGIN, to)
     is HandleId.ChairRailHeight -> withMeasurement(handle.layer, Measurement.RAIL_CENTER_HEIGHT, to)
     is HandleId.SideMargin -> withMeasurement(handle.layer, Measurement.SIDE_MARGIN, to)
     is HandleId.BoxGap -> withMeasurement(handle.layer, Measurement.BOX_GAP, to)
@@ -204,3 +212,5 @@ private fun WallDesign.withSpec(layer: LayerId, change: (TrimSpec) -> TrimSpec?)
     val spec = layer(layer)?.spec?.let(change) ?: return null
     return copy(layers = layers.map { if (it.id == layer) it.copy(spec = spec) else it })
 }
+
+private val Wall.bounds: Rect get() = Rect(Length.Zero, Length.Zero, width, height)

@@ -57,6 +57,7 @@ import io.github.jacobpeterson.trimlab.scene.Scene
 import io.github.jacobpeterson.trimlab.scene.SceneElement.Label
 import io.github.jacobpeterson.trimlab.scene.ScreenPoint
 import io.github.jacobpeterson.trimlab.scene.Viewport
+import io.github.jacobpeterson.trimlab.scene.withRoomFor
 import io.github.jacobpeterson.trimlab.ui.theme.TrimLabPreview
 import kotlin.math.abs
 import kotlin.math.roundToInt
@@ -98,6 +99,7 @@ fun EditableWall(
                 modifier = Modifier.fillMaxSize().layoutId(CanvasSlot),
                 scene = state.scene,
                 units = state.design.units,
+                frame = state.frame,
                 guided = dragged?.takeIf { state.activeGuide != null },
                 selection = state.selection,
                 warnings = state.problems.mapNotNullTo(mutableSetOf()) { it.layerId },
@@ -114,7 +116,7 @@ fun EditableWall(
         val placedGrips = grips.mapNotNull { handle -> measurables.firstOrNull { it.layoutId == handle.id }?.measure(loose)?.let { handle to it } }
         layout(canvas.width, canvas.height) {
             canvas.place(0, 0)
-            val viewport = wallViewport(state.scene.bounds, canvas.width.toFloat(), canvas.height.toFloat())
+            val viewport = wallViewport(state.frame, canvas.width.toFloat(), canvas.height.toFloat())
             if (viewport != null) {
                 placedGrips.forEach { (handle, grip) ->
                     val at = viewport.toScreen(handle.at)
@@ -163,15 +165,17 @@ private fun DimensionBubble(text: String, modifier: Modifier) {
 }
 
 private fun Handle.bubbleText(state: EditorState, format: MeasurementFormat): String {
-    val spec = state.design.layer(id.layer)?.spec
+    val layer = id.layer
+    val spec = layer?.let { state.design.layer(it)?.spec }
     val frame = spec as? PictureFrame
     val shown = when (val handle = id) {
         is HandleId.BoxCount -> frame?.let { boxes(it.boxCount) }
+        is HandleId.TopMargin -> frame?.topMargin?.format(format)
         is HandleId.RowSplit -> frame?.upperRowHeights?.getOrNull(handle.split)?.format(format)
         else -> null
     } ?: value.format(format)
     val dragged = listOfNotNull(shown, state.activeGuide?.displayName).joinToString(" · ")
-    return listOfNotNull(dragged, spec?.liveNumbers(id.layer, state, format)).joinToString("\n")
+    return listOfNotNull(dragged, layer?.let { spec?.liveNumbers(it, state, format) }).joinToString("\n")
 }
 
 private fun TrimSpec.liveNumbers(layer: LayerId, state: EditorState, format: MeasurementFormat): String? = when (this) {
@@ -209,6 +213,7 @@ private suspend fun PointerInputScope.selectOrDrag(
         .filter { viewport.grabs(it, down.position, reach) }
         .minByOrNull { abs(it.axis.along(down.position - viewport.toScreen(it.at).toOffset())) }
     val start = awaitTouchSlopOrCancellation(down.id) { change, _ -> change.consume() }
+    val held = handle?.let { wallViewport(current.bounds.withRoomFor(it.id), size.width.toFloat(), size.height.toFloat()) } ?: viewport
     if (start == null) {
         if (currentEvent.changes.any { it.id == down.id && it.changedToUpIgnoreConsumed() }) {
             val dimension = dimensionAt(current, viewport, down.position)
@@ -223,9 +228,9 @@ private suspend fun PointerInputScope.selectOrDrag(
     }
     if (handle == null) return@awaitEachGesture
 
-    val pull = viewport.toWall(SnapPull.toPx())
+    val pull = held.toWall(SnapPull.toPx())
     fun moveTo(position: Offset) {
-        val moved = viewport.toWall(handle.axis.along(position - down.position))
+        val moved = held.toWall(handle.axis.along(position - down.position))
         send(EditorAction.DragTo(handle.id, handle.value + moved, pull))
     }
 

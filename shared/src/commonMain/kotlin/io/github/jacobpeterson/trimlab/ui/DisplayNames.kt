@@ -63,7 +63,11 @@ internal val Dimension.displayName: String
 
 internal val HandleId.displayName: String
     get() = when (this) {
+        HandleId.WallWidth -> Dimension.WallWidth.displayName
+        HandleId.WallHeight -> Dimension.WallHeight.displayName
         is HandleId.ChairRailHeight -> Measurement.RAIL_CENTER_HEIGHT.displayName
+        is HandleId.TopMargin -> Measurement.TOP_MARGIN.displayName
+        is HandleId.BottomMargin -> Measurement.BOTTOM_MARGIN.displayName
         is HandleId.BoxCount -> "Box count"
         is HandleId.SideMargin -> Measurement.SIDE_MARGIN.displayName
         is HandleId.BoxGap -> Measurement.BOX_GAP.displayName
@@ -86,6 +90,7 @@ internal val Guide.displayName: String
             Geometry.CENTRED -> "centred"
             Geometry.EQUAL_ROWS -> "equal rows"
             Geometry.UPPER_THIRD -> "upper box 1/3"
+            Geometry.CEILING_HEIGHT -> "standard ceiling"
             Geometry.CENTRE_BEAD -> "centre bead"
         }
     }

@@ -183,6 +183,33 @@ class WallEditorTest {
     }
 
     @Test
+    fun draggingTheTopEdgeRaisesTheWallOntoANineFootCeilingWithRoomToGrow() {
+        val editor = WallEditor(railed)
+
+        editor.beginDrag(HandleId.WallHeight)
+        assertEquals(Length.feetAndInches(12), editor.state.value.frame.top)
+        editor.dragTo(HandleId.WallHeight, Length.inches(107), pull)
+        assertEquals(Length.feetAndInches(9), editor.state.value.design.wall.height)
+        assertEquals(Length.feetAndInches(12), editor.state.value.frame.top)
+        editor.endDrag()
+
+        assertEquals(Length.feetAndInches(9), editor.state.value.frame.top)
+        editor.undo()
+        assertEquals(wall, editor.state.value.design.wall)
+    }
+
+    @Test
+    fun draggingTheRightEdgeWidensTheWallToAWholeInch() {
+        val editor = WallEditor(railed)
+
+        editor.beginDrag(HandleId.WallWidth)
+        editor.dragTo(HandleId.WallWidth, Length.inches(160, 3, 8), Length.Zero)
+        editor.endDrag()
+
+        assertEquals(Length.inches(160), editor.state.value.design.wall.width)
+    }
+
+    @Test
     fun switchingUnitsKeepsEveryLengthAndSnapsToMillimetres() {
         val editor = WallEditor(railed)
 
@@ -437,7 +464,7 @@ class WallEditorTest {
     @Test
     fun theSceneOffersAHandleForTheChairRail() = runTest {
         WallEditor(railed).state.test {
-            assertEquals(listOf(railHandle), awaitItem().scene.handles.map { it.id })
+            assertEquals(listOf(railHandle), awaitItem().scene.layerHandles.map { it.id })
         }
     }
 
@@ -452,7 +479,7 @@ class WallEditorTest {
             editor.dragTo(railHandle, Length.inches(34), pull)
             val first = awaitItem()
             assertEquals(Length.inches(34), first.railCenter)
-            assertEquals(Length.inches(34), first.scene.handles.single().value)
+            assertEquals(Length.inches(34), first.scene.layerHandles.single().value)
             assertFalse(first.canUndo)
 
             editor.dragTo(railHandle, Length.inches(36), pull)

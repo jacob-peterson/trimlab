@@ -63,7 +63,7 @@ class EditableWallTest : ComposeUiTest() {
     fun draggingTheRailUpRaisesItOntoTheGrid() = runComposeUiTest {
         val viewModel = WallEditorViewModel(SampleDesigns.chairRailWall)
         showWall(viewModel)
-        val handle = viewModel.state.value.scene.handles.single()
+        val handle = viewModel.state.value.scene.handles.single { it.id.layer != null }
         val viewport = viewport(viewModel)
         val rise = viewport.toScreen(Length.inches(12)) + 0.4f
 
@@ -79,7 +79,7 @@ class EditableWallTest : ComposeUiTest() {
     fun aRailReleasedNearOneThirdLandsOnItWithAGuideAndATick() = runComposeUiTest {
         val viewModel = WallEditorViewModel(SampleDesigns.chairRailWall.withRailAt(Length.inches(40)))
         showWall(viewModel)
-        val handle = viewModel.state.value.scene.handles.single()
+        val handle = viewModel.state.value.scene.handles.single { it.id.layer != null }
         val viewport = viewport(viewModel)
         val oneThird = Length.inches(32)
         val fall = viewport.toScreen(handle.value - oneThird - Length.inches(0, 1, 8))
@@ -102,7 +102,7 @@ class EditableWallTest : ComposeUiTest() {
         val viewModel = WallEditorViewModel(SampleDesigns.chairRailWall)
         var shown by mutableStateOf(true)
         showWall(viewModel) { shown }
-        val handle = viewModel.state.value.scene.handles.single()
+        val handle = viewModel.state.value.scene.handles.single { it.id.layer != null }
         val viewport = viewport(viewModel)
 
         press(viewport, handle, Offset(0f, -viewport.toScreen(Length.inches(12))))
@@ -119,7 +119,7 @@ class EditableWallTest : ComposeUiTest() {
     fun aBubbleFollowsTheDragWithTheValueAndTheGuideItSnappedTo() = runComposeUiTest {
         val viewModel = WallEditorViewModel(SampleDesigns.chairRailWall.withRailAt(Length.inches(40)))
         showWall(viewModel)
-        val handle = viewModel.state.value.scene.handles.single()
+        val handle = viewModel.state.value.scene.handles.single { it.id.layer != null }
         val viewport = viewport(viewModel)
         onNodeWithTag(DIMENSION_BUBBLE).assertDoesNotExist()
 
@@ -240,11 +240,11 @@ class EditableWallTest : ComposeUiTest() {
     }
 
     @Test
-    fun selectingPictureFramesShowsTheirMarginGapAndBoxCountGripsAndDeselectingHidesThem() = runComposeUiTest {
+    fun selectingPictureFramesSwapsTheWallGripsForTheirOwn() = runComposeUiTest {
         val viewModel = WallEditorViewModel(SampleDesigns.pictureFrameWall)
         showWall(viewModel)
         val viewport = viewport(viewModel)
-        onAllNodesWithTag(GRIP).assertCountEquals(0)
+        assertEquals(listOf("Wall width", "Wall height"), gripNames())
 
         tapAt(viewport.toScreen(Point(Length.inches(20), Length.inches(17))).let { Offset(it.x, it.y) })
 
@@ -252,15 +252,15 @@ class EditableWallTest : ComposeUiTest() {
         val handles = viewModel.state.value.scene.handles.filter { it.id.layer == SampleDesigns.pictureFrames }
         val grips = onAllNodesWithTag(GRIP).fetchSemanticsNodes()
         assertEquals(
-            listOf("Side margin", "Gap between boxes", "Box count"),
-            grips.map { it.config[SemanticsProperties.ContentDescription].single() },
+            listOf("Side margin", "Gap between boxes", "Box count", "Top margin", "Bottom margin"),
+            gripNames(),
         )
         handles.zip(grips).forEach { (handle, grip) -> assertTrue((grip.boundsInRoot.center - viewport.grip(handle)).getDistance() <= 1f) }
 
         tap(viewport, Length.inches(70))
 
         assertNull(viewModel.state.value.selection)
-        onAllNodesWithTag(GRIP).assertCountEquals(0)
+        assertEquals(listOf("Wall width", "Wall height"), gripNames())
     }
 
     @Test
@@ -330,7 +330,7 @@ class EditableWallTest : ComposeUiTest() {
     fun aDragAwayFromTheRailMovesNothing() = runComposeUiTest {
         val viewModel = WallEditorViewModel(SampleDesigns.chairRailWall)
         showWall(viewModel)
-        val handle = viewModel.state.value.scene.handles.single()
+        val handle = viewModel.state.value.scene.handles.single { it.id.layer != null }
         val viewport = viewport(viewModel)
         val awayFromTheRail = viewport.grip(handle) + Offset(0f, with(density) { 40.dp.toPx() })
 
@@ -437,13 +437,16 @@ class EditableWallTest : ComposeUiTest() {
     fun draggingTheRailDoesNotChangeTheSelection() = runComposeUiTest {
         val viewModel = WallEditorViewModel(SampleDesigns.chairRailWall)
         showWall(viewModel)
-        val handle = viewModel.state.value.scene.handles.single()
+        val handle = viewModel.state.value.scene.handles.single { it.id.layer != null }
         val viewport = viewport(viewModel)
 
         drag(viewport, handle, Offset(0f, -viewport.toScreen(Length.inches(6))))
 
         assertNull(viewModel.state.value.selection)
     }
+
+    private fun Ui.gripNames(): List<String> =
+        onAllNodesWithTag(GRIP).fetchSemanticsNodes().map { it.config[SemanticsProperties.ContentDescription].single() }
 
     private fun Ui.showWall(viewModel: WallEditorViewModel, shown: () -> Boolean = { true }) {
         setContent {
