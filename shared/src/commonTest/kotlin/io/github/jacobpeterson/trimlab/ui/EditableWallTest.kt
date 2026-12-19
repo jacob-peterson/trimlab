@@ -13,7 +13,9 @@ import androidx.compose.ui.platform.LocalHapticFeedback
 import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.semantics.SemanticsActions
 import androidx.compose.ui.test.ExperimentalTestApi
+import androidx.compose.ui.test.assertIsDisplayed
 import androidx.compose.ui.test.assertTextEquals
+import androidx.compose.ui.test.onNodeWithText
 import androidx.compose.ui.test.click
 import androidx.compose.ui.test.onNodeWithTag
 import androidx.compose.ui.test.performTouchInput
@@ -198,6 +200,22 @@ class EditableWallTest : ComposeUiTest() {
 
         runOnIdle { actions.last().action() }
         assertEquals(listOf<Dimension>(Dimension.Of(SampleDesigns.chairRail, Measurement.RAIL_CENTER_HEIGHT)), tappedDimensions)
+    }
+
+    @Test
+    fun aWallTooShortForTheRailWarnsOnTheScene() = runComposeUiTest {
+        val viewModel = WallEditorViewModel(SampleDesigns.chairRailWall)
+        showWall(viewModel)
+        onNodeWithTag(WARNINGS).assertDoesNotExist()
+
+        runOnIdle { viewModel.onAction(EditorAction.SetWall(Length.feetAndInches(12), Length.inches(30))) }
+        waitForIdle()
+
+        onNodeWithText("Chair rail runs 3 1/2\" above the ceiling").assertIsDisplayed()
+
+        runOnIdle { viewModel.onAction(EditorAction.Undo) }
+        waitForIdle()
+        onNodeWithTag(WARNINGS).assertDoesNotExist()
     }
 
     @Test

@@ -5,6 +5,8 @@ import androidx.compose.foundation.gestures.awaitEachGesture
 import androidx.compose.foundation.gestures.awaitFirstDown
 import androidx.compose.foundation.gestures.awaitTouchSlopOrCancellation
 import androidx.compose.foundation.gestures.drag
+import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
@@ -23,6 +25,7 @@ import androidx.compose.ui.input.pointer.PointerInputScope
 import androidx.compose.ui.input.pointer.changedToUpIgnoreConsumed
 import androidx.compose.ui.input.pointer.pointerInput
 import androidx.compose.ui.layout.Layout
+import androidx.compose.ui.layout.layoutId
 import androidx.compose.ui.platform.LocalHapticFeedback
 import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.semantics.CustomAccessibilityAction
@@ -65,6 +68,7 @@ fun EditableWall(
 
     val format = remember(state.design.units) { MeasurementFormat(system = state.design.units.toTapeline()) }
     val dragged = state.scene.handles.firstOrNull { it.id == state.dragging }
+    val warnings = state.problems.map { it.message(state.design, format) }
 
     Layout(
         modifier = modifier
@@ -79,19 +83,24 @@ fun EditableWall(
             },
         content = {
             WallCanvas(
-                modifier = Modifier.fillMaxSize(),
+                modifier = Modifier.fillMaxSize().layoutId(CanvasSlot),
                 scene = state.scene,
                 units = state.design.units,
                 guide = state.activeGuide,
                 selection = state.selection,
+                warnings = state.problems.mapNotNullTo(mutableSetOf()) { it.layerId },
             )
-            if (dragged != null) DimensionBubble(dragged.bubbleText(state.activeGuide, format))
+            if (dragged != null) DimensionBubble(dragged.bubbleText(state.activeGuide, format), Modifier.layoutId(BubbleSlot))
+            if (warnings.isNotEmpty()) Warnings(warnings, Modifier.layoutId(WarningsSlot))
         },
     ) { measurables, constraints ->
-        val canvas = measurables[0].measure(constraints)
-        val bubble = measurables.getOrNull(1)?.measure(constraints.copy(minWidth = 0, minHeight = 0))
+        val loose = constraints.copy(minWidth = 0, minHeight = 0)
+        val canvas = measurables.first { it.layoutId == CanvasSlot }.measure(constraints)
+        val bubble = measurables.firstOrNull { it.layoutId == BubbleSlot }?.measure(loose)
+        val notes = measurables.firstOrNull { it.layoutId == WarningsSlot }?.measure(loose)
         layout(canvas.width, canvas.height) {
             canvas.place(0, 0)
+            notes?.place((canvas.width - notes.width) / 2, 0)
             val viewport = wallViewport(state.scene.bounds, canvas.width.toFloat(), canvas.height.toFloat())
             if (bubble != null && dragged != null && viewport != null) {
                 val at = viewport.toScreen(dragged.at)
@@ -104,12 +113,28 @@ fun EditableWall(
 }
 
 @Composable
-private fun DimensionBubble(text: String) {
+private fun Warnings(messages: List<String>, modifier: Modifier) {
+    Column(modifier.testTag(WARNINGS), verticalArrangement = Arrangement.spacedBy(4.dp)) {
+        for (message in messages) {
+            Text(
+                message,
+                style = MaterialTheme.typography.labelMedium,
+                color = MaterialTheme.colorScheme.onErrorContainer,
+                modifier = Modifier
+                    .background(MaterialTheme.colorScheme.errorContainer, RoundedCornerShape(8.dp))
+                    .padding(horizontal = 8.dp, vertical = 2.dp),
+            )
+        }
+    }
+}
+
+@Composable
+private fun DimensionBubble(text: String, modifier: Modifier) {
     Text(
         text,
         style = MaterialTheme.typography.labelLarge,
         color = MaterialTheme.colorScheme.onPrimary,
-        modifier = Modifier
+        modifier = modifier
             .testTag(DIMENSION_BUBBLE)
             .semantics { liveRegion = LiveRegionMode.Polite }
             .background(MaterialTheme.colorScheme.primary, RoundedCornerShape(12.dp))
@@ -179,6 +204,11 @@ private fun Axis.along(offset: Offset): Float = when (this) {
 }
 
 internal const val DIMENSION_BUBBLE = "dimension-bubble"
+internal const val WARNINGS = "warnings"
+
+private const val CanvasSlot = "canvas"
+private const val BubbleSlot = "bubble"
+private const val WarningsSlot = "warnings"
 
 private val BubbleLift = 16.dp
 private val TouchReach = 24.dp

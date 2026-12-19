@@ -55,6 +55,7 @@ fun WallCanvas(
     modifier: Modifier = Modifier,
     guide: Guide? = null,
     selection: LayerId? = null,
+    warnings: Set<LayerId> = emptySet(),
 ) {
     val format = remember(units) { MeasurementFormat(system = units.toTapeline()) }
     val textMeasurer = rememberTextMeasurer()
@@ -63,6 +64,7 @@ fun WallCanvas(
         line = MaterialTheme.colorScheme.outline,
     )
     val accent = MaterialTheme.colorScheme.primary
+    val error = MaterialTheme.colorScheme.error
     val description = remember(scene, format) { scene.spokenDimensions(format) }
 
     Canvas(modifier, contentDescription = description) {
@@ -78,6 +80,7 @@ fun WallCanvas(
                 is Label -> drawDimension(viewport, scene.bounds, element, element.value.format(format), textMeasurer, dimensions)
             }
         }
+        scene.pieces.filter { it.layer in warnings }.forEach { drawOutline(viewport, it.rect, error, dashed = true) }
         scene.pieces.filter { it.layer == selection }.forEach { drawOutline(viewport, it.rect, accent) }
         guide?.let { drawGuide(viewport, scene.bounds, it, accent) }
     }
@@ -161,14 +164,14 @@ private fun distanceToSegment(point: Offset, start: Offset, end: Offset): Float 
     return (point - (start + along * t)).getDistance()
 }
 
-private fun DrawScope.drawOutline(viewport: Viewport, rect: Rect, color: Color) {
+private fun DrawScope.drawOutline(viewport: Viewport, rect: Rect, color: Color, dashed: Boolean = false) {
     val screen = viewport.toScreen(rect)
     val stroke = OutlineStroke.toPx()
     drawRect(
         color,
         Offset(screen.left - stroke / 2, screen.top - stroke / 2),
         Size(screen.width + stroke, screen.height + stroke),
-        style = Stroke(stroke),
+        style = Stroke(stroke, pathEffect = if (dashed) PathEffect.dashPathEffect(floatArrayOf(stroke * 2, stroke * 2)) else null),
     )
 }
 

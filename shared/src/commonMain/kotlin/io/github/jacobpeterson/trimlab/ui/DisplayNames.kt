@@ -1,6 +1,12 @@
 package io.github.jacobpeterson.trimlab.ui
 
+import io.github.jacobpeterson.tapeline.MeasurementFormat
+import io.github.jacobpeterson.tapeline.format
+import io.github.jacobpeterson.trimlab.model.DesignProblem
+import io.github.jacobpeterson.trimlab.model.LayerId
 import io.github.jacobpeterson.trimlab.model.Measurement
+import io.github.jacobpeterson.trimlab.model.TrimLayer
+import io.github.jacobpeterson.trimlab.model.WallDesign
 import io.github.jacobpeterson.trimlab.model.trim.Standard
 import io.github.jacobpeterson.trimlab.model.trim.TrimKind
 import io.github.jacobpeterson.trimlab.scene.Dimension
@@ -31,3 +37,23 @@ internal val Guide.displayName: String
         is Standard.WallHeightFraction -> "${rule.numerator}/${rule.denominator} height"
         is Standard.StockSizes -> "stock size"
     }
+
+internal fun List<TrimLayer>.nameOf(layer: TrimLayer): String {
+    val sameKind = filter { it.spec.kind == layer.spec.kind }
+    val kind = layer.spec.kind.displayName
+    return if (sameKind.size == 1) kind else "$kind ${sameKind.indexOf(layer) + 1}"
+}
+
+internal fun WallDesign.nameOf(id: LayerId): String = layer(id)?.let { layers.nameOf(it) } ?: id.value
+
+internal fun DesignProblem.message(design: WallDesign, format: MeasurementFormat): String = when (this) {
+    is DesignProblem.WallSizeNotPositive -> "The wall needs a width and a height"
+    is DesignProblem.DuplicateLayerId -> "Two layers are both called ${layerId.value}"
+    is DesignProblem.MeasurementNotPositive -> "${measurement.displayName} must be more than zero"
+    is DesignProblem.LayerOutOfBounds -> when (side) {
+        DesignProblem.Side.TOP -> "${design.nameOf(layerId)} runs ${overshoot.format(format)} above the ceiling"
+        DesignProblem.Side.BOTTOM -> "${design.nameOf(layerId)} runs ${overshoot.format(format)} below the floor"
+    }
+    is DesignProblem.RailOverlapsBaseboard ->
+        "${design.nameOf(layerId)} overlaps the ${design.nameOf(baseboardId).lowercase()}"
+}

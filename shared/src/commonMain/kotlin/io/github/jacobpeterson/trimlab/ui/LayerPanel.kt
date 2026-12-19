@@ -21,10 +21,10 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.semantics.Role
+import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
 import io.github.jacobpeterson.trimlab.editor.EditorState
 import io.github.jacobpeterson.trimlab.model.TrimLayer
-import androidx.compose.ui.tooling.preview.Preview
 import io.github.jacobpeterson.trimlab.ui.theme.TrimLabPreview
 
 @Composable
@@ -79,12 +79,6 @@ private fun LayerRow(layer: TrimLayer, name: String, selected: Boolean, onClick:
         )
         if (selected) TextButton(onClick = onDelete) { Text("Delete") }
     }
-}
-
-private fun List<TrimLayer>.nameOf(layer: TrimLayer): String {
-    val sameKind = filter { it.spec.kind == layer.spec.kind }
-    val kind = layer.spec.kind.displayName
-    return if (sameKind.size == 1) kind else "$kind ${sameKind.indexOf(layer) + 1}"
 }
 
 @Preview(widthDp = 360)
