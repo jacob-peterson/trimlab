@@ -191,7 +191,8 @@ The layout engine is a pure function from `WallDesign` to a `Layout` of placed p
 
 **Per trim type**
 
-- **Baseboard, chair rail, crown:** one horizontal run each at a fixed height. Chair rail defaults to 1/3 of wall height, a common rule, and its handle snaps there. Both come from the chair rail's one standard. Baseboard comes in 3 1/4", 4 1/4", 5 1/4" and 7 1/4" stock and defaults to 4 1/4", the size most often recommended for an 8' ceiling. The 7% of ceiling height rule often quoted gives baseboard taller than most rooms use, so it is not the default. Taller ceilings call for taller baseboard, and the default can step up with the wall's height once there are reliable sizes for 9' and 10' ceilings. Crown stock sizes, and metric stock sizes for both, still need research.
+- **Baseboard, chair rail, crown:** one horizontal run each at a fixed height. Chair rail defaults to 1/3 of wall height, a common rule, and its handle snaps there. Both come from the chair rail's one standard. Baseboard comes in 3 1/4", 4 1/4", 5 1/4" and 7 1/4" stock and defaults to 4 1/4", the size most often recommended for an 8' ceiling. The 7% of ceiling height rule often quoted gives baseboard taller than most rooms use, so it is not the default. Taller ceilings call for taller baseboard, and the default can step up with the wall's height once there are reliable sizes for 9' and 10' ceilings. Metric stock sizes for both still need research.
+- **Crown stock sizes** (researched Dec 18): crown runs down from the ceiling, and its drop on the wall is its one measurement. Retail crown is listed in 2 1/4", 3 1/4", 3 5/8", 4 1/4", 4 5/8", 5 1/4", 6 5/8" and 7 1/4" sizes. Sizing guides agree on roughly 2 1/2" to 6" for an 8' ceiling, 3" to 7 1/2" for 9' and 3 1/2" to 8" for 10', so the default is 3 5/8", inside the 8' range and the most common size on the shelf. Listings don't agree on what the size measures: most give the face width, some the height on the wall, and the drop of a given face width depends on its spring angle (usually 52/38 or 45). TrimLab treats the stock size as the drop until real profiles arrive, so when a listing gives the face width, the drawn crown is taller than the real one: by about 15% for a 52/38 crown and 40% for a 45° one. Like baseboard, the default can step up with the wall's height later.
 - **Picture-frame boxes:** with region width W, box count n, side margin m and gap g, each box is (W − 2m − (n − 1)g) / n wide. Box height is the region height minus top and bottom margins. Defaults: m = g, so spacing looks even.
 - **Board and batten:** battens sit at both ends, and the count is chosen so the actual spacing is as close as possible to the target. Spacing = (W − n·b) / (n − 1) for n battens of width b. Dragging the spacing handle changes the target, and the engine picks a new n.
 - **Shiplap:** rows of board face plus gap up the region. `Balance` decides where the ripped board goes (top, bottom, or split evenly) so you never get a sliver under 1/2 of a board.
@@ -684,7 +685,7 @@ You kept the defaults on Dec 11, so these are settled.
 
 ## Sources
 
-Checked December 11, 2026.
+Checked December 11, 2026, and crown sizes on December 18.
 
 - [Kotlin releases](https://kotlinlang.org/docs/releases.html): Kotlin 2.5.0, December 2, 2026.
 - [Compose Multiplatform compatibility and versioning](https://kotlinlang.org/docs/multiplatform/compose-compatibility-and-versioning.html): 1.13.0 is the newest release; supports the latest Kotlin.
@@ -702,3 +703,5 @@ Checked December 11, 2026.
 - [Measured](https://github.com/nacular/measured): multiplatform unit math, with no fraction parsing or UI.
 - [io.mehow.ruler on Maven Central](https://central.sonatype.com/artifact/io.mehow.ruler/android): MiSikora's Ruler, last release 0.5.3 about six years ago.
 - [Measurement Kit](https://github.com/illuminautical/measurement-kit): an unrelated network measurement engine that already uses the name.
+- [Angi, crown molding sizes](https://angi.com/articles/crown-molding-sizes.htm), [Upgraded Home, crown for 8' ceilings](https://upgradedhome.com/what-size-crown-molding-for-8-foot-ceilings), [This Old House](https://www.thisoldhouse.com/node/7192) and [Metrie](https://metrie.com/thefinishedspace/crown-molding-sizes): crown sizes by ceiling height.
+- [Lowe's 3 5/8" crown listing](https://lowes.com/pd/-/1000256307) and [Crown molding spring angles](https://crownmoldingangles.github.io/spring-angle-comparison.html): sizes on the shelf, and listings that give height and projection for a 38° spring angle.
