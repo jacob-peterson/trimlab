@@ -70,9 +70,7 @@ class StockSizeSelectorTest : ComposeUiTest() {
     }
 
     private fun Ui.showSelector(selection: LayerId?): WallEditorViewModel {
-        val sample = SampleDesigns.chairRailWall
-        val stockBaseboard = sample.layers.map { if (it.spec is Baseboard) it.copy(spec = Baseboard.forWall(sample.wall)) else it }
-        val viewModel = WallEditorViewModel(sample.copy(layers = stockBaseboard))
+        val viewModel = WallEditorViewModel(SampleDesigns.chairRailWall)
         viewModel.onAction(EditorAction.Select(selection))
         setContent {
             val state by viewModel.state.collectAsStateWithLifecycle()

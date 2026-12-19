@@ -17,7 +17,7 @@ internal object SampleDesigns {
 
     val chairRailWall = emptyWall.copy(
         layers = listOf(
-            TrimLayer(LayerId("baseboard"), Baseboard(Length.inches(5), Profile.BEVELED), TrimLayer.DefaultColor),
+            TrimLayer(LayerId("baseboard"), Baseboard.forWall(wall, Profile.BEVELED), TrimLayer.DefaultColor),
             TrimLayer(LayerId("chair-rail"), ChairRail.forWall(wall, Length.inches(3), Profile.ROUNDED), TrimLayer.DefaultColor),
         ),
     )
