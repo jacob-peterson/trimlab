@@ -213,7 +213,7 @@ class PanelDragTest {
         editor.drag(spacing, Length.inches(1, 5, 8))
         assertEquals(Length.inches(3, 3, 8), (editor.state.value.design.layer(beadBoard)?.spec as BeadBoard).beadSpacing)
 
-        editor.dragTo(spacing, Length.inches(2, 1, 2), pull)
+        editor.dragTo(spacing, Length.inches(1, 7, 8), pull)
         editor.endDrag()
         assertEquals(Length.inches(1, 3, 4), (editor.state.value.design.layer(beadBoard)?.spec as BeadBoard).beadSpacing)
     }

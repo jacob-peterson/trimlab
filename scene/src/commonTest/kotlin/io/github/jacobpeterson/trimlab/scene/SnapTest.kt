@@ -91,6 +91,22 @@ class SnapTest {
     }
 
     @Test
+    fun aGuideOnAShortHandlePullsFromAnEighthOfItsRangeAtMost() {
+        val centre = Guide.FromGeometry(Geometry.CENTRE_BEAD, Length.inches(2))
+        val handle = Handle(
+            id = HandleId.BeadSpacing(LayerId("bead-board")),
+            axis = Axis.HORIZONTAL,
+            at = Point(Length.inches(2), Length.inches(10)),
+            value = Length.inches(2),
+            range = Length.Zero..Length.inches(4),
+            rules = SnapRules(Precision.Sixteenth, listOf(centre)),
+        )
+
+        assertEquals(Snapped(Length.inches(3), null), handle.snap(Length.inches(3), Length.inches(4)))
+        assertEquals(Snapped(Length.inches(2), centre), handle.snap(Length.inches(2, 7, 16), Length.inches(4)))
+    }
+
+    @Test
     fun imperialDesignsSnapToSixteenthsAndMetricOnesToMillimetres() {
         assertEquals(Precision.Sixteenth, UnitSystem.IMPERIAL.snapGrid)
         assertEquals(Precision.Millimetre, UnitSystem.METRIC.snapGrid)

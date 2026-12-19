@@ -33,7 +33,9 @@ data class Handle(
     val span: ClosedRange<Length>? = null,
 ) {
     fun snap(raw: Length, pull: Length): Snapped {
-        val snapped = rules.snap(raw.coerceIn(range), pull)
+        val snapped = rules.snap(raw.coerceIn(range), minOf(pull, (range.endInclusive - range.start) / MOST_PULL_SHARE))
         return if (snapped.value in range) snapped else Snapped(snapped.value.coerceIn(range), null)
     }
 }
+
+private const val MOST_PULL_SHARE = 8

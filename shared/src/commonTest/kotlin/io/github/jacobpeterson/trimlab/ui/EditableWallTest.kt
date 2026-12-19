@@ -35,6 +35,7 @@ import io.github.jacobpeterson.tapeline.Precision
 import io.github.jacobpeterson.trimlab.model.LayerId
 import io.github.jacobpeterson.trimlab.model.Measurement
 import io.github.jacobpeterson.trimlab.model.WallDesign
+import io.github.jacobpeterson.trimlab.model.trim.BeadBoard
 import io.github.jacobpeterson.trimlab.model.trim.BoardAndBatten
 import io.github.jacobpeterson.trimlab.model.trim.ChairRail
 import io.github.jacobpeterson.trimlab.model.trim.PictureFrame
@@ -208,6 +209,19 @@ class EditableWallTest : ComposeUiTest() {
         assertEquals(Length.inches(24), battens.targetSpacing)
         onNodeWithTag(DIMENSION_BUBBLE).assertTextEquals("2'\n6 battens 2' 1 13/16\" apart")
         onNodeWithTag(WALL).performTouchInput { up() }
+    }
+
+    @Test
+    fun draggingTheFirstBeadSpreadsTheBeadsWithoutTheCentreBeadGuideHoldingIt() = runComposeUiTest {
+        val viewModel = WallEditorViewModel(SampleDesigns.beadBoardWall)
+        showWall(viewModel)
+        val spacing = viewModel.state.value.scene.handles.single { it.id is HandleId.BeadSpacing }
+        val viewport = viewport(viewModel)
+
+        drag(viewport, spacing, Offset(viewport.toScreen(Length.inches(1, 1, 4)), 0f))
+
+        val beadBoard = viewModel.state.value.design.layer(SampleDesigns.beadBoard)?.spec as BeadBoard
+        assertTrue(beadBoard.beadSpacing > Length.inches(2, 1, 2), "bead spacing was ${beadBoard.beadSpacing}")
     }
 
     @Test
