@@ -7,6 +7,7 @@ import io.github.jacobpeterson.trimlab.model.Rgb
 import io.github.jacobpeterson.trimlab.model.TrimLayer
 import io.github.jacobpeterson.trimlab.model.Wall
 import io.github.jacobpeterson.trimlab.model.WallDesign
+import io.github.jacobpeterson.trimlab.model.allows
 import io.github.jacobpeterson.trimlab.model.trim.TrimSpec
 import io.github.jacobpeterson.trimlab.model.validate
 import io.github.jacobpeterson.trimlab.scene.Guide
@@ -48,6 +49,7 @@ class WallEditor(initial: WallDesign, private val sceneBuilder: SceneBuilder = S
     }
 
     fun setMeasurement(layer: LayerId, measurement: Measurement, value: Length) {
+        if (!design.allows(layer, measurement, value)) return
         edit(design.withMeasurement(layer, measurement, value) ?: return)
     }
 

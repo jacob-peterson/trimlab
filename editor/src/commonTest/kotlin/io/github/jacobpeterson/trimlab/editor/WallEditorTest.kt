@@ -288,6 +288,18 @@ class WallEditorTest {
     }
 
     @Test
+    fun aBaseboardCannotReachPastTheRailOrTheWall() = runTest {
+        val editor = WallEditor(railed)
+        editor.addLayer(baseboard)
+        val before = editor.state.value.design
+
+        editor.setMeasurement(LayerId("baseboard"), Measurement.BASEBOARD_HEIGHT, Length.inches(31))
+        editor.setMeasurement(LayerId("baseboard"), Measurement.BASEBOARD_HEIGHT, Length.feetAndInches(9))
+
+        assertEquals(before, editor.state.value.design)
+    }
+
+    @Test
     fun settingAMeasurementToItsValueIsNotAnUndoEntry() = runTest {
         val editor = WallEditor(railed)
 
