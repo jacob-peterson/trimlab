@@ -110,10 +110,15 @@ fun TrimLabApp(state: EditorState, onAction: (EditorAction) -> Unit) {
                             Modifier.fillMaxWidth().weight(1f).verticalScroll(rememberScrollState()),
                             horizontalAlignment = Alignment.CenterHorizontally,
                         ) {
+                            UndoRedoButtons(
+                                state = state,
+                                onAction = onAction,
+                                modifier = Modifier.align(Alignment.End).padding(horizontal = 4.dp),
+                            )
                             LayerPanel(
                                 state = state,
                                 onAction = onAction,
-                                modifier = Modifier.fillMaxWidth().padding(horizontal = ScreenPadding, vertical = 8.dp),
+                                modifier = Modifier.fillMaxWidth().padding(horizontal = ScreenPadding).padding(bottom = 8.dp),
                             )
                             StockSizeSelector(
                                 state = state,
