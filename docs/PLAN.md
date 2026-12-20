@@ -545,7 +545,7 @@ These need you, not the daily build. Everything else in this section can be done
 - [x] **Generate a Central Portal user token**, a username and password pair made for publishing.
 - [x] **Make a GPG signing key**, publish its public half to a public keyserver such as keys.openpgp.org, and export the private key in ASCII armour.
 - [x] **Add four GitHub secrets** to the tapeline repo: `MAVEN_CENTRAL_USERNAME`, `MAVEN_CENTRAL_PASSWORD`, `SIGNING_KEY` and `SIGNING_KEY_PASSWORD`.
-- [ ] **Approve the first release** in week 9. Pushing the `v0.1.0` tag in the tapeline repo publishes to Maven Central for good.
+- [x] **Approve the first release** in week 9. Pushing the `v0.1.0` tag in the tapeline repo publishes to Maven Central for good.
 
 ## Testing and CI
 
@@ -694,7 +694,7 @@ Every day lands at least one commit that builds and passes CI. That's a floor, n
 - [x] Day 62, profile picker: `feat(model): change a run's profile`, `feat(ui): profile picker for baseboard, chair rail and crown` (flat, beveled, rounded and colonial, each button showing the side profile drawn from its day 57 cross-section), `test(ui): picking a profile reshades the run`.
 - [x] Day 63, in **tapeline**: `build: Maven Central publishing` (`com.vanniktech.maven.publish`, POM values and in-memory signing), then a signed `publishToMavenLocal` dry run that checks the POM, signatures and file list. This needs the Central Portal steps under Your steps done. Then `ci: release workflow on v* tags` (check, publish to Maven Central, GitHub release from the changelog), `ci: deploy the docs and web sample to GitHub Pages`.
 - [x] Licences, in **trimlab**, added Dec 20 after TrimLab became all rights reserved: `feat(ui): open-source licences screen`. Apache-2.0 §4(a) needs the licence to go out with the app, so the menu opens a list of every library the Android and iOS builds ship, each with its licence text, generated from the Gradle dependencies by the AboutLibraries plugin into `shared/src/commonMain/composeResources/files/aboutlibraries.json`. Tapeline comes from the included build and has no POM, so `config/aboutlibraries/libraries` describes it. CI fails when the committed file is out of date; run `./gradlew :shared:exportLibraryDefinitions` after changing dependencies.
-- [ ] Day 64, in **tapeline**: the `v0.1.0` tag after your go-ahead, which publishes to Maven Central for good.
+- [x] Day 64, in **tapeline**: the `v0.1.0` tag after your go-ahead, which publishes to Maven Central for good.
 - [ ] Day 65, in **trimlab**: `build: depend on Tapeline 0.1.0 from Maven Central`, `ci: drop the tapeline checkout`, with the `includeBuild` kept behind `tapeline.local=true`. Tapeline's POM then names its licence, so drop `config/aboutlibraries/libraries/tapeline-*.json` and re-export the licences.
 - [ ] Day 66, in **trimlab**: `ci: release workflow builds a signed APK` (needs an upload key from you, kept in GitHub secrets), `docs: v0.1.0 release notes`, then the `v0.1.0` tag.
 
