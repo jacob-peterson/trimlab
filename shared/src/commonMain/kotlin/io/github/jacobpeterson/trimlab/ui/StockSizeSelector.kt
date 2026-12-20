@@ -11,6 +11,7 @@ import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.remember
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
 import io.github.jacobpeterson.tapeline.MeasurementFormat
@@ -43,7 +44,7 @@ fun StockSizeSelector(
     val format = remember(design.units) { MeasurementFormat(system = design.units.toTapeline()) }
 
     FlowRow(
-        modifier.padding(contentPadding).fillMaxWidth().selectableGroup(),
+        modifier.padding(contentPadding).fillMaxWidth().selectableGroup().testTag(stockSizesTag(stock.measurement)),
         horizontalArrangement = Arrangement.spacedBy(8.dp),
     ) {
         for (size in stock.sizes) {
@@ -67,6 +68,8 @@ private fun Standard.StockSizes.labelFor(size: Length, format: MeasurementFormat
     val lumber = Lumber.withFace(size)?.takeIf { measurement in BoughtAsLumber }
     return if (lumber == null) size.format(format) else "${lumber.nominal} · ${size.format(format)}"
 }
+
+internal fun stockSizesTag(measurement: Measurement): String = "stock-sizes-${measurement.name}"
 
 private val BoughtAsLumber = setOf(Measurement.BATTEN_WIDTH, Measurement.TOP_RAIL_HEIGHT, Measurement.CAP_HEIGHT)
 
