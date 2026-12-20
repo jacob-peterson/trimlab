@@ -31,7 +31,25 @@ android {
                 .get()
                 .toInt()
         versionCode = 1
-        versionName = "0.1.0-dev"
+        versionName = providers.gradleProperty("trimlabVersionName").getOrElse("0.1.0-dev")
+    }
+
+    val uploadKeystore = providers.gradleProperty("trimlabUploadKeystore").orNull
+    signingConfigs {
+        if (uploadKeystore != null) {
+            create("upload") {
+                storeFile = file(uploadKeystore)
+                storePassword = providers.gradleProperty("trimlabUploadKeystorePassword").get()
+                keyAlias = "upload"
+                keyPassword = storePassword
+            }
+        }
+    }
+
+    buildTypes {
+        release {
+            signingConfig = signingConfigs.findByName("upload")
+        }
     }
 
     buildFeatures {
