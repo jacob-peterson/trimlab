@@ -701,7 +701,7 @@ Every day lands at least one commit that builds and passes CI. That's a floor, n
 **Week 10: openings, all in trimlab**
 
 - [x] Day 67, openings: `feat(model): Opening` (a door, window or outlet as a rectangle on the wall, with defaults of a 36" × 80" door at the floor, a 36" × 48" window with its sill at 36" and an outlet at 12"), `feat(model): openings inside the wall and apart from each other`.
-- [ ] Day 68, runs around openings: `feat(layout): baseboard stops at doors`, `feat(layout): chair rail stops at door and window casings`, with crown passing over.
+- [x] Day 68, runs around openings: `feat(layout): baseboard stops at doors`, `feat(layout): chair rail stops at doors and windows, with crown passing over`. Until Day 69 adds casing, the runs stop at the opening's edge; Day 69 moves each stop out to the casing.
 - [ ] Day 69, casing: `feat(model): Casing spec`, `feat(layout): casing around doors and windows with mitered head corners`.
 - [ ] Day 70, panels around openings: `feat(layout): a region splits into segments between openings` (each segment gets its own boxes), `feat(layout): battens stop at openings`, `feat(layout): shiplap notches around openings`. Whether a box shrinks to fit under a window or the window breaks the row is decided and recorded here first.
 - [ ] Day 71, dragging openings: `feat(scene): openings drawn on the wall`, `feat(scene): move and resize handles for openings` (snapping to the floor, to centred and into line with other openings), `feat(ui): openings in the Add sheet`.
