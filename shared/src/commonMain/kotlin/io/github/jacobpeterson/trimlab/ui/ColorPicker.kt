@@ -17,7 +17,13 @@ import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.remember
+import androidx.compose.runtime.setValue
+import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.semantics.contentDescription
@@ -89,16 +95,47 @@ fun ColorPicker(
     modifier: Modifier = Modifier,
     contentPadding: PaddingValues = PaddingValues(),
 ) {
+    var customizing by remember { mutableStateOf(false) }
+    val custom = BasicColors.none { it.rgb == selected }
     Column(modifier, verticalArrangement = Arrangement.spacedBy(6.dp)) {
         Text(label, style = MaterialTheme.typography.labelLarge, modifier = Modifier.padding(contentPadding))
         Row(
             Modifier.horizontalScroll(rememberScrollState()).padding(contentPadding).selectableGroup(),
             horizontalArrangement = Arrangement.spacedBy(8.dp),
         ) {
+            CustomSwatch(selected.takeIf { custom }, onClick = { customizing = true })
             BasicColors.forEach { paint ->
                 Swatch(paint, paint.rgb == selected) { if (paint.rgb != selected) onPick(paint.rgb) }
             }
         }
+    }
+    if (customizing) {
+        ColorPickerDialog(selected, onDismiss = { customizing = false }) {
+            customizing = false
+            if (it != selected) onPick(it)
+        }
+    }
+}
+
+@Composable
+private fun CustomSwatch(
+    custom: Rgb?,
+    onClick: () -> Unit,
+) {
+    val colors = MaterialTheme.colorScheme
+    Box(
+        Modifier
+            .size(SwatchSize)
+            .border(2.dp, if (custom != null) colors.primary else Color.Transparent, CircleShape)
+            .padding(4.dp)
+            .background(Brush.sweepGradient(ColorWheel), CircleShape)
+            .padding(5.dp)
+            .background(custom?.toColor() ?: colors.surface, CircleShape)
+            .selectable(selected = custom != null, role = Role.RadioButton, onClick = onClick)
+            .semantics { contentDescription = "Custom color" },
+        contentAlignment = Alignment.Center,
+    ) {
+        if (custom == null) Text("+", style = MaterialTheme.typography.titleMedium, color = colors.onSurface)
     }
 }
 
@@ -122,6 +159,7 @@ private fun Swatch(
 }
 
 private val SwatchSize = 40.dp
+private val ColorWheel = (0..6).map { Hsv(it * 60f, 0.8f, 0.95f).toRgb().toColor() }
 
 @Preview(widthDp = 400)
 @Composable

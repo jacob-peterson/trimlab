@@ -1,14 +1,19 @@
 package io.github.jacobpeterson.trimlab.ui
 
 import androidx.compose.runtime.getValue
+import androidx.compose.ui.semantics.SemanticsActions
 import androidx.compose.ui.test.ExperimentalTestApi
 import androidx.compose.ui.test.assertIsNotSelected
 import androidx.compose.ui.test.assertIsSelected
+import androidx.compose.ui.test.assertTextContains
 import androidx.compose.ui.test.onAllNodesWithContentDescription
 import androidx.compose.ui.test.onNodeWithContentDescription
+import androidx.compose.ui.test.onNodeWithTag
 import androidx.compose.ui.test.onNodeWithText
 import androidx.compose.ui.test.performClick
 import androidx.compose.ui.test.performScrollTo
+import androidx.compose.ui.test.performSemanticsAction
+import androidx.compose.ui.test.performTextReplacement
 import androidx.compose.ui.test.v2.runComposeUiTest
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import io.github.jacobpeterson.trimlab.model.Rgb
@@ -17,6 +22,7 @@ import io.github.jacobpeterson.trimlab.model.WallDesign
 import io.github.jacobpeterson.trimlab.scene.SceneElement.Fill
 import kotlin.test.Test
 import kotlin.test.assertEquals
+import kotlin.test.assertFalse
 import kotlin.test.assertTrue
 import androidx.compose.ui.test.ComposeUiTest as Ui
 
@@ -76,6 +82,66 @@ class ColorPickerTest : ComposeUiTest() {
             assertEquals(WallDesign.DefaultWallColor, design.wallColor)
             onAllNodesWithContentDescription("Navy")[1].assertIsSelected()
             onAllNodesWithContentDescription("Navy")[0].assertIsNotSelected()
+        }
+
+    @Test
+    fun aCustomColorIsTypedAsHex() =
+        runComposeUiTest {
+            val viewModel = showPickers()
+
+            onNodeWithContentDescription("Custom color").assertIsNotSelected().performScrollTo().performClick()
+            onNodeWithTag(HEX_FIELD).performTextReplacement("#123456")
+            onNodeWithText("Use").performClick()
+            waitForIdle()
+
+            assertEquals(Rgb(0x123456), viewModel.state.value.design.wallColor)
+            onNodeWithText("Custom color").assertDoesNotExist()
+            onNodeWithContentDescription("Custom color").assertIsSelected()
+            onNodeWithContentDescription("Greige").assertIsNotSelected()
+        }
+
+    @Test
+    fun theHueStripTurnsTheHueAndKeepsTheShade() =
+        runComposeUiTest {
+            val viewModel = showPickers()
+            val before = WallDesign.DefaultWallColor.toHsv()
+
+            onNodeWithContentDescription("Custom color").performScrollTo().performClick()
+            onNodeWithContentDescription("Hue").performSemanticsAction(SemanticsActions.SetProgress) {
+                assertTrue(it(200f))
+            }
+            onNodeWithTag(HEX_FIELD).assertTextContains(before.copy(hue = 200f).toRgb().hexText)
+            onNodeWithText("Use").performClick()
+            waitForIdle()
+
+            assertEquals(before.copy(hue = 200f).toRgb(), viewModel.state.value.design.wallColor)
+        }
+
+    @Test
+    fun cancellingTheDialogKeepsTheColor() =
+        runComposeUiTest {
+            val viewModel = showPickers()
+
+            onNodeWithContentDescription("Custom color").performScrollTo().performClick()
+            onNodeWithTag(HEX_FIELD).performTextReplacement("#123456")
+            onNodeWithText("Cancel").performClick()
+            waitForIdle()
+
+            assertEquals(WallDesign.DefaultWallColor, viewModel.state.value.design.wallColor)
+            assertFalse(viewModel.state.value.canUndo)
+        }
+
+    @Test
+    fun aHalfTypedHexIsNotUsed() =
+        runComposeUiTest {
+            val viewModel = showPickers()
+
+            onNodeWithContentDescription("Custom color").performScrollTo().performClick()
+            onNodeWithTag(HEX_FIELD).performTextReplacement("#12")
+            onNodeWithText("Use").performClick()
+            waitForIdle()
+
+            assertEquals(WallDesign.DefaultWallColor, viewModel.state.value.design.wallColor)
         }
 
     private fun Ui.showPickers(design: WallDesign = SampleDesigns.emptyWall): WallEditorViewModel {
