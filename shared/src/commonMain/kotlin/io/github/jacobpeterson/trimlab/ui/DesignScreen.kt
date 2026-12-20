@@ -70,6 +70,7 @@ fun DesignScreen(
     val scope = rememberCoroutineScope()
     var wallOpen by rememberSaveable { mutableStateOf(false) }
     var adding by rememberSaveable { mutableStateOf(false) }
+    var touched by remember { mutableStateOf<Measurement?>(null) }
     NavigationBackHandler(
         state = rememberNavigationEventState(NavigationEventInfo.None),
         isBackEnabled = adding,
@@ -94,6 +95,7 @@ fun DesignScreen(
                         onAction = onAction,
                         modifier = Modifier.fillMaxSize().testTag(WALL),
                         wallHandles = showWall,
+                        highlight = touched,
                         onDimension = onDimension,
                     )
                     if (state.design.layers.isEmpty()) {
@@ -141,6 +143,7 @@ fun DesignScreen(
                             wallOpen = !showWall
                         },
                         onAddTrim = { adding = true },
+                        onTouchSetting = { touched = it },
                         scroll = sheetScroll,
                         contentPadding = contentPadding,
                     )
@@ -162,6 +165,7 @@ private fun LayerSheet(
     wallOpen: Boolean,
     onToggleWall: () -> Unit,
     onAddTrim: () -> Unit,
+    onTouchSetting: (Measurement?) -> Unit,
     scroll: ScrollState,
     contentPadding: PaddingValues,
 ) {
@@ -180,6 +184,7 @@ private fun LayerSheet(
             onEditMeasurement = onCustom,
             onDeleted = onDeleted,
             contentPadding = contentPadding,
+            onTouchSetting = onTouchSetting,
         )
         WallSection(state, wallOpen, onToggleWall, onAction, Modifier.padding(top = 2.dp, bottom = 8.dp), contentPadding)
         AddTrimButton(onAddTrim, Modifier.padding(contentPadding).padding(top = 4.dp, bottom = 8.dp))

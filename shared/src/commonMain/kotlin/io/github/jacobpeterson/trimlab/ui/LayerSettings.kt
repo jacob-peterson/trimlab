@@ -44,6 +44,7 @@ internal fun LayerSettings(
     onDelete: () -> Unit,
     modifier: Modifier = Modifier,
     contentPadding: PaddingValues = PaddingValues(),
+    onTouchSetting: (Measurement?) -> Unit = {},
 ) {
     val format = remember(state.design.units) { MeasurementFormat(system = state.design.units.toTapeline()) }
     val spec = layer.spec
@@ -56,7 +57,7 @@ internal fun LayerSettings(
                         if (stocks.size > 1) {
                             Text(stock.measurement.displayName, style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
                         }
-                        StockSizeSelector(state, onAction, onEditMeasurement, stock = stock)
+                        StockSizeSelector(state, onAction, onEditMeasurement, Modifier.touching(stock.measurement, onTouchSetting), stock = stock)
                     }
                 }
             }
@@ -87,6 +88,7 @@ internal fun LayerSettings(
                             onScrubStart = { onAction(EditorAction.BeginScrub(layer.id, measurement)) },
                             onScrub = { onAction(EditorAction.ScrubTo(it)) },
                             onScrubEnd = { onAction(EditorAction.EndScrub) },
+                            modifier = Modifier.touching(measurement, onTouchSetting),
                         )
                     }
                 }

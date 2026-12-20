@@ -65,6 +65,7 @@ fun LayerPanel(
     onAction: (EditorAction) -> Unit,
     modifier: Modifier = Modifier,
     onEditMeasurement: (LayerId, Measurement) -> Unit = { _, _ -> },
+    onTouchSetting: (Measurement?) -> Unit = {},
     onDeleted: (String) -> Unit = {},
     contentPadding: PaddingValues = PaddingValues(),
 ) {
@@ -111,7 +112,7 @@ fun LayerPanel(
                             onClick = { onAction(EditorAction.Select(if (selected) null else layer.id)) },
                         )
                         AnimatedVisibility(visible = selected) {
-                            LayerSettings(state, layer, onAction, onEditMeasurement, delete, Modifier.padding(bottom = 12.dp), inset)
+                            LayerSettings(state, layer, onAction, onEditMeasurement, delete, Modifier.padding(bottom = 12.dp), inset, onTouchSetting)
                         }
                     }
                 }

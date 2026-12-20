@@ -8,6 +8,7 @@ import androidx.compose.foundation.layout.size
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.draw.scale
 import androidx.compose.ui.geometry.CornerRadius
 import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.graphics.Color
@@ -24,13 +25,14 @@ import io.github.jacobpeterson.trimlab.scene.Axis
 import io.github.jacobpeterson.trimlab.ui.theme.TrimLabPreview
 
 @Composable
-internal fun HandleGrip(axis: Axis, dragged: Boolean, description: String, modifier: Modifier = Modifier) {
+internal fun HandleGrip(axis: Axis, dragged: Boolean, description: String, modifier: Modifier = Modifier, highlighted: Boolean = false) {
     val colors = MaterialTheme.colorScheme
-    val fill = if (dragged) colors.primary else colors.surface
-    val arrows = if (dragged) colors.onPrimary else colors.primary
+    val active = dragged || highlighted
+    val fill = if (active) colors.primary else colors.surface
+    val arrows = if (active) colors.onPrimary else colors.primary
     val outline = colors.primary
     Canvas(
-        modifier.size(axis.gripSize).testTag(GRIP).semantics { selected = dragged },
+        modifier.size(axis.gripSize).scale(if (highlighted && !dragged) HighlightScale else 1f).testTag(GRIP).semantics { selected = active },
         contentDescription = description,
     ) {
         val corner = CornerRadius(minOf(size.width, size.height) / 2)
@@ -72,6 +74,7 @@ private val GripShort = 16.dp
 private val ArrowLength = 5.dp
 private const val ArrowReach = 0.36f
 private const val ArrowSpread = 0.8f
+private const val HighlightScale = 1.3f
 
 @Preview
 @Composable
@@ -81,5 +84,6 @@ private fun HandleGripPreview() = TrimLabPreview {
         HandleGrip(Axis.HORIZONTAL, dragged = true, description = "Side margin")
         HandleGrip(Axis.VERTICAL, dragged = false, description = "Chair rail height")
         HandleGrip(Axis.VERTICAL, dragged = true, description = "Chair rail height")
+        HandleGrip(Axis.HORIZONTAL, dragged = false, description = "Box gap", highlighted = true)
     }
 }
