@@ -13,7 +13,7 @@ data class BeadBoard(
 ) : PanelSpec {
     override val kind: TrimKind get() = TrimKind.BEAD_BOARD
 
-    override val standards: List<Standard> get() = emptyList()
+    override val standards: List<Standard> get() = Standards
 
     override fun withRegion(region: Region): BeadBoard = copy(region = region)
 
@@ -36,7 +36,11 @@ data class BeadBoard(
 
         val DefaultBoardWidth = Length.inches(3, 1, 2)
 
-        val DefaultCapHeight = Length.inches(1, 1, 2)
+        val StockCaps = Standard.StockSizes(Measurement.CAP_HEIGHT, sizes = CapHeights, default = Length.inches(1, 1, 2))
+
+        val DefaultCapHeight = StockCaps.default
+
+        private val Standards: List<Standard> = listOf(StockCaps)
 
         fun forWall(wall: Wall, region: Region = Region.BELOW_RAIL, profile: Profile = Profile.FLAT): BeadBoard =
             BeadBoard(DefaultBeadSpacing, DefaultBoardWidth, DefaultCapHeight, region, profile)

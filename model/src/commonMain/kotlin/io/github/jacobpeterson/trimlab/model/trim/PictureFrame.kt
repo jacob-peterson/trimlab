@@ -24,7 +24,7 @@ data class PictureFrame(
 
     override val kind: TrimKind get() = TrimKind.PICTURE_FRAME
 
-    override val standards: List<Standard> get() = emptyList()
+    override val standards: List<Standard> get() = Standards
 
     override fun withRegion(region: Region): PictureFrame = copy(region = region)
 
@@ -108,7 +108,15 @@ data class PictureFrame(
     companion object {
         val DefaultMargin = Length.inches(4)
 
-        val DefaultMoldingWidth = Length.inches(1, 1, 4)
+        val StockMoldingWidths = Standard.StockSizes(
+            Measurement.MOLDING_WIDTH,
+            sizes = listOf(Length.inches(0, 3, 4), Length.inches(1, 1, 4), Length.inches(1, 5, 8), Length.inches(2, 1, 4)),
+            default = Length.inches(1, 1, 4),
+        )
+
+        val DefaultMoldingWidth = StockMoldingWidths.default
+
+        private val Standards: List<Standard> = listOf(StockMoldingWidths)
 
         val TargetBoxWidth = Length.inches(30)
 

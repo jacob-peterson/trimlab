@@ -15,7 +15,7 @@ data class BoardAndBatten(
 ) : PanelSpec {
     override val kind: TrimKind get() = TrimKind.BOARD_AND_BATTEN
 
-    override val standards: List<Standard> get() = emptyList()
+    override val standards: List<Standard> get() = Standards
 
     override fun withRegion(region: Region): BoardAndBatten = copy(region = region)
 
@@ -53,13 +53,29 @@ data class BoardAndBatten(
     }
 
     companion object {
-        val DefaultBattenWidth = Length.inches(2, 1, 2)
+        val StockBattenWidths = Standard.StockSizes(
+            Measurement.BATTEN_WIDTH,
+            sizes = listOf(Lumber.ONE_BY_TWO.face, Lumber.ONE_BY_THREE.face, Lumber.ONE_BY_FOUR.face),
+            default = Lumber.ONE_BY_THREE.face,
+        )
+
+        val StockTopRails = Standard.StockSizes(
+            Measurement.TOP_RAIL_HEIGHT,
+            sizes = listOf(Lumber.ONE_BY_THREE.face, Lumber.ONE_BY_FOUR.face, Lumber.ONE_BY_SIX.face),
+            default = Lumber.ONE_BY_FOUR.face,
+        )
+
+        val StockCaps = Standard.StockSizes(Measurement.CAP_HEIGHT, sizes = CapHeights, default = Length.inches(0, 3, 4))
+
+        val DefaultBattenWidth = StockBattenWidths.default
 
         val DefaultSpacing = Length.inches(16)
 
-        val DefaultTopRailHeight = Length.inches(3, 1, 2)
+        val DefaultTopRailHeight = StockTopRails.default
 
-        val DefaultCapHeight = Length.inches(0, 3, 4)
+        val DefaultCapHeight = StockCaps.default
+
+        private val Standards: List<Standard> = listOf(StockBattenWidths, StockTopRails, StockCaps)
 
         fun forWall(wall: Wall, region: Region = Region.BELOW_RAIL, profile: Profile = Profile.FLAT): BoardAndBatten =
             BoardAndBatten(DefaultBattenWidth, DefaultSpacing, DefaultTopRailHeight, DefaultCapHeight, region, profile)
