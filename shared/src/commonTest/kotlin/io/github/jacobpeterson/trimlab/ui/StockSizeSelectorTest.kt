@@ -13,7 +13,10 @@ import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import io.github.jacobpeterson.tapeline.Length
 import io.github.jacobpeterson.trimlab.model.LayerId
 import io.github.jacobpeterson.trimlab.model.Measurement
+import io.github.jacobpeterson.trimlab.model.WallDesign
 import io.github.jacobpeterson.trimlab.model.trim.Baseboard
+import io.github.jacobpeterson.trimlab.model.trim.BoardAndBatten
+import io.github.jacobpeterson.trimlab.model.trim.Standard
 import kotlin.test.Test
 import kotlin.test.assertEquals
 import kotlin.test.assertFalse
@@ -86,12 +89,44 @@ class StockSizeSelectorTest : ComposeUiTest() {
         onNodeWithText("Custom").assertDoesNotExist()
     }
 
-    private fun Ui.showSelector(selection: LayerId?): WallEditorViewModel {
-        val viewModel = WallEditorViewModel(SampleDesigns.chairRailWall)
+    @Test
+    fun battensAreChosenAsLumberByTheirNominalSize() = runComposeUiTest {
+        val viewModel = showSelector(SampleDesigns.boardAndBatten, SampleDesigns.boardAndBattenWall, BoardAndBatten.StockBattenWidths)
+        onNodeWithText("1×3 · 2 1/2\"").assertIsSelected()
+
+        onNodeWithText("1×4 · 3 1/2\"").performClick()
+        waitForIdle()
+
+        assertEquals(Length.inches(3, 1, 2), (viewModel.state.value.design.layer(SampleDesigns.boardAndBatten)?.spec as BoardAndBatten).battenWidth)
+        onNodeWithText("Custom").performClick()
+        assertEquals(listOf(SampleDesigns.boardAndBatten to Measurement.BATTEN_WIDTH), customTaps)
+    }
+
+    @Test
+    fun moldingThatIsNotLumberIsChosenByItsWidth() = runComposeUiTest {
+        showSelector(SampleDesigns.pictureFrames, SampleDesigns.pictureFrameWall)
+
+        onNodeWithText("1 1/4\"").assertIsSelected()
+        onNodeWithText("×", substring = true).assertDoesNotExist()
+    }
+
+    @Test
+    fun anotherLayersStockSizesShowNothing() = runComposeUiTest {
+        showSelector(LayerId("baseboard"), stock = BoardAndBatten.StockBattenWidths)
+
+        onNodeWithText("Custom").assertDoesNotExist()
+    }
+
+    private fun Ui.showSelector(
+        selection: LayerId?,
+        design: WallDesign = SampleDesigns.chairRailWall,
+        stock: Standard.StockSizes? = null,
+    ): WallEditorViewModel {
+        val viewModel = WallEditorViewModel(design)
         viewModel.onAction(EditorAction.Select(selection))
         setContent {
             val state by viewModel.state.collectAsStateWithLifecycle()
-            StockSizeSelector(state, viewModel::onAction, onCustom = { layer, measurement -> customTaps += layer to measurement })
+            StockSizeSelector(state, viewModel::onAction, onCustom = { layer, measurement -> customTaps += layer to measurement }, stock = stock)
         }
         waitForIdle()
         return viewModel

@@ -20,6 +20,9 @@ import io.github.jacobpeterson.trimlab.model.LayerId
 import io.github.jacobpeterson.trimlab.model.Measurement
 import io.github.jacobpeterson.trimlab.model.TrimLayer
 import io.github.jacobpeterson.trimlab.model.allows
+import io.github.jacobpeterson.tapeline.Length
+import io.github.jacobpeterson.trimlab.model.trim.BoardAndBatten
+import io.github.jacobpeterson.trimlab.model.trim.Lumber
 import io.github.jacobpeterson.trimlab.model.trim.Standard
 import io.github.jacobpeterson.trimlab.ui.theme.TrimLabPreview
 
@@ -30,9 +33,11 @@ fun StockSizeSelector(
     onCustom: (LayerId, Measurement) -> Unit,
     modifier: Modifier = Modifier,
     contentPadding: PaddingValues = PaddingValues(),
+    stock: Standard.StockSizes? = null,
 ) {
     val layer = state.selectedLayer ?: return
-    val stock = layer.stockSizes ?: return
+    val stock = stock ?: layer.stockSizes.firstOrNull() ?: return
+    if (stock !in layer.stockSizes) return
     val design = state.design
     val current = layer.spec.measurements.getValue(stock.measurement)
     val format = remember(design.units) { MeasurementFormat(system = design.units.toTapeline()) }
@@ -45,7 +50,7 @@ fun StockSizeSelector(
             FilterChip(
                 selected = size == current,
                 onClick = { if (size != current) onAction(EditorAction.SetMeasurement(layer.id, stock.measurement, size)) },
-                label = { Text(size.format(format)) },
+                label = { Text(stock.labelFor(size, format)) },
                 enabled = design.allows(layer.id, stock.measurement, size),
             )
         }
@@ -55,11 +60,29 @@ fun StockSizeSelector(
 
 internal val EditorState.selectedLayer: TrimLayer? get() = selection?.let(design::layer)
 
-internal val TrimLayer.stockSizes: Standard.StockSizes?
-    get() = spec.standards.firstNotNullOfOrNull { it as? Standard.StockSizes }
+internal val TrimLayer.stockSizes: List<Standard.StockSizes>
+    get() = spec.standards.filterIsInstance<Standard.StockSizes>()
+
+private fun Standard.StockSizes.labelFor(size: Length, format: MeasurementFormat): String {
+    val lumber = Lumber.withFace(size)?.takeIf { measurement in BoughtAsLumber }
+    return if (lumber == null) size.format(format) else "${lumber.nominal} · ${size.format(format)}"
+}
+
+private val BoughtAsLumber = setOf(Measurement.BATTEN_WIDTH, Measurement.TOP_RAIL_HEIGHT, Measurement.CAP_HEIGHT)
 
 @Preview(widthDp = 360)
 @Composable
 private fun StockSizeSelectorPreview() = TrimLabPreview {
     StockSizeSelector(SampleDesigns.state(selection = SampleDesigns.baseboard), onAction = {}, onCustom = { _, _ -> })
+}
+
+@Preview(widthDp = 360)
+@Composable
+private fun LumberChipsPreview() = TrimLabPreview {
+    StockSizeSelector(
+        SampleDesigns.state(SampleDesigns.boardAndBattenWall, selection = SampleDesigns.boardAndBatten),
+        onAction = {},
+        onCustom = { _, _ -> },
+        stock = BoardAndBatten.StockTopRails,
+    )
 }

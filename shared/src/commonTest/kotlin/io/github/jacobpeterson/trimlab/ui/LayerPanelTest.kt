@@ -15,6 +15,7 @@ import androidx.compose.ui.test.v2.runComposeUiTest
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import io.github.jacobpeterson.tapeline.Length
 import io.github.jacobpeterson.trimlab.model.LayerId
+import io.github.jacobpeterson.trimlab.model.trim.BoardAndBatten
 import io.github.jacobpeterson.trimlab.model.Measurement
 import io.github.jacobpeterson.trimlab.model.TrimLayer
 import io.github.jacobpeterson.trimlab.model.WallDesign
@@ -127,6 +128,20 @@ class LayerPanelTest : ComposeUiTest() {
         onNodeWithText("Covers").assertDoesNotExist()
         onNodeWithText("Below rail").assertDoesNotExist()
         onNodeWithText("rail", substring = true).assertDoesNotExist()
+    }
+
+    @Test
+    fun boardAndBattenOffersLumberChipsForEachBoughtSize() = runComposeUiTest {
+        val viewModel = showPanel(SampleDesigns.boardAndBattenWall)
+        viewModel.onAction(EditorAction.Select(SampleDesigns.boardAndBatten))
+        waitForIdle()
+
+        listOf("Batten width", "Top rail height", "Cap height").forEach { onNodeWithText(it).performScrollTo().assertExists() }
+        onNodeWithText("1×6 · 5 1/2\"").performScrollTo().performClick()
+        waitForIdle()
+
+        assertEquals(Length.inches(5, 1, 2), (viewModel.state.value.design.layer(SampleDesigns.boardAndBatten)?.spec as BoardAndBatten).topRailHeight)
+        onNodeWithText("Batten spacing").performScrollTo().assertExists()
     }
 
     @Test
