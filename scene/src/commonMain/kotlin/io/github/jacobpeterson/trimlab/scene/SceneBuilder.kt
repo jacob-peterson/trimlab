@@ -80,7 +80,8 @@ class SceneBuilder {
                 layout.pictureFrameHandles(grid) +
                 layout.battenSpacingHandles(grid) +
                 layout.boardFaceHandles(grid) +
-                layout.beadSpacingHandles(grid)
+                layout.beadSpacingHandles(grid) +
+                layout.openingHandles(grid)
         val pieces = layout.pieces.filter { it.part != Part.BEAD }.map { ScenePiece(it.layer.id, it.bounds) }
         return Scene(bounds, elements, handles, pieces)
     }

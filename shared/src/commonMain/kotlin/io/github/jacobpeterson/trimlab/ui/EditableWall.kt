@@ -269,11 +269,46 @@ private fun Handle.shownValue(
     val spec = id.layer?.let { state.design.layer(it)?.spec }
     val frame = spec as? PictureFrame
     return when (val handle = id) {
-        is HandleId.CrownDrop -> (spec as? Crown)?.drop?.let(written)
-        is HandleId.BoxCount -> frame?.let { boxes(it.boxCount) }
-        is HandleId.TopMargin -> frame?.topMargin?.let(written)
-        is HandleId.RowSplit -> frame?.upperRowHeights?.getOrNull(handle.split)?.let(written)
-        else -> null
+        is HandleId.CrownDrop -> {
+            (spec as? Crown)?.drop?.let(written)
+        }
+
+        is HandleId.BoxCount -> {
+            frame?.let { boxes(it.boxCount) }
+        }
+
+        is HandleId.TopMargin -> {
+            frame?.topMargin?.let(written)
+        }
+
+        is HandleId.RowSplit -> {
+            frame?.upperRowHeights?.getOrNull(handle.split)?.let(written)
+        }
+
+        is HandleId.OpeningPosition -> {
+            state.design
+                .opening(handle.opening)
+                ?.left
+                ?.let(written)
+        }
+
+        is HandleId.OpeningWidth -> {
+            state.design
+                .opening(handle.opening)
+                ?.width
+                ?.let(written)
+        }
+
+        is HandleId.OpeningHeight -> {
+            state.design
+                .opening(handle.opening)
+                ?.height
+                ?.let(written)
+        }
+
+        else -> {
+            null
+        }
     } ?: written(value)
 }
 
@@ -333,7 +368,7 @@ internal val HandleId.dimension: Dimension?
             is HandleId.BattenSpacing -> Dimension.Of(layer, Measurement.BATTEN_SPACING)
             is HandleId.BoardFace -> Dimension.Of(layer, Measurement.BOARD_FACE)
             is HandleId.BeadSpacing -> Dimension.Of(layer, Measurement.BEAD_SPACING)
-            is HandleId.BoxCount, is HandleId.RowSplit -> null
+            is HandleId.BoxCount, is HandleId.RowSplit, is HandleId.OfOpening -> null
         }
 
 private data class PillSlot(
@@ -406,7 +441,7 @@ private fun HandleId.grabbable(
     grabsWall: Boolean,
 ): Boolean =
     when (this) {
-        HandleId.WallWidth, HandleId.WallHeight -> grabsWall
+        HandleId.WallWidth, HandleId.WallHeight, is HandleId.OfOpening -> grabsWall
         is HandleId.BaseboardHeight, is HandleId.CrownDrop -> layer == selected
         else -> true
     }

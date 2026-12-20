@@ -2,6 +2,7 @@ package io.github.jacobpeterson.trimlab.scene
 
 import io.github.jacobpeterson.tapeline.Length
 import io.github.jacobpeterson.trimlab.model.LayerId
+import io.github.jacobpeterson.trimlab.model.OpeningId
 
 sealed interface HandleId {
     val layer: LayerId?
@@ -62,6 +63,28 @@ sealed interface HandleId {
     data class BeadSpacing(
         override val layer: LayerId,
     ) : HandleId
+
+    sealed interface OfOpening : HandleId {
+        val opening: OpeningId
+
+        override val layer: LayerId? get() = null
+    }
+
+    data class OpeningPosition(
+        override val opening: OpeningId,
+    ) : OfOpening
+
+    data class OpeningSill(
+        override val opening: OpeningId,
+    ) : OfOpening
+
+    data class OpeningWidth(
+        override val opening: OpeningId,
+    ) : OfOpening
+
+    data class OpeningHeight(
+        override val opening: OpeningId,
+    ) : OfOpening
 }
 
 data class Handle(

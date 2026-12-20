@@ -29,6 +29,8 @@ enum class Geometry {
     UPPER_THIRD,
     CEILING_HEIGHT,
     CENTRE_BEAD,
+    FLOOR,
+    IN_LINE,
 }
 
 val StudSpacing: Length = Length.inches(16)

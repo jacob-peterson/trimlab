@@ -5,6 +5,8 @@ import io.github.jacobpeterson.trimlab.cutlist.cutList
 import io.github.jacobpeterson.trimlab.layout.Rect
 import io.github.jacobpeterson.trimlab.model.LayerId
 import io.github.jacobpeterson.trimlab.model.Measurement
+import io.github.jacobpeterson.trimlab.model.Opening
+import io.github.jacobpeterson.trimlab.model.OpeningId
 import io.github.jacobpeterson.trimlab.model.Rgb
 import io.github.jacobpeterson.trimlab.model.TrimLayer
 import io.github.jacobpeterson.trimlab.model.UnitSystem
@@ -320,7 +322,19 @@ private fun WallDesign.moved(
         is HandleId.BeadSpacing -> withMeasurement(handle.layer, Measurement.BEAD_SPACING, to)
         is HandleId.BoxCount -> withFrame(handle.layer) { it.widenedBy(to - from, wall.width) }
         is HandleId.RowSplit -> withFrame(handle.layer) { it.withSplitMoved(handle.split, to - from) }
+        is HandleId.OpeningPosition -> withOpening(handle.opening) { it.copy(left = to - it.width / 2) }
+        is HandleId.OpeningSill -> withOpening(handle.opening) { it.copy(bottom = to) }
+        is HandleId.OpeningWidth -> withOpening(handle.opening) { it.copy(width = to - it.left) }
+        is HandleId.OpeningHeight -> withOpening(handle.opening) { it.copy(height = to - it.bottom) }
     } ?: this
+
+private fun WallDesign.withOpening(
+    id: OpeningId,
+    change: (Opening) -> Opening,
+): WallDesign? {
+    if (opening(id) == null) return null
+    return copy(openings = openings.map { if (it.id == id) change(it) else it })
+}
 
 private fun WallDesign.withFrame(
     layer: LayerId,

@@ -96,6 +96,10 @@ internal val HandleId.displayName: String
             is HandleId.BattenSpacing -> Measurement.BATTEN_SPACING.displayName
             is HandleId.BoardFace -> Measurement.BOARD_FACE.displayName
             is HandleId.BeadSpacing -> Measurement.BEAD_SPACING.displayName
+            is HandleId.OpeningPosition -> "Opening position"
+            is HandleId.OpeningSill -> "Opening sill height"
+            is HandleId.OpeningWidth -> "Opening width"
+            is HandleId.OpeningHeight -> "Opening height"
         }
 
 internal val Guide.displayName: String
@@ -118,6 +122,8 @@ internal val Guide.displayName: String
                     Geometry.UPPER_THIRD -> "upper box 1/3"
                     Geometry.CEILING_HEIGHT -> "standard ceiling"
                     Geometry.CENTRE_BEAD -> "centre bead"
+                    Geometry.FLOOR -> "floor"
+                    Geometry.IN_LINE -> "in line"
                 }
             }
         }

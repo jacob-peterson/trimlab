@@ -1,0 +1,109 @@
+package io.github.jacobpeterson.trimlab.editor
+
+import io.github.jacobpeterson.tapeline.Length
+import io.github.jacobpeterson.trimlab.model.Opening
+import io.github.jacobpeterson.trimlab.model.OpeningId
+import io.github.jacobpeterson.trimlab.model.OpeningKind
+import io.github.jacobpeterson.trimlab.model.UnitSystem
+import io.github.jacobpeterson.trimlab.model.Wall
+import io.github.jacobpeterson.trimlab.model.WallDesign
+import io.github.jacobpeterson.trimlab.scene.Geometry
+import io.github.jacobpeterson.trimlab.scene.Guide
+import io.github.jacobpeterson.trimlab.scene.HandleId
+import kotlin.test.Test
+import kotlin.test.assertEquals
+
+class OpeningDragTest {
+    private val door = OpeningId("door")
+    private val window = OpeningId("window")
+    private val design =
+        WallDesign(
+            Wall(width = Length.feetAndInches(12), height = Length.feetAndInches(8)),
+            emptyList(),
+            UnitSystem.IMPERIAL,
+            openings =
+                listOf(
+                    Opening(door, OpeningKind.DOOR, Length.inches(6)),
+                    Opening(window, OpeningKind.WINDOW, Length.inches(90)),
+                ),
+        )
+
+    private fun WallEditor.drag(
+        handle: HandleId,
+        to: Length,
+        pull: Length = Length.Zero,
+    ): Guide? {
+        beginDrag(handle)
+        dragTo(handle, to, pull)
+        val guide = state.value.activeGuide
+        endDrag()
+        return guide
+    }
+
+    private fun WallEditor.opening(id: OpeningId) = state.value.design.opening(id)!!
+
+    @Test
+    fun movingAnOpeningKeepsItsSize() {
+        val editor = WallEditor(design)
+
+        editor.drag(HandleId.OpeningPosition(window), Length.inches(100))
+
+        assertEquals(
+            Opening(window, OpeningKind.WINDOW, Length.inches(82)),
+            editor.opening(window),
+        )
+        assertEquals(true, editor.state.value.canUndo)
+    }
+
+    @Test
+    fun anOpeningSnapsToTheCentreOfTheWall() {
+        val editor = WallEditor(design)
+
+        val guide = editor.drag(HandleId.OpeningPosition(window), Length.inches(71), Length.inches(2))
+
+        assertEquals(Guide.FromGeometry(Geometry.CENTRED, Length.inches(72)), guide)
+        assertEquals(Length.inches(54), editor.opening(window).left)
+    }
+
+    @Test
+    fun aWindowSnapsToTheFloorAndItsHeadIntoLineWithTheDoor() {
+        val editor = WallEditor(design)
+
+        assertEquals(
+            Guide.FromGeometry(Geometry.FLOOR, Length.Zero),
+            editor.drag(HandleId.OpeningSill(window), Length.inches(1), Length.inches(2)),
+        )
+        assertEquals(Length.Zero, editor.opening(window).bottom)
+
+        assertEquals(
+            Guide.FromGeometry(Geometry.IN_LINE, Length.inches(80)),
+            editor.drag(HandleId.OpeningHeight(window), Length.inches(79), Length.inches(2)),
+        )
+        assertEquals(Length.inches(80), editor.opening(window).height)
+    }
+
+    @Test
+    fun resizingAnOpeningKeepsItsLeftAndBottomEdges() {
+        val editor = WallEditor(design)
+
+        editor.drag(HandleId.OpeningWidth(door), Length.inches(38))
+        editor.drag(HandleId.OpeningHeight(door), Length.inches(84))
+
+        assertEquals(
+            Opening(door, OpeningKind.DOOR, Length.inches(6), width = Length.inches(32), height = Length.inches(84)),
+            editor.opening(door),
+        )
+    }
+
+    @Test
+    fun aDoorStaysOnTheFloor() {
+        val handles =
+            WallEditor(design)
+                .state.value.scene.handles
+
+        assertEquals(
+            listOf(HandleId.OpeningPosition(door), HandleId.OpeningWidth(door), HandleId.OpeningHeight(door)),
+            handles.map { it.id }.filter { it is HandleId.OfOpening && it.opening == door },
+        )
+    }
+}
