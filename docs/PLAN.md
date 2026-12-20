@@ -696,7 +696,7 @@ Every day lands at least one commit that builds and passes CI. That's a floor, n
 - [x] Licences, in **trimlab**, added Dec 20 after TrimLab became all rights reserved: `feat(ui): open-source licences screen`. Apache-2.0 §4(a) needs the licence to go out with the app, so the menu opens a list of every library the Android and iOS builds ship, each with its licence text, generated from the Gradle dependencies by the AboutLibraries plugin into `shared/src/commonMain/composeResources/files/aboutlibraries.json`. Tapeline comes from the included build and has no POM, so `config/aboutlibraries/libraries` describes it. CI fails when the committed file is out of date; run `./gradlew :shared:exportLibraryDefinitions` after changing dependencies.
 - [x] Day 64, in **tapeline**: the `v0.1.0` tag after your go-ahead, which publishes to Maven Central for good.
 - [x] Day 65, in **trimlab**: `build: depend on Tapeline 0.1.0 from Maven Central`, `ci: drop the tapeline checkout`, with the `includeBuild` kept behind `tapeline.local=true`. Tapeline's POM then names its licence, so drop `config/aboutlibraries/libraries/tapeline-*.json` and re-export the licences.
-- [ ] Day 66, in **trimlab**: `ci: release workflow builds a signed APK` (needs an upload key from you, kept in GitHub secrets), `docs: v0.1.0 release notes`, then the `v0.1.0` tag.
+- [x] Day 66, in **trimlab**: `ci: release workflow builds a signed APK` (needs an upload key from you, kept in GitHub secrets), `docs: v0.1.0 release notes`, then the `v0.1.0` tag.
 
 **Week 10: openings, all in trimlab**
 
