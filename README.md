@@ -89,4 +89,7 @@ put your team ID in `iosApp/Configuration/Config.xcconfig`.
 
 ## License
 
-Apache License 2.0. See [LICENSE](LICENSE).
+Copyright (c) 2026 Jacob Peterson. All rights reserved. See [LICENSE](LICENSE).
+
+TrimLab uses [Tapeline](https://github.com/jacob-peterson/tapeline), a
+separate library under the Apache License 2.0.

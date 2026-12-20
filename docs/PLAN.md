@@ -539,7 +539,7 @@ These need you, not the daily build. Everything else in this section can be done
 
 - [x] **Name the library:** Tapeline, chosen Dec 11. Its artifacts are `tapeline-core` and `tapeline-compose`.
 - [ ] **Create the tapeline repo** on GitHub before day 6: public, at github.com/jacob-peterson/tapeline, empty or with only a README, since day 6 adds the build, licence and CI. If the Claude GitHub app has access to chosen repos only, add tapeline to them, so the daily build can push there.
-- [x] **Choose the licence:** Apache-2.0 for Tapeline, chosen Dec 20. TrimLab itself is to become all rights reserved.
+- [x] **Choose the licence:** Apache-2.0 for Tapeline, chosen Dec 20. TrimLab itself is all rights reserved from Dec 20; copies taken earlier under Apache-2.0 keep that licence.
 - [x] **Sign in at central.sonatype.com with your GitHub account**, by week 9, and check that `io.github.jacob-peterson` shows as verified. If no namespace appears, Central Support can add it.
 - [x] **Generate a Central Portal user token**, a username and password pair made for publishing.
 - [x] **Make a GPG signing key**, publish its public half to a public keyserver such as keys.openpgp.org, and export the private key in ASCII armour.
@@ -606,7 +606,7 @@ Every day lands at least one commit that builds and passes CI. That's a floor, n
 
 **Week 1: skeleton and core types**
 
-- [x] Day 1, repo skeleton: `chore: init repo` (Gradle wrapper, version catalog, `settings.gradle.kts`, `.gitignore`, `.editorconfig`), then `docs: add Apache-2.0 licence and README stub`.
+- [x] Day 1, repo skeleton: `chore: init repo` (Gradle wrapper, version catalog, `settings.gradle.kts`, `.gitignore`, `.editorconfig`), then `docs: add Apache-2.0 licence and README stub`. On Dec 20 `docs: TrimLab is all rights reserved` replaced that licence.
 - [x] Day 2, shared module: `feat(shared): add Compose Multiplatform module` (`androidLibrary`, `iosArm64`, `iosSimulatorArm64` and `jvm` targets, an `App()` placeholder), `test(shared): first commonTest`, `feat(desktop): Hot Reload window in jvmMain`.
 - [x] Day 3, Android app: `feat(android): add androidApp entry point` (`MainActivity` with `setContent { App() }`), then `feat(ui): Material 3 theme`.
 - [x] Day 4, iOS app: `feat(ios): add iosApp entry point`. Xcode project, `MainViewController()` built with `ComposeUIViewController`, build phase running `:shared:embedAndSignAppleFrameworkForXcode`. One commit, because the pieces only work together.
