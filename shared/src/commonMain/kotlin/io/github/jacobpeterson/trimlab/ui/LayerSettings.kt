@@ -81,7 +81,7 @@ internal fun LayerSettings(
                             name = measurement.displayName,
                             value = value,
                             format = format,
-                            step = step,
+                            units = state.design.units,
                             range = state.design.rangeOf(layer.id, measurement)?.let { maxOf(step, it.start)..it.endInclusive }?.takeUnless { it.isEmpty() },
                             onEdit = { onEditMeasurement(layer.id, measurement) },
                             onChange = { onAction(EditorAction.SetMeasurement(layer.id, measurement, it)) },

@@ -20,6 +20,7 @@ import androidx.compose.runtime.remember
 import androidx.compose.runtime.rememberUpdatedState
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.geometry.Offset
+import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.hapticfeedback.HapticFeedbackType
 import androidx.compose.ui.input.pointer.PointerInputScope
 import androidx.compose.ui.input.pointer.changedToUp
@@ -28,6 +29,7 @@ import androidx.compose.ui.layout.Layout
 import androidx.compose.ui.layout.layoutId
 import androidx.compose.ui.platform.LocalHapticFeedback
 import androidx.compose.ui.platform.testTag
+import androidx.compose.ui.semantics.clearAndSetSemantics
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
 import io.github.jacobpeterson.tapeline.Length
@@ -63,6 +65,7 @@ import androidx.compose.ui.unit.IntSize
 import io.github.jacobpeterson.trimlab.layout.Rect
 import io.github.jacobpeterson.trimlab.model.LayerId
 import io.github.jacobpeterson.trimlab.model.trim.Baseboard
+import io.github.jacobpeterson.trimlab.scene.between
 import io.github.jacobpeterson.trimlab.scene.covers
 import io.github.jacobpeterson.trimlab.scene.focusedOn
 import io.github.jacobpeterson.trimlab.scene.keptInside
@@ -96,7 +99,13 @@ fun EditableWall(
 
     val bounds = state.scene.bounds
     val focus = remember(state.selection, state.design.wall, size, density) { density.focusFrame(state, size) }
-    val frame = if (state.dragging != null && state.dragging?.layer == null) state.frame else pinched?.keptInside(bounds) ?: focus ?: state.frame
+    val target = if (state.dragging != null && state.dragging?.layer == null) state.frame else pinched?.keptInside(bounds) ?: focus ?: state.frame
+    val still = state.dragging == null && state.scrubbing == null
+    val frame = rememberTweened(target, still && pinched == null) { a, b, t -> a.between(b, t) }.let { it.from.between(it.to, it.progress) }
+    val change = rememberTweened(state.scene, still) { a, b, t -> a.between(b, t) ?: if (t < 0.5f) a else b }
+    val tweened = change.from.between(change.to, change.progress)
+    val drawn = tweened ?: change.to
+    val placed = drawn.handles.associate { it.id to it.at }
     val shown by rememberUpdatedState(frame)
 
     val format = remember(state.design.units) { MeasurementFormat(system = state.design.units.toTapeline()) }
@@ -112,9 +121,17 @@ fun EditableWall(
             .pointerInput(Unit) { pinchToZoom({ shown }, { scene.bounds }) { pinched = it } }
             .pointerInput(Unit) { selectOrDrag({ scene }, { shown }, { selection }, { grabsWall }, { send(it) }) },
         content = {
+            if (tweened == null && change.progress < 1f) {
+                WallCanvas(
+                    modifier = Modifier.fillMaxSize().layoutId(FadingSlot).clearAndSetSemantics {},
+                    scene = change.from,
+                    units = state.design.units,
+                    frame = frame,
+                )
+            }
             WallCanvas(
-                modifier = Modifier.fillMaxSize().layoutId(CanvasSlot),
-                scene = state.scene,
+                modifier = Modifier.fillMaxSize().layoutId(CanvasSlot).graphicsLayer { alpha = if (tweened == null) change.progress else 1f },
+                scene = drawn,
                 units = state.design.units,
                 frame = frame,
                 guided = dragged?.takeIf { state.activeGuide != null },
@@ -137,20 +154,23 @@ fun EditableWall(
     ) { measurables, constraints ->
         val loose = constraints.copy(minWidth = 0, minHeight = 0)
         val canvas = measurables.first { it.layoutId == CanvasSlot }.measure(constraints)
+        val fading = measurables.firstOrNull { it.layoutId == FadingSlot }?.measure(constraints)
         val notes = measurables.firstOrNull { it.layoutId == WarningsSlot }?.measure(loose)
         val placedGrips = grips.mapNotNull { handle -> measurables.firstOrNull { it.layoutId == handle.id }?.measure(loose)?.let { handle to it } }
         val pills = valued.mapNotNull { handle -> measurables.firstOrNull { it.layoutId == PillSlot(handle.id) }?.measure(loose)?.let { handle to it } }
         layout(canvas.width, canvas.height) {
+            fading?.place(0, 0)
             canvas.place(0, 0)
             val viewport = wallViewport(frame, canvas.width.toFloat(), canvas.height.toFloat())
             if (viewport != null) {
-                fun onCanvas(handle: Handle) = viewport.toScreen(handle.at).let { it.x in 0f..canvas.width.toFloat() && it.y in 0f..canvas.height.toFloat() }
+                fun Handle.drawnAt() = placed[id] ?: at
+                fun onCanvas(handle: Handle) = viewport.toScreen(handle.drawnAt()).let { it.x in 0f..canvas.width.toFloat() && it.y in 0f..canvas.height.toFloat() }
                 placedGrips.filter { (handle, _) -> onCanvas(handle) }.forEach { (handle, grip) ->
-                    val at = viewport.toScreen(handle.at)
+                    val at = viewport.toScreen(handle.drawnAt())
                     grip.place((at.x - grip.width / 2f).roundToInt(), (at.y - grip.height / 2f).roundToInt())
                 }
                 pills.filter { (handle, _) -> onCanvas(handle) }.forEach { (handle, pill) ->
-                    val at = viewport.toScreen(handle.at)
+                    val at = viewport.toScreen(handle.drawnAt())
                     val gap = PillGap.toPx()
                     val (x, y) = when (handle.axis) {
                         Axis.HORIZONTAL -> at.x - pill.width / 2f to at.y - GripHalf.toPx() - gap - pill.height
@@ -327,6 +347,7 @@ private fun Axis.along(offset: Offset): Float = when (this) {
 internal const val WARNINGS = "warnings"
 
 private const val CanvasSlot = "canvas"
+private const val FadingSlot = "fading"
 private const val WarningsSlot = "warnings"
 
 private val PillGap = 4.dp

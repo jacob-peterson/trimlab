@@ -7,7 +7,6 @@ import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.geometry.Offset
-import androidx.compose.ui.hapticfeedback.HapticFeedback
 import androidx.compose.ui.hapticfeedback.HapticFeedbackType
 import androidx.compose.ui.platform.LocalHapticFeedback
 import androidx.compose.ui.platform.testTag
@@ -489,6 +488,39 @@ class EditableWallTest : ComposeUiTest() {
         assertEquals(SampleDesigns.chairRailWall, viewModel.state.value.design)
     }
 
+    @Test
+    fun aChangeFromTheSettingsSlidesTheRailIntoPlace() = runComposeUiTest {
+        val viewModel = WallEditorViewModel(SampleDesigns.chairRailWall)
+        viewModel.onAction(EditorAction.Select(SampleDesigns.chairRail))
+        showWall(viewModel)
+        val before = gripAt("Chair rail height").y
+
+        mainClock.autoAdvance = false
+        viewModel.onAction(EditorAction.SetMeasurement(SampleDesigns.chairRail, Measurement.RAIL_CENTER_HEIGHT, viewModel.railHeight() + Length.inches(12)))
+        mainClock.advanceTimeBy(140)
+        val halfway = gripAt("Chair rail height").y
+        mainClock.autoAdvance = true
+        waitForIdle()
+        val after = gripAt("Chair rail height").y
+
+        assertTrue(after < halfway && halfway < before, "the rail went $before, $halfway, $after")
+    }
+
+    @Test
+    fun aDragMovesTheRailWithoutLag() = runComposeUiTest {
+        val viewModel = WallEditorViewModel(SampleDesigns.chairRailWall)
+        viewModel.onAction(EditorAction.Select(SampleDesigns.chairRail))
+        showWall(viewModel)
+        val rail = viewModel.state.value.scene.handles.single { it.id is HandleId.ChairRailHeight }
+
+        mainClock.autoAdvance = false
+        press(viewport(viewModel), rail, Offset(0f, -30f))
+        mainClock.advanceTimeByFrame()
+
+        val moved = viewModel.state.value.scene.handles.single { it.id is HandleId.ChairRailHeight }
+        assertEquals(viewport(viewModel).grip(moved).y, gripAt("Chair rail height").y, 1f)
+    }
+
     private fun Ui.gripAt(name: String): Offset {
         val wall = onNodeWithTag(WALL).fetchSemanticsNode().boundsInRoot
         val grip = onNode(hasTestTag(GRIP) and hasContentDescription(name)).fetchSemanticsNode().boundsInRoot
@@ -564,14 +596,6 @@ class EditableWallTest : ComposeUiTest() {
             if (spec is ChairRail) layer.copy(spec = spec.copy(centerHeight = height)) else layer
         },
     )
-
-    private class RecordingHaptics : HapticFeedback {
-        val performed = mutableListOf<HapticFeedbackType>()
-
-        override fun performHapticFeedback(hapticFeedbackType: HapticFeedbackType) {
-            performed += hapticFeedbackType
-        }
-    }
 
     private companion object {
         const val WALL = "wall"

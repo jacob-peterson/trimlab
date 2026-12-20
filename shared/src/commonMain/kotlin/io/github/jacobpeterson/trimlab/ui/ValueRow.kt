@@ -20,8 +20,10 @@ import androidx.compose.runtime.rememberUpdatedState
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.hapticfeedback.HapticFeedbackType
 import androidx.compose.ui.input.pointer.PointerEventPass
 import androidx.compose.ui.input.pointer.pointerInput
+import androidx.compose.ui.platform.LocalHapticFeedback
 import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.semantics
@@ -39,7 +41,7 @@ internal fun ValueRow(
     name: String,
     value: Length,
     format: MeasurementFormat,
-    step: Length,
+    units: UnitSystem,
     range: ClosedRange<Length>?,
     onEdit: () -> Unit,
     onChange: (Length) -> Unit,
@@ -48,6 +50,8 @@ internal fun ValueRow(
     onScrubEnd: () -> Unit,
     modifier: Modifier = Modifier,
 ) {
+    val step = units.nudge
+    val haptics = LocalHapticFeedback.current
     val latest by rememberUpdatedState(value)
     val limits by rememberUpdatedState(range)
     val begin by rememberUpdatedState(onScrubStart)
@@ -55,6 +59,7 @@ internal fun ValueRow(
     val end by rememberUpdatedState(onScrubEnd)
     var origin by remember { mutableStateOf(value) }
     var travelled by remember { mutableStateOf(0f) }
+    var scrubbed by remember { mutableStateOf(value) }
     val lower = range?.let { value.nudged(step, -1).coerceIn(it) }?.takeIf { it != value }
     val higher = range?.let { value.nudged(step, 1).coerceIn(it) }?.takeIf { it != value }
     val noun = name.lowercase()
@@ -63,10 +68,11 @@ internal fun ValueRow(
         modifier
             .fillMaxWidth()
             .heightIn(min = 40.dp)
-            .pointerInput(step) {
+            .pointerInput(units) {
                 detectHorizontalDragGestures(
                     onDragStart = {
                         origin = latest
+                        scrubbed = latest
                         travelled = 0f
                         begin()
                     },
@@ -76,7 +82,11 @@ internal fun ValueRow(
                     change.consume()
                     travelled += dx
                     val bounds = limits ?: return@detectHorizontalDragGestures
-                    move(origin.nudged(step, (travelled / ScrubPerStep.toPx()).toInt()).coerceIn(bounds))
+                    val next = origin.nudged(step, (travelled / ScrubPerStep.toPx()).toInt()).coerceIn(bounds)
+                    if (next == scrubbed) return@detectHorizontalDragGestures
+                    scrubTick(scrubbed, next, units.whole, bounds)?.let(haptics::performHapticFeedback)
+                    scrubbed = next
+                    move(next)
                 }
             }
             .clickable(role = Role.Button, onClickLabel = "Edit $noun", onClick = onEdit),
@@ -114,6 +124,19 @@ internal fun Length.nudged(step: Length, steps: Int): Length {
     return Length((base + steps) * step.ticks)
 }
 
+internal fun scrubTick(from: Length, to: Length, whole: Length, range: ClosedRange<Length>): HapticFeedbackType? = when {
+    to == range.start || to == range.endInclusive -> HapticFeedbackType.GestureThresholdActivate
+    to > from && to.ticks.floorDiv(whole.ticks) > from.ticks.floorDiv(whole.ticks) -> HapticFeedbackType.SegmentFrequentTick
+    to < from && -to.ticks.floorDiv(-whole.ticks) < -from.ticks.floorDiv(-whole.ticks) -> HapticFeedbackType.SegmentFrequentTick
+    else -> null
+}
+
+internal val UnitSystem.whole: Length
+    get() = when (this) {
+        UnitSystem.IMPERIAL -> Length.inches(1)
+        UnitSystem.METRIC -> Length.millimetres(10)
+    }
+
 internal val UnitSystem.nudge: Length
     get() = when (this) {
         UnitSystem.IMPERIAL -> Length.inches(0, 1, 8)
@@ -127,7 +150,7 @@ private val ScrubPerStep = 6.dp
 private fun ValueRowPreview() = TrimLabPreview {
     val format = MeasurementFormat()
     Column(Modifier.padding(16.dp)) {
-        ValueRow("Side margin", Length.inches(4), format, UnitSystem.IMPERIAL.nudge, Length.inches(0, 1, 8)..Length.inches(20), {}, {}, {}, {}, {})
-        ValueRow("Gap between boxes", Length.inches(0, 1, 8), format, UnitSystem.IMPERIAL.nudge, Length.inches(0, 1, 8)..Length.inches(20), {}, {}, {}, {}, {})
+        ValueRow("Side margin", Length.inches(4), format, UnitSystem.IMPERIAL, Length.inches(0, 1, 8)..Length.inches(20), {}, {}, {}, {}, {})
+        ValueRow("Gap between boxes", Length.inches(0, 1, 8), format, UnitSystem.IMPERIAL, Length.inches(0, 1, 8)..Length.inches(20), {}, {}, {}, {}, {})
     }
 }
