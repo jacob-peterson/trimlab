@@ -684,7 +684,7 @@ Every day lands at least one commit that builds and passes CI. That's a floor, n
 - [x] Day 56, light and shadow: `feat(scene): Shadow for soft shadows under runs and inside boxes`, `feat(scene): light falling from above across the wall`.
 - [x] Day 57, real profiles: `feat(model): a cross-section for each profile`, `feat(scene): highlight and shadow bands from the profile shape` (in place of the three-band `Bevel`).
 - [x] Day 58, room around the wall: `feat(scene): floor strip and ceiling line`, `feat(model): paint sheen` (flat, eggshell, satin, semi-gloss, with trim defaulting to semi-gloss), `test(scene): shadows and highlights for each profile and sheen`.
-- [ ] Day 59, accessibility and landscape: `feat(ui): handles as adjustable controls` (`progressBarRangeInfo` and custom actions that step by the snap step, with a spoken label and value), `test(ui): semantics actions move the chair rail`, `feat(ui): the panel beside the wall in landscape` (when the screen is wider than it is tall, the layer panel, keypad and Add trim sheet sit in a side column beside the wall instead of under it), `test(ui): landscape puts the panel beside the wall`.
+- [x] Day 59, accessibility and landscape: `feat(ui): handles as adjustable controls` (`progressBarRangeInfo` and custom actions that step by the snap step, with a spoken label and value), `test(ui): semantics actions move the chair rail`, `feat(ui): the panel beside the wall in landscape` (when the screen is wider than it is tall, the layer panel, keypad and Add trim sheet sit in a side column beside the wall instead of under it), `test(ui): landscape puts the panel beside the wall`.
 
 **Week 9: checks and both releases**
 
