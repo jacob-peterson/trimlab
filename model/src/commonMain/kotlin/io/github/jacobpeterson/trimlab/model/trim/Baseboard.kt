@@ -18,6 +18,8 @@ data class Baseboard(
 
     override val measurements: Map<Measurement, Length> get() = mapOf(Measurement.BASEBOARD_HEIGHT to height)
 
+    override fun withProfile(profile: Profile): Baseboard = copy(profile = profile)
+
     override fun withMeasurement(
         measurement: Measurement,
         value: Length,

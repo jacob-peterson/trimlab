@@ -23,6 +23,8 @@ sealed interface RunSpec : TrimSpec {
     fun bottomOn(wall: Wall): Length
 
     fun topOn(wall: Wall): Length
+
+    fun withProfile(profile: Profile): RunSpec
 }
 
 sealed interface PanelSpec : TrimSpec {

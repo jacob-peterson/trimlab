@@ -13,6 +13,8 @@ import io.github.jacobpeterson.trimlab.model.Wall
 import io.github.jacobpeterson.trimlab.model.WallDesign
 import io.github.jacobpeterson.trimlab.model.trim.Baseboard
 import io.github.jacobpeterson.trimlab.model.trim.ChairRail
+import io.github.jacobpeterson.trimlab.model.trim.PictureFrame
+import io.github.jacobpeterson.trimlab.model.trim.Profile
 import io.github.jacobpeterson.trimlab.scene.Guide
 import io.github.jacobpeterson.trimlab.scene.HandleId
 import io.github.jacobpeterson.trimlab.scene.SceneBuilder
@@ -290,6 +292,31 @@ class WallEditorTest {
             editor.state.value.design.layers
                 .map { it.color },
         )
+    }
+
+    @Test
+    fun changingARunsProfileReshadesItInOneUndoEntry() {
+        val frames = TrimLayer(LayerId("frames"), PictureFrame.forWall(wall), red)
+        val editor = WallEditor(railed.copy(layers = railed.layers + frames))
+        val before = editor.state.value
+
+        editor.setProfile(LayerId("rail"), Profile.COLONIAL)
+        editor.setProfile(LayerId("frames"), Profile.COLONIAL)
+        editor.setProfile(LayerId("missing"), Profile.COLONIAL)
+
+        val after = editor.state.value
+        assertEquals(
+            Profile.COLONIAL,
+            after.design
+                .layer(LayerId("rail"))
+                ?.spec
+                ?.profile,
+        )
+        assertEquals(frames, after.design.layer(LayerId("frames")))
+        assertTrue(after.scene.elements != before.scene.elements)
+        editor.undo()
+        assertEquals(before.design, editor.state.value.design)
+        assertFalse(editor.state.value.canUndo)
     }
 
     @Test

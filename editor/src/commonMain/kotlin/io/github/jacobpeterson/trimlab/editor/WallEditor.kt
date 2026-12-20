@@ -15,7 +15,9 @@ import io.github.jacobpeterson.trimlab.model.spanOf
 import io.github.jacobpeterson.trimlab.model.trim.Balance
 import io.github.jacobpeterson.trimlab.model.trim.PanelSpec
 import io.github.jacobpeterson.trimlab.model.trim.PictureFrame
+import io.github.jacobpeterson.trimlab.model.trim.Profile
 import io.github.jacobpeterson.trimlab.model.trim.Region
+import io.github.jacobpeterson.trimlab.model.trim.RunSpec
 import io.github.jacobpeterson.trimlab.model.trim.Shiplap
 import io.github.jacobpeterson.trimlab.model.trim.TrimSpec
 import io.github.jacobpeterson.trimlab.model.validate
@@ -109,6 +111,13 @@ class WallEditor(
         balance: Balance,
     ) {
         edit(design.withSpec(layer) { (it as? Shiplap)?.copy(balance = balance) } ?: return)
+    }
+
+    fun setProfile(
+        layer: LayerId,
+        profile: Profile,
+    ) {
+        edit(design.withSpec(layer) { (it as? RunSpec)?.withProfile(profile) } ?: return)
     }
 
     fun setBoxRows(

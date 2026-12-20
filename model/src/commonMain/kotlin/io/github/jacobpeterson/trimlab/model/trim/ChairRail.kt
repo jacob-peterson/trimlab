@@ -24,6 +24,8 @@ data class ChairRail(
     override val measurements: Map<Measurement, Length>
         get() = mapOf(Measurement.RAIL_CENTER_HEIGHT to centerHeight, Measurement.RAIL_HEIGHT to railHeight)
 
+    override fun withProfile(profile: Profile): ChairRail = copy(profile = profile)
+
     override fun withMeasurement(
         measurement: Measurement,
         value: Length,
