@@ -1,0 +1,154 @@
+package io.github.jacobpeterson.trimlab.ui
+
+import androidx.compose.runtime.getValue
+import androidx.compose.ui.geometry.Offset
+import androidx.compose.ui.test.ExperimentalTestApi
+import androidx.compose.ui.test.assertIsNotSelected
+import androidx.compose.ui.test.assertIsSelected
+import androidx.compose.ui.test.onNodeWithTag
+import androidx.compose.ui.test.onNodeWithText
+import androidx.compose.ui.test.performClick
+import androidx.compose.ui.test.v2.runComposeUiTest
+import androidx.lifecycle.compose.collectAsStateWithLifecycle
+import io.github.jacobpeterson.trimlab.model.LayerId
+import io.github.jacobpeterson.trimlab.model.TrimLayer
+import io.github.jacobpeterson.trimlab.model.WallDesign
+import io.github.jacobpeterson.trimlab.model.trim.Crown
+import io.github.jacobpeterson.trimlab.model.trim.Profile
+import kotlin.test.Test
+import kotlin.test.assertEquals
+import kotlin.test.assertFalse
+import kotlin.test.assertNotEquals
+import kotlin.test.assertTrue
+import androidx.compose.ui.test.ComposeUiTest as Ui
+
+@OptIn(ExperimentalTestApi::class)
+class ProfilePickerTest : ComposeUiTest() {
+    private val crown = LayerId("crown")
+    private val crownWall =
+        SampleDesigns.chairRailWall.let {
+            it.copy(layers = it.layers + TrimLayer(crown, Crown.forWall(it.wall), TrimLayer.DefaultColor))
+        }
+
+    @Test
+    fun pickingColonialReshadesTheBaseboard() =
+        runComposeUiTest {
+            val viewModel = showSettings(SampleDesigns.baseboard)
+            val before = viewModel.state.value.scene
+            onNodeWithText("Beveled").assertIsSelected()
+
+            onNodeWithText("Colonial").performClick()
+            waitForIdle()
+
+            assertEquals(Profile.COLONIAL, viewModel.profileOf(SampleDesigns.baseboard))
+            assertNotEquals(before.elements, viewModel.state.value.scene.elements)
+            assertTrue(viewModel.state.value.canUndo)
+            onNodeWithText("Colonial").assertIsSelected()
+            onNodeWithText("Beveled").assertIsNotSelected()
+        }
+
+    @Test
+    fun pickingTheCurrentProfileChangesNothing() =
+        runComposeUiTest {
+            val viewModel = showSettings(SampleDesigns.chairRail)
+
+            onNodeWithText("Rounded").assertIsSelected().performClick()
+            waitForIdle()
+
+            assertEquals(Profile.ROUNDED, viewModel.profileOf(SampleDesigns.chairRail))
+            assertFalse(viewModel.state.value.canUndo)
+        }
+
+    @Test
+    fun crownTakesEveryProfileAndUndoesBack() =
+        runComposeUiTest {
+            val viewModel = showSettings(crown, crownWall)
+
+            Profile.entries.reversed().forEach { profile ->
+                onNodeWithText(profile.displayName).performClick()
+                waitForIdle()
+                assertEquals(profile, viewModel.profileOf(crown))
+            }
+            repeat(Profile.entries.size) { viewModel.onAction(EditorAction.Undo) }
+            waitForIdle()
+
+            onNodeWithText("Flat").assertIsSelected()
+            assertFalse(viewModel.state.value.canUndo)
+        }
+
+    @Test
+    fun everyProfileShowsADrawnSample() =
+        runComposeUiTest {
+            showSettings(SampleDesigns.baseboard)
+
+            Profile.entries.forEach { onNodeWithTag(profileSampleTag(it), useUnmergedTree = true).assertExists() }
+        }
+
+    @Test
+    fun panelsHaveNoProfilePicker() =
+        runComposeUiTest {
+            showSettings(SampleDesigns.pictureFrames, SampleDesigns.pictureFrameWall)
+
+            onNodeWithText("Profile").assertDoesNotExist()
+            onNodeWithTag(profileSampleTag(Profile.FLAT), useUnmergedTree = true).assertDoesNotExist()
+        }
+
+    @Test
+    fun aSideProfileRunsFromTheTopOfTheBackDownTheFaceToTheBottomOfTheBack() {
+        Profile.entries.forEach { profile ->
+            val outline = profile.sideOutline(WIDTH, HEIGHT)
+
+            assertEquals(Offset(WIDTH, 0f), outline.first())
+            assertEquals(Offset(WIDTH, HEIGHT), outline.last())
+            assertEquals(outline.map { it.y }.sorted(), outline.map { it.y })
+            assertTrue(outline.all { it.x in 0f..WIDTH })
+        }
+    }
+
+    @Test
+    fun theDeepestProfileReachesTheFrontAndTheOthersStandShallower() {
+        val fronts = Profile.entries.associateWith { profile -> profile.sideOutline(WIDTH, HEIGHT).minOf { it.x } }
+
+        assertEquals(0f, fronts.getValue(Profile.ROUNDED), 0.001f)
+        assertTrue(fronts.getValue(Profile.FLAT) > 0f)
+        assertTrue(fronts.getValue(Profile.COLONIAL) > 0f)
+    }
+
+    @Test
+    fun aColonialProfileHasFlatFilletsWhereARoundedOneCurvesThroughout() {
+        fun Profile.fillets() =
+            sideOutline(WIDTH, HEIGHT)
+                .drop(1)
+                .dropLast(1)
+                .zipWithNext()
+                .count { (a, b) -> a.x == b.x }
+
+        assertTrue(Profile.COLONIAL.fillets() >= 2)
+        assertEquals(0, Profile.ROUNDED.fillets())
+    }
+
+    private fun Ui.showSettings(
+        selection: LayerId,
+        design: WallDesign = SampleDesigns.chairRailWall,
+    ): WallEditorViewModel {
+        val viewModel = WallEditorViewModel(design)
+        viewModel.onAction(EditorAction.Select(selection))
+        setContent {
+            val state by viewModel.state.collectAsStateWithLifecycle()
+            ProfilePicker(state.design.layer(selection)!!, viewModel::onAction)
+        }
+        waitForIdle()
+        return viewModel
+    }
+
+    private fun WallEditorViewModel.profileOf(layer: LayerId): Profile? =
+        state.value.design
+            .layer(layer)
+            ?.spec
+            ?.profile
+
+    private companion object {
+        const val WIDTH = 28f
+        const val HEIGHT = 48f
+    }
+}
