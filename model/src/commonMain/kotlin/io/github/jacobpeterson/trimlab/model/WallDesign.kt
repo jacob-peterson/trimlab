@@ -12,8 +12,11 @@ data class WallDesign(
     val wallColor: Rgb = DefaultWallColor,
     val lowerWallColor: Rgb? = null,
     val wallSheen: Sheen = Sheen.EGGSHELL,
+    val openings: List<Opening> = emptyList(),
 ) {
     fun layer(id: LayerId): TrimLayer? = layers.firstOrNull { it.id == id }
+
+    fun opening(id: OpeningId): Opening? = openings.firstOrNull { it.id == id }
 
     companion object {
         val DefaultWallColor = Rgb(0xECE7DE)
