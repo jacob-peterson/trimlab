@@ -11,6 +11,7 @@ import androidx.compose.foundation.layout.safeDrawing
 import androidx.compose.foundation.layout.windowInsetsPadding
 import androidx.compose.material3.Surface
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
@@ -43,7 +44,7 @@ fun TrimLabApp(state: EditorState, onAction: (EditorAction) -> Unit) {
     var measurement by rememberSaveable { mutableStateOf<Measurement?>(null) }
     var wallFocus by remember { mutableStateOf<Dimension?>(null) }
     val editing = measurement?.takeIf { state.selectedLayer?.spec?.measurements?.containsKey(it) == true }
-    val showing = if (screen == Screen.MEASUREMENT && editing == null) Screen.DESIGN else screen
+    LaunchedEffect(editing) { if (editing == null) measurement = null }
     val openWallSize = { focus: Dimension? ->
         wallFocus = focus
         screen = Screen.WALL_SIZE
@@ -51,24 +52,27 @@ fun TrimLabApp(state: EditorState, onAction: (EditorAction) -> Unit) {
     val openMeasurement = { layer: LayerId, edited: Measurement ->
         if (state.selection != layer) onAction(EditorAction.Select(layer))
         measurement = edited
-        screen = Screen.MEASUREMENT
     }
 
     NavigationBackHandler(
         state = rememberNavigationEventState(NavigationEventInfo.None),
-        isBackEnabled = showing != Screen.DESIGN || state.selection != null,
+        isBackEnabled = screen != Screen.DESIGN || editing != null || state.selection != null,
         onBackCompleted = {
-            if (showing != Screen.DESIGN) screen = Screen.DESIGN else onAction(EditorAction.Select(null))
+            when {
+                screen != Screen.DESIGN -> screen = Screen.DESIGN
+                editing != null -> measurement = null
+                else -> onAction(EditorAction.Select(null))
+            }
         },
     )
 
     TrimLabTheme {
         Surface(modifier = Modifier.fillMaxSize()) {
-            BoxWithConstraints(Modifier.windowInsetsPadding(if (showing == Screen.DESIGN) WindowInsets.safeDrawing.only(TopAndSides) else WindowInsets.safeDrawing).padding(top = 8.dp)) {
+            BoxWithConstraints(Modifier.windowInsetsPadding(if (screen == Screen.DESIGN) WindowInsets.safeDrawing.only(TopAndSides) else WindowInsets.safeDrawing).padding(top = 8.dp)) {
                 val wallHeight = minOf(maxOf(maxHeight - EditingControlsHeight, MinWallHeight), maxHeight * MaxWallShare)
                 val close = { screen = Screen.DESIGN }
                 val sides = PaddingValues(horizontal = ScreenPadding)
-                when (showing) {
+                when (screen) {
                     Screen.WALL_SIZE -> WallSetupScreen(
                         state = state,
                         onAction = onAction,
@@ -80,15 +84,6 @@ fun TrimLabApp(state: EditorState, onAction: (EditorAction) -> Unit) {
                     )
                     Screen.CUT_LIST -> CutListScreen(
                         state = state,
-                        onClose = close,
-                        wallHeight = wallHeight,
-                        modifier = Modifier.fillMaxSize(),
-                        contentPadding = sides,
-                    )
-                    Screen.MEASUREMENT -> MeasurementScreen(
-                        state = state,
-                        measurement = editing ?: return@BoxWithConstraints,
-                        onAction = onAction,
                         onClose = close,
                         wallHeight = wallHeight,
                         modifier = Modifier.fillMaxSize(),
@@ -109,6 +104,8 @@ fun TrimLabApp(state: EditorState, onAction: (EditorAction) -> Unit) {
                         onCustom = { layer, edited -> openMeasurement(layer, edited) },
                         modifier = Modifier.fillMaxSize(),
                         contentPadding = sides,
+                        keypad = editing,
+                        onCloseKeypad = { measurement = null },
                     )
                 }
             }
@@ -123,7 +120,6 @@ private fun TrimLabAppPreview() = TrimLabApp(SampleDesigns.state(selection = Sam
 private enum class Screen {
     DESIGN,
     WALL_SIZE,
-    MEASUREMENT,
     CUT_LIST,
 }
 

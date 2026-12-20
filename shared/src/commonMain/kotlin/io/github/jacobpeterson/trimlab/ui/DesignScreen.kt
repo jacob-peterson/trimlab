@@ -59,6 +59,8 @@ fun DesignScreen(
     onCustom: (LayerId, Measurement) -> Unit,
     modifier: Modifier = Modifier,
     contentPadding: PaddingValues = PaddingValues(),
+    keypad: Measurement? = null,
+    onCloseKeypad: () -> Unit = {},
 ) {
     val snackbar = remember { SnackbarHostState() }
     val sheetScroll = rememberScrollState()
@@ -73,7 +75,9 @@ fun DesignScreen(
         contentWindowInsets = WindowInsets(0),
     ) { padding ->
         BoxWithConstraints(Modifier.padding(padding).fillMaxSize()) {
-            val wallArea = minOf(wallHeight, state.design.wall.heightToFill(maxWidth), maxHeight - MinSheetHeight)
+            val typing = keypad?.takeIf { state.selectedLayer?.spec?.measurements?.containsKey(it) == true }
+            val wallArea = minOf(wallHeight, state.design.wall.heightToFill(maxWidth), maxHeight - if (typing == null) MinSheetHeight else KeypadSheetHeight)
+                .coerceAtLeast(MinWallArea)
             Column(Modifier.fillMaxSize()) {
                 Box(Modifier.fillMaxWidth().height(wallArea)) {
                     EditableWall(
@@ -95,7 +99,16 @@ fun DesignScreen(
                     shape = BottomSheetDefaults.ExpandedShape,
                     color = BottomSheetDefaults.ContainerColor,
                 ) {
-                    LayerSheet(
+                    if (typing != null) {
+                        KeypadSheet(
+                            state = state,
+                            measurement = typing,
+                            onAction = onAction,
+                            onClose = onCloseKeypad,
+                            modifier = Modifier.fillMaxSize().windowInsetsPadding(WindowInsets.safeDrawing.only(WindowInsetsSides.Bottom)),
+                            contentPadding = contentPadding,
+                        )
+                    } else LayerSheet(
                         state = state,
                         onAction = onAction,
                         onCustom = onCustom,
@@ -157,6 +170,8 @@ private fun LayerSheet(
 internal const val LAYER_SHEET = "layer-sheet"
 
 private val MinSheetHeight = 160.dp
+private val KeypadSheetHeight = 440.dp
+private val MinWallArea = 120.dp
 
 @Preview(widthDp = 400, heightDp = 860)
 @Composable
@@ -166,8 +181,12 @@ private fun DesignScreenPreview() = DesignScreenPreview(SampleDesigns.state(sele
 @Composable
 private fun EmptyDesignScreenPreview() = DesignScreenPreview(SampleDesigns.state(SampleDesigns.emptyWall))
 
+@Preview(widthDp = 400, heightDp = 860)
 @Composable
-private fun DesignScreenPreview(state: EditorState) = TrimLabPreview {
+private fun TypingDesignScreenPreview() = DesignScreenPreview(SampleDesigns.state(selection = SampleDesigns.chairRail), keypad = Measurement.RAIL_CENTER_HEIGHT)
+
+@Composable
+private fun DesignScreenPreview(state: EditorState, keypad: Measurement? = null) = TrimLabPreview {
     DesignScreen(
         state = state,
         onAction = {},
@@ -178,5 +197,6 @@ private fun DesignScreenPreview(state: EditorState) = TrimLabPreview {
         onCustom = { _, _ -> },
         modifier = Modifier.fillMaxSize(),
         contentPadding = PaddingValues(horizontal = 16.dp),
+        keypad = keypad,
     )
 }

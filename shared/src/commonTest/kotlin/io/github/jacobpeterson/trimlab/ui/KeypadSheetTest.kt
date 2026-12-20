@@ -21,11 +21,12 @@ import io.github.jacobpeterson.trimlab.model.Measurement
 import io.github.jacobpeterson.trimlab.model.trim.Baseboard
 import kotlin.test.Test
 import kotlin.test.assertEquals
+import kotlin.test.assertFalse
 import kotlin.test.assertTrue
 import androidx.compose.ui.test.ComposeUiTest as Ui
 
 @OptIn(ExperimentalTestApi::class)
-class MeasurementScreenTest : ComposeUiTest() {
+class KeypadSheetTest : ComposeUiTest() {
     private var closed = false
 
     @Test
@@ -37,6 +38,36 @@ class MeasurementScreenTest : ComposeUiTest() {
 
         assertEquals(Length.inches(6, 1, 2), viewModel.baseboardHeight())
         assertTrue(viewModel.state.value.canUndo)
+        assertTrue(closed)
+        viewModel.onAction(EditorAction.Undo)
+        assertEquals(Baseboard.StockHeights.default, viewModel.baseboardHeight())
+    }
+
+    @Test
+    fun theWallFollowsEachValidLengthAsItIsTyped() = runComposeUiTest {
+        val viewModel = showScreen()
+
+        onNodeWithTag(MEASUREMENT_FIELD).performTextClearance()
+        tap("5")
+
+        assertEquals(Length.inches(5), viewModel.baseboardHeight())
+        assertEquals(Measurement.BASEBOARD_HEIGHT, viewModel.state.value.scrubbing)
+        assertFalse(viewModel.state.value.canUndo)
+        assertFalse(closed)
+    }
+
+    @Test
+    fun cancelPutsTheTypedValueBack() = runComposeUiTest {
+        val viewModel = showScreen()
+        onNodeWithTag(MEASUREMENT_FIELD).performTextClearance()
+        tap("6")
+
+        onNodeWithText("Cancel").performClick()
+        waitForIdle()
+
+        assertEquals(Baseboard.StockHeights.default, viewModel.baseboardHeight())
+        assertFalse(viewModel.state.value.canUndo)
+        assertTrue(closed)
     }
 
     @Test
@@ -56,7 +87,7 @@ class MeasurementScreenTest : ComposeUiTest() {
         showScreen()
         onNodeWithText("Baseboard height").assertExists()
 
-        onNodeWithText("Back to design").performClick()
+        onNodeWithText("Cancel").performClick()
 
         assertTrue(closed)
     }
@@ -66,7 +97,7 @@ class MeasurementScreenTest : ComposeUiTest() {
         viewModel.onAction(EditorAction.Select(LayerId("baseboard")))
         setContent {
             val state by viewModel.state.collectAsStateWithLifecycle()
-            MeasurementScreen(state, Measurement.BASEBOARD_HEIGHT, viewModel::onAction, onClose = { closed = true }, wallHeight = 120.dp)
+            if (!closed) KeypadSheet(state, Measurement.BASEBOARD_HEIGHT, viewModel::onAction, onClose = { closed = true })
         }
         waitForIdle()
         return viewModel

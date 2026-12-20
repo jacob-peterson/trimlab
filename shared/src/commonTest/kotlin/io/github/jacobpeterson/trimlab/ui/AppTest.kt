@@ -58,7 +58,7 @@ class AppTest : ComposeUiTest() {
         onNodeWithText("Chair rail").assertDoesNotExist()
         onNodeWithText("Wall size").assertDoesNotExist()
 
-        onNodeWithText("Back to design").performClick()
+        onNodeWithText("Cancel").performClick()
 
         onNodeWithText("Baseboard").assertIsSelected()
         onNodeWithText("Done").assertDoesNotExist()
@@ -116,7 +116,7 @@ class AppTest : ComposeUiTest() {
         onNodeWithText("Chair rail height").assertExists()
         onNodeWithTag(MEASUREMENT_FIELD).assert(hasText("2' 8\""))
 
-        onNodeWithText("Back to design").performClick()
+        onNodeWithText("Cancel").performClick()
         onNodeWithText("Chair rail").assertIsSelected()
     }
 
