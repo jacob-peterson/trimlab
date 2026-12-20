@@ -11,6 +11,7 @@ import androidx.compose.foundation.layout.safeDrawing
 import androidx.compose.foundation.layout.windowInsetsPadding
 import androidx.compose.material3.Surface
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
@@ -32,10 +33,13 @@ import io.github.jacobpeterson.trimlab.scene.Dimension
 import io.github.jacobpeterson.trimlab.ui.theme.TrimLabTheme
 
 @Composable
-fun App(hints: HintStore = rememberSavedHints()) {
+fun App(
+    hints: HintStore = rememberSavedHints(),
+    savedColors: SavedColorStore = rememberSavedColors(),
+) {
     val viewModel = viewModel { WallEditorViewModel(SampleDesigns.chairRailWall) }
     val state by viewModel.state.collectAsStateWithLifecycle()
-    TrimLabApp(state, viewModel::onAction, hints)
+    TrimLabApp(state, viewModel::onAction, hints, savedColors)
 }
 
 @Composable
@@ -43,6 +47,7 @@ fun TrimLabApp(
     state: EditorState,
     onAction: (EditorAction) -> Unit,
     hints: HintStore = remember { InMemoryHints() },
+    savedColors: SavedColorStore = remember { SavedColors() },
 ) {
     var screen by rememberSaveable { mutableStateOf(Screen.DESIGN) }
     var measurement by rememberSaveable { mutableStateOf<Measurement?>(null) }
@@ -77,78 +82,80 @@ fun TrimLabApp(
     )
 
     TrimLabTheme {
-        Surface(modifier = Modifier.fillMaxSize()) {
-            BoxWithConstraints(
-                Modifier
-                    .windowInsetsPadding(
-                        if (screen ==
-                            Screen.DESIGN
-                        ) {
-                            WindowInsets.safeDrawing.only(TopAndSides)
-                        } else {
-                            WindowInsets.safeDrawing
-                        },
-                    ).padding(top = 8.dp),
-            ) {
-                val wallHeight =
-                    minOf(
-                        maxOf(maxHeight - EditingControlsHeight, MinWallHeight),
-                        maxHeight * MAX_WALL_SHARE,
-                    )
-                val close = { screen = Screen.DESIGN }
-                val sides = PaddingValues(horizontal = ScreenPadding)
-                when (screen) {
-                    Screen.WALL_SIZE -> {
-                        WallSetupScreen(
-                            state = state,
-                            onAction = onAction,
-                            onClose = close,
-                            wallHeight = wallHeight,
-                            modifier = Modifier.fillMaxSize(),
-                            contentPadding = sides,
-                            initialFocus = wallFocus,
-                        )
-                    }
-
-                    Screen.CUT_LIST -> {
-                        CutListScreen(
-                            state = state,
-                            onClose = close,
-                            wallHeight = wallHeight,
-                            modifier = Modifier.fillMaxSize(),
-                            contentPadding = sides,
-                        )
-                    }
-
-                    Screen.LICENCES -> {
-                        LicencesScreen(
-                            onClose = close,
-                            modifier = Modifier.fillMaxSize(),
-                            contentPadding = sides,
-                        )
-                    }
-
-                    Screen.DESIGN -> {
-                        DesignScreen(
-                            state = state,
-                            onAction = onAction,
-                            wallHeight = maxHeight * DESIGN_WALL_SHARE,
-                            onWallSize = { openWallSize(null) },
-                            onCutList = { screen = Screen.CUT_LIST },
-                            onDimension = { dimension ->
-                                when (dimension) {
-                                    Dimension.WallWidth, Dimension.WallHeight -> openWallSize(dimension)
-                                    is Dimension.Of -> openMeasurement(dimension.layer, dimension.measurement)
-                                }
+        CompositionLocalProvider(LocalSavedColors provides savedColors) {
+            Surface(modifier = Modifier.fillMaxSize()) {
+                BoxWithConstraints(
+                    Modifier
+                        .windowInsetsPadding(
+                            if (screen ==
+                                Screen.DESIGN
+                            ) {
+                                WindowInsets.safeDrawing.only(TopAndSides)
+                            } else {
+                                WindowInsets.safeDrawing
                             },
-                            onCustom = { layer, edited -> openMeasurement(layer, edited) },
-                            modifier = Modifier.fillMaxSize(),
-                            contentPadding = sides,
-                            keypad = editing,
-                            onCloseKeypad = { measurement = null },
-                            onLicences = { screen = Screen.LICENCES },
-                            hints = hints,
+                        ).padding(top = 8.dp),
+                ) {
+                    val wallHeight =
+                        minOf(
+                            maxOf(maxHeight - EditingControlsHeight, MinWallHeight),
+                            maxHeight * MAX_WALL_SHARE,
                         )
+                    val close = { screen = Screen.DESIGN }
+                    val sides = PaddingValues(horizontal = ScreenPadding)
+                    when (screen) {
+                        Screen.WALL_SIZE -> {
+                            WallSetupScreen(
+                                state = state,
+                                onAction = onAction,
+                                onClose = close,
+                                wallHeight = wallHeight,
+                                modifier = Modifier.fillMaxSize(),
+                                contentPadding = sides,
+                                initialFocus = wallFocus,
+                            )
+                        }
+
+                        Screen.CUT_LIST -> {
+                            CutListScreen(
+                                state = state,
+                                onClose = close,
+                                wallHeight = wallHeight,
+                                modifier = Modifier.fillMaxSize(),
+                                contentPadding = sides,
+                            )
+                        }
+
+                        Screen.LICENCES -> {
+                            LicencesScreen(
+                                onClose = close,
+                                modifier = Modifier.fillMaxSize(),
+                                contentPadding = sides,
+                            )
+                        }
+
+                        Screen.DESIGN -> {
+                            DesignScreen(
+                                state = state,
+                                onAction = onAction,
+                                wallHeight = maxHeight * DESIGN_WALL_SHARE,
+                                onWallSize = { openWallSize(null) },
+                                onCutList = { screen = Screen.CUT_LIST },
+                                onDimension = { dimension ->
+                                    when (dimension) {
+                                        Dimension.WallWidth, Dimension.WallHeight -> openWallSize(dimension)
+                                        is Dimension.Of -> openMeasurement(dimension.layer, dimension.measurement)
+                                    }
+                                },
+                                onCustom = { layer, edited -> openMeasurement(layer, edited) },
+                                modifier = Modifier.fillMaxSize(),
+                                contentPadding = sides,
+                                keypad = editing,
+                                onCloseKeypad = { measurement = null },
+                                onLicences = { screen = Screen.LICENCES },
+                                hints = hints,
+                            )
+                        }
                     }
                 }
             }
