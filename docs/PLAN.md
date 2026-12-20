@@ -707,8 +707,8 @@ Every day lands at least one commit that builds and passes CI. That's a floor, n
 
 **Week 11: paint colours, all in trimlab**
 
-- [ ] Day 73, colour picker: `feat(ui): hue, saturation and value colours`, `feat(ui): a full colour picker dialog` (a saturation and value square, a hue strip, a hex field and the old and new colour side by side, opened from Custom beside the swatches).
-- [ ] Day 74, saved colours: `feat(ui): name and save colours on the device` (in the platform's own key-value storage, the same as hints), `feat(ui): saved colours by name beside the swatches` (tap to paint, long press to rename or delete; the colour in use is named under the label).
+- [x] Day 73, colour picker: `feat(ui): hue, saturation and value colours`, `feat(ui): a full colour picker dialog` (a saturation and value square, a hue strip, a hex field and the old and new colour side by side, opened from Custom beside the swatches).
+- [x] Day 74, saved colours: `feat(ui): name and save colours on the device` (in the platform's own key-value storage, the same as hints), `feat(ui): saved colours by name beside the swatches` (tap to paint, long press to rename or delete; the colour in use is named under the label).
 - [ ] Day 75, paint in the cut list: `feat(cutlist): paint colours listed with the buy list` (by saved name, or by hex for a colour that isn't saved).
 
 **Two repos for the daily build.** From day 6 the daily build works with jacob-peterson/trimlab and jacob-peterson/tapeline cloned side by side, and pushes each day's commits to the main branch of the repo named above. On a day that touches both, it pushes tapeline first, so TrimLab's CI checkout already has the new code. Days 1 to 5 touch trimlab only.
