@@ -38,6 +38,9 @@ import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
+import androidx.navigationevent.NavigationEventInfo
+import androidx.navigationevent.compose.NavigationBackHandler
+import androidx.navigationevent.compose.rememberNavigationEventState
 import io.github.jacobpeterson.tapeline.Length
 import io.github.jacobpeterson.trimlab.editor.EditorState
 import io.github.jacobpeterson.trimlab.model.LayerId
@@ -66,6 +69,12 @@ fun DesignScreen(
     val sheetScroll = rememberScrollState()
     val scope = rememberCoroutineScope()
     var wallOpen by rememberSaveable { mutableStateOf(false) }
+    var adding by rememberSaveable { mutableStateOf(false) }
+    NavigationBackHandler(
+        state = rememberNavigationEventState(NavigationEventInfo.None),
+        isBackEnabled = adding,
+        onBackCompleted = { adding = false },
+    )
     LaunchedEffect(state.selection) { if (state.selection != null) wallOpen = false }
     val showWall = wallOpen && state.selection == null
     Scaffold(
@@ -89,7 +98,7 @@ fun DesignScreen(
                     )
                     if (state.design.layers.isEmpty()) {
                         EmptyWallInvite(
-                            onAddTrim = { scope.launch { sheetScroll.animateScrollTo(sheetScroll.maxValue) } },
+                            onAddTrim = { adding = true },
                             modifier = Modifier.align(Alignment.TopCenter).padding(top = wallArea / 4).padding(contentPadding),
                         )
                     }
@@ -108,6 +117,14 @@ fun DesignScreen(
                             modifier = Modifier.fillMaxSize().windowInsetsPadding(WindowInsets.safeDrawing.only(WindowInsetsSides.Bottom)),
                             contentPadding = contentPadding,
                         )
+                    } else if (adding) {
+                        AddTrimSheet(
+                            state = state,
+                            onAction = onAction,
+                            onClose = { adding = false },
+                            modifier = Modifier.fillMaxSize().windowInsetsPadding(WindowInsets.safeDrawing.only(WindowInsetsSides.Bottom)),
+                            contentPadding = contentPadding,
+                        )
                     } else LayerSheet(
                         state = state,
                         onAction = onAction,
@@ -123,6 +140,7 @@ fun DesignScreen(
                             if (!showWall) onAction(EditorAction.Select(null))
                             wallOpen = !showWall
                         },
+                        onAddTrim = { adding = true },
                         scroll = sheetScroll,
                         contentPadding = contentPadding,
                     )
@@ -143,6 +161,7 @@ private fun LayerSheet(
     onDeleted: (String) -> Unit,
     wallOpen: Boolean,
     onToggleWall: () -> Unit,
+    onAddTrim: () -> Unit,
     scroll: ScrollState,
     contentPadding: PaddingValues,
 ) {
@@ -163,7 +182,7 @@ private fun LayerSheet(
             contentPadding = contentPadding,
         )
         WallSection(state, wallOpen, onToggleWall, onAction, Modifier.padding(top = 2.dp, bottom = 8.dp), contentPadding)
-        TrimPicker(state, onAction, Modifier.padding(bottom = 8.dp), contentPadding)
+        AddTrimButton(onAddTrim, Modifier.padding(contentPadding).padding(top = 4.dp, bottom = 8.dp))
     }
 }
 

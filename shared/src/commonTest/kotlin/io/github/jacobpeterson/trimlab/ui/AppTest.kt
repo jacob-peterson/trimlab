@@ -135,11 +135,11 @@ class AppTest : ComposeUiTest() {
     fun aCrownAddedFromThePickerTakesItsSizeFromItsSelector() = runComposeUiTest {
         showApp()
 
+        onNodeWithTag(ADD_TRIM).performScrollTo().performClick()
         onNodeWithContentDescription("Add crown").performScrollTo().performClick()
         waitForIdle()
 
         onNodeWithText("Crown").assertIsSelected()
-        onNodeWithContentDescription("Add crown").assertIsNotEnabled()
         chip("3 5/8\"").assertIsSelected()
 
         chip("5 1/4\"").performScrollTo().performClick()
@@ -147,6 +147,9 @@ class AppTest : ComposeUiTest() {
 
         chip("5 1/4\"").assertIsSelected()
         onNodeWithText("5 1/4\" drop").assertExists()
+
+        onNodeWithTag(ADD_TRIM).performScrollTo().performClick()
+        onNodeWithContentDescription("Add crown").assertIsNotEnabled()
     }
 
     @Test

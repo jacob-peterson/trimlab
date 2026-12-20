@@ -7,6 +7,8 @@ import androidx.compose.ui.semantics.SemanticsActions
 import androidx.compose.ui.test.ExperimentalTestApi
 import androidx.compose.ui.test.SemanticsMatcher
 import androidx.compose.ui.test.assertIsDisplayed
+import androidx.compose.ui.test.hasTestTag
+import androidx.compose.ui.test.hasText
 import androidx.compose.ui.test.onAllNodesWithContentDescription
 import androidx.compose.ui.test.onNodeWithContentDescription
 import androidx.compose.ui.test.onNodeWithTag
@@ -19,6 +21,8 @@ import androidx.compose.ui.test.v2.runComposeUiTest
 import androidx.compose.ui.unit.dp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import io.github.jacobpeterson.trimlab.model.WallDesign
+import androidx.compose.ui.test.assertIsNotEnabled
+import io.github.jacobpeterson.trimlab.model.LayerId
 import kotlin.test.Test
 import kotlin.test.assertEquals
 import kotlin.test.assertTrue
@@ -26,6 +30,8 @@ import androidx.compose.ui.test.ComposeUiTest as Ui
 
 @OptIn(ExperimentalTestApi::class)
 class DesignScreenTest : ComposeUiTest() {
+    private val back = SystemBack()
+
     @Test
     fun theLayersSitBelowTheWallAndScrollInPlace() = runComposeUiTest {
         showDesign(SampleDesigns.pictureFrameWall)
@@ -33,12 +39,12 @@ class DesignScreenTest : ComposeUiTest() {
         val sheet = onNodeWithTag(LAYER_SHEET).fetchSemanticsNode().boundsInRoot
         assertTrue(sheet.top >= wall.bottom)
 
-        onNodeWithContentDescription("Add crown").performScrollTo()
+        onNodeWithTag(ADD_TRIM).performScrollTo()
         waitForIdle()
 
         assertEquals(sheet, onNodeWithTag(LAYER_SHEET).fetchSemanticsNode().boundsInRoot)
         assertEquals(wall, onNodeWithTag(WALL).fetchSemanticsNode().boundsInRoot)
-        onNodeWithContentDescription("Add crown").assertIsDisplayed()
+        onNodeWithTag(ADD_TRIM).assertIsDisplayed()
         onNodeWithContentDescription("More").assertIsDisplayed()
     }
 
@@ -46,13 +52,15 @@ class DesignScreenTest : ComposeUiTest() {
     fun anEmptyWallInvitesTheFirstTrimAndGoesAwayOnceThereIsSome() = runComposeUiTest {
         val viewModel = showDesign(SampleDesigns.emptyWall)
 
-        onNodeWithText("Add trim").assertIsDisplayed().performClick()
+        onNodeWithText("A blank wall").assertIsDisplayed()
+        onNode(hasText("Add trim") and !hasTestTag(ADD_TRIM)).performClick()
         waitForIdle()
         onNodeWithContentDescription("Add baseboard").assertIsDisplayed().performClick()
         waitForIdle()
 
         assertEquals(1, viewModel.state.value.design.layers.size)
-        onNodeWithText("Add trim").assertDoesNotExist()
+        onNodeWithText("A blank wall").assertDoesNotExist()
+        onNodeWithTag(ADD_TRIM_SHEET).assertDoesNotExist()
     }
 
     @Test
@@ -125,18 +133,51 @@ class DesignScreenTest : ComposeUiTest() {
         if (design.layer(SampleDesigns.pictureFrames) != null) viewModel.onAction(EditorAction.Select(SampleDesigns.pictureFrames))
         setContent {
             val state by viewModel.state.collectAsStateWithLifecycle()
-            DesignScreen(
-                state = state,
-                onAction = viewModel::onAction,
-                wallHeight = 360.dp,
-                onWallSize = {},
-                onCutList = {},
-                onDimension = {},
-                onCustom = { _, _ -> },
-                modifier = Modifier.size(400.dp, 640.dp),
-            )
+            back.Provide {
+                DesignScreen(
+                    state = state,
+                    onAction = viewModel::onAction,
+                    wallHeight = 360.dp,
+                    onWallSize = {},
+                    onCutList = {},
+                    onDimension = {},
+                    onCustom = { _, _ -> },
+                    modifier = Modifier.size(400.dp, 640.dp),
+                )
+            }
         }
         waitForIdle()
         return viewModel
+    }
+
+    @Test
+    fun oneButtonOpensTheTrimCardsAndBackClosesThem() = runComposeUiTest {
+        val viewModel = showDesign(SampleDesigns.chairRailWall)
+
+        onNodeWithTag(ADD_TRIM).performScrollTo().performClick()
+        waitForIdle()
+
+        onNodeWithTag(LAYER_SHEET).assertDoesNotExist()
+        onNodeWithText("Runs").assertExists()
+        onNodeWithText("Panels").assertExists()
+        onNodeWithContentDescription("Add chair rail").assertIsNotEnabled()
+        onNodeWithContentDescription("Add shiplap").performScrollTo().performClick()
+        waitForIdle()
+
+        assertEquals(LayerId("shiplap"), viewModel.state.value.selection)
+        onNodeWithTag(ADD_TRIM_SHEET).assertDoesNotExist()
+        onNodeWithTag(LAYER_SHEET).assertExists()
+
+        onNodeWithTag(ADD_TRIM).performScrollTo().performClick()
+        onNodeWithText("Close").performClick()
+        waitForIdle()
+        onNodeWithTag(ADD_TRIM_SHEET).assertDoesNotExist()
+
+        onNodeWithTag(ADD_TRIM).performScrollTo().performClick()
+        waitForIdle()
+        runOnIdle { back.press() }
+        waitForIdle()
+        onNodeWithTag(ADD_TRIM_SHEET).assertDoesNotExist()
+        onNodeWithTag(LAYER_SHEET).assertExists()
     }
 }

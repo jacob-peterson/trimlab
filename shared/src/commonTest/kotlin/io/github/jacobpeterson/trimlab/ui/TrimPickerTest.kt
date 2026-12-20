@@ -1,11 +1,15 @@
 package io.github.jacobpeterson.trimlab.ui
 
+import androidx.compose.foundation.rememberScrollState
+import androidx.compose.foundation.verticalScroll
 import androidx.compose.runtime.getValue
+import androidx.compose.ui.Modifier
 import androidx.compose.ui.test.ExperimentalTestApi
 import androidx.compose.ui.test.assertIsEnabled
 import androidx.compose.ui.test.assertIsNotEnabled
 import androidx.compose.ui.test.onNodeWithContentDescription
 import androidx.compose.ui.test.performClick
+import androidx.compose.ui.test.performScrollTo
 import androidx.compose.ui.test.v2.runComposeUiTest
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import io.github.jacobpeterson.tapeline.Length
@@ -24,7 +28,7 @@ class TrimPickerTest : ComposeUiTest() {
     fun addingAChairRailPutsItAtAThirdOfTheWallAndSelectsIt() = runComposeUiTest {
         val viewModel = showPicker(SampleDesigns.emptyWall)
 
-        onNodeWithContentDescription("Add chair rail").performClick()
+        onNodeWithContentDescription("Add chair rail").performScrollTo().performClick()
         waitForIdle()
 
         val state = viewModel.state.value
@@ -37,7 +41,7 @@ class TrimPickerTest : ComposeUiTest() {
     fun addingPictureFramesPutsBoxesBelowTheChairRail() = runComposeUiTest {
         val viewModel = showPicker(SampleDesigns.chairRailWall)
 
-        onNodeWithContentDescription("Add picture frames").performClick()
+        onNodeWithContentDescription("Add picture frames").performScrollTo().performClick()
         waitForIdle()
 
         val state = viewModel.state.value
@@ -52,7 +56,7 @@ class TrimPickerTest : ComposeUiTest() {
     fun addingBoardAndBattenPutsBattensAtBothEndsBelowTheChairRail() = runComposeUiTest {
         val viewModel = showPicker(SampleDesigns.chairRailWall)
 
-        onNodeWithContentDescription("Add board and batten").performClick()
+        onNodeWithContentDescription("Add board and batten").performScrollTo().performClick()
         waitForIdle()
 
         val state = viewModel.state.value
@@ -68,7 +72,7 @@ class TrimPickerTest : ComposeUiTest() {
     fun addingShiplapRunsBoardsFromTheBaseboardToTheCeiling() = runComposeUiTest {
         val viewModel = showPicker(SampleDesigns.chairRailWall)
 
-        onNodeWithContentDescription("Add shiplap").performClick()
+        onNodeWithContentDescription("Add shiplap").performScrollTo().performClick()
         waitForIdle()
 
         val state = viewModel.state.value
@@ -84,7 +88,7 @@ class TrimPickerTest : ComposeUiTest() {
     fun addingBeadBoardPutsBoardsUnderACapBelowTheChairRail() = runComposeUiTest {
         val viewModel = showPicker(SampleDesigns.chairRailWall)
 
-        onNodeWithContentDescription("Add bead board").performClick()
+        onNodeWithContentDescription("Add bead board").performScrollTo().performClick()
         waitForIdle()
 
         val state = viewModel.state.value
@@ -110,7 +114,7 @@ class TrimPickerTest : ComposeUiTest() {
         val viewModel = WallEditorViewModel(design)
         setContent {
             val state by viewModel.state.collectAsStateWithLifecycle()
-            TrimPicker(state, viewModel::onAction)
+            TrimPicker(state, viewModel::onAction, Modifier.verticalScroll(rememberScrollState()))
         }
         waitForIdle()
         return viewModel

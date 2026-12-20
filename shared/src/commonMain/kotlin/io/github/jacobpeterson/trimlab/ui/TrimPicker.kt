@@ -1,21 +1,40 @@
 package io.github.jacobpeterson.trimlab.ui
 
 import androidx.compose.foundation.layout.Arrangement
-import androidx.compose.foundation.layout.FlowRow
+import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.PaddingValues
+import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.Spacer
+import androidx.compose.foundation.layout.aspectRatio
+import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
-import androidx.compose.material3.AssistChip
+import androidx.compose.foundation.layout.size
+import androidx.compose.foundation.layout.width
+import androidx.compose.foundation.rememberScrollState
+import androidx.compose.foundation.verticalScroll
+import androidx.compose.material3.FilledTonalButton
+import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.OutlinedCard
 import androidx.compose.material3.Text
+import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.remember
+import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.draw.alpha
+import androidx.compose.ui.platform.testTag
+import androidx.compose.ui.semantics.clearAndSetSemantics
 import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
 import io.github.jacobpeterson.trimlab.editor.EditorState
+import io.github.jacobpeterson.trimlab.model.LayerId
 import io.github.jacobpeterson.trimlab.model.TrimLayer
+import io.github.jacobpeterson.trimlab.model.WallDesign
 import io.github.jacobpeterson.trimlab.model.trim.TrimKind
+import io.github.jacobpeterson.trimlab.scene.SceneBuilder
 import io.github.jacobpeterson.trimlab.ui.theme.TrimLabPreview
 
 @Composable
@@ -24,35 +43,111 @@ fun TrimPicker(
     onAction: (EditorAction) -> Unit,
     modifier: Modifier = Modifier,
     contentPadding: PaddingValues = PaddingValues(),
+    onAdded: () -> Unit = {},
 ) {
     val present = state.design.layers.mapTo(mutableSetOf()) { it.spec.kind }
-    FlowRow(
-        modifier.padding(contentPadding).fillMaxWidth(),
-        horizontalArrangement = Arrangement.spacedBy(8.dp),
-    ) {
-        for (kind in Pickable) {
-            AssistChip(
-                onClick = { onAction(EditorAction.AddLayer(kind.forWall(state.design.wall), TrimLayer.DefaultColor)) },
-                label = { Text("+ ${kind.displayName}") },
-                enabled = kind !in present,
-                modifier = Modifier.semantics { contentDescription = "Add ${kind.displayName.lowercase()}" },
-            )
+    Column(modifier.padding(contentPadding).fillMaxWidth(), verticalArrangement = Arrangement.spacedBy(8.dp)) {
+        for ((title, kinds) in Groups) {
+            Text(title, style = MaterialTheme.typography.labelLarge, modifier = Modifier.padding(top = 8.dp))
+            kinds.chunked(CardsPerRow).forEach { row ->
+                Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                    row.forEach { kind ->
+                        TrimCard(
+                            design = state.design,
+                            kind = kind,
+                            enabled = kind !in present,
+                            onClick = {
+                                onAction(EditorAction.AddLayer(kind.forWall(state.design.wall), TrimLayer.DefaultColor))
+                                onAdded()
+                            },
+                            modifier = Modifier.weight(1f),
+                        )
+                    }
+                    repeat(CardsPerRow - row.size) { Spacer(Modifier.weight(1f)) }
+                }
+            }
         }
     }
 }
 
-private val Pickable = listOf(
-    TrimKind.BASEBOARD,
-    TrimKind.CHAIR_RAIL,
-    TrimKind.CROWN,
-    TrimKind.PICTURE_FRAME,
-    TrimKind.BOARD_AND_BATTEN,
-    TrimKind.SHIPLAP,
-    TrimKind.BEAD_BOARD,
+@Composable
+private fun TrimCard(design: WallDesign, kind: TrimKind, enabled: Boolean, onClick: () -> Unit, modifier: Modifier) {
+    val preview = remember(design, kind) {
+        val layer = TrimLayer(PreviewLayer, kind.forWall(design.wall), TrimLayer.DefaultColor)
+        SceneBuilder().build(design.copy(layers = design.layers + layer))
+    }
+    val ratio = remember(design.wall) {
+        (design.wall.width.ticks.toFloat() / design.wall.height.ticks.coerceAtLeast(1)).coerceIn(MinPreviewRatio, MaxPreviewRatio)
+    }
+    OutlinedCard(
+        onClick = onClick,
+        enabled = enabled,
+        modifier = modifier.semantics { contentDescription = "Add ${kind.displayName.lowercase()}" },
+    ) {
+        WallCanvas(
+            scene = preview,
+            units = design.units,
+            modifier = Modifier.fillMaxWidth().aspectRatio(ratio).alpha(if (enabled) 1f else DisabledAlpha).clearAndSetSemantics {},
+            selection = PreviewLayer.takeIf { enabled },
+        )
+        Text(kind.displayName, style = MaterialTheme.typography.labelLarge, modifier = Modifier.padding(horizontal = 12.dp, vertical = 8.dp))
+    }
+}
+
+@Composable
+internal fun AddTrimSheet(
+    state: EditorState,
+    onAction: (EditorAction) -> Unit,
+    onClose: () -> Unit,
+    modifier: Modifier = Modifier,
+    contentPadding: PaddingValues = PaddingValues(),
+) {
+    Column(modifier.verticalScroll(rememberScrollState()).padding(vertical = 12.dp).testTag(ADD_TRIM_SHEET)) {
+        Row(Modifier.padding(contentPadding).fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {
+            Text("Add trim", style = MaterialTheme.typography.titleLarge, modifier = Modifier.weight(1f))
+            TextButton(onClick = onClose) { Text("Close") }
+        }
+        TrimPicker(state, onAction, contentPadding = contentPadding, onAdded = onClose)
+    }
+}
+
+@Composable
+internal fun AddTrimButton(onClick: () -> Unit, modifier: Modifier = Modifier) {
+    FilledTonalButton(onClick = onClick, modifier = modifier.fillMaxWidth().testTag(ADD_TRIM)) {
+        AppIcon(AppIcon.ADD, contentDescription = null, modifier = Modifier.size(18.dp))
+        Spacer(Modifier.width(8.dp))
+        Text("Add trim")
+    }
+}
+
+internal const val ADD_TRIM = "add-trim"
+internal const val ADD_TRIM_SHEET = "add-trim-sheet"
+
+private val Groups = listOf(
+    "Runs" to listOf(TrimKind.BASEBOARD, TrimKind.CHAIR_RAIL, TrimKind.CROWN),
+    "Panels" to listOf(TrimKind.PICTURE_FRAME, TrimKind.BOARD_AND_BATTEN, TrimKind.SHIPLAP, TrimKind.BEAD_BOARD),
 )
+
+private val PreviewLayer = LayerId("preview")
+private const val CardsPerRow = 2
+private const val MinPreviewRatio = 1f
+private const val MaxPreviewRatio = 2.5f
+private const val DisabledAlpha = 0.4f
+
+@Preview(widthDp = 360, heightDp = 900)
+@Composable
+private fun TrimPickerPreview() = TrimLabPreview {
+    TrimPicker(SampleDesigns.state(), onAction = {}, contentPadding = PaddingValues(16.dp))
+}
+
+@Preview(widthDp = 360, heightDp = 900)
+@Composable
+private fun AddTrimSheetPreview() = TrimLabPreview {
+    AddTrimSheet(SampleDesigns.state(SampleDesigns.emptyWall), onAction = {}, onClose = {}, modifier = Modifier.fillMaxSize(), contentPadding = PaddingValues(horizontal = 16.dp))
+}
 
 @Preview(widthDp = 360)
 @Composable
-private fun TrimPickerPreview() = TrimLabPreview {
-    TrimPicker(SampleDesigns.state(SampleDesigns.emptyWall), onAction = {})
+private fun AddTrimButtonPreview() = TrimLabPreview {
+    AddTrimButton(onClick = {}, modifier = Modifier.padding(16.dp))
 }
