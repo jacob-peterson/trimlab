@@ -238,11 +238,11 @@ class EditableWallTest : ComposeUiTest() {
     }
 
     @Test
-    fun selectingPictureFramesSwapsTheWallGripsForTheirOwn() = runComposeUiTest {
+    fun selectingPictureFramesShowsTheirGripsUntilTheyAreLetGo() = runComposeUiTest {
         val viewModel = WallEditorViewModel(SampleDesigns.pictureFrameWall)
         showWall(viewModel)
         val viewport = viewport(viewModel)
-        assertEquals(listOf("Wall width", "Wall height"), gripNames())
+        assertEquals(emptyList(), gripNames())
 
         tapAt(viewport.toScreen(Point(Length.inches(20), Length.inches(17))).let { Offset(it.x, it.y) })
 
@@ -258,7 +258,31 @@ class EditableWallTest : ComposeUiTest() {
         tap(viewport, Length.inches(70))
 
         assertNull(viewModel.state.value.selection)
+        assertEquals(emptyList(), gripNames())
+    }
+
+    @Test
+    fun theWallsGripsShowOnlyWhenAskedFor() = runComposeUiTest {
+        var wallHandles by mutableStateOf(true)
+        val viewModel = WallEditorViewModel(SampleDesigns.chairRailWall)
+        showWall(viewModel, wallHandles = { wallHandles })
         assertEquals(listOf("Wall width", "Wall height"), gripNames())
+
+        wallHandles = false
+        waitForIdle()
+
+        assertEquals(emptyList(), gripNames())
+    }
+
+    @Test
+    fun aHiddenWallEdgeCannotBeDragged() = runComposeUiTest {
+        val viewModel = WallEditorViewModel(SampleDesigns.chairRailWall)
+        showWall(viewModel)
+        val width = viewModel.state.value.scene.handles.single { it.id == HandleId.WallWidth }
+
+        drag(viewport(viewModel), width, Offset(-40f, 0f))
+
+        assertEquals(SampleDesigns.chairRailWall.wall, viewModel.state.value.design.wall)
     }
 
     @Test
@@ -277,9 +301,9 @@ class EditableWallTest : ComposeUiTest() {
     }
 
     @Test
-    fun withNothingSelectedTheWallPillsOpenWallSize() = runComposeUiTest {
+    fun theWallPillsOpenWallSize() = runComposeUiTest {
         val viewModel = WallEditorViewModel(SampleDesigns.chairRailWall)
-        showWall(viewModel)
+        showWall(viewModel, wallHandles = { true })
 
         onNodeWithContentDescription("Wall height 8'").performClick()
         waitForIdle()
@@ -429,11 +453,15 @@ class EditableWallTest : ComposeUiTest() {
     private fun Ui.gripNames(): List<String> =
         onAllNodesWithTag(GRIP).fetchSemanticsNodes().map { it.config[SemanticsProperties.ContentDescription].single() }
 
-    private fun Ui.showWall(viewModel: WallEditorViewModel, shown: () -> Boolean = { true }) {
+    private fun Ui.showWall(viewModel: WallEditorViewModel, wallHandles: () -> Boolean = { false }, shown: () -> Boolean = { true }) {
         setContent {
             val state by viewModel.state.collectAsStateWithLifecycle()
             CompositionLocalProvider(LocalHapticFeedback provides haptics) {
-                if (shown()) EditableWall(state, viewModel::onAction, Modifier.size(300.dp, 240.dp).testTag(WALL)) { tappedDimensions += it }
+                if (shown()) {
+                    EditableWall(state, viewModel::onAction, Modifier.size(300.dp, 240.dp).testTag(WALL), wallHandles = wallHandles()) {
+                        tappedDimensions += it
+                    }
+                }
             }
         }
         waitForIdle()

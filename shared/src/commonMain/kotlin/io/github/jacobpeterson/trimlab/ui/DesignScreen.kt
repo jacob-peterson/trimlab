@@ -25,8 +25,13 @@ import androidx.compose.material3.SnackbarHostState
 import androidx.compose.material3.SnackbarResult
 import androidx.compose.material3.Surface
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.LaunchedEffect
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.rememberCoroutineScope
+import androidx.compose.runtime.saveable.rememberSaveable
+import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.testTag
@@ -58,6 +63,9 @@ fun DesignScreen(
     val snackbar = remember { SnackbarHostState() }
     val sheetScroll = rememberScrollState()
     val scope = rememberCoroutineScope()
+    var wallOpen by rememberSaveable { mutableStateOf(false) }
+    LaunchedEffect(state.selection) { if (state.selection != null) wallOpen = false }
+    val showWall = wallOpen && state.selection == null
     Scaffold(
         modifier = modifier,
         topBar = { DesignTopBar(state, onAction, onWallSize, onCutList) },
@@ -72,6 +80,7 @@ fun DesignScreen(
                         state = state,
                         onAction = onAction,
                         modifier = Modifier.fillMaxSize().testTag(WALL),
+                        wallHandles = showWall,
                         onDimension = onDimension,
                     )
                     if (state.design.layers.isEmpty()) {
@@ -96,6 +105,11 @@ fun DesignScreen(
                                 if (result == SnackbarResult.ActionPerformed) onAction(EditorAction.Undo)
                             }
                         },
+                        wallOpen = showWall,
+                        onToggleWall = {
+                            if (!showWall) onAction(EditorAction.Select(null))
+                            wallOpen = !showWall
+                        },
                         scroll = sheetScroll,
                         contentPadding = contentPadding,
                     )
@@ -114,6 +128,8 @@ private fun LayerSheet(
     onAction: (EditorAction) -> Unit,
     onCustom: (LayerId, Measurement) -> Unit,
     onDeleted: (String) -> Unit,
+    wallOpen: Boolean,
+    onToggleWall: () -> Unit,
     scroll: ScrollState,
     contentPadding: PaddingValues,
 ) {
@@ -128,12 +144,12 @@ private fun LayerSheet(
         LayerPanel(
             state = state,
             onAction = onAction,
-            modifier = Modifier.fillMaxWidth().padding(bottom = 8.dp),
+            modifier = Modifier.fillMaxWidth(),
             onEditMeasurement = onCustom,
             onDeleted = onDeleted,
             contentPadding = contentPadding,
         )
-        if (state.selection == null) WallColorPicker(state, onAction, Modifier.padding(bottom = 8.dp), contentPadding)
+        WallSection(state, wallOpen, onToggleWall, onAction, Modifier.padding(top = 2.dp, bottom = 8.dp), contentPadding)
         TrimPicker(state, onAction, Modifier.padding(bottom = 8.dp), contentPadding)
     }
 }

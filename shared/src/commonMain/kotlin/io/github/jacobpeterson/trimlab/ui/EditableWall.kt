@@ -54,9 +54,11 @@ fun EditableWall(
     state: EditorState,
     onAction: (EditorAction) -> Unit,
     modifier: Modifier = Modifier,
+    wallHandles: Boolean = false,
     onDimension: (Dimension) -> Unit = {},
 ) {
     val scene by rememberUpdatedState(state.scene)
+    val grabsWall by rememberUpdatedState(wallHandles)
     val send by rememberUpdatedState(onAction)
     val openDimension by rememberUpdatedState(onDimension)
     val haptics = LocalHapticFeedback.current
@@ -68,12 +70,12 @@ fun EditableWall(
     val format = remember(state.design.units) { MeasurementFormat(system = state.design.units.toTapeline()) }
     val dragged = state.scene.handles.firstOrNull { it.id == state.dragging }
     val warnings = state.problems.map { it.message(state.design, format) }
-    val grips = state.scene.handles.filter { it.id.layer == state.selection }
+    val grips = state.scene.handles.filter { if (it.id.layer == null) wallHandles else it.id.layer == state.selection }
     val valued = (grips + listOfNotNull(dragged)).distinctBy { it.id }
 
     Layout(
         modifier = modifier
-            .pointerInput(Unit) { selectOrDrag({ scene }, { send(it) }) },
+            .pointerInput(Unit) { selectOrDrag({ scene }, { grabsWall }, { send(it) }) },
         content = {
             WallCanvas(
                 modifier = Modifier.fillMaxSize().layoutId(CanvasSlot),
@@ -177,6 +179,7 @@ private fun boxes(count: Int): String = if (count == 1) "1 box" else "$count box
 
 private suspend fun PointerInputScope.selectOrDrag(
     scene: () -> Scene,
+    grabsWall: () -> Boolean,
     send: (EditorAction) -> Unit,
 ) = awaitEachGesture {
     val down = awaitFirstDown()
@@ -184,7 +187,7 @@ private suspend fun PointerInputScope.selectOrDrag(
     val viewport = wallViewport(current.bounds, size.width.toFloat(), size.height.toFloat()) ?: return@awaitEachGesture
     val reach = TouchReach.toPx()
     val handle = current.handles
-        .filter { viewport.grabs(it, down.position, reach) }
+        .filter { (it.id.layer != null || grabsWall()) && viewport.grabs(it, down.position, reach) }
         .minByOrNull { abs(it.axis.along(down.position - viewport.toScreen(it.at).toOffset())) }
     val start = awaitTouchSlopOrCancellation(down.id) { change, _ -> change.consume() }
     val held = handle?.let { wallViewport(current.bounds.withRoomFor(it.id), size.width.toFloat(), size.height.toFloat()) } ?: viewport
@@ -253,6 +256,12 @@ private val SnapPull = 8.dp
 @Composable
 private fun EditableWallPreview() = TrimLabPreview {
     EditableWall(SampleDesigns.state(selection = SampleDesigns.chairRail), onAction = {}, modifier = Modifier.size(400.dp, 300.dp))
+}
+
+@Preview
+@Composable
+private fun WallHandlesPreview() = TrimLabPreview {
+    EditableWall(SampleDesigns.state(), onAction = {}, modifier = Modifier.size(400.dp, 300.dp), wallHandles = true)
 }
 
 @Preview

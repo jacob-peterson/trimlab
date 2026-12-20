@@ -30,7 +30,9 @@ import androidx.compose.runtime.key
 import androidx.compose.runtime.remember
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.draw.clip
 import androidx.compose.ui.draw.rotate
+import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.platform.LocalLayoutDirection
 import androidx.compose.ui.semantics.CustomAccessibilityAction
 import androidx.compose.ui.semantics.Role
@@ -101,7 +103,7 @@ fun LayerPanel(
                             .background(MaterialTheme.colorScheme.surfaceContainerLow),
                     ) {
                         LayerRow(
-                            layer = layer,
+                            swatch = listOf(layer.color.toColor()),
                             name = name,
                             summary = layer.summary(state, format),
                             selected = selected,
@@ -142,7 +144,7 @@ private fun RowScope.DeleteBackground(contentPadding: PaddingValues) {
 }
 
 @Composable
-private fun LayerRow(layer: TrimLayer, name: String, summary: String, selected: Boolean, inset: PaddingValues, onClick: () -> Unit) {
+internal fun LayerRow(swatch: List<Color>, name: String, summary: String, selected: Boolean, inset: PaddingValues, onClick: () -> Unit) {
     val colors = MaterialTheme.colorScheme
     val turn by animateFloatAsState(if (selected) 180f else 0f)
     Row(
@@ -154,12 +156,14 @@ private fun LayerRow(layer: TrimLayer, name: String, summary: String, selected: 
         verticalAlignment = Alignment.CenterVertically,
         horizontalArrangement = Arrangement.spacedBy(12.dp),
     ) {
-        Box(
+        Column(
             Modifier
                 .size(24.dp)
-                .background(layer.color.toColor(), RoundedCornerShape(4.dp))
+                .clip(RoundedCornerShape(4.dp))
                 .border(1.dp, colors.outline, RoundedCornerShape(4.dp)),
-        )
+        ) {
+            swatch.forEach { Box(Modifier.fillMaxWidth().weight(1f).background(it)) }
+        }
         Column(Modifier.weight(1f).padding(vertical = 6.dp)) {
             Text(name, style = MaterialTheme.typography.bodyLarge, color = if (selected) colors.onSecondaryContainer else colors.onSurface)
             Text(

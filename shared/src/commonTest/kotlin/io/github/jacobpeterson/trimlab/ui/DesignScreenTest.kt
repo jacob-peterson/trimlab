@@ -7,6 +7,7 @@ import androidx.compose.ui.semantics.SemanticsActions
 import androidx.compose.ui.test.ExperimentalTestApi
 import androidx.compose.ui.test.SemanticsMatcher
 import androidx.compose.ui.test.assertIsDisplayed
+import androidx.compose.ui.test.onAllNodesWithContentDescription
 import androidx.compose.ui.test.onNodeWithContentDescription
 import androidx.compose.ui.test.onNodeWithTag
 import androidx.compose.ui.test.onNodeWithText
@@ -81,6 +82,38 @@ class DesignScreenTest : ComposeUiTest() {
 
         assertEquals(listOf(SampleDesigns.baseboard), viewModel.state.value.design.layers.map { it.id })
         onNodeWithText("Chair rail deleted").assertIsDisplayed()
+    }
+
+    @Test
+    fun theWallSectionShowsTheWallsGripsAndColoursWhileOpen() = runComposeUiTest {
+        val viewModel = showDesign(SampleDesigns.chairRailWall)
+        onNodeWithText("Wall above rail").assertDoesNotExist()
+        assertEquals(0, onAllNodesWithContentDescription("Wall width").fetchSemanticsNodes().size)
+
+        onNodeWithText("Wall").performScrollTo().performClick()
+        waitForIdle()
+
+        onNodeWithText("Wall above rail").assertExists()
+        onNodeWithContentDescription("Wall width").assertExists()
+
+        runOnIdle { viewModel.onAction(EditorAction.Select(SampleDesigns.chairRail)) }
+        waitForIdle()
+
+        onNodeWithText("Wall above rail").assertDoesNotExist()
+        assertEquals(0, onAllNodesWithContentDescription("Wall width").fetchSemanticsNodes().size)
+    }
+
+    @Test
+    fun openingTheWallSectionLetsGoOfTheSelectedLayer() = runComposeUiTest {
+        val viewModel = showDesign(SampleDesigns.chairRailWall)
+        runOnIdle { viewModel.onAction(EditorAction.Select(SampleDesigns.chairRail)) }
+        waitForIdle()
+
+        onNodeWithText("Wall").performScrollTo().performClick()
+        waitForIdle()
+
+        assertEquals(null, viewModel.state.value.selection)
+        onNodeWithContentDescription("Wall height").assertExists()
     }
 
     private fun hasDeleteAction(label: String) = SemanticsMatcher("has $label") { node ->

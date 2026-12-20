@@ -123,6 +123,7 @@ class AppTest : ComposeUiTest() {
     @Test
     fun tappingTheWallHeightPillOpensWallSizeOnTheHeightField() = runComposeUiTest {
         showApp()
+        onNodeWithText("Wall").performScrollTo().performClick()
 
         tapPill("Wall height")
 
