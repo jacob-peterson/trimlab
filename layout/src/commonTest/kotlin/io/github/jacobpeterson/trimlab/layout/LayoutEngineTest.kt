@@ -196,4 +196,46 @@ class LayoutEngineTest {
             design(base, openings = openings).layout().pieces,
         )
     }
+
+    @Test
+    fun chairRailStopsAtDoorsAndWindows() {
+        val rail = layer("rail", ChairRail(centerHeight = Length.inches(36), railHeight = Length.inches(3)))
+        val door = opening(OpeningKind.DOOR, Length.inches(6))
+        val window = opening(OpeningKind.WINDOW, Length.inches(72))
+
+        assertEquals(
+            listOf(
+                Piece(rail, Rect(Length.Zero, Length.inches(34, 1, 2), Length.inches(6), Length.inches(37, 1, 2))),
+                Piece(
+                    rail,
+                    Rect(Length.inches(42), Length.inches(34, 1, 2), Length.inches(72), Length.inches(37, 1, 2)),
+                ),
+                Piece(rail, Rect(Length.inches(108), Length.inches(34, 1, 2), wall.width, Length.inches(37, 1, 2))),
+            ),
+            design(rail, openings = listOf(door, window)).layout().pieces,
+        )
+    }
+
+    @Test
+    fun chairRailRunsUnderAHighWindowAndPastOutlets() {
+        val rail = layer("rail", ChairRail(centerHeight = Length.inches(32), railHeight = Length.inches(3)))
+        val window = Opening(OpeningId("window"), OpeningKind.WINDOW, Length.inches(24), bottom = Length.inches(40))
+        val outlet = Opening(OpeningId("outlet"), OpeningKind.OUTLET, Length.inches(90), bottom = Length.inches(31))
+
+        assertEquals(
+            listOf(Piece(rail, run(Length.inches(30, 1, 2), Length.inches(33, 1, 2)))),
+            design(rail, openings = listOf(window, outlet)).layout().pieces,
+        )
+    }
+
+    @Test
+    fun crownPassesOverADoorThatReachesIt() {
+        val crown = layer("crown", Crown(Length.inches(3, 5, 8)))
+        val door = Opening(OpeningId("door"), OpeningKind.DOOR, Length.inches(24), height = wall.height)
+
+        assertEquals(
+            listOf(Piece(crown, run(Length.inches(92, 3, 8), wall.height))),
+            design(crown, openings = listOf(door)).layout().pieces,
+        )
+    }
 }

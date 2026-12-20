@@ -83,4 +83,15 @@ class RunEdgeHandlesTest {
 
         assertEquals(Point(Length.inches(102), Length.inches(4, 1, 4)), handle.at)
     }
+
+    @Test
+    fun aChairRailSplitByAWindowKeepsOneHeightHandle() {
+        val window = Opening(OpeningId("window"), OpeningKind.WINDOW, Length.inches(24))
+
+        val handle =
+            handles(rail to ChairRail(Length.inches(36), Length.inches(3)), openings = listOf(window))
+                .single { it.id == HandleId.ChairRailHeight(rail) }
+
+        assertEquals(Point(Length.inches(102), Length.inches(36)), handle.at)
+    }
 }

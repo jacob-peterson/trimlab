@@ -34,7 +34,8 @@ private val RunSpec.stopsAt: Set<OpeningKind>
     get() =
         when (this) {
             is Baseboard -> setOf(OpeningKind.DOOR)
-            is ChairRail, is Crown -> emptySet()
+            is ChairRail -> setOf(OpeningKind.DOOR, OpeningKind.WINDOW)
+            is Crown -> emptySet()
         }
 
 private val Opening.bounds: Rect get() = Rect(left, bottom, right, top)
