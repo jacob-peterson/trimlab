@@ -5,6 +5,8 @@ import io.github.jacobpeterson.tapeline.format
 import io.github.jacobpeterson.trimlab.model.DesignProblem
 import io.github.jacobpeterson.trimlab.model.LayerId
 import io.github.jacobpeterson.trimlab.model.Measurement
+import io.github.jacobpeterson.trimlab.model.OpeningId
+import io.github.jacobpeterson.trimlab.model.OpeningKind
 import io.github.jacobpeterson.trimlab.model.TrimLayer
 import io.github.jacobpeterson.trimlab.model.WallDesign
 import io.github.jacobpeterson.trimlab.model.trim.Profile
@@ -126,6 +128,21 @@ internal fun List<TrimLayer>.nameOf(layer: TrimLayer): String {
 
 internal fun WallDesign.nameOf(id: LayerId): String = layer(id)?.let { layers.nameOf(it) } ?: id.value
 
+internal fun WallDesign.nameOf(id: OpeningId): String {
+    val opening = opening(id) ?: return id.value
+    val sameKind = openings.filter { it.kind == opening.kind }
+    val kind = opening.kind.displayName
+    return if (sameKind.size == 1) kind else "$kind ${sameKind.indexOf(opening) + 1}"
+}
+
+internal val OpeningKind.displayName: String
+    get() =
+        when (this) {
+            OpeningKind.DOOR -> "Door"
+            OpeningKind.WINDOW -> "Window"
+            OpeningKind.OUTLET -> "Outlet"
+        }
+
 internal fun DesignProblem.message(
     design: WallDesign,
     format: MeasurementFormat,
@@ -167,5 +184,17 @@ internal fun DesignProblem.message(
 
         is DesignProblem.BoxTooSmall -> {
             "${design.nameOf(layerId)} are too small for ${moldingWidth.format(format)} molding"
+        }
+
+        is DesignProblem.OpeningSizeNotPositive -> {
+            "${design.nameOf(openingId)} needs a width and a height"
+        }
+
+        is DesignProblem.OpeningOutsideWall -> {
+            "${design.nameOf(openingId)} goes past the edge of the wall"
+        }
+
+        is DesignProblem.OpeningsOverlap -> {
+            "${design.nameOf(openingId)} overlaps the ${design.nameOf(otherId).lowercase()}"
         }
     }

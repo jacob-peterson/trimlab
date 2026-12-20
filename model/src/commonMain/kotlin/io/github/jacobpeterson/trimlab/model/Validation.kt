@@ -24,7 +24,40 @@ fun WallDesign.validate(): List<DesignProblem> =
         addAll(crownOverlaps())
         addAll(smallBoxes())
         addAll(crampedBattens())
+        addAll(misplacedOpenings())
+        addAll(overlappingOpenings())
     }
+
+private fun WallDesign.misplacedOpenings(): List<DesignProblem> =
+    openings.mapNotNull { opening ->
+        when {
+            opening.width <= Length.Zero || opening.height <= Length.Zero -> {
+                DesignProblem.OpeningSizeNotPositive(opening.id)
+            }
+
+            opening.left < Length.Zero ||
+                opening.bottom < Length.Zero ||
+                opening.right > wall.width ||
+                opening.top > wall.height -> {
+                DesignProblem.OpeningOutsideWall(opening.id)
+            }
+
+            else -> {
+                null
+            }
+        }
+    }
+
+private fun WallDesign.overlappingOpenings(): List<DesignProblem> =
+    openings.flatMapIndexed { index, opening ->
+        openings
+            .drop(index + 1)
+            .filter { it overlaps opening }
+            .map { DesignProblem.OpeningsOverlap(opening.id, it.id) }
+    }
+
+private infix fun Opening.overlaps(other: Opening): Boolean =
+    left < other.right && other.left < right && bottom < other.top && other.bottom < top
 
 private fun WallDesign.smallBoxes(): List<DesignProblem> =
     layers.mapNotNull { layer ->

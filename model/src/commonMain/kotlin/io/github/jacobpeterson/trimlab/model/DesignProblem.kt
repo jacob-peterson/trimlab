@@ -47,6 +47,25 @@ sealed interface DesignProblem {
         override val layerId: LayerId,
     ) : DesignProblem
 
+    data class OpeningSizeNotPositive(
+        val openingId: OpeningId,
+    ) : DesignProblem {
+        override val layerId: LayerId? = null
+    }
+
+    data class OpeningOutsideWall(
+        val openingId: OpeningId,
+    ) : DesignProblem {
+        override val layerId: LayerId? = null
+    }
+
+    data class OpeningsOverlap(
+        val openingId: OpeningId,
+        val otherId: OpeningId,
+    ) : DesignProblem {
+        override val layerId: LayerId? = null
+    }
+
     enum class Side {
         TOP,
         BOTTOM,
