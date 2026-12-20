@@ -16,13 +16,11 @@ import io.github.jacobpeterson.trimlab.model.lowerWall
 import io.github.jacobpeterson.trimlab.model.trim.Baseboard
 import io.github.jacobpeterson.trimlab.model.trim.ChairRail
 import io.github.jacobpeterson.trimlab.model.trim.Crown
-import io.github.jacobpeterson.trimlab.model.trim.PanelSpec
 import io.github.jacobpeterson.trimlab.model.trim.PictureFrame
 import io.github.jacobpeterson.trimlab.model.trim.Profile
 import io.github.jacobpeterson.trimlab.model.trim.TrimSpec
 import io.github.jacobpeterson.trimlab.scene.SceneElement.Bevel
 import io.github.jacobpeterson.trimlab.scene.SceneElement.Fill
-import io.github.jacobpeterson.trimlab.scene.SceneElement.Label
 import io.github.jacobpeterson.trimlab.scene.SceneElement.Line
 
 class SceneBuilder {
@@ -41,9 +39,6 @@ class SceneBuilder {
             add(Fill(bounds, wallColor))
             lowerWall?.let { add(Fill(bounds.copy(top = it.top), it.color)) }
             layout.pieces.forEach { addAll(it.shapes()) }
-            add(Label(Point(bounds.left, bounds.bottom), Axis.HORIZONTAL, bounds.width, Dimension.WallWidth))
-            add(Label(Point(bounds.right, bounds.bottom), Axis.VERTICAL, bounds.height, Dimension.WallHeight))
-            addAll(layout.pieces.mapNotNull { it.label() })
         }
         val railFloor = layout.pieces
             .filter { it.layer.spec is Baseboard }
@@ -126,16 +121,6 @@ class SceneBuilder {
                 dark = color.toward(Black, DARK_PERCENT),
             )
         }
-    }
-
-    private fun Piece.label(): Label? {
-        val (height, measurement) = when (val spec = layer.spec) {
-            is Baseboard -> bounds.top to Measurement.BASEBOARD_HEIGHT
-            is ChairRail -> spec.centerHeight.coerceIn(bounds.bottom, bounds.top) to Measurement.RAIL_CENTER_HEIGHT
-            is Crown -> return Label(Point(bounds.left, bounds.bottom), Axis.VERTICAL, bounds.height, Dimension.Of(layer.id, Measurement.CROWN_DROP))
-            is PanelSpec -> return null
-        }
-        return Label(Point(bounds.left, Length.Zero), Axis.VERTICAL, height, Dimension.Of(layer.id, measurement))
     }
 
     companion object {

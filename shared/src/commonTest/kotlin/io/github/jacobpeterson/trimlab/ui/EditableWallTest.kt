@@ -11,14 +11,12 @@ import androidx.compose.ui.hapticfeedback.HapticFeedback
 import androidx.compose.ui.hapticfeedback.HapticFeedbackType
 import androidx.compose.ui.platform.LocalHapticFeedback
 import androidx.compose.ui.platform.testTag
-import androidx.compose.ui.semantics.SemanticsActions
 import androidx.compose.ui.test.performClick
 import androidx.compose.ui.test.assertIsNotEnabled
 import androidx.compose.ui.test.onNodeWithContentDescription
 import androidx.compose.ui.test.onAllNodesWithTag
 import androidx.compose.ui.test.assertIsSelected
 import androidx.compose.ui.test.assertIsNotSelected
-import androidx.compose.ui.test.assertCountEquals
 import androidx.compose.ui.semantics.SemanticsProperties
 import androidx.compose.ui.test.ExperimentalTestApi
 import androidx.compose.ui.test.hasContentDescription
@@ -388,50 +386,6 @@ class EditableWallTest : ComposeUiTest() {
         tap(viewport, Length.inches(70))
         assertNull(viewModel.state.value.selection)
         assertFalse(viewModel.state.value.canUndo)
-    }
-
-    @Test
-    fun tappingADimensionAsksToTypeItAndSelectsNothing() = runComposeUiTest {
-        val viewModel = WallEditorViewModel(SampleDesigns.chairRailWall)
-        showWall(viewModel)
-        val viewport = viewport(viewModel)
-        val bounds = viewport.bounds
-        val textGap = with(density) { 20.dp.toPx() }
-
-        val below = viewport.toScreen(Point(bounds.width / 2, Length.Zero))
-        tapAt(Offset(below.x, below.y + textGap))
-        val right = viewport.toScreen(Point(bounds.width, bounds.height / 2))
-        tapAt(Offset(right.x + textGap, right.y))
-        val rail = viewport.toScreen(Point(Length.Zero, Length.inches(16)))
-        tapAt(Offset(rail.x - textGap, rail.y))
-        val baseboard = viewport.toScreen(Point(Length.Zero, Length.inches(2)))
-        tapAt(Offset(baseboard.x - textGap, baseboard.y))
-
-        assertEquals(
-            listOf(
-                Dimension.WallWidth,
-                Dimension.WallHeight,
-                Dimension.Of(SampleDesigns.chairRail, Measurement.RAIL_CENTER_HEIGHT),
-                Dimension.Of(SampleDesigns.baseboard, Measurement.BASEBOARD_HEIGHT),
-            ),
-            tappedDimensions,
-        )
-        assertNull(viewModel.state.value.selection)
-    }
-
-    @Test
-    fun eachDimensionCanBeEditedFromAnAccessibilityAction() = runComposeUiTest {
-        val viewModel = WallEditorViewModel(SampleDesigns.chairRailWall)
-        showWall(viewModel)
-
-        val actions = onNodeWithTag(WALL).fetchSemanticsNode().config[SemanticsActions.CustomActions]
-        assertEquals(
-            listOf("Edit wall width", "Edit wall height", "Edit baseboard height", "Edit chair rail height"),
-            actions.map { it.label },
-        )
-
-        runOnIdle { actions.last().action() }
-        assertEquals(listOf<Dimension>(Dimension.Of(SampleDesigns.chairRail, Measurement.RAIL_CENTER_HEIGHT)), tappedDimensions)
     }
 
     @Test

@@ -11,6 +11,7 @@ import androidx.compose.ui.test.assertIsNotEnabled
 import androidx.compose.ui.test.assertIsNotSelected
 import androidx.compose.ui.test.assertIsSelected
 import androidx.compose.ui.test.hasContentDescription
+import androidx.compose.ui.test.hasTestTag
 import androidx.compose.ui.test.hasText
 import androidx.compose.ui.test.onNodeWithContentDescription
 import androidx.compose.ui.test.onNodeWithTag
@@ -35,7 +36,7 @@ class AppTest : ComposeUiTest() {
     private val systemBack = DirectNavigationEventInput().also(dispatcher::addInput)
 
     @Test
-    fun theWallKeepsItsSizeWhenTheKeypadOpens() = runComposeUiTest {
+    fun theWallKeepsItsWidthWhenTheKeypadOpens() = runComposeUiTest {
         showApp()
         val before = onNodeWithTag(WALL).fetchSemanticsNode().boundsInRoot
 
@@ -43,7 +44,7 @@ class AppTest : ComposeUiTest() {
         onNodeWithText("Custom").performClick()
         onNodeWithText("Done").assertExists()
 
-        assertEquals(before.size, onNodeWithTag(WALL).fetchSemanticsNode().boundsInRoot.size)
+        assertEquals(before.width, onNodeWithTag(WALL).fetchSemanticsNode().boundsInRoot.width)
     }
 
     @Test
@@ -107,10 +108,11 @@ class AppTest : ComposeUiTest() {
     }
 
     @Test
-    fun tappingTheRailsDimensionSelectsItAndOpensItsHeight() = runComposeUiTest {
+    fun tappingTheRailsPillOpensItsHeight() = runComposeUiTest {
         showApp()
+        onNodeWithText("Chair rail").performClick()
 
-        editDimension("Edit chair rail height")
+        tapPill("Chair rail height")
 
         onNodeWithText("Chair rail height").assertExists()
         onNodeWithTag(MEASUREMENT_FIELD).assert(hasText("2' 8\""))
@@ -120,10 +122,10 @@ class AppTest : ComposeUiTest() {
     }
 
     @Test
-    fun tappingTheWallHeightOpensWallSizeOnTheHeightField() = runComposeUiTest {
+    fun tappingTheWallHeightPillOpensWallSizeOnTheHeightField() = runComposeUiTest {
         showApp()
 
-        editDimension("Edit wall height")
+        tapPill("Wall height")
 
         onNodeWithText("Wall size").assertExists()
         onNodeWithTag(HEIGHT_FIELD).assertIsFocused()
@@ -144,7 +146,7 @@ class AppTest : ComposeUiTest() {
         waitForIdle()
 
         onNodeWithText("5 1/4\"").assertIsSelected()
-        onNode(hasContentDescription("Crown drop 5 and 1 quarter inches", substring = true)).assertExists()
+        onNodeWithText("5 1/4\" drop").assertExists()
     }
 
     @Test
@@ -179,9 +181,8 @@ class AppTest : ComposeUiTest() {
         waitForIdle()
     }
 
-    private fun Ui.editDimension(label: String) {
-        val actions = onNodeWithTag(WALL).fetchSemanticsNode().config[SemanticsActions.CustomActions]
-        runOnIdle { actions.single { it.label == label }.action() }
+    private fun Ui.tapPill(name: String) {
+        onNode(hasTestTag(VALUE_PILL) and hasContentDescription(name, substring = true)).performSemanticsAction(SemanticsActions.OnClick)
         waitForIdle()
     }
 

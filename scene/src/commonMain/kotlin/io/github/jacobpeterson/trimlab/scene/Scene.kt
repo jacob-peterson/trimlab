@@ -46,13 +46,6 @@ sealed interface SceneElement {
     }
 
     data class Line(val start: Point, val end: Point, val color: Rgb) : SceneElement
-
-    data class Label(val start: Point, val axis: Axis, val value: Length, val dimension: Dimension) : SceneElement {
-        val end: Point get() = when (axis) {
-            Axis.HORIZONTAL -> start.copy(x = start.x + value)
-            Axis.VERTICAL -> start.copy(y = start.y + value)
-        }
-    }
 }
 
 sealed interface Dimension {

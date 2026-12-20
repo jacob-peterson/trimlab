@@ -5,7 +5,6 @@ import io.github.jacobpeterson.trimlab.layout.Rect
 import io.github.jacobpeterson.trimlab.model.LayerId
 import io.github.jacobpeterson.trimlab.model.Rgb
 import io.github.jacobpeterson.trimlab.scene.SceneElement.Bevel
-import io.github.jacobpeterson.trimlab.scene.SceneElement.Label
 import kotlin.test.Test
 import kotlin.test.assertEquals
 import kotlin.test.assertNull
@@ -23,14 +22,6 @@ class SceneTest {
             rect.height,
             bevel.lightBand.height + bevel.midBand.height + bevel.darkBand.height,
         )
-    }
-
-    @Test
-    fun labelsEndValueAwayAlongTheirAxis() {
-        val start = Point(Length.inches(2), Length.inches(3))
-
-        assertEquals(Point(Length.inches(12), Length.inches(3)), Label(start, Axis.HORIZONTAL, Length.inches(10), Dimension.WallWidth).end)
-        assertEquals(Point(Length.inches(2), Length.inches(13)), Label(start, Axis.VERTICAL, Length.inches(10), Dimension.WallWidth).end)
     }
 
     @Test

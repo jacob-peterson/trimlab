@@ -26,8 +26,10 @@ import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 import io.github.jacobpeterson.trimlab.editor.EditorState
+import io.github.jacobpeterson.tapeline.Length
 import io.github.jacobpeterson.trimlab.model.LayerId
 import io.github.jacobpeterson.trimlab.model.Measurement
+import io.github.jacobpeterson.trimlab.model.Wall
 import io.github.jacobpeterson.trimlab.scene.Dimension
 import io.github.jacobpeterson.trimlab.ui.theme.TrimLabPreview
 import kotlinx.coroutines.launch
@@ -49,7 +51,8 @@ fun DesignScreen(
     val scope = rememberCoroutineScope()
     BoxWithConstraints(modifier) {
         val belowBar = maxHeight - TopAppBarDefaults.TopAppBarExpandedHeight
-        val peek = maxOf(belowBar - wallHeight, MinPeek)
+        val wallArea = minOf(wallHeight, state.design.wall.heightToFill(maxWidth))
+        val peek = maxOf(belowBar - wallArea, MinPeek)
         BottomSheetScaffold(
             scaffoldState = scaffold,
             topBar = { DesignTopBar(state, onAction, onWallSize, onCutList) },
@@ -74,19 +77,22 @@ fun DesignScreen(
                 EditableWall(
                     state = state,
                     onAction = onAction,
-                    modifier = Modifier.fillMaxWidth().height(wallHeight).padding(contentPadding).testTag(WALL),
+                    modifier = Modifier.fillMaxWidth().height(wallArea).testTag(WALL),
                     onDimension = onDimension,
                 )
                 if (state.design.layers.isEmpty()) {
                     EmptyWallInvite(
                         onAddTrim = { scope.launch { scaffold.bottomSheetState.expand() } },
-                        modifier = Modifier.align(Alignment.TopCenter).padding(top = wallHeight / 4).padding(contentPadding),
+                        modifier = Modifier.align(Alignment.TopCenter).padding(top = wallArea / 4).padding(contentPadding),
                     )
                 }
             }
         }
     }
 }
+
+private fun Wall.heightToFill(width: Dp): Dp =
+    if (this.width <= Length.Zero) Dp.Infinity else (width - WallPadding * 2) * (height.ticks.toFloat() / this.width.ticks) + WallPadding * 2
 
 @Composable
 private fun LayerSheet(

@@ -7,7 +7,6 @@ import io.github.jacobpeterson.trimlab.layout.Rect
 import io.github.jacobpeterson.trimlab.layout.layout
 import io.github.jacobpeterson.trimlab.model.LayerId
 import io.github.jacobpeterson.trimlab.model.LowerWall
-import io.github.jacobpeterson.trimlab.model.Measurement
 import io.github.jacobpeterson.trimlab.model.Rgb
 import io.github.jacobpeterson.trimlab.model.TrimLayer
 import io.github.jacobpeterson.trimlab.model.UnitSystem
@@ -20,7 +19,6 @@ import io.github.jacobpeterson.trimlab.model.trim.Profile
 import io.github.jacobpeterson.trimlab.model.trim.TrimSpec
 import io.github.jacobpeterson.trimlab.scene.SceneElement.Bevel
 import io.github.jacobpeterson.trimlab.scene.SceneElement.Fill
-import io.github.jacobpeterson.trimlab.scene.SceneElement.Label
 import kotlin.test.Test
 import kotlin.test.assertEquals
 import kotlin.test.assertIs
@@ -39,17 +37,12 @@ class SceneBuilderTest {
 
     private fun run(bottom: Length, top: Length) = Rect(Length.Zero, bottom, wall.width, top)
 
-    private val wallLabels = listOf(
-        Label(Point(Length.Zero, Length.Zero), Axis.HORIZONTAL, wall.width, Dimension.WallWidth),
-        Label(Point(wall.width, Length.Zero), Axis.VERTICAL, wall.height, Dimension.WallHeight),
-    )
-
     @Test
-    fun anEmptyWallIsPaintedAndDimensioned() {
+    fun anEmptyWallIsOnlyPainted() {
         val scene = scene()
 
         assertEquals(wallBounds, scene.bounds)
-        assertEquals(listOf(Fill(wallBounds, paint)) + wallLabels, scene.elements)
+        assertEquals(listOf(Fill(wallBounds, paint)), scene.elements)
     }
 
     @Test
@@ -114,7 +107,7 @@ class SceneBuilderTest {
     }
 
     @Test
-    fun wallThenTrimThenLabelsInLayerOrder() {
+    fun wallThenTrimInLayerOrder() {
         val scene = scene(
             layer("base", Baseboard(Length.inches(5))),
             layer("rail", ChairRail(centerHeight = Length.inches(32), railHeight = Length.inches(3))),
@@ -125,9 +118,6 @@ class SceneBuilderTest {
                 Fill(wallBounds, paint),
                 Fill(run(Length.Zero, Length.inches(5)), trim),
                 Fill(run(Length.inches(30, 1, 2), Length.inches(33, 1, 2)), trim),
-            ) + wallLabels + listOf(
-                Label(Point(Length.Zero, Length.Zero), Axis.VERTICAL, Length.inches(5), Dimension.Of(LayerId("base"), Measurement.BASEBOARD_HEIGHT)),
-                Label(Point(Length.Zero, Length.Zero), Axis.VERTICAL, Length.inches(32), Dimension.Of(LayerId("rail"), Measurement.RAIL_CENTER_HEIGHT)),
             ),
             scene.elements,
         )
@@ -146,19 +136,6 @@ class SceneBuilderTest {
                 ScenePiece(LayerId("rail"), run(Length.inches(30, 1, 2), Length.inches(33, 1, 2))),
             ),
             scene.pieces,
-        )
-    }
-
-    @Test
-    fun labelsMeasureOnlyWhatIsOnTheWall() {
-        val scene = scene(
-            layer("base", Baseboard(Length.feetAndInches(9))),
-            layer("rail", ChairRail(centerHeight = Length.feetAndInches(8), railHeight = Length.inches(4))),
-        )
-
-        assertEquals(
-            listOf(wall.height, wall.height),
-            scene.elements.filterIsInstance<Label>().drop(wallLabels.size).map { it.value },
         )
     }
 
@@ -273,13 +250,9 @@ class SceneBuilderTest {
     }
 
     @Test
-    fun aCrownIsDimensionedDownFromTheCeiling() {
+    fun aCrownHasNoHandles() {
         val scene = scene(layer("crown", Crown(Length.inches(3, 5, 8))))
 
-        assertEquals(
-            Label(Point(Length.Zero, Length.inches(92, 3, 8)), Axis.VERTICAL, Length.inches(3, 5, 8), Dimension.Of(LayerId("crown"), Measurement.CROWN_DROP)),
-            scene.elements.filterIsInstance<Label>().last(),
-        )
         assertEquals(emptyList(), scene.layerHandles)
     }
 

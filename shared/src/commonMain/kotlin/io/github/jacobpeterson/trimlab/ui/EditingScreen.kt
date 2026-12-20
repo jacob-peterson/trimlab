@@ -39,7 +39,7 @@ internal fun EditingScreen(
             Text(title, style = MaterialTheme.typography.titleLarge, modifier = Modifier.weight(1f))
             TextButton(onClick = onClose) { Text("Back to design") }
         }
-        wall(sides.fillMaxWidth().height(wallHeight).testTag(WALL))
+        wall(Modifier.fillMaxWidth().height(wallHeight).testTag(WALL))
         Column(
             Modifier.fillMaxWidth().weight(1f).verticalScroll(rememberScrollState()),
             verticalArrangement = Arrangement.spacedBy(12.dp),

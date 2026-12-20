@@ -28,9 +28,6 @@ import androidx.compose.ui.layout.Layout
 import androidx.compose.ui.layout.layoutId
 import androidx.compose.ui.platform.LocalHapticFeedback
 import androidx.compose.ui.platform.testTag
-import androidx.compose.ui.semantics.CustomAccessibilityAction
-import androidx.compose.ui.semantics.customActions
-import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
 import io.github.jacobpeterson.tapeline.Length
@@ -45,7 +42,6 @@ import io.github.jacobpeterson.trimlab.scene.Handle
 import io.github.jacobpeterson.trimlab.scene.HandleId
 import io.github.jacobpeterson.trimlab.scene.Point
 import io.github.jacobpeterson.trimlab.scene.Scene
-import io.github.jacobpeterson.trimlab.scene.SceneElement.Label
 import io.github.jacobpeterson.trimlab.scene.ScreenPoint
 import io.github.jacobpeterson.trimlab.scene.Viewport
 import io.github.jacobpeterson.trimlab.scene.withRoomFor
@@ -77,15 +73,7 @@ fun EditableWall(
 
     Layout(
         modifier = modifier
-            .pointerInput(Unit) { selectOrDrag({ scene }, { send(it) }, { openDimension(it) }) }
-            .semantics {
-                customActions = state.scene.elements.filterIsInstance<Label>().map { label ->
-                    CustomAccessibilityAction("Edit ${label.dimension.displayName.lowercase()}") {
-                        openDimension(label.dimension)
-                        true
-                    }
-                }
-            },
+            .pointerInput(Unit) { selectOrDrag({ scene }, { send(it) }) },
         content = {
             WallCanvas(
                 modifier = Modifier.fillMaxSize().layoutId(CanvasSlot),
@@ -190,7 +178,6 @@ private fun boxes(count: Int): String = if (count == 1) "1 box" else "$count box
 private suspend fun PointerInputScope.selectOrDrag(
     scene: () -> Scene,
     send: (EditorAction) -> Unit,
-    openDimension: (Dimension) -> Unit,
 ) = awaitEachGesture {
     val down = awaitFirstDown()
     val current = scene()
@@ -203,13 +190,8 @@ private suspend fun PointerInputScope.selectOrDrag(
     val held = handle?.let { wallViewport(current.bounds.withRoomFor(it.id), size.width.toFloat(), size.height.toFloat()) } ?: viewport
     if (start == null) {
         if (currentEvent.changes.any { it.id == down.id && it.changedToUp() }) {
-            val dimension = dimensionAt(current, viewport, down.position)
-            if (dimension != null) {
-                openDimension(dimension)
-            } else {
-                val at = viewport.toWall(ScreenPoint(down.position.x, down.position.y))
-                send(EditorAction.Select(current.layerAt(at, viewport.toWall(reach))))
-            }
+            val at = viewport.toWall(ScreenPoint(down.position.x, down.position.y))
+            send(EditorAction.Select(current.layerAt(at, viewport.toWall(reach))))
         }
         return@awaitEachGesture
     }

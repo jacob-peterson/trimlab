@@ -54,13 +54,13 @@ class PictureFrameSceneTest {
                 Fill(rect(4, 7, 6, 23), trim),
                 Fill(rect(34, 7, 36, 23), trim),
             ) + outline(4, 5, 36, 25) + outline(6, 7, 34, 23),
-            scene(frame).elements.drop(1).filterNot { it is SceneElement.Label },
+            scene(frame).elements.drop(1),
         )
     }
 
     @Test
     fun aBoxTooSmallForItsMoldingIsSolid() {
-        val elements = scene(frame.copy(moldingWidth = Length.inches(11))).elements.drop(1).filterNot { it is SceneElement.Label }
+        val elements = scene(frame.copy(moldingWidth = Length.inches(11))).elements.drop(1)
 
         assertEquals(listOf(Fill(rect(4, 5, 36, 25), trim)) + outline(4, 5, 36, 25), elements)
     }

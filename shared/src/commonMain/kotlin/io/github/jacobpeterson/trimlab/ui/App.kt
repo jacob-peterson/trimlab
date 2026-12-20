@@ -95,7 +95,7 @@ fun TrimLabApp(state: EditorState, onAction: (EditorAction) -> Unit) {
                     Screen.DESIGN -> DesignScreen(
                         state = state,
                         onAction = onAction,
-                        wallHeight = wallHeight,
+                        wallHeight = maxHeight * DesignWallShare,
                         onWallSize = { openWallSize(null) },
                         onCutList = { screen = Screen.CUT_LIST },
                         onDimension = { dimension ->
@@ -131,3 +131,4 @@ private val ScreenPadding = 16.dp
 private val EditingControlsHeight = 440.dp
 private val MinWallHeight = 160.dp
 private const val MaxWallShare = 0.45f
+private const val DesignWallShare = 0.6f

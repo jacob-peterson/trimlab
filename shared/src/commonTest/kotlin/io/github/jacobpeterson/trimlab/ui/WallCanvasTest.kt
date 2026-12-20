@@ -35,20 +35,18 @@ class WallCanvasTest : ComposeUiTest() {
     }
 
     @Test
-    fun readsEveryDimensionAloud() = runComposeUiTest {
+    fun readsTheWallSizeAloud() = runComposeUiTest {
         setContent { WallCanvas(SampleDesigns.chairRailWall, Modifier.size(300.dp, 240.dp).testTag(CANVAS)) }
 
-        onNodeWithTag(CANVAS).assertContentDescriptionEquals(
-            "Wall width 12 feet. Wall height 8 feet. Baseboard height 4 and 1 quarter inches. Chair rail height 2 feet 8 inches",
-        )
+        onNodeWithTag(CANVAS).assertContentDescriptionEquals("Wall 12 feet wide by 8 feet tall")
     }
 
     @Test
-    fun readsMetricDimensionsInMillimetres() = runComposeUiTest {
+    fun readsAMetricWallInMillimetres() = runComposeUiTest {
         val metric = SampleDesigns.emptyWall.copy(units = UnitSystem.METRIC)
         setContent { WallCanvas(metric, Modifier.size(300.dp, 240.dp).testTag(CANVAS)) }
 
-        onNodeWithTag(CANVAS).assertContentDescriptionEquals("Wall width 3658 millimetres. Wall height 2438 millimetres")
+        onNodeWithTag(CANVAS).assertContentDescriptionEquals("Wall 3658 millimetres wide by 2438 millimetres tall")
     }
 
     private companion object {
