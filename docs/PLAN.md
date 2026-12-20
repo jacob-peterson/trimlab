@@ -724,6 +724,20 @@ Every day lands at least one commit that builds and passes CI. That's a floor, n
 - Week 13, iOS: `WallScannerFactory` interface, Swift `ARSCNView` scanner with coaching overlay and raycasts, `UIKitViewController` host, `Info.plist` camera text, picking out doors and windows, real-device checklist, AR GIF, tag `v0.2.0`.
 - Week 14, your wall in a photo: capture a photo with the four corners during the AR scan, a perspective warp (homography) of the scene onto the photo, a "See it in my room" toggle on the design screen, dragging four corners onto a plain photo on phones without AR, matching the drawing's brightness to the photo, sharing the image, and tag `v0.3.0`.
 
+## Paint data sources and terms
+
+Researched Dec 20, 2026 for Day 73. TrimLab would ship each brand's colour names, codes and colour values inside the app, which is copying and redistributing them, so what matters is whether a brand's terms allow that.
+
+| Brand | Where the data is | What the terms allow | In the brand folder |
+| --- | --- | --- | --- |
+| Sherwin-Williams | The Downloadable Color Palettes page offers Excel and PDF sheets (colour name, number, locator number, RGB and hex) plus Adobe `.ase`/`.aco` and AutoCAD palettes, aimed at architects and designers. The page states no terms of its own. | The site-wide Digital Terms of Use (effective Apr 15, 2025) license content for personal and noncommercial use only, name data compilations as Sherwin-Williams' property, and forbid copying, distributing or republishing content, scraping it, or showing it in another app without prior written consent. A separate licence agreement is the only route offered for other use. | Left out |
+| Benjamin Moore | No downloadable colour file on the website; colour data is only shown on the site and in its own apps. | The Website Terms and Conditions (effective Sep 24, 2024) allow content, which expressly includes data and databases, for personal use only, defined as nothing commercial or even charitable, and forbid reproducing or distributing it without express prior written consent. | Left out |
+| Behr | No downloadable colour file found; colour data is only shown on behr.com. | The consumer Website Terms of Use limit the site to personal, household use and forbid using its content for any commercial purpose; Behr's other terms pages forbid reproducing or redistributing content commercially without written consent and data-mining the site. The terms page refused automated reading (HTTP 403), so this is from search excerpts of Behr's pages, not a full read. | Left out |
+
+None of the three allows the data to go out with the app, so all three are left out of the brand folder for now. A colour value on its own is a fact, but each set is a compilation taken from the brand's own site under those terms, and the names are trademarks, so a brand comes back only with written permission or a licence from it; Sherwin-Williams points to a separate licence agreement. Until then the folder holds no brand files, and Days 74 to 78 build the catalogue, search and picker against it; the picker keeps Day 49's Basics. This needs your call before Day 74: ask the brands for permission, or pick a colour set whose licence allows shipping it.
+
+Sources: [Sherwin-Williams Digital Terms of Use](https://www.sherwin-williams.com/terms-of-use), [Sherwin-Williams Downloadable Color Palettes](https://www.sherwin-williams.com/architects-specifiers-designers/color/color-tools/downloadable-color-palettes), [Benjamin Moore Website Terms and Conditions](https://www.benjaminmoore.com/en-us/legal-benjamin-moore-co-website-terms-and-conditions), [Behr Consumer Website Terms of Use](https://www.behr.com/consumer/website-terms-of-use), [Behr Terms of Use (Colorfully Behr)](https://www.behr.com/colorfullybehr/terms-of-use/).
+
 ## Decided choices
 
 You kept the defaults on Dec 11, so these are settled.
