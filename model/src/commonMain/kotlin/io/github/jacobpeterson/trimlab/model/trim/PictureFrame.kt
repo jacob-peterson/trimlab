@@ -111,6 +111,16 @@ data class PictureFrame(
         rows: Int,
     ): Length = (boxHeightIn(height) - gap * (rows - 1)) / (rows + 1)
 
+    fun boxCountFor(
+        width: Length,
+        boxWidth: Length,
+    ): Int {
+        val pitch = (boxWidth + gap).ticks
+        if (pitch <= 0) return 1
+        val room = (width - sideMargin * 2 + gap).ticks
+        return ((room + pitch / 2) / pitch).toInt().coerceAtLeast(1)
+    }
+
     fun mostBoxesIn(width: Length): Int {
         val pitch = (moldingWidth * SMALLEST_BOX_IN_MOLDINGS + gap).ticks
         if (pitch <= 0) return boxCount

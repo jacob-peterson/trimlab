@@ -1,0 +1,129 @@
+package io.github.jacobpeterson.trimlab.layout
+
+import io.github.jacobpeterson.tapeline.Length
+import io.github.jacobpeterson.trimlab.model.LayerId
+import io.github.jacobpeterson.trimlab.model.Opening
+import io.github.jacobpeterson.trimlab.model.OpeningId
+import io.github.jacobpeterson.trimlab.model.OpeningKind
+import io.github.jacobpeterson.trimlab.model.Rgb
+import io.github.jacobpeterson.trimlab.model.TrimLayer
+import io.github.jacobpeterson.trimlab.model.UnitSystem
+import io.github.jacobpeterson.trimlab.model.Wall
+import io.github.jacobpeterson.trimlab.model.WallDesign
+import io.github.jacobpeterson.trimlab.model.trim.BeadBoard
+import io.github.jacobpeterson.trimlab.model.trim.Casing
+import io.github.jacobpeterson.trimlab.model.trim.ChairRail
+import io.github.jacobpeterson.trimlab.model.trim.PictureFrame
+import io.github.jacobpeterson.trimlab.model.trim.Region
+import io.github.jacobpeterson.trimlab.model.trim.TrimSpec
+import kotlin.test.Test
+import kotlin.test.assertEquals
+
+class PanelSegmentTest {
+    private val wall = Wall(width = Length.feetAndInches(12), height = Length.feetAndInches(8))
+    private val four = Length.inches(4)
+    private val frames =
+        PictureFrame(
+            boxCount = 4,
+            sideMargin = four,
+            gap = four,
+            topMargin = four,
+            bottomMargin = four,
+            moldingWidth = Length.inches(1),
+            region = Region.FULL_HEIGHT,
+        )
+
+    private fun layer(spec: TrimSpec) = TrimLayer(LayerId(spec.kind.slug), spec, Rgb(0xFFFFFF))
+
+    private fun pieces(
+        vararg specs: TrimSpec,
+        openings: List<Opening>,
+        of: TrimSpec = specs.first(),
+    ): List<Piece> =
+        WallDesign(wall, specs.map { layer(it) }, UnitSystem.IMPERIAL, openings = openings)
+            .layout()
+            .pieces
+            .filter { it.layer.spec == of }
+
+    private fun inches(
+        left: Long,
+        bottom: Long,
+        right: Long,
+        top: Long,
+    ) = Rect(Length.inches(left), Length.inches(bottom), Length.inches(right), Length.inches(top))
+
+    private val door = Opening(OpeningId("door"), OpeningKind.DOOR, Length.inches(48))
+
+    @Test
+    fun aDoorSplitsTheBoxesIntoSegmentsWithBoxesNearTheirBareWallWidth() {
+        assertEquals(
+            listOf(inches(4, 4, 44, 92), inches(88, 4, 112, 92), inches(116, 4, 140, 92)),
+            pieces(frames, openings = listOf(door)).map { it.bounds },
+        )
+    }
+
+    @Test
+    fun segmentsEndAtTheOutsideOfTheCasing() {
+        val casing = Casing(Length.inches(2))
+
+        assertEquals(
+            listOf(inches(4, 4, 42, 92), inches(90, 4, 113, 92), inches(117, 4, 140, 92)),
+            pieces(frames, casing, openings = listOf(door)).map { it.bounds },
+        )
+    }
+
+    @Test
+    fun stackedRowsStayInRowOrderAcrossSegments() {
+        val stacked = frames.copy(upperRowHeights = listOf(Length.inches(20)))
+
+        assertEquals(
+            listOf(
+                inches(4, 4, 44, 64),
+                inches(88, 4, 112, 64),
+                inches(116, 4, 140, 64),
+                inches(4, 68, 44, 88),
+                inches(88, 68, 112, 88),
+                inches(116, 68, 140, 88),
+            ),
+            pieces(stacked.copy(topMargin = Length.inches(8)), openings = listOf(door)).map { it.bounds },
+        )
+    }
+
+    @Test
+    fun aSegmentTooNarrowForABoxIsLeftBare() {
+        val nearTheEnd = door.copy(left = Length.inches(6))
+        val boxes = pieces(frames, openings = listOf(nearTheEnd)).map { it.bounds }
+
+        assertEquals(3, boxes.size)
+        assertEquals(Length.inches(46), boxes.first().left)
+    }
+
+    @Test
+    fun aWindowAboveTheRegionLeavesTheRowWhole() {
+        val rail = ChairRail(centerHeight = Length.inches(32), railHeight = Length.inches(3))
+        val below = frames.copy(region = Region.BELOW_RAIL)
+        val window = Opening(OpeningId("window"), OpeningKind.WINDOW, Length.inches(48))
+
+        assertEquals(4, pieces(below, rail, openings = listOf(window)).size)
+    }
+
+    @Test
+    fun outletsDoNotSplitTheRow() {
+        val outlet = Opening(OpeningId("outlet"), OpeningKind.OUTLET, Length.inches(60))
+
+        assertEquals(4, pieces(frames, openings = listOf(outlet)).size)
+    }
+
+    @Test
+    fun beadBoardRunsEdgeToEdgeInEachSegment() {
+        val bead = BeadBoard(Length.inches(2), Length.inches(4), Length.inches(1), Region.FULL_HEIGHT)
+
+        val caps = pieces(bead, openings = listOf(door)).filter { it.part == Part.CAP }.map { it.bounds }
+        val boards = pieces(bead, openings = listOf(door)).filter { it.part == Part.BEADED_BOARD }.map { it.bounds }
+
+        assertEquals(listOf(inches(0, 95, 48, 96), inches(84, 95, 144, 96)), caps)
+        assertEquals(Length.inches(48), boards.last { it.right <= Length.inches(48) }.right)
+        assertEquals(Length.inches(84), boards.first { it.left >= Length.inches(84) }.left)
+        assertEquals(12 + 15, boards.size)
+    }
+}

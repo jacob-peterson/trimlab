@@ -23,7 +23,8 @@ private fun PictureFrame.handles(
     wall: Rect,
     grid: Precision,
 ): List<Handle> {
-    val boxes = all.take(boxCount)
+    val rows = all.groupBy { it.bottom }.values.toList()
+    val boxes = rows.first()
     val middle = boxes.first().let { it.bottom + it.height / 2 }
     val span = boxes.first().let { it.bottom..it.top }
     val firstEdge = boxes.first().right
@@ -67,13 +68,13 @@ private fun PictureFrame.handles(
             span = span,
         ),
     ) +
-        all.chunked(boxCount).zipWithNext().mapIndexed {
+        rows.zipWithNext().mapIndexed {
             split,
             (below, above),
             ->
             rowSplit(layer, split, below, above, grid)
         } +
-        marginHandles(layer, all.chunked(boxCount), grid)
+        marginHandles(layer, rows, grid)
 }
 
 private fun PictureFrame.marginHandles(
