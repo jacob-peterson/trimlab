@@ -112,6 +112,7 @@ private fun designWith(kind: TrimKind): WallDesign =
         TrimKind.BOARD_AND_BATTEN -> SampleDesigns.boardAndBattenWall
         TrimKind.SHIPLAP -> SampleDesigns.shiplapWall
         TrimKind.BEAD_BOARD -> SampleDesigns.beadBoardWall
+        TrimKind.CASING -> SampleDesigns.casingWall
     }
 
 private fun WallDesign.withCrown(): WallDesign =

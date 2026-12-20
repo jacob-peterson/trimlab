@@ -12,6 +12,7 @@ enum class TrimKind(
     BOARD_AND_BATTEN("board-and-batten"),
     SHIPLAP("shiplap"),
     BEAD_BOARD("bead-board"),
+    CASING("casing"),
     ;
 
     fun forWall(wall: Wall): TrimSpec =
@@ -23,5 +24,6 @@ enum class TrimKind(
             BOARD_AND_BATTEN -> BoardAndBatten.forWall(wall)
             SHIPLAP -> Shiplap.forWall(wall)
             BEAD_BOARD -> BeadBoard.forWall(wall)
+            CASING -> Casing.forWall(wall)
         }
 }

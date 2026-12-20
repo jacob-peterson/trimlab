@@ -4,6 +4,9 @@ import io.github.jacobpeterson.tapeline.Length
 import io.github.jacobpeterson.trimlab.editor.EditorState
 import io.github.jacobpeterson.trimlab.editor.WallEditor
 import io.github.jacobpeterson.trimlab.model.LayerId
+import io.github.jacobpeterson.trimlab.model.Opening
+import io.github.jacobpeterson.trimlab.model.OpeningId
+import io.github.jacobpeterson.trimlab.model.OpeningKind
 import io.github.jacobpeterson.trimlab.model.TrimLayer
 import io.github.jacobpeterson.trimlab.model.UnitSystem
 import io.github.jacobpeterson.trimlab.model.Wall
@@ -11,6 +14,7 @@ import io.github.jacobpeterson.trimlab.model.WallDesign
 import io.github.jacobpeterson.trimlab.model.trim.Baseboard
 import io.github.jacobpeterson.trimlab.model.trim.BeadBoard
 import io.github.jacobpeterson.trimlab.model.trim.BoardAndBatten
+import io.github.jacobpeterson.trimlab.model.trim.Casing
 import io.github.jacobpeterson.trimlab.model.trim.ChairRail
 import io.github.jacobpeterson.trimlab.model.trim.PictureFrame
 import io.github.jacobpeterson.trimlab.model.trim.Region
@@ -100,6 +104,18 @@ internal object SampleDesigns {
     val beadBoardWall =
         chairRailWall.copy(
             layers = chairRailWall.layers + TrimLayer(beadBoard, BeadBoard.forWall(wall), TrimLayer.DefaultColor),
+        )
+
+    val casing = LayerId("casing")
+
+    val casingWall =
+        chairRailWall.copy(
+            layers = chairRailWall.layers + TrimLayer(casing, Casing.forWall(wall), TrimLayer.DefaultColor),
+            openings =
+                listOf(
+                    Opening(OpeningId("door"), OpeningKind.DOOR, Length.inches(12)),
+                    Opening(OpeningId("window"), OpeningKind.WINDOW, Length.inches(84)),
+                ),
         )
 
     fun state(

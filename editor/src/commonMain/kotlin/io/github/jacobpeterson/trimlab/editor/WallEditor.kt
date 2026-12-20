@@ -13,11 +13,11 @@ import io.github.jacobpeterson.trimlab.model.WallDesign
 import io.github.jacobpeterson.trimlab.model.allows
 import io.github.jacobpeterson.trimlab.model.spanOf
 import io.github.jacobpeterson.trimlab.model.trim.Balance
+import io.github.jacobpeterson.trimlab.model.trim.MoldingSpec
 import io.github.jacobpeterson.trimlab.model.trim.PanelSpec
 import io.github.jacobpeterson.trimlab.model.trim.PictureFrame
 import io.github.jacobpeterson.trimlab.model.trim.Profile
 import io.github.jacobpeterson.trimlab.model.trim.Region
-import io.github.jacobpeterson.trimlab.model.trim.RunSpec
 import io.github.jacobpeterson.trimlab.model.trim.Shiplap
 import io.github.jacobpeterson.trimlab.model.trim.TrimSpec
 import io.github.jacobpeterson.trimlab.model.validate
@@ -117,7 +117,7 @@ class WallEditor(
         layer: LayerId,
         profile: Profile,
     ) {
-        edit(design.withSpec(layer) { (it as? RunSpec)?.withProfile(profile) } ?: return)
+        edit(design.withSpec(layer) { (it as? MoldingSpec)?.withProfile(profile) } ?: return)
     }
 
     fun setBoxRows(

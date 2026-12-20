@@ -18,4 +18,5 @@ enum class Measurement {
     BOARD_GAP,
     BEAD_SPACING,
     BOARD_WIDTH,
+    CASING_WIDTH,
 }

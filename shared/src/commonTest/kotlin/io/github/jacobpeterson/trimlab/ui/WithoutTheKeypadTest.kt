@@ -48,6 +48,7 @@ class WithoutTheKeypadTest : ComposeUiTest() {
             SampleDesigns.boardAndBattenWall to SampleDesigns.boardAndBatten,
             SampleDesigns.shiplapWall to SampleDesigns.shiplap,
             SampleDesigns.beadBoardWall to SampleDesigns.beadBoard,
+            SampleDesigns.casingWall to SampleDesigns.casing,
         )
 
     @Test

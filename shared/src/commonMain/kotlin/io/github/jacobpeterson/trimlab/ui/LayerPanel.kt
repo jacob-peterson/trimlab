@@ -52,6 +52,7 @@ import io.github.jacobpeterson.trimlab.model.hasRail
 import io.github.jacobpeterson.trimlab.model.trim.Baseboard
 import io.github.jacobpeterson.trimlab.model.trim.BeadBoard
 import io.github.jacobpeterson.trimlab.model.trim.BoardAndBatten
+import io.github.jacobpeterson.trimlab.model.trim.Casing
 import io.github.jacobpeterson.trimlab.model.trim.ChairRail
 import io.github.jacobpeterson.trimlab.model.trim.Crown
 import io.github.jacobpeterson.trimlab.model.trim.PanelSpec
@@ -251,6 +252,10 @@ internal fun TrimLayer.summary(
 
         is BeadBoard -> {
             "${count(pieces - 1, "board", "boards")}$where"
+        }
+
+        is Casing -> {
+            "${spec.width.format(format)} wide"
         }
     }
 }

@@ -38,6 +38,7 @@ internal val Measurement.displayName: String
             Measurement.BOARD_GAP -> "Gap between boards"
             Measurement.BEAD_SPACING -> "Bead spacing"
             Measurement.BOARD_WIDTH -> "Board width"
+            Measurement.CASING_WIDTH -> "Casing width"
         }
 
 internal val TrimKind.displayName: String
@@ -50,6 +51,7 @@ internal val TrimKind.displayName: String
             TrimKind.BOARD_AND_BATTEN -> "Board and batten"
             TrimKind.SHIPLAP -> "Shiplap"
             TrimKind.BEAD_BOARD -> "Bead board"
+            TrimKind.CASING -> "Casing"
         }
 
 internal val Profile.displayName: String

@@ -21,12 +21,16 @@ sealed interface TrimSpec {
     ): TrimSpec?
 }
 
-sealed interface RunSpec : TrimSpec {
+sealed interface MoldingSpec : TrimSpec {
+    fun withProfile(profile: Profile): MoldingSpec
+}
+
+sealed interface RunSpec : MoldingSpec {
     fun bottomOn(wall: Wall): Length
 
     fun topOn(wall: Wall): Length
 
-    fun withProfile(profile: Profile): RunSpec
+    override fun withProfile(profile: Profile): RunSpec
 }
 
 sealed interface PanelSpec : TrimSpec {
