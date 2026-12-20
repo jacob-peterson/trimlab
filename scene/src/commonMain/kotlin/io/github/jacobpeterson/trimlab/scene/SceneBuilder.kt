@@ -45,6 +45,7 @@ class SceneBuilder {
                 lowerWall?.let { add(Fill(bounds.copy(top = it.top), it.color)) }
                 add(Light(bounds, WALL_BRIGHTEN * wallSheen.shine.toFloat(), WALL_DARKEN))
                 layout.pieces.forEach { addAll(it.shapes()) }
+                layout.openings.forEach { addAll(it.drawn()) }
                 layout.pieces.forEach { piece -> piece.shadow(bounds)?.let(::add) }
                 add(bounds.floor())
                 add(

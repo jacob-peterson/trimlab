@@ -29,7 +29,7 @@ fun WallDesign.layout(): Layout {
             val stops = openings.filter { it.kind in spec.stopsAt }.map { outlineOf(it) }
             band.between(stops).map { Piece(layer, it) }
         }
-    return Layout(wall, panels + runs + casingPieces())
+    return Layout(wall, panels + runs + casingPieces(), openings)
 }
 
 private fun WallDesign.casings(): List<Pair<TrimLayer, Casing>> =

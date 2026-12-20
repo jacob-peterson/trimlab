@@ -1,12 +1,14 @@
 package io.github.jacobpeterson.trimlab.layout
 
 import io.github.jacobpeterson.tapeline.Length
+import io.github.jacobpeterson.trimlab.model.Opening
 import io.github.jacobpeterson.trimlab.model.TrimLayer
 import io.github.jacobpeterson.trimlab.model.Wall
 
 data class Layout(
     val wall: Wall,
     val pieces: List<Piece>,
+    val openings: List<Opening> = emptyList(),
 ) {
     val bounds: Rect get() = wall.bounds
 }
