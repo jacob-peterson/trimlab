@@ -31,6 +31,8 @@ private fun SceneElement.between(to: SceneElement, t: Float): SceneElement? = wh
     )
     this is SceneElement.Line && to is SceneElement.Line -> SceneElement.Line(start.between(to.start, t), end.between(to.end, t), color.between(to.color, t))
     this is SceneElement.Shadow && to is SceneElement.Shadow -> SceneElement.Shadow(rect.between(to.rect, t), opacity + (to.opacity - opacity) * t)
+    this is SceneElement.Light && to is SceneElement.Light ->
+        SceneElement.Light(rect.between(to.rect, t), brighten + (to.brighten - brighten) * t, darken + (to.darken - darken) * t)
     else -> null
 }
 

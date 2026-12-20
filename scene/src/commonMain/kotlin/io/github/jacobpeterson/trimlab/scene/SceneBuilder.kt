@@ -21,6 +21,7 @@ import io.github.jacobpeterson.trimlab.model.trim.Profile
 import io.github.jacobpeterson.trimlab.model.trim.TrimSpec
 import io.github.jacobpeterson.trimlab.scene.SceneElement.Bevel
 import io.github.jacobpeterson.trimlab.scene.SceneElement.Fill
+import io.github.jacobpeterson.trimlab.scene.SceneElement.Light
 import io.github.jacobpeterson.trimlab.scene.SceneElement.Line
 import io.github.jacobpeterson.trimlab.scene.SceneElement.Shadow
 
@@ -39,6 +40,7 @@ class SceneBuilder {
         val elements = buildList {
             add(Fill(bounds, wallColor))
             lowerWall?.let { add(Fill(bounds.copy(top = it.top), it.color)) }
+            add(Light(bounds, WALL_BRIGHTEN, WALL_DARKEN))
             layout.pieces.forEach { addAll(it.shapes()) }
             layout.pieces.forEach { piece -> piece.shadow(bounds)?.let(::add) }
         }
@@ -138,6 +140,8 @@ class SceneBuilder {
     companion object {
         internal const val LIGHT_PERCENT = 40
         internal const val DARK_PERCENT = 30
+        internal const val WALL_BRIGHTEN = 0.12f
+        internal const val WALL_DARKEN = 0.10f
         internal const val RUN_SHADOW_OPACITY = 0.28f
         internal const val BOX_SHADOW_OPACITY = 0.2f
         internal val RunShadow = Length.inches(0, 3, 4)

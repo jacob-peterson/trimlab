@@ -48,6 +48,8 @@ sealed interface SceneElement {
     data class Line(val start: Point, val end: Point, val color: Rgb) : SceneElement
 
     data class Shadow(val rect: Rect, val opacity: Float) : SceneElement
+
+    data class Light(val rect: Rect, val brighten: Float, val darken: Float) : SceneElement
 }
 
 sealed interface Dimension {

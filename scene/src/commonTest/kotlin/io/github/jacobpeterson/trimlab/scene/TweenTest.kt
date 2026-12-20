@@ -59,6 +59,18 @@ class TweenTest {
     }
 
     @Test
+    fun shadowsAndLightFadeAlongWithTheTrim() {
+        val half = Rect(Length.Zero, Length.Zero, Length.inches(100), Length.inches(50))
+        val from = Scene(wall, listOf(SceneElement.Light(wall, 0.2f, 0f), SceneElement.Shadow(wall, 0f)))
+        val to = Scene(wall, listOf(SceneElement.Light(wall, 0f, 0.2f), SceneElement.Shadow(half, 0.4f)))
+
+        assertEquals(
+            listOf(SceneElement.Light(wall, 0.1f, 0.1f), SceneElement.Shadow(Rect(Length.Zero, Length.Zero, Length.inches(100), Length.inches(75)), 0.2f)),
+            from.between(to, 0.5f)?.elements,
+        )
+    }
+
+    @Test
     fun framesMoveEachEdgeInStep() {
         val zoomed = Rect(Length.inches(10), Length.inches(20), Length.inches(30), Length.inches(40))
 

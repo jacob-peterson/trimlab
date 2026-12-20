@@ -19,6 +19,7 @@ import io.github.jacobpeterson.trimlab.model.trim.Profile
 import io.github.jacobpeterson.trimlab.model.trim.TrimSpec
 import io.github.jacobpeterson.trimlab.scene.SceneElement.Bevel
 import io.github.jacobpeterson.trimlab.scene.SceneElement.Fill
+import io.github.jacobpeterson.trimlab.scene.SceneElement.Light
 import io.github.jacobpeterson.trimlab.scene.SceneElement.Shadow
 import kotlin.test.Test
 import kotlin.test.assertEquals
@@ -39,11 +40,11 @@ class SceneBuilderTest {
     private fun run(bottom: Length, top: Length) = Rect(Length.Zero, bottom, wall.width, top)
 
     @Test
-    fun anEmptyWallIsOnlyPainted() {
+    fun anEmptyWallIsPaintedAndLitFromAbove() {
         val scene = scene()
 
         assertEquals(wallBounds, scene.bounds)
-        assertEquals(listOf(Fill(wallBounds, paint)), scene.elements)
+        assertEquals(listOf(Fill(wallBounds, paint), Light(wallBounds, SceneBuilder.WALL_BRIGHTEN, SceneBuilder.WALL_DARKEN)), scene.elements)
     }
 
     @Test
@@ -52,8 +53,8 @@ class SceneBuilderTest {
         val scene = builder.build(Layout(wall, emptyList()), wallColor = paint, lowerWall = LowerWall(Length.inches(30), navy))
 
         assertEquals(
-            listOf(Fill(wallBounds, paint), Fill(Rect(Length.Zero, Length.Zero, wall.width, Length.inches(30)), navy)),
-            scene.elements.take(2),
+            listOf(Fill(wallBounds, paint), Fill(Rect(Length.Zero, Length.Zero, wall.width, Length.inches(30)), navy), Light(wallBounds, SceneBuilder.WALL_BRIGHTEN, SceneBuilder.WALL_DARKEN)),
+            scene.elements.take(3),
         )
     }
 
@@ -68,7 +69,7 @@ class SceneBuilderTest {
     fun flatTrimIsASingleFill() {
         val scene = scene(layer("base", Baseboard(Length.inches(5), Profile.FLAT)))
 
-        assertEquals(Fill(run(Length.Zero, Length.inches(5)), trim), scene.elements[1])
+        assertEquals(Fill(run(Length.Zero, Length.inches(5)), trim), scene.overTheWall.first())
     }
 
     @Test
@@ -83,14 +84,14 @@ class SceneBuilderTest {
                 mid = trim,
                 dark = trim.toward(Black, SceneBuilder.DARK_PERCENT),
             ),
-            scene.elements[1],
+            scene.overTheWall.first(),
         )
     }
 
     @Test
     fun profileSetsTheBevelDepth() {
         fun edgeFor(profile: Profile): Length {
-            val element = scene(layer("base", Baseboard(Length.inches(6), profile))).elements[1]
+            val element = scene(layer("base", Baseboard(Length.inches(6), profile))).overTheWall.first()
             return assertIs<Bevel>(element).edge
         }
 
@@ -104,11 +105,11 @@ class SceneBuilderTest {
         val sliver = Wall(width = Length.inches(10), height = Length(2))
         val scene = scene(layer("base", Baseboard(Length(2), Profile.BEVELED)), wall = sliver)
 
-        assertIs<Fill>(scene.elements[1])
+        assertIs<Fill>(scene.overTheWall.first())
     }
 
     @Test
-    fun wallThenTrimInLayerOrderThenTheirShadows() {
+    fun wallThenLightThenTrimInLayerOrderThenTheirShadows() {
         val scene = scene(
             layer("base", Baseboard(Length.inches(5))),
             layer("rail", ChairRail(centerHeight = Length.inches(32), railHeight = Length.inches(3))),
@@ -117,6 +118,7 @@ class SceneBuilderTest {
         assertEquals(
             listOf(
                 Fill(wallBounds, paint),
+                Light(wallBounds, SceneBuilder.WALL_BRIGHTEN, SceneBuilder.WALL_DARKEN),
                 Fill(run(Length.Zero, Length.inches(5)), trim),
                 Fill(run(Length.inches(30, 1, 2), Length.inches(33, 1, 2)), trim),
                 Shadow(run(Length.inches(29, 3, 4), Length.inches(30, 1, 2)), SceneBuilder.RUN_SHADOW_OPACITY),

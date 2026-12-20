@@ -32,6 +32,7 @@ import io.github.jacobpeterson.trimlab.scene.Scene
 import io.github.jacobpeterson.trimlab.scene.SceneBuilder
 import io.github.jacobpeterson.trimlab.scene.SceneElement.Bevel
 import io.github.jacobpeterson.trimlab.scene.SceneElement.Fill
+import io.github.jacobpeterson.trimlab.scene.SceneElement.Light
 import io.github.jacobpeterson.trimlab.scene.SceneElement.Line
 import io.github.jacobpeterson.trimlab.scene.SceneElement.Shadow
 import io.github.jacobpeterson.trimlab.scene.ScreenPoint
@@ -71,6 +72,7 @@ fun WallCanvas(
                     drawWallRect(viewport, element.darkBand, element.dark)
                 }
                 is Shadow -> drawFade(viewport, element.rect, listOf(Color.Black.copy(alpha = element.opacity), Color.Transparent))
+                is Light -> drawFade(viewport, element.rect, listOf(Color.White.copy(alpha = element.brighten), Color.Transparent, Color.Black.copy(alpha = element.darken)))
                 is Line -> drawLine(
                     element.color.toColor(),
                     viewport.toScreen(element.start).toOffset(),

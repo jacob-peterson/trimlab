@@ -38,7 +38,7 @@ class ShiplapSceneTest {
                 Line(at(0, 7), at(40, 7), shade),
                 Line(at(40, 13), at(0, 13), shade),
             ),
-            scene().elements.drop(1),
+            scene().overTheWall,
         )
     }
 

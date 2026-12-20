@@ -1,3 +1,5 @@
 package io.github.jacobpeterson.trimlab.scene
 
 val Scene.layerHandles: List<Handle> get() = handles.filter { it.id.layer != null }
+
+val Scene.overTheWall: List<SceneElement> get() = elements.dropWhile { it !is SceneElement.Light }.drop(1)

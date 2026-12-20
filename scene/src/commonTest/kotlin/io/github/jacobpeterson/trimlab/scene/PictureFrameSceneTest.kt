@@ -56,13 +56,13 @@ class PictureFrameSceneTest {
                 Fill(rect(34, 7, 36, 23), trim),
             ) + outline(4, 5, 36, 25) + outline(6, 7, 34, 23) +
                 Shadow(Rect(Length.inches(6), Length.inches(22, 1, 2), Length.inches(34), Length.inches(23)), SceneBuilder.BOX_SHADOW_OPACITY),
-            scene(frame).elements.drop(1),
+            scene(frame).overTheWall,
         )
     }
 
     @Test
     fun aBoxTooSmallForItsMoldingIsSolid() {
-        val elements = scene(frame.copy(moldingWidth = Length.inches(11))).elements.drop(1)
+        val elements = scene(frame.copy(moldingWidth = Length.inches(11))).overTheWall
 
         assertEquals(listOf(Fill(rect(4, 5, 36, 25), trim)) + outline(4, 5, 36, 25), elements)
     }
