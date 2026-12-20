@@ -17,9 +17,7 @@ import io.github.jacobpeterson.trimlab.model.trim.Baseboard
 import io.github.jacobpeterson.trimlab.model.trim.ChairRail
 import io.github.jacobpeterson.trimlab.model.trim.Crown
 import io.github.jacobpeterson.trimlab.model.trim.PictureFrame
-import io.github.jacobpeterson.trimlab.model.trim.Profile
 import io.github.jacobpeterson.trimlab.model.trim.TrimSpec
-import io.github.jacobpeterson.trimlab.scene.SceneElement.Bevel
 import io.github.jacobpeterson.trimlab.scene.SceneElement.Fill
 import io.github.jacobpeterson.trimlab.scene.SceneElement.Light
 import io.github.jacobpeterson.trimlab.scene.SceneElement.Line
@@ -88,14 +86,17 @@ class SceneBuilder {
         standards.filter { it.measurement == measurement }.map { Guide.FromStandard(it, it.valueOn(wall)) }
 
     private fun Piece.shapes(): List<SceneElement> = when (part) {
-        Part.RUN -> listOf(shape())
+        Part.RUN -> bands(Edge.TOP)
         Part.BOX -> frame((layer.spec as? PictureFrame)?.moldingWidth ?: Length.Zero)
         Part.BACKING -> listOf(Fill(bounds, layer.color))
-        Part.BATTEN, Part.RAIL, Part.CAP -> listOf(shape()) + bounds.outline(shade)
+        Part.RAIL, Part.CAP -> bands(Edge.TOP) + bounds.outline(shade)
+        Part.BATTEN -> bands(Edge.LEFT) + bounds.outline(shade)
         Part.BEADED_BOARD -> listOf(Fill(bounds, layer.color)) + bounds.outline(shade)
         Part.BEAD -> listOf(bounds.centreLine(shade))
-        Part.BOARD -> bounds.outline(shade).let { (bottom, _, top) -> listOf(shape(), bottom, top) }
+        Part.BOARD -> bounds.outline(shade).let { (bottom, _, top) -> bands(Edge.TOP) + bottom + top }
     }
+
+    private fun Piece.bands(from: Edge, rect: Rect = bounds): List<Fill> = layer.spec.profile.bands(rect, from, layer.color)
 
     private fun Piece.shadow(wall: Rect): Shadow? = when (part) {
         Part.RUN, Part.RAIL, Part.CAP -> bounds.copy(top = bounds.bottom, bottom = maxOf(wall.bottom, bounds.bottom - RunShadow))
@@ -113,32 +114,15 @@ class SceneBuilder {
         val color = layer.color
         val opening = bounds.opening(molding) ?: return listOf(Fill(bounds, color)) + bounds.outline(shade)
         val strips = listOf(
-            bounds.copy(bottom = opening.top),
-            bounds.copy(top = opening.bottom),
-            Rect(bounds.left, opening.bottom, opening.left, opening.top),
-            Rect(opening.right, opening.bottom, bounds.right, opening.top),
+            bounds.copy(bottom = opening.top) to Edge.TOP,
+            bounds.copy(top = opening.bottom) to Edge.BOTTOM,
+            Rect(bounds.left, opening.bottom, opening.left, opening.top) to Edge.LEFT,
+            Rect(opening.right, opening.bottom, bounds.right, opening.top) to Edge.RIGHT,
         )
-        return strips.map { Fill(it, color) } + bounds.outline(shade) + opening.outline(shade)
-    }
-
-    private fun Piece.shape(): SceneElement {
-        val color = layer.color
-        val edge = layer.spec.profile.edgeDivisor?.let { bounds.height / it }
-        return if (edge == null || edge <= Length.Zero) {
-            Fill(bounds, color)
-        } else {
-            Bevel(
-                bounds,
-                edge,
-                light = color.toward(White, LIGHT_PERCENT),
-                mid = color,
-                dark = color.toward(Black, DARK_PERCENT),
-            )
-        }
+        return strips.flatMap { (strip, from) -> bands(from, strip) } + bounds.outline(shade) + opening.outline(shade)
     }
 
     companion object {
-        internal const val LIGHT_PERCENT = 40
         internal const val DARK_PERCENT = 30
         internal const val WALL_BRIGHTEN = 0.12f
         internal const val WALL_DARKEN = 0.10f
@@ -161,11 +145,3 @@ private fun Rect.centreLine(color: Rgb): Line {
     val x = left + width / 2
     return Line(Point(x, bottom), Point(x, top), color)
 }
-
-private val Profile.edgeDivisor: Int?
-    get() = when (this) {
-        Profile.FLAT -> null
-        Profile.BEVELED -> 4
-        Profile.ROUNDED -> 3
-        Profile.COLONIAL -> 6
-    }

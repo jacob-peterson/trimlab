@@ -37,14 +37,6 @@ enum class Axis {
 sealed interface SceneElement {
     data class Fill(val rect: Rect, val color: Rgb) : SceneElement
 
-    data class Bevel(val rect: Rect, val edge: Length, val light: Rgb, val mid: Rgb, val dark: Rgb) : SceneElement {
-        val lightBand: Rect get() = rect.copy(bottom = rect.top - edge)
-
-        val midBand: Rect get() = rect.copy(bottom = rect.bottom + edge, top = rect.top - edge)
-
-        val darkBand: Rect get() = rect.copy(top = rect.bottom + edge)
-    }
-
     data class Line(val start: Point, val end: Point, val color: Rgb) : SceneElement
 
     data class Shadow(val rect: Rect, val opacity: Float) : SceneElement

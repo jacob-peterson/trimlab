@@ -30,7 +30,6 @@ import io.github.jacobpeterson.trimlab.scene.Handle
 import io.github.jacobpeterson.trimlab.scene.Point
 import io.github.jacobpeterson.trimlab.scene.Scene
 import io.github.jacobpeterson.trimlab.scene.SceneBuilder
-import io.github.jacobpeterson.trimlab.scene.SceneElement.Bevel
 import io.github.jacobpeterson.trimlab.scene.SceneElement.Fill
 import io.github.jacobpeterson.trimlab.scene.SceneElement.Light
 import io.github.jacobpeterson.trimlab.scene.SceneElement.Line
@@ -66,11 +65,6 @@ fun WallCanvas(
         scene.elements.forEach { element ->
             when (element) {
                 is Fill -> drawWallRect(viewport, element.rect, element.color)
-                is Bevel -> {
-                    drawWallRect(viewport, element.lightBand, element.light)
-                    drawWallRect(viewport, element.midBand, element.mid)
-                    drawWallRect(viewport, element.darkBand, element.dark)
-                }
                 is Shadow -> drawFade(viewport, element.rect, listOf(Color.Black.copy(alpha = element.opacity), Color.Transparent))
                 is Light -> drawFade(viewport, element.rect, listOf(Color.White.copy(alpha = element.brighten), Color.Transparent, Color.Black.copy(alpha = element.darken)))
                 is Line -> drawLine(

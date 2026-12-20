@@ -22,13 +22,6 @@ fun Rect.between(to: Rect, t: Float): Rect =
 
 private fun SceneElement.between(to: SceneElement, t: Float): SceneElement? = when {
     this is SceneElement.Fill && to is SceneElement.Fill -> SceneElement.Fill(rect.between(to.rect, t), color.between(to.color, t))
-    this is SceneElement.Bevel && to is SceneElement.Bevel -> SceneElement.Bevel(
-        rect.between(to.rect, t),
-        edge.between(to.edge, t),
-        light.between(to.light, t),
-        mid.between(to.mid, t),
-        dark.between(to.dark, t),
-    )
     this is SceneElement.Line && to is SceneElement.Line -> SceneElement.Line(start.between(to.start, t), end.between(to.end, t), color.between(to.color, t))
     this is SceneElement.Shadow && to is SceneElement.Shadow -> SceneElement.Shadow(rect.between(to.rect, t), opacity + (to.opacity - opacity) * t)
     this is SceneElement.Light && to is SceneElement.Light ->

@@ -17,7 +17,6 @@ import io.github.jacobpeterson.trimlab.model.trim.ChairRail
 import io.github.jacobpeterson.trimlab.model.trim.Crown
 import io.github.jacobpeterson.trimlab.model.trim.Profile
 import io.github.jacobpeterson.trimlab.model.trim.TrimSpec
-import io.github.jacobpeterson.trimlab.scene.SceneElement.Bevel
 import io.github.jacobpeterson.trimlab.scene.SceneElement.Fill
 import io.github.jacobpeterson.trimlab.scene.SceneElement.Light
 import io.github.jacobpeterson.trimlab.scene.SceneElement.Shadow
@@ -73,39 +72,19 @@ class SceneBuilderTest {
     }
 
     @Test
-    fun shapedTrimIsABevelInItsOwnColor() {
+    fun shapedTrimIsBandedFromItsProfileInItsOwnColor() {
         val scene = scene(layer("base", Baseboard(Length.inches(6), Profile.BEVELED)))
 
-        assertEquals(
-            Bevel(
-                run(Length.Zero, Length.inches(6)),
-                edge = Length.inches(1, 1, 2),
-                light = trim.toward(White, SceneBuilder.LIGHT_PERCENT),
-                mid = trim,
-                dark = trim.toward(Black, SceneBuilder.DARK_PERCENT),
-            ),
-            scene.overTheWall.first(),
-        )
+        assertEquals(Profile.BEVELED.bands(run(Length.Zero, Length.inches(6)), Edge.TOP, trim), scene.overTheWall.take(3))
     }
 
     @Test
-    fun profileSetsTheBevelDepth() {
-        fun edgeFor(profile: Profile): Length {
-            val element = scene(layer("base", Baseboard(Length.inches(6), profile))).overTheWall.first()
-            return assertIs<Bevel>(element).edge
-        }
-
-        assertEquals(Length.inches(1, 1, 2), edgeFor(Profile.BEVELED))
-        assertEquals(Length.inches(2), edgeFor(Profile.ROUNDED))
-        assertEquals(Length.inches(1), edgeFor(Profile.COLONIAL))
-    }
-
-    @Test
-    fun trimTooThinToBevelIsFilled() {
+    fun trimTooThinToBandIsFilled() {
         val sliver = Wall(width = Length.inches(10), height = Length(2))
-        val scene = scene(layer("base", Baseboard(Length(2), Profile.BEVELED)), wall = sliver)
+        val scene = scene(layer("base", Baseboard(Length(2), Profile.COLONIAL)), wall = sliver)
 
         assertIs<Fill>(scene.overTheWall.first())
+        assertEquals(Length(2), scene.overTheWall.filterIsInstance<Fill>().sumOf { it.rect.height.ticks }.let(::Length))
     }
 
     @Test
