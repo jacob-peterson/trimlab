@@ -117,6 +117,7 @@ internal fun LayerSettings(
                 }
             }
         }
+        ProfilePicker(layer, onAction, contentPadding = contentPadding)
         ColorPicker("Color", layer.color, {
             onAction(EditorAction.SetLayerColor(layer.id, it))
         }, contentPadding = contentPadding)

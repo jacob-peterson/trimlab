@@ -26,6 +26,7 @@ class WallEditorViewModel(
             is EditorAction.SetMeasurement -> editor.setMeasurement(action.layer, action.measurement, action.value)
             is EditorAction.SetRegion -> editor.setRegion(action.layer, action.region)
             is EditorAction.SetBalance -> editor.setBalance(action.layer, action.balance)
+            is EditorAction.SetProfile -> editor.setProfile(action.layer, action.profile)
             is EditorAction.SetBoxRows -> editor.setBoxRows(action.layer, action.rows)
             is EditorAction.BeginDrag -> editor.beginDrag(action.handle)
             is EditorAction.DragTo -> editor.dragTo(action.handle, action.value, action.pull)

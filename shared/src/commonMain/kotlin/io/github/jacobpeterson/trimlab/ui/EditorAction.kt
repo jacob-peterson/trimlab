@@ -6,6 +6,7 @@ import io.github.jacobpeterson.trimlab.model.Measurement
 import io.github.jacobpeterson.trimlab.model.Rgb
 import io.github.jacobpeterson.trimlab.model.UnitSystem
 import io.github.jacobpeterson.trimlab.model.trim.Balance
+import io.github.jacobpeterson.trimlab.model.trim.Profile
 import io.github.jacobpeterson.trimlab.model.trim.Region
 import io.github.jacobpeterson.trimlab.model.trim.TrimSpec
 import io.github.jacobpeterson.trimlab.scene.HandleId
@@ -60,6 +61,11 @@ sealed interface EditorAction {
     data class SetBalance(
         val layer: LayerId,
         val balance: Balance,
+    ) : EditorAction
+
+    data class SetProfile(
+        val layer: LayerId,
+        val profile: Profile,
     ) : EditorAction
 
     data class SetBoxRows(

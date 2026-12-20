@@ -7,6 +7,7 @@ import io.github.jacobpeterson.trimlab.model.LayerId
 import io.github.jacobpeterson.trimlab.model.Measurement
 import io.github.jacobpeterson.trimlab.model.TrimLayer
 import io.github.jacobpeterson.trimlab.model.WallDesign
+import io.github.jacobpeterson.trimlab.model.trim.Profile
 import io.github.jacobpeterson.trimlab.model.trim.Region
 import io.github.jacobpeterson.trimlab.model.trim.Standard
 import io.github.jacobpeterson.trimlab.model.trim.TrimKind
@@ -47,6 +48,15 @@ internal val TrimKind.displayName: String
             TrimKind.BOARD_AND_BATTEN -> "Board and batten"
             TrimKind.SHIPLAP -> "Shiplap"
             TrimKind.BEAD_BOARD -> "Bead board"
+        }
+
+internal val Profile.displayName: String
+    get() =
+        when (this) {
+            Profile.FLAT -> "Flat"
+            Profile.BEVELED -> "Beveled"
+            Profile.ROUNDED -> "Rounded"
+            Profile.COLONIAL -> "Colonial"
         }
 
 internal val Region.displayName: String
