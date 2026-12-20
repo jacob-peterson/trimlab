@@ -57,7 +57,7 @@ class SceneBuilderTest {
     }
 
     @Test
-    fun defaultWallColourIsUsedWhenNoneIsGiven() {
+    fun defaultWallColorIsUsedWhenNoneIsGiven() {
         val scene = SceneBuilder().build(Layout(wall, emptyList()))
 
         assertEquals(Fill(wallBounds, WallDesign.DefaultWallColor), scene.elements.first())
@@ -71,7 +71,7 @@ class SceneBuilderTest {
     }
 
     @Test
-    fun shapedTrimIsABevelInItsOwnColour() {
+    fun shapedTrimIsABevelInItsOwnColor() {
         val scene = scene(layer("base", Baseboard(Length.inches(6), Profile.BEVELED)))
 
         assertEquals(

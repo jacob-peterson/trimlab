@@ -26,7 +26,7 @@ class ColorPickerTest : ComposeUiTest() {
     fun theWallPickerPaintsTheWall() = runComposeUiTest {
         val viewModel = showPickers()
 
-        onNodeWithText("Wall colour").assertExists()
+        onNodeWithText("Wall color").assertExists()
         onNodeWithContentDescription("Greige").assertIsSelected()
         onNodeWithContentDescription("Sage").performScrollTo().performClick()
         waitForIdle()
@@ -48,7 +48,7 @@ class ColorPickerTest : ComposeUiTest() {
         }
         waitForIdle()
 
-        onNodeWithText("Colour").assertExists()
+        onNodeWithText("Color").assertExists()
         onNodeWithContentDescription("Navy").performScrollTo().performClick()
         waitForIdle()
 
@@ -62,7 +62,7 @@ class ColorPickerTest : ComposeUiTest() {
     fun withARailTheWallIsPaintedAboveAndBelowItApart() = runComposeUiTest {
         val viewModel = showPickers(SampleDesigns.chairRailWall)
 
-        onNodeWithText("Wall colour").assertDoesNotExist()
+        onNodeWithText("Wall color").assertDoesNotExist()
         onNodeWithText("Wall above rail").assertExists()
         onNodeWithText("Wall below rail").assertExists()
         onAllNodesWithContentDescription("Navy")[1].performScrollTo().performClick()

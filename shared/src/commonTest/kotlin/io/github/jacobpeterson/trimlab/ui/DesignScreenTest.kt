@@ -85,7 +85,7 @@ class DesignScreenTest : ComposeUiTest() {
     }
 
     @Test
-    fun theWallSectionShowsTheWallsGripsAndColoursWhileOpen() = runComposeUiTest {
+    fun theWallSectionShowsTheWallsGripsAndColorsWhileOpen() = runComposeUiTest {
         val viewModel = showDesign(SampleDesigns.chairRailWall)
         onNodeWithText("Wall above rail").assertDoesNotExist()
         assertEquals(0, onAllNodesWithContentDescription("Wall width").fetchSemanticsNodes().size)

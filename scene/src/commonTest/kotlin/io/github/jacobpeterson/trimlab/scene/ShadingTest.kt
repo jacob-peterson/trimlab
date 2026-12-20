@@ -6,7 +6,7 @@ import kotlin.test.assertEquals
 
 class ShadingTest {
     @Test
-    fun zeroPercentKeepsTheColour() {
+    fun zeroPercentKeepsTheColor() {
         assertEquals(Rgb(0x336699), Rgb(0x336699).toward(White, 0))
     }
 

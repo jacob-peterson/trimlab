@@ -55,7 +55,7 @@ fun WallColorPicker(
 ) {
     val design = state.design
     if (!design.hasRail()) {
-        ColorPicker("Wall colour", design.wallColor, { onAction(EditorAction.SetWallColor(it)) }, modifier, contentPadding)
+        ColorPicker("Wall color", design.wallColor, { onAction(EditorAction.SetWallColor(it)) }, modifier, contentPadding)
         return
     }
     Column(modifier, verticalArrangement = Arrangement.spacedBy(12.dp)) {
@@ -126,5 +126,5 @@ private fun TwoToneWallColorPickerPreview() = TrimLabPreview {
 @Preview(widthDp = 400)
 @Composable
 private fun ColorPickerPreview() = TrimLabPreview {
-    ColorPicker("Colour", BasicColors[7].rgb, onPick = {}, contentPadding = PaddingValues(horizontal = 16.dp))
+    ColorPicker("Color", BasicColors[7].rgb, onPick = {}, contentPadding = PaddingValues(horizontal = 16.dp))
 }

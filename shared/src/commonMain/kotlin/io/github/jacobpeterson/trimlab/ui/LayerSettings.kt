@@ -77,7 +77,7 @@ internal fun LayerSettings(
                 }
             }
         }
-        ColorPicker("Colour", layer.color, { onAction(EditorAction.SetLayerColor(layer.id, it)) }, contentPadding = contentPadding)
+        ColorPicker("Color", layer.color, { onAction(EditorAction.SetLayerColor(layer.id, it)) }, contentPadding = contentPadding)
         TextButton(onClick = onDelete, modifier = Modifier.align(Alignment.End).padding(contentPadding)) {
             AppIcon(AppIcon.DELETE, contentDescription = null, modifier = Modifier.size(18.dp))
             Spacer(Modifier.width(8.dp))

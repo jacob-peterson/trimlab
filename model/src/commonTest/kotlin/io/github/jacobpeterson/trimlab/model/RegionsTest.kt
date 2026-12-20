@@ -42,7 +42,7 @@ class RegionsTest {
     }
 
     @Test
-    fun withNoRailOrNoLowerColourTheWallIsOnePaint() {
+    fun withNoRailOrNoLowerColorTheWallIsOnePaint() {
         assertNull(design(base).copy(lowerWallColor = Rgb(0x2C3A4F)).lowerWall())
         assertNull(design(base, rail).lowerWall())
     }

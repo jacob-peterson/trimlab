@@ -19,7 +19,7 @@ class TrimLayerTest {
     private val wall = Wall(width = Length.feetAndInches(12), height = Length.feetAndInches(8))
 
     @Test
-    fun layersCarryTheirSpecIdAndColour() {
+    fun layersCarryTheirSpecIdAndColor() {
         val spec = Baseboard(height = Length.inches(5, 1, 4), profile = Profile.COLONIAL)
         val layer = TrimLayer(LayerId("base"), spec, white)
 
