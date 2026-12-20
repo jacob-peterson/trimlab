@@ -3,6 +3,7 @@ package io.github.jacobpeterson.trimlab.editor
 import io.github.jacobpeterson.tapeline.Length
 import io.github.jacobpeterson.trimlab.cutlist.cutList
 import io.github.jacobpeterson.trimlab.layout.Rect
+import io.github.jacobpeterson.trimlab.measure.WallMeasurement
 import io.github.jacobpeterson.trimlab.model.LayerId
 import io.github.jacobpeterson.trimlab.model.Measurement
 import io.github.jacobpeterson.trimlab.model.Opening
@@ -77,6 +78,12 @@ class WallEditor(
         height: Length,
     ) {
         edit(design.copy(wall = Wall(width, height)))
+    }
+
+    fun applyMeasurement(measurement: WallMeasurement) {
+        val (width, height) = measurement.roundedFor(design.units)
+        if (width <= Length.Zero || height <= Length.Zero) return
+        setWall(width, height)
     }
 
     fun setUnits(units: UnitSystem) {
