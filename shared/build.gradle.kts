@@ -66,3 +66,35 @@ compose.desktop {
 compose.resources {
     packageOfResClass = "io.github.jacobpeterson.trimlab.ui.resources"
 }
+
+val jvmTest = tasks.named<Test>("jvmTest") { filter { excludeTestsMatching("*ReadmeGif") } }
+
+val recordReadmeGif =
+    tasks.register<Test>("recordReadmeGif") {
+        description = "Renders the frames of the README GIF into build/readme-gif."
+        testClassesDirs = files(jvmTest.map { it.testClassesDirs })
+        classpath = files(jvmTest.map { it.classpath })
+        filter { includeTestsMatching("*ReadmeGif") }
+        outputs.upToDateWhen { false }
+    }
+
+tasks.register<Exec>("readmeGif") {
+    description = "Encodes the README GIF with ffmpeg."
+    dependsOn(recordReadmeGif)
+    commandLine(
+        "ffmpeg",
+        "-loglevel",
+        "error",
+        "-y",
+        "-framerate",
+        "20",
+        "-i",
+        "build/readme-gif/frame-%04d.png",
+        "-vf",
+        "scale=360:-1:flags=lanczos,split[a][b];[a]palettegen=max_colors=128:stats_mode=diff[p];" +
+            "[b][p]paletteuse=dither=bayer:bayer_scale=4:diff_mode=rectangle",
+        "-loop",
+        "0",
+        rootProject.file("docs/media/panel-trims-and-cut-list.gif").path,
+    )
+}
