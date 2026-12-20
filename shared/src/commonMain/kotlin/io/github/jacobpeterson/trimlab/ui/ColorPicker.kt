@@ -109,7 +109,7 @@ fun ColorPicker(
         Row(Modifier.padding(contentPadding), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
             Text(label, style = MaterialTheme.typography.labelLarge)
             Text(
-                nameOf(selected, saved),
+                colorName(selected, saved),
                 style = MaterialTheme.typography.labelLarge,
                 color = MaterialTheme.colorScheme.onSurfaceVariant,
                 maxLines = 1,
@@ -159,7 +159,7 @@ private data class Editing(
     val name: String? = null,
 )
 
-private fun nameOf(
+internal fun colorName(
     rgb: Rgb,
     saved: List<PaintColor>,
 ): String = (saved + BasicColors).firstOrNull { it.rgb == rgb }?.name ?: rgb.hexText

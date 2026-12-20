@@ -2,6 +2,7 @@ package io.github.jacobpeterson.trimlab.ui
 
 import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.fillMaxSize
+import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.semantics.SemanticsProperties
 import androidx.compose.ui.test.ExperimentalTestApi
@@ -13,6 +14,7 @@ import androidx.compose.ui.test.onNodeWithText
 import androidx.compose.ui.test.v2.runComposeUiTest
 import androidx.compose.ui.unit.dp
 import io.github.jacobpeterson.trimlab.editor.EditorState
+import io.github.jacobpeterson.trimlab.model.Rgb
 import kotlin.test.Test
 import kotlin.test.assertEquals
 import androidx.compose.ui.test.ComposeUiTest as Ui
@@ -25,7 +27,7 @@ class CutListScreenTest : ComposeUiTest() {
             show(SampleDesigns.state(SampleDesigns.pictureFrameWall))
 
             assertEquals(
-                listOf("Picture frames", "Baseboard", "Chair rail", "Buy", "Offcuts"),
+                listOf("Picture frames", "Baseboard", "Chair rail", "Buy", "Paint", "Offcuts"),
                 onAllNodes(isHeading()).fetchSemanticsNodes().map { it.config[SemanticsProperties.Text].single().text },
             )
             assertEquals(
@@ -52,6 +54,38 @@ class CutListScreenTest : ComposeUiTest() {
         }
 
     @Test
+    fun paintIsListedBySavedNameOrByHex() =
+        runComposeUiTest {
+            val design =
+                SampleDesigns.pictureFrameWall.copy(
+                    lowerWallColor = Rgb(0x2C3A4F),
+                    layers =
+                        SampleDesigns.pictureFrameWall.layers.map {
+                            if (it.id == SampleDesigns.pictureFrames) it.copy(color = Rgb(0x8A9A7B)) else it
+                        },
+                )
+            show(SampleDesigns.state(design), SavedColors(listOf(PaintColor("Hallway", Rgb(0x8A9A7B)))))
+
+            assertEquals(
+                listOf(
+                    "Greige | Eggshell | Wall",
+                    "Navy | Eggshell | Lower wall",
+                    "Warm white | Semi-gloss | Baseboard, Chair rail",
+                    "Hallway | Semi-gloss | Picture frames",
+                ),
+                onAllNodesWithTag(PAINT).lines(),
+            )
+        }
+
+    @Test
+    fun aColourThatIsNotSavedIsListedByHex() =
+        runComposeUiTest {
+            show(SampleDesigns.state(SampleDesigns.chairRailWall.copy(wallColor = Rgb(0x123456))))
+
+            assertEquals("#123456 | Eggshell | Wall", onAllNodesWithTag(PAINT).lines().first())
+        }
+
+    @Test
     fun casingIsListedWithItsMiters() =
         runComposeUiTest {
             show(SampleDesigns.state(SampleDesigns.casingWall))
@@ -75,15 +109,20 @@ class CutListScreenTest : ComposeUiTest() {
             onAllNodesWithTag(PURCHASE).assertCountEquals(0)
         }
 
-    private fun Ui.show(state: EditorState) {
+    private fun Ui.show(
+        state: EditorState,
+        saved: SavedColorStore = SavedColors(),
+    ) {
         setContent {
-            CutListScreen(
-                state,
-                onClose = {},
-                wallHeight = 160.dp,
-                modifier = Modifier.fillMaxSize(),
-                contentPadding = PaddingValues(horizontal = 16.dp),
-            )
+            CompositionLocalProvider(LocalSavedColors provides saved) {
+                CutListScreen(
+                    state,
+                    onClose = {},
+                    wallHeight = 160.dp,
+                    modifier = Modifier.fillMaxSize(),
+                    contentPadding = PaddingValues(horizontal = 16.dp),
+                )
+            }
         }
         waitForIdle()
     }

@@ -7,6 +7,7 @@ import io.github.jacobpeterson.trimlab.model.LayerId
 import io.github.jacobpeterson.trimlab.model.Measurement
 import io.github.jacobpeterson.trimlab.model.OpeningId
 import io.github.jacobpeterson.trimlab.model.OpeningKind
+import io.github.jacobpeterson.trimlab.model.Sheen
 import io.github.jacobpeterson.trimlab.model.TrimLayer
 import io.github.jacobpeterson.trimlab.model.WallDesign
 import io.github.jacobpeterson.trimlab.model.trim.Profile
@@ -61,6 +62,15 @@ internal val Profile.displayName: String
             Profile.BEVELED -> "Beveled"
             Profile.ROUNDED -> "Rounded"
             Profile.COLONIAL -> "Colonial"
+        }
+
+internal val Sheen.displayName: String
+    get() =
+        when (this) {
+            Sheen.FLAT -> "Flat"
+            Sheen.EGGSHELL -> "Eggshell"
+            Sheen.SATIN -> "Satin"
+            Sheen.SEMI_GLOSS -> "Semi-gloss"
         }
 
 internal val Region.displayName: String

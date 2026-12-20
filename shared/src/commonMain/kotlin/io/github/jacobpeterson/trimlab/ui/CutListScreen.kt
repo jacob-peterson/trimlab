@@ -27,8 +27,11 @@ import io.github.jacobpeterson.trimlab.cutlist.Cut
 import io.github.jacobpeterson.trimlab.cutlist.EndCut
 import io.github.jacobpeterson.trimlab.cutlist.Material
 import io.github.jacobpeterson.trimlab.cutlist.Notch
+import io.github.jacobpeterson.trimlab.cutlist.Paint
 import io.github.jacobpeterson.trimlab.cutlist.Purchase
+import io.github.jacobpeterson.trimlab.cutlist.Surface
 import io.github.jacobpeterson.trimlab.cutlist.buyList
+import io.github.jacobpeterson.trimlab.cutlist.paints
 import io.github.jacobpeterson.trimlab.editor.EditorState
 import io.github.jacobpeterson.trimlab.layout.Part
 import io.github.jacobpeterson.trimlab.model.UnitSystem
@@ -46,6 +49,8 @@ fun CutListScreen(
     val design = state.design
     val format = remember(design.units) { MeasurementFormat(system = design.units.toTapeline()) }
     val buyList = remember(state.cutList) { state.cutList.buyList() }
+    val paints = remember(design) { design.paints() }
+    val saved = LocalSavedColors.current.colors
     val sides = Modifier.padding(contentPadding)
 
     EditingScreen(
@@ -73,6 +78,9 @@ fun CutListScreen(
         HorizontalDivider(sides)
         Section("Buy", sides) {
             buyList.purchases.forEach { PurchaseRow(it, design, format) }
+        }
+        Section("Paint", sides) {
+            paints.forEach { PaintRow(it, design, saved) }
         }
         if (buyList.leftovers.isNotEmpty()) {
             Section("Offcuts", sides) {
@@ -125,6 +133,20 @@ private fun PurchaseRow(
         design.nameOf(purchase.material, format),
         if (purchase.spare > 0) "${purchase.spare} spare" else "",
         tag = PURCHASE,
+    )
+}
+
+@Composable
+private fun PaintRow(
+    paint: Paint,
+    design: WallDesign,
+    saved: List<PaintColor>,
+) {
+    Line(
+        colorName(paint.color, saved),
+        paint.sheen.displayName,
+        paint.surfaces.joinToString(", ") { design.nameOf(it) },
+        tag = PAINT,
     )
 }
 
@@ -215,6 +237,13 @@ internal fun WallDesign.nameOf(
     return "${material.face.format(format)} $piece"
 }
 
+private fun WallDesign.nameOf(surface: Surface): String =
+    when (surface) {
+        Surface.Wall -> "Wall"
+        Surface.LowerWall -> "Lower wall"
+        is Surface.Layer -> nameOf(surface.id)
+    }
+
 private fun Length.stockName(
     units: UnitSystem,
     format: MeasurementFormat,
@@ -227,6 +256,7 @@ private fun Length.stockName(
 internal const val CUT = "cut"
 internal const val PURCHASE = "purchase"
 internal const val OFFCUT = "offcut"
+internal const val PAINT = "paint"
 
 @Preview(widthDp = 400, heightDp = 900)
 @Composable
