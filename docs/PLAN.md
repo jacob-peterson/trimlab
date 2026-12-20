@@ -709,13 +709,24 @@ Every day lands at least one commit that builds and passes CI. That's a floor, n
 
 - [x] Day 73, colour picker: `feat(ui): hue, saturation and value colours`, `feat(ui): a full colour picker dialog` (a saturation and value square, a hue strip, a hex field and the old and new colour side by side, opened from Custom beside the swatches).
 - [x] Day 74, saved colours: `feat(ui): name and save colours on the device` (in the platform's own key-value storage, the same as hints), `feat(ui): saved colours by name beside the swatches` (tap to paint, long press to rename or delete; the colour in use is named under the label).
-- [ ] Day 75, paint in the cut list: `feat(cutlist): paint colours listed with the buy list` (by saved name, or by hex for a colour that isn't saved).
+- [x] Day 75, paint in the cut list: `feat(cutlist): paint colours listed with the buy list` (by saved name, or by hex for a colour that isn't saved).
+
+**Week 12: AR on Android, all in trimlab**
+
+The shared pieces come first, so everything but the camera itself is tested on the JVM before the scanner exists.
+
+- [ ] Day 76, AR geometry: `build: add the measure module` (pure Kotlin on every target, depending on `model`), `feat(measure): Vec3, WallPoints and ScanResult`, `feat(measure): WallGeometry turns four points into a width and height` (width along the wall plane between the left and right taps, height between the floor and ceiling taps along the wall's up direction, in `Length` at 320,000 ticks a metre), `test(measure): tilted and off-plane points`.
+- [ ] Day 77, confirm and apply: `feat(editor): applyMeasurement` (the measured width and height as one undo entry, the same as typing them on the wall setup screen), `feat(ui): AR confirm screen` (the measured width and height in `MeasurementField`, ready to correct, a reminder to check with a tape before cutting, and Use and Scan again buttons).
+- [ ] Day 78, the scanner's contract: `feat(ui): expect ARWallScanner and rememberArSupport` (ARCore's `checkAvailability` on Android with AR marked optional in the manifest, so the app still installs without it; Unsupported on iOS until week 13 and on desktop), `feat(ui): Measure button on the wall setup screen` (shown only when AR is supported, opening the scanner full screen and then the confirm screen), `test(ui): a fake scanner's result reaches the confirm screen and the wall`.
+- [ ] Day 79, SceneView scanner: `build(android): add SceneView`, `feat(android): ARSceneView scanner with wall and floor plane finding`, `feat(android): taps hit-test the frame and drop a dot, with a line between dots` (left edge, right edge, floor line, ceiling line, with a prompt for each tap and an undo for the last one).
+- [ ] Day 80, permission and checklist: `feat(android): camera permission with the Activity Result API` (asked when the scanner opens; a refusal returns `Failed` with a reason the confirm screen explains, and a link to settings once it is permanent), `docs: Android AR checklist in docs/testing-ar.md` (plane finding, each tap, cancel, permission refused and granted, ARCore missing and out of date, on a real phone and on the emulator's virtual scene).
+- [ ] Day 81, openings from corners: `feat(measure): an opening from its four corner taps` (projected onto the wall plane and measured from the left edge and the floor, snapped to whole inches or centimetres), `feat(editor): measured openings applied with the wall` (a door when it reaches the floor, a window otherwise), with tests.
+- [ ] Day 82, openings in the scanner: `feat(android): tap a door or window's corners after the wall` (an Add opening button after the ceiling tap, as many as you like, each outlined on the wall), `feat(ui): measured openings on the confirm screen` (listed with their size and place, each one removable before Use).
 
 **Two repos for the daily build.** From day 6 the daily build works with jacob-peterson/trimlab and jacob-peterson/tapeline cloned side by side, and pushes each day's commits to the main branch of the repo named above. On a day that touches both, it pushes tapeline first, so TrimLab's CI checkout already has the new code. Days 1 to 5 touch trimlab only.
 
-**AR and photo weeks at a glance (weeks 12 to 14)**
+**AR and photo weeks at a glance (weeks 13 and 14)**
 
-- Week 12, Android: `WallGeometry` math and tests, `expect` scanner and AR support check, SceneView scanner with taps and dots, camera permission, confirm screen, `applyMeasurement`, then picking out doors and windows by tapping their corners.
 - Week 13, iOS: `WallScannerFactory` interface, Swift `ARSCNView` scanner with coaching overlay and raycasts, `UIKitViewController` host, `Info.plist` camera text, picking out doors and windows, real-device checklist, AR GIF, tag `v0.2.0`.
 - Week 14, your wall in a photo: capture a photo with the four corners during the AR scan, a perspective warp (homography) of the scene onto the photo, a "See it in my room" toggle on the design screen, dragging four corners onto a plain photo on phones without AR, matching the drawing's brightness to the photo, sharing the image, and tag `v0.3.0`.
 
