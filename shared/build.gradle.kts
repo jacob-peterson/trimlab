@@ -67,7 +67,6 @@ compose.desktop {
 
 aboutLibraries {
     collect {
-        configPath = rootProject.file("config/aboutlibraries")
         includePlatform = false
         filterVariants.addAll(
             "android",
