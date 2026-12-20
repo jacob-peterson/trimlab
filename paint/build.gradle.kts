@@ -9,3 +9,7 @@ kotlin {
         }
     }
 }
+
+tasks.named<Test>("jvmTest") {
+    inputs.dir("brands").withPathSensitivity(PathSensitivity.RELATIVE)
+}
