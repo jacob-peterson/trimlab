@@ -84,7 +84,7 @@ class StandardTest {
 
         assertEquals(rail, rail.copy())
         assertEquals(
-            "ChairRail(centerHeight=${rail.centerHeight}, railHeight=${rail.railHeight}, profile=FLAT)",
+            "ChairRail(centerHeight=${rail.centerHeight}, railHeight=${rail.railHeight}, profile=COLONIAL)",
             rail.toString(),
         )
     }

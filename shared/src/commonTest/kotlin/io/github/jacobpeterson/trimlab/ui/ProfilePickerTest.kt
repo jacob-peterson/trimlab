@@ -31,20 +31,20 @@ class ProfilePickerTest : ComposeUiTest() {
         }
 
     @Test
-    fun pickingColonialReshadesTheBaseboard() =
+    fun pickingBeveledReshadesTheBaseboard() =
         runComposeUiTest {
             val viewModel = showSettings(SampleDesigns.baseboard)
             val before = viewModel.state.value.scene
-            onNodeWithText("Beveled").assertIsSelected()
+            onNodeWithText("Colonial").assertIsSelected()
 
-            onNodeWithText("Colonial").performClick()
+            onNodeWithText("Beveled").performClick()
             waitForIdle()
 
-            assertEquals(Profile.COLONIAL, viewModel.profileOf(SampleDesigns.baseboard))
+            assertEquals(Profile.BEVELED, viewModel.profileOf(SampleDesigns.baseboard))
             assertNotEquals(before.elements, viewModel.state.value.scene.elements)
             assertTrue(viewModel.state.value.canUndo)
-            onNodeWithText("Colonial").assertIsSelected()
-            onNodeWithText("Beveled").assertIsNotSelected()
+            onNodeWithText("Beveled").assertIsSelected()
+            onNodeWithText("Colonial").assertIsNotSelected()
         }
 
     @Test
@@ -52,10 +52,10 @@ class ProfilePickerTest : ComposeUiTest() {
         runComposeUiTest {
             val viewModel = showSettings(SampleDesigns.chairRail)
 
-            onNodeWithText("Rounded").assertIsSelected().performClick()
+            onNodeWithText("Colonial").assertIsSelected().performClick()
             waitForIdle()
 
-            assertEquals(Profile.ROUNDED, viewModel.profileOf(SampleDesigns.chairRail))
+            assertEquals(Profile.COLONIAL, viewModel.profileOf(SampleDesigns.chairRail))
             assertFalse(viewModel.state.value.canUndo)
         }
 
@@ -64,7 +64,7 @@ class ProfilePickerTest : ComposeUiTest() {
         runComposeUiTest {
             val viewModel = showSettings(crown, crownWall)
 
-            Profile.entries.reversed().forEach { profile ->
+            Profile.entries.forEach { profile ->
                 onNodeWithText(profile.displayName).performClick()
                 waitForIdle()
                 assertEquals(profile, viewModel.profileOf(crown))
@@ -72,7 +72,7 @@ class ProfilePickerTest : ComposeUiTest() {
             repeat(Profile.entries.size) { viewModel.onAction(EditorAction.Undo) }
             waitForIdle()
 
-            onNodeWithText("Flat").assertIsSelected()
+            onNodeWithText("Colonial").assertIsSelected()
             assertFalse(viewModel.state.value.canUndo)
         }
 
@@ -96,7 +96,7 @@ class ProfilePickerTest : ComposeUiTest() {
     @Test
     fun aSideProfileRunsFromTheTopOfTheBackDownTheFaceToTheBottomOfTheBack() {
         Profile.entries.forEach { profile ->
-            val outline = profile.sideOutline(WIDTH, HEIGHT)
+            val outline = profile.crossSection.sideOutline(WIDTH, HEIGHT)
             val back = outline.maxOf { it.x }
 
             assertEquals(Offset(back, 0f), outline.first())
@@ -108,7 +108,7 @@ class ProfilePickerTest : ComposeUiTest() {
     @Test
     fun everySideProfileIsCentredAcrossItsButton() {
         Profile.entries.forEach { profile ->
-            val outline = profile.sideOutline(WIDTH, HEIGHT)
+            val outline = profile.crossSection.sideOutline(WIDTH, HEIGHT)
 
             assertEquals(WIDTH - outline.maxOf { it.x }, outline.minOf { it.x }, 0.001f, "$profile")
         }
@@ -118,7 +118,10 @@ class ProfilePickerTest : ComposeUiTest() {
     fun theDeepestProfileFillsTheWidthAndTheOthersStandNarrower() {
         val widths =
             Profile.entries.associateWith { profile ->
-                profile.sideOutline(WIDTH, HEIGHT).let { outline -> outline.maxOf { it.x } - outline.minOf { it.x } }
+                profile.crossSection.sideOutline(WIDTH, HEIGHT).let { outline ->
+                    outline.maxOf { it.x } -
+                        outline.minOf { it.x }
+                }
             }
 
         assertEquals(WIDTH, widths.getValue(Profile.ROUNDED), 0.001f)
@@ -129,7 +132,8 @@ class ProfilePickerTest : ComposeUiTest() {
     @Test
     fun aColonialProfileHasFlatFilletsWhereARoundedOneCurvesThroughout() {
         fun Profile.fillets() =
-            sideOutline(WIDTH, HEIGHT)
+            crossSection
+                .sideOutline(WIDTH, HEIGHT)
                 .drop(1)
                 .dropLast(1)
                 .zipWithNext()

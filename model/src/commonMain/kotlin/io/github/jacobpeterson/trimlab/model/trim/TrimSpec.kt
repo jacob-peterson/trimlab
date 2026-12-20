@@ -9,6 +9,8 @@ sealed interface TrimSpec {
 
     val profile: Profile
 
+    val section: List<SectionPoint> get() = profile.crossSection
+
     val standards: List<Standard>
 
     val measurements: Map<Measurement, Length>

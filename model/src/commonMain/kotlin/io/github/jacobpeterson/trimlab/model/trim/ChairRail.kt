@@ -7,7 +7,7 @@ import io.github.jacobpeterson.trimlab.model.Wall
 data class ChairRail(
     val centerHeight: Length,
     val railHeight: Length,
-    override val profile: Profile = Profile.FLAT,
+    override val profile: Profile = Profile.COLONIAL,
 ) : RunSpec {
     override val kind: TrimKind get() = TrimKind.CHAIR_RAIL
 
@@ -46,7 +46,7 @@ data class ChairRail(
         fun forWall(
             wall: Wall,
             railHeight: Length = DefaultRailHeight,
-            profile: Profile = Profile.FLAT,
+            profile: Profile = Profile.COLONIAL,
         ): ChairRail = ChairRail(StandardCenterHeight.valueOn(wall), railHeight, profile)
     }
 }

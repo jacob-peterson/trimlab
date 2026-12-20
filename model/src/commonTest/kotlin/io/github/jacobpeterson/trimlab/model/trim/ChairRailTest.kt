@@ -13,7 +13,7 @@ class ChairRailTest {
         val rail = ChairRail.forWall(wall, railHeight = Length.inches(3))
 
         assertEquals(Length.feetAndInches(2, 8), rail.centerHeight)
-        assertEquals(Profile.FLAT, rail.profile)
+        assertEquals(Profile.COLONIAL, rail.profile)
     }
 
     @Test

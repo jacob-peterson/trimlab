@@ -6,7 +6,7 @@ import io.github.jacobpeterson.trimlab.model.Wall
 
 data class Crown(
     val drop: Length,
-    override val profile: Profile = Profile.FLAT,
+    override val profile: Profile = Profile.COLONIAL,
 ) : RunSpec {
     override val kind: TrimKind get() = TrimKind.CROWN
 
@@ -51,7 +51,7 @@ data class Crown(
 
         fun forWall(
             wall: Wall,
-            profile: Profile = Profile.FLAT,
+            profile: Profile = Profile.COLONIAL,
         ): Crown = Crown(StockDrops.valueOn(wall), profile)
     }
 }

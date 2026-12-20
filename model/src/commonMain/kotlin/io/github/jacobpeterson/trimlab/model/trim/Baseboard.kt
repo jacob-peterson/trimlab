@@ -6,11 +6,13 @@ import io.github.jacobpeterson.trimlab.model.Wall
 
 data class Baseboard(
     val height: Length,
-    override val profile: Profile = Profile.FLAT,
+    override val profile: Profile = Profile.COLONIAL,
 ) : RunSpec {
     override val kind: TrimKind get() = TrimKind.BASEBOARD
 
     override val standards: List<Standard> get() = Standards
+
+    override val section: List<SectionPoint> get() = profile.baseboardSection
 
     override fun bottomOn(wall: Wall): Length = Length.Zero
 
@@ -47,7 +49,7 @@ data class Baseboard(
 
         fun forWall(
             wall: Wall,
-            profile: Profile = Profile.FLAT,
+            profile: Profile = Profile.COLONIAL,
         ): Baseboard = Baseboard(StockHeights.valueOn(wall), profile)
     }
 }

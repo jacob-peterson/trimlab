@@ -1,5 +1,7 @@
 package io.github.jacobpeterson.trimlab.model.trim
 
+import io.github.jacobpeterson.tapeline.Length
+import io.github.jacobpeterson.trimlab.model.Wall
 import kotlin.test.Test
 import kotlin.test.assertEquals
 import kotlin.test.assertTrue
@@ -7,16 +9,12 @@ import kotlin.test.assertTrue
 class ProfileTest {
     @Test
     fun everySectionSpansTheWholeFaceFromEdgeToEdge() {
-        Profile.entries.forEach { profile ->
-            assertEquals(0.0, profile.crossSection.first().across, "$profile")
-            assertEquals(1.0, profile.crossSection.last().across, "$profile")
-            assertTrue(
-                profile.crossSection.zipWithNext().all { (a, b) ->
-                    b.across > a.across
-                },
-                "$profile runs edge to edge",
-            )
-            assertTrue(profile.crossSection.all { it.depth >= 0.0 }, "$profile stands off the wall")
+        val sections = Profile.entries.flatMap { listOf(it to it.crossSection, it to it.baseboardSection) }
+        sections.forEach { (profile, section) ->
+            assertEquals(0.0, section.first().across, "$profile")
+            assertEquals(1.0, section.last().across, "$profile")
+            assertTrue(section.zipWithNext().all { (a, b) -> b.across > a.across }, "$profile runs edge to edge")
+            assertTrue(section.all { it.depth >= 0.0 }, "$profile stands off the wall")
         }
     }
 
@@ -73,5 +71,45 @@ class ProfileTest {
                 .filter { (a, b) -> a.depth == b.depth }
 
         assertEquals(listOf(0.37, 0.91), fillets.map { (a, _) -> a.across })
+    }
+
+    @Test
+    fun everyBaseboardIsAFlatBoardBelowItsTopThird() {
+        Profile.entries.forEach { profile ->
+            val face = profile.baseboardSection.filter { it.across >= 1.0 / 3 }
+
+            assertEquals(1, face.map { it.depth }.distinct().size, "$profile")
+            assertEquals(profile.baseboardSection.last().depth, face.first().depth, "$profile")
+        }
+    }
+
+    @Test
+    fun aColonialBaseboardHasABeadProudOfItsFaceOverAFilletAndACove() {
+        val section = Profile.COLONIAL.baseboardSection
+        val face = section.last().depth
+        val head = section.filter { it.across < 1.0 / 3 }
+
+        assertTrue(head.filter { it.across < 0.13 }.maxOf { it.depth } > face, "bead")
+        assertTrue(head.zipWithNext().any { (a, b) -> a.depth == b.depth && a.depth < face }, "fillet")
+        assertTrue(head.filter { it.across > 0.16 }.minOf { it.depth } < face, "cove")
+    }
+
+    @Test
+    fun baseboardsUseTheirOwnSectionsAndTheRailsTheirs() {
+        Profile.entries.forEach { profile ->
+            assertEquals(profile.baseboardSection, Baseboard(Length.inches(5), profile).section)
+            assertEquals(profile.crossSection, ChairRail(Length.inches(32), Length.inches(3), profile).section)
+            assertEquals(profile.crossSection, Crown(Length.inches(4), profile).section)
+        }
+    }
+
+    @Test
+    fun runsAreColonialUnlessToldOtherwise() {
+        val wall = Wall(Length.feetAndInches(12), Length.feetAndInches(8))
+
+        assertEquals(Profile.COLONIAL, Baseboard(Length.inches(5)).profile)
+        assertEquals(Profile.COLONIAL, ChairRail.forWall(wall).profile)
+        assertEquals(Profile.COLONIAL, Crown.forWall(wall).profile)
+        assertEquals(Profile.FLAT, PictureFrame.forWall(wall).profile)
     }
 }

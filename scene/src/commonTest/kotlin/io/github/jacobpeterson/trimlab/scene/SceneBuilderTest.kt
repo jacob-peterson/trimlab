@@ -132,10 +132,9 @@ class SceneBuilderTest {
     fun shapedTrimIsBandedFromItsProfileInItsOwnColor() {
         val scene = scene(layer("base", Baseboard(Length.inches(6), Profile.BEVELED)))
 
-        assertEquals(
-            Profile.BEVELED.bands(run(Length.Zero, Length.inches(6)), Edge.TOP, trim),
-            scene.overTheWall.take(3),
-        )
+        val bands = Profile.BEVELED.baseboardSection.bands(run(Length.Zero, Length.inches(6)), Edge.TOP, trim)
+
+        assertEquals(bands, scene.overTheWall.take(bands.size))
     }
 
     @Test
@@ -157,8 +156,8 @@ class SceneBuilderTest {
     fun wallThenLightThenTrimInLayerOrderThenTheirShadows() {
         val scene =
             scene(
-                layer("base", Baseboard(Length.inches(5))),
-                layer("rail", ChairRail(centerHeight = Length.inches(32), railHeight = Length.inches(3))),
+                layer("base", Baseboard(Length.inches(5), Profile.FLAT)),
+                layer("rail", ChairRail(Length.inches(32), Length.inches(3), Profile.FLAT)),
             )
 
         assertEquals(

@@ -29,6 +29,7 @@ import androidx.compose.ui.unit.dp
 import io.github.jacobpeterson.trimlab.model.TrimLayer
 import io.github.jacobpeterson.trimlab.model.trim.Profile
 import io.github.jacobpeterson.trimlab.model.trim.RunSpec
+import io.github.jacobpeterson.trimlab.model.trim.SectionPoint
 import io.github.jacobpeterson.trimlab.ui.theme.TrimLabPreview
 
 @Composable
@@ -47,7 +48,7 @@ internal fun ProfilePicker(
         ) {
             Profile.entries.forEach { profile ->
                 val selected = profile == spec.profile
-                ProfileOption(profile, selected) {
+                ProfileOption(profile, spec.withProfile(profile).section, selected) {
                     if (!selected) onAction(EditorAction.SetProfile(layer.id, profile))
                 }
             }
@@ -58,6 +59,7 @@ internal fun ProfilePicker(
 @Composable
 private fun ProfileOption(
     profile: Profile,
+    section: List<SectionPoint>,
     selected: Boolean,
     onClick: () -> Unit,
 ) {
@@ -71,7 +73,7 @@ private fun ProfileOption(
         horizontalAlignment = Alignment.CenterHorizontally,
         verticalArrangement = Arrangement.spacedBy(6.dp),
     ) {
-        SideProfile(profile, colors.onSurface)
+        SideProfile(profile, section, colors.onSurface)
         Text(profile.displayName, style = MaterialTheme.typography.bodySmall)
     }
 }
@@ -79,10 +81,11 @@ private fun ProfileOption(
 @Composable
 private fun SideProfile(
     profile: Profile,
+    section: List<SectionPoint>,
     color: Color,
 ) {
     Canvas(Modifier.size(SampleWidth, SampleHeight).testTag(profileSampleTag(profile))) {
-        val outline = profile.sideOutline(size.width, size.height)
+        val outline = section.sideOutline(size.width, size.height)
         val path =
             Path().apply {
                 moveTo(outline.first().x, outline.first().y)
@@ -93,13 +96,13 @@ private fun SideProfile(
     }
 }
 
-internal fun Profile.sideOutline(
+internal fun List<SectionPoint>.sideOutline(
     width: Float,
     height: Float,
 ): List<Offset> {
     val outline =
         listOf(Offset(width, 0f)) +
-            crossSection.map {
+            map {
                 Offset(
                     width * (1 - (it.depth / DeepestProfile).toFloat()),
                     height * it.across.toFloat(),
@@ -110,7 +113,8 @@ internal fun Profile.sideOutline(
     return outline.map { it.copy(x = it.x - centring) }
 }
 
-private val DeepestProfile: Double = Profile.entries.maxOf { profile -> profile.crossSection.maxOf { it.depth } }
+private val DeepestProfile: Double =
+    Profile.entries.maxOf { profile -> (profile.crossSection + profile.baseboardSection).maxOf { it.depth } }
 
 private val OptionShape = RoundedCornerShape(10.dp)
 private val SampleWidth = 28.dp

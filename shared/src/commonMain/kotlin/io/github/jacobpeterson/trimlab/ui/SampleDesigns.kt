@@ -13,7 +13,6 @@ import io.github.jacobpeterson.trimlab.model.trim.BeadBoard
 import io.github.jacobpeterson.trimlab.model.trim.BoardAndBatten
 import io.github.jacobpeterson.trimlab.model.trim.ChairRail
 import io.github.jacobpeterson.trimlab.model.trim.PictureFrame
-import io.github.jacobpeterson.trimlab.model.trim.Profile
 import io.github.jacobpeterson.trimlab.model.trim.Region
 import io.github.jacobpeterson.trimlab.model.trim.Shiplap
 import io.github.jacobpeterson.trimlab.scene.HandleId
@@ -31,10 +30,10 @@ internal object SampleDesigns {
         emptyWall.copy(
             layers =
                 listOf(
-                    TrimLayer(baseboard, Baseboard.forWall(wall, Profile.BEVELED), TrimLayer.DefaultColor),
+                    TrimLayer(baseboard, Baseboard.forWall(wall), TrimLayer.DefaultColor),
                     TrimLayer(
                         chairRail,
-                        ChairRail.forWall(wall, Length.inches(3), Profile.ROUNDED),
+                        ChairRail.forWall(wall, Length.inches(3)),
                         TrimLayer.DefaultColor,
                     ),
                 ),
@@ -68,7 +67,7 @@ internal object SampleDesigns {
         emptyWall.copy(
             layers =
                 listOf(
-                    TrimLayer(baseboard, Baseboard.forWall(wall, Profile.BEVELED), TrimLayer.DefaultColor),
+                    TrimLayer(baseboard, Baseboard.forWall(wall), TrimLayer.DefaultColor),
                     TrimLayer(
                         pictureFrames,
                         PictureFrame.forWall(wall, Region.FULL_HEIGHT).withRows(3, Length.inches(91, 3, 4)),
@@ -92,7 +91,7 @@ internal object SampleDesigns {
             layers =
                 listOf(
                     TrimLayer(shiplap, Shiplap.forWall(wall), TrimLayer.DefaultColor),
-                    TrimLayer(baseboard, Baseboard.forWall(wall, Profile.BEVELED), TrimLayer.DefaultColor),
+                    TrimLayer(baseboard, Baseboard.forWall(wall), TrimLayer.DefaultColor),
                 ),
         )
 

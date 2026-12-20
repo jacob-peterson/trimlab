@@ -23,10 +23,17 @@ internal fun Profile.bands(
     from: Edge,
     color: Rgb,
     sheen: Sheen = Sheen.SEMI_GLOSS,
+): List<Fill> = crossSection.bands(rect, from, color, sheen)
+
+internal fun List<SectionPoint>.bands(
+    rect: Rect,
+    from: Edge,
+    color: Rgb,
+    sheen: Sheen = Sheen.SEMI_GLOSS,
 ): List<Fill> {
     val span = if (from == Edge.TOP || from == Edge.BOTTOM) rect.height else rect.width
     val bands =
-        crossSection
+        this
             .zipWithNext {
                 a,
                 b,

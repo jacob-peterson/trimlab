@@ -300,13 +300,13 @@ class WallEditorTest {
         val editor = WallEditor(railed.copy(layers = railed.layers + frames))
         val before = editor.state.value
 
-        editor.setProfile(LayerId("rail"), Profile.COLONIAL)
-        editor.setProfile(LayerId("frames"), Profile.COLONIAL)
-        editor.setProfile(LayerId("missing"), Profile.COLONIAL)
+        editor.setProfile(LayerId("rail"), Profile.BEVELED)
+        editor.setProfile(LayerId("frames"), Profile.BEVELED)
+        editor.setProfile(LayerId("missing"), Profile.BEVELED)
 
         val after = editor.state.value
         assertEquals(
-            Profile.COLONIAL,
+            Profile.BEVELED,
             after.design
                 .layer(LayerId("rail"))
                 ?.spec

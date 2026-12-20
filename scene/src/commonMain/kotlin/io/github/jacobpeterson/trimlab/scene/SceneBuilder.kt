@@ -127,7 +127,7 @@ class SceneBuilder {
     private fun Piece.bands(
         from: Edge,
         rect: Rect = bounds,
-    ): List<Fill> = layer.spec.profile.bands(rect, from, layer.color, layer.sheen)
+    ): List<Fill> = layer.spec.section.bands(rect, from, layer.color, layer.sheen)
 
     private fun Piece.shadow(wall: Rect): Shadow? =
         when (part) {
