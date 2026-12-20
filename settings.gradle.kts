@@ -31,11 +31,7 @@ dependencyResolutionManagement {
     }
 }
 
-// Until Tapeline 0.1.0 is on Maven Central, build against a checkout of
-// github.com/jacob-peterson/tapeline in a sibling folder. Gradle swaps the
-// io.github.jacob-peterson:tapeline-* coordinates for its projects, so a change
-// there shows up here with no publishing.
-if (file("../tapeline").isDirectory) {
+if (providers.gradleProperty("tapeline.local").orNull == "true") {
     includeBuild("../tapeline")
 }
 

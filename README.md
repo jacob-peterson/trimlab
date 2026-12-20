@@ -87,6 +87,11 @@ Build and run the iOS app on a Mac with Xcode 16 or newer. Open
 build phase compiles the shared Kotlin code with Gradle. To run on an iPhone,
 put your team ID in `iosApp/Configuration/Config.xcconfig`.
 
+TrimLab gets Tapeline from Maven Central. To build against a Tapeline checkout
+in a sibling `tapeline` folder instead, so a change there shows up here with no
+publishing, pass `-Ptapeline.local=true` or put `tapeline.local=true` in
+`~/.gradle/gradle.properties`.
+
 ## License
 
 Copyright (c) 2026 Jacob Peterson. All rights reserved. See [LICENSE](LICENSE).
