@@ -97,21 +97,33 @@ class ProfilePickerTest : ComposeUiTest() {
     fun aSideProfileRunsFromTheTopOfTheBackDownTheFaceToTheBottomOfTheBack() {
         Profile.entries.forEach { profile ->
             val outline = profile.sideOutline(WIDTH, HEIGHT)
+            val back = outline.maxOf { it.x }
 
-            assertEquals(Offset(WIDTH, 0f), outline.first())
-            assertEquals(Offset(WIDTH, HEIGHT), outline.last())
+            assertEquals(Offset(back, 0f), outline.first())
+            assertEquals(Offset(back, HEIGHT), outline.last())
             assertEquals(outline.map { it.y }.sorted(), outline.map { it.y })
-            assertTrue(outline.all { it.x in 0f..WIDTH })
         }
     }
 
     @Test
-    fun theDeepestProfileReachesTheFrontAndTheOthersStandShallower() {
-        val fronts = Profile.entries.associateWith { profile -> profile.sideOutline(WIDTH, HEIGHT).minOf { it.x } }
+    fun everySideProfileIsCentredAcrossItsButton() {
+        Profile.entries.forEach { profile ->
+            val outline = profile.sideOutline(WIDTH, HEIGHT)
 
-        assertEquals(0f, fronts.getValue(Profile.ROUNDED), 0.001f)
-        assertTrue(fronts.getValue(Profile.FLAT) > 0f)
-        assertTrue(fronts.getValue(Profile.COLONIAL) > 0f)
+            assertEquals(WIDTH - outline.maxOf { it.x }, outline.minOf { it.x }, 0.001f, "$profile")
+        }
+    }
+
+    @Test
+    fun theDeepestProfileFillsTheWidthAndTheOthersStandNarrower() {
+        val widths =
+            Profile.entries.associateWith { profile ->
+                profile.sideOutline(WIDTH, HEIGHT).let { outline -> outline.maxOf { it.x } - outline.minOf { it.x } }
+            }
+
+        assertEquals(WIDTH, widths.getValue(Profile.ROUNDED), 0.001f)
+        assertTrue(widths.getValue(Profile.FLAT) < widths.getValue(Profile.COLONIAL))
+        assertTrue(widths.getValue(Profile.COLONIAL) < WIDTH)
     }
 
     @Test

@@ -96,10 +96,19 @@ private fun SideProfile(
 internal fun Profile.sideOutline(
     width: Float,
     height: Float,
-): List<Offset> =
-    listOf(Offset(width, 0f)) +
-        crossSection.map { Offset(width * (1 - (it.depth / DeepestProfile).toFloat()), height * it.across.toFloat()) } +
-        Offset(width, height)
+): List<Offset> {
+    val outline =
+        listOf(Offset(width, 0f)) +
+            crossSection.map {
+                Offset(
+                    width * (1 - (it.depth / DeepestProfile).toFloat()),
+                    height * it.across.toFloat(),
+                )
+            } +
+            Offset(width, height)
+    val centring = outline.minOf { it.x } / 2
+    return outline.map { it.copy(x = it.x - centring) }
+}
 
 private val DeepestProfile: Double = Profile.entries.maxOf { profile -> profile.crossSection.maxOf { it.depth } }
 
