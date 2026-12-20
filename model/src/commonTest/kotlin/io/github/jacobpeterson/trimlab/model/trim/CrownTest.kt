@@ -31,7 +31,10 @@ class CrownTest {
         val crown = Crown(Length.inches(3, 5, 8))
 
         assertEquals(mapOf(Measurement.CROWN_DROP to crown.drop), crown.measurements)
-        assertEquals(Crown(Length.inches(5, 1, 4)), crown.withMeasurement(Measurement.CROWN_DROP, Length.inches(5, 1, 4)))
+        assertEquals(
+            Crown(Length.inches(5, 1, 4)),
+            crown.withMeasurement(Measurement.CROWN_DROP, Length.inches(5, 1, 4)),
+        )
         assertNull(crown.withMeasurement(Measurement.BASEBOARD_HEIGHT, Length.inches(5)))
     }
 }

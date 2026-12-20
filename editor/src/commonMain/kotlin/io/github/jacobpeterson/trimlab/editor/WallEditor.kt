@@ -28,7 +28,10 @@ import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
 
-class WallEditor(initial: WallDesign, private val sceneBuilder: SceneBuilder = SceneBuilder()) {
+class WallEditor(
+    initial: WallDesign,
+    private val sceneBuilder: SceneBuilder = SceneBuilder(),
+) {
     private var history = UndoStack(initial)
     private var drag: Drag? = null
     private val design: WallDesign get() = drag?.design ?: history.present
@@ -43,7 +46,10 @@ class WallEditor(initial: WallDesign, private val sceneBuilder: SceneBuilder = S
         publish()
     }
 
-    fun addLayer(spec: TrimSpec, color: Rgb = TrimLayer.DefaultColor) {
+    fun addLayer(
+        spec: TrimSpec,
+        color: Rgb = TrimLayer.DefaultColor,
+    ) {
         val layer = TrimLayer(freshId(spec), spec, color)
         selection = layer.id
         edit(design.copy(layers = design.layers + layer))
@@ -55,7 +61,10 @@ class WallEditor(initial: WallDesign, private val sceneBuilder: SceneBuilder = S
         edit(design.copy(layers = design.layers.filterNot { it.id == layer }))
     }
 
-    fun setWall(width: Length, height: Length) {
+    fun setWall(
+        width: Length,
+        height: Length,
+    ) {
         edit(design.copy(wall = Wall(width, height)))
     }
 
@@ -71,25 +80,41 @@ class WallEditor(initial: WallDesign, private val sceneBuilder: SceneBuilder = S
         edit(design.copy(lowerWallColor = color))
     }
 
-    fun setLayerColor(layer: LayerId, color: Rgb) {
+    fun setLayerColor(
+        layer: LayerId,
+        color: Rgb,
+    ) {
         if (design.layer(layer) == null) return
         edit(design.copy(layers = design.layers.map { if (it.id == layer) it.copy(color = color) else it }))
     }
 
-    fun setMeasurement(layer: LayerId, measurement: Measurement, value: Length) {
+    fun setMeasurement(
+        layer: LayerId,
+        measurement: Measurement,
+        value: Length,
+    ) {
         if (!design.allows(layer, measurement, value)) return
         edit(design.withMeasurement(layer, measurement, value) ?: return)
     }
 
-    fun setRegion(layer: LayerId, region: Region) {
+    fun setRegion(
+        layer: LayerId,
+        region: Region,
+    ) {
         edit(design.withSpec(layer) { (it as? PanelSpec)?.withRegion(region) } ?: return)
     }
 
-    fun setBalance(layer: LayerId, balance: Balance) {
+    fun setBalance(
+        layer: LayerId,
+        balance: Balance,
+    ) {
         edit(design.withSpec(layer) { (it as? Shiplap)?.copy(balance = balance) } ?: return)
     }
 
-    fun setBoxRows(layer: LayerId, rows: Int) {
+    fun setBoxRows(
+        layer: LayerId,
+        rows: Int,
+    ) {
         val frame = design.layer(layer)?.spec as? PictureFrame ?: return
         val span = design.spanOf(frame.region) ?: return
         val height = span.endInclusive - span.start
@@ -102,35 +127,68 @@ class WallEditor(initial: WallDesign, private val sceneBuilder: SceneBuilder = S
 
     fun beginDrag(handle: HandleId) {
         settleDrag()
-        val grabbed = _state.value.scene.handles.firstOrNull { it.id == handle } ?: return
+        val grabbed =
+            _state.value.scene.handles
+                .firstOrNull { it.id == handle } ?: return
         drag = Drag(handle, start = design, from = grabbed.value, design = design, guide = null, scrub = null)
         if (design.wall.bounds.withRoomFor(handle) != design.wall.bounds) publish()
     }
 
-    fun dragTo(handle: HandleId, value: Length, pull: Length) {
+    fun dragTo(
+        handle: HandleId,
+        value: Length,
+        pull: Length,
+    ) {
         val current = drag?.takeIf { it.handle != null && it.handle == handle } ?: return
-        val snapped = _state.value.scene.handles.firstOrNull { it.id == handle }?.snap(value, pull) ?: return
+        val snapped =
+            _state.value.scene.handles
+                .firstOrNull { it.id == handle }
+                ?.snap(value, pull) ?: return
         val moved = current.start.moved(handle, current.from, snapped.value).withRowsRefittedFrom(current.start)
         drag = current.copy(design = moved, guide = snapped.guide)
         publish()
     }
 
-    fun stepHandle(handle: HandleId, steps: Int) {
-        val grabbed = _state.value.scene.handles.firstOrNull { it.id == handle } ?: return
-        val to = if (handle is HandleId.BoxCount) {
-            val frame = design.layer(handle.layer)?.spec as? PictureFrame ?: return
-            grabbed.value + frame.boxWidthIn(design.wall.width) * steps
-        } else {
-            grabbed.snap(grabbed.value + grabbed.rules.step * steps, Length.Zero).value
-        }
+    fun stepHandle(
+        handle: HandleId,
+        steps: Int,
+    ) {
+        val grabbed =
+            _state.value.scene.handles
+                .firstOrNull { it.id == handle } ?: return
+        val to =
+            if (handle is HandleId.BoxCount) {
+                val frame = design.layer(handle.layer)?.spec as? PictureFrame ?: return
+                grabbed.value + frame.boxWidthIn(design.wall.width) * steps
+            } else {
+                grabbed.snap(grabbed.value + grabbed.rules.step * steps, Length.Zero).value
+            }
         val next = design.moved(handle, grabbed.value, to)
         if (next != design) edit(next)
     }
 
-    fun beginScrub(layer: LayerId, measurement: Measurement) {
+    fun beginScrub(
+        layer: LayerId,
+        measurement: Measurement,
+    ) {
         settleDrag()
-        if (design.layer(layer)?.spec?.measurements?.containsKey(measurement) != true) return
-        drag = Drag(handle = null, start = design, from = Length.Zero, design = design, guide = null, scrub = Scrub(layer, measurement))
+        if (design
+                .layer(layer)
+                ?.spec
+                ?.measurements
+                ?.containsKey(measurement) != true
+        ) {
+            return
+        }
+        drag =
+            Drag(
+                handle = null,
+                start = design,
+                from = Length.Zero,
+                design = design,
+                guide = null,
+                scrub = Scrub(layer, measurement),
+            )
         publish()
     }
 
@@ -188,9 +246,10 @@ class WallEditor(initial: WallDesign, private val sceneBuilder: SceneBuilder = S
     private fun freshId(spec: TrimSpec): LayerId {
         val base = spec.kind.slug
         val taken = design.layers.mapTo(mutableSetOf()) { it.id.value }
-        val name = generateSequence(1) { it + 1 }
-            .map { n -> if (n == 1) base else "$base-$n" }
-            .first { it !in taken }
+        val name =
+            generateSequence(1) { it + 1 }
+                .map { n -> if (n == 1) base else "$base-$n" }
+                .first { it !in taken }
         return LayerId(name)
     }
 
@@ -198,19 +257,24 @@ class WallEditor(initial: WallDesign, private val sceneBuilder: SceneBuilder = S
         _state.value = snapshot()
     }
 
-    private fun snapshot() = EditorState(
-        design = design,
-        scene = sceneBuilder.build(design),
-        cutList = design.cutList(),
-        problems = design.validate(),
-        selection = selection,
-        activeGuide = drag?.guide,
-        dragging = drag?.handle,
-        scrubbing = drag?.scrub?.measurement,
-        frame = drag?.let { it.start.wall.bounds.withRoomFor(it.handle) } ?: design.wall.bounds,
-        canUndo = history.canUndo,
-        canRedo = history.canRedo,
-    )
+    private fun snapshot() =
+        EditorState(
+            design = design,
+            scene = sceneBuilder.build(design),
+            cutList = design.cutList(),
+            problems = design.validate(),
+            selection = selection,
+            activeGuide = drag?.guide,
+            dragging = drag?.handle,
+            scrubbing = drag?.scrub?.measurement,
+            frame =
+                drag?.let {
+                    it.start.wall.bounds
+                        .withRoomFor(it.handle)
+                } ?: design.wall.bounds,
+            canUndo = history.canUndo,
+            canRedo = history.canRedo,
+        )
 
     private data class Drag(
         val handle: HandleId?,
@@ -221,40 +285,67 @@ class WallEditor(initial: WallDesign, private val sceneBuilder: SceneBuilder = S
         val scrub: Scrub?,
     )
 
-    private data class Scrub(val layer: LayerId, val measurement: Measurement)
+    private data class Scrub(
+        val layer: LayerId,
+        val measurement: Measurement,
+    )
 }
 
-private fun WallDesign.moved(handle: HandleId, from: Length, to: Length): WallDesign = when (handle) {
-    HandleId.WallWidth -> copy(wall = wall.copy(width = to))
-    HandleId.WallHeight -> copy(wall = wall.copy(height = to))
-    is HandleId.TopMargin -> withSpec(handle.layer) { (it as? PictureFrame)?.let { frame -> frame.copy(topMargin = frame.topMargin - (to - from)) } }
-    is HandleId.BottomMargin -> withMeasurement(handle.layer, Measurement.BOTTOM_MARGIN, to)
-    is HandleId.BaseboardHeight -> withMeasurement(handle.layer, Measurement.BASEBOARD_HEIGHT, to)
-    is HandleId.ChairRailHeight -> withMeasurement(handle.layer, Measurement.RAIL_CENTER_HEIGHT, to)
-    is HandleId.CrownDrop -> withMeasurement(handle.layer, Measurement.CROWN_DROP, wall.height - to)
-    is HandleId.SideMargin -> withMeasurement(handle.layer, Measurement.SIDE_MARGIN, to)
-    is HandleId.BoxGap -> withMeasurement(handle.layer, Measurement.BOX_GAP, to)
-    is HandleId.BattenSpacing -> withMeasurement(handle.layer, Measurement.BATTEN_SPACING, to)
-    is HandleId.BoardFace -> withMeasurement(handle.layer, Measurement.BOARD_FACE, to)
-    is HandleId.BeadSpacing -> withMeasurement(handle.layer, Measurement.BEAD_SPACING, to)
-    is HandleId.BoxCount -> withSpec(handle.layer) { (it as? PictureFrame)?.widenedBy(to - from, wall.width) }
-    is HandleId.RowSplit -> withSpec(handle.layer) { (it as? PictureFrame)?.withSplitMoved(handle.split, to - from) }
-} ?: this
+private fun WallDesign.moved(
+    handle: HandleId,
+    from: Length,
+    to: Length,
+): WallDesign =
+    when (handle) {
+        HandleId.WallWidth -> copy(wall = wall.copy(width = to))
+        HandleId.WallHeight -> copy(wall = wall.copy(height = to))
+        is HandleId.TopMargin -> withFrame(handle.layer) { it.copy(topMargin = it.topMargin - (to - from)) }
+        is HandleId.BottomMargin -> withMeasurement(handle.layer, Measurement.BOTTOM_MARGIN, to)
+        is HandleId.BaseboardHeight -> withMeasurement(handle.layer, Measurement.BASEBOARD_HEIGHT, to)
+        is HandleId.ChairRailHeight -> withMeasurement(handle.layer, Measurement.RAIL_CENTER_HEIGHT, to)
+        is HandleId.CrownDrop -> withMeasurement(handle.layer, Measurement.CROWN_DROP, wall.height - to)
+        is HandleId.SideMargin -> withMeasurement(handle.layer, Measurement.SIDE_MARGIN, to)
+        is HandleId.BoxGap -> withMeasurement(handle.layer, Measurement.BOX_GAP, to)
+        is HandleId.BattenSpacing -> withMeasurement(handle.layer, Measurement.BATTEN_SPACING, to)
+        is HandleId.BoardFace -> withMeasurement(handle.layer, Measurement.BOARD_FACE, to)
+        is HandleId.BeadSpacing -> withMeasurement(handle.layer, Measurement.BEAD_SPACING, to)
+        is HandleId.BoxCount -> withFrame(handle.layer) { it.widenedBy(to - from, wall.width) }
+        is HandleId.RowSplit -> withFrame(handle.layer) { it.withSplitMoved(handle.split, to - from) }
+    } ?: this
 
-private fun WallDesign.withRowsRefittedFrom(before: WallDesign): WallDesign = copy(
-    layers = layers.map { layer ->
-        val frame = layer.spec as? PictureFrame ?: return@map layer
-        val region = (before.layer(layer.id)?.spec as? PanelSpec)?.region ?: frame.region
-        val from = before.spanOf(region) ?: return@map layer
-        val to = spanOf(frame.region) ?: return@map layer
-        layer.copy(spec = frame.withRowsRefitted(from.endInclusive - from.start, to.endInclusive - to.start, units.snapGrid))
-    },
-)
+private fun WallDesign.withFrame(
+    layer: LayerId,
+    change: (PictureFrame) -> PictureFrame?,
+): WallDesign? = withSpec(layer) { (it as? PictureFrame)?.let(change) }
 
-private fun WallDesign.withMeasurement(layer: LayerId, measurement: Measurement, value: Length): WallDesign? =
-    withSpec(layer) { it.withMeasurement(measurement, value) }
+private fun WallDesign.withRowsRefittedFrom(before: WallDesign): WallDesign =
+    copy(
+        layers =
+            layers.map { layer ->
+                val frame = layer.spec as? PictureFrame ?: return@map layer
+                val region = (before.layer(layer.id)?.spec as? PanelSpec)?.region ?: frame.region
+                val from = before.spanOf(region) ?: return@map layer
+                val to = spanOf(frame.region) ?: return@map layer
+                val refitted =
+                    frame.withRowsRefitted(
+                        from.endInclusive - from.start,
+                        to.endInclusive - to.start,
+                        units.snapGrid,
+                    )
+                layer.copy(spec = refitted)
+            },
+    )
 
-private fun WallDesign.withSpec(layer: LayerId, change: (TrimSpec) -> TrimSpec?): WallDesign? {
+private fun WallDesign.withMeasurement(
+    layer: LayerId,
+    measurement: Measurement,
+    value: Length,
+): WallDesign? = withSpec(layer) { it.withMeasurement(measurement, value) }
+
+private fun WallDesign.withSpec(
+    layer: LayerId,
+    change: (TrimSpec) -> TrimSpec?,
+): WallDesign? {
     val spec = layer(layer)?.spec?.let(change) ?: return null
     return copy(layers = layers.map { if (it.id == layer) it.copy(spec = spec) else it })
 }

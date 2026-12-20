@@ -25,65 +25,90 @@ import io.github.jacobpeterson.trimlab.scene.Axis
 import io.github.jacobpeterson.trimlab.ui.theme.TrimLabPreview
 
 @Composable
-internal fun HandleGrip(axis: Axis, dragged: Boolean, description: String, modifier: Modifier = Modifier, highlighted: Boolean = false) {
+internal fun HandleGrip(
+    axis: Axis,
+    dragged: Boolean,
+    description: String,
+    modifier: Modifier = Modifier,
+    highlighted: Boolean = false,
+) {
     val colors = MaterialTheme.colorScheme
     val active = dragged || highlighted
     val fill = if (active) colors.primary else colors.surface
     val arrows = if (active) colors.onPrimary else colors.primary
     val outline = colors.primary
     Canvas(
-        modifier.size(axis.gripSize).scale(if (highlighted && !dragged) HighlightScale else 1f).testTag(GRIP).semantics { selected = active },
+        modifier
+            .size(axis.gripSize)
+            .scale(
+                if (highlighted &&
+                    !dragged
+                ) {
+                    HIGHLIGHT_SCALE
+                } else {
+                    1f
+                },
+            ).testTag(GRIP)
+            .semantics { selected = active },
         contentDescription = description,
     ) {
         val corner = CornerRadius(minOf(size.width, size.height) / 2)
         drawRoundRect(fill, cornerRadius = corner)
         drawRoundRect(outline, cornerRadius = corner, style = Stroke(1.dp.toPx()))
-        val along = when (axis) {
-            Axis.HORIZONTAL -> Offset(1f, 0f)
-            Axis.VERTICAL -> Offset(0f, 1f)
-        }
-        val reach = maxOf(size.width, size.height) * ArrowReach
+        val along =
+            when (axis) {
+                Axis.HORIZONTAL -> Offset(1f, 0f)
+                Axis.VERTICAL -> Offset(0f, 1f)
+            }
+        val reach = maxOf(size.width, size.height) * ARROW_REACH
         drawArrow(center + along * reach, along, arrows)
         drawArrow(center - along * reach, -along, arrows)
     }
 }
 
-private fun DrawScope.drawArrow(tip: Offset, pointing: Offset, color: Color) {
+private fun DrawScope.drawArrow(
+    tip: Offset,
+    pointing: Offset,
+    color: Color,
+) {
     val length = ArrowLength.toPx()
-    val across = Offset(-pointing.y, pointing.x) * (length * ArrowSpread)
+    val across = Offset(-pointing.y, pointing.x) * (length * ARROW_SPREAD)
     val base = tip - pointing * length
-    val path = Path().apply {
-        moveTo(tip.x, tip.y)
-        lineTo(base.x + across.x, base.y + across.y)
-        lineTo(base.x - across.x, base.y - across.y)
-        close()
-    }
+    val path =
+        Path().apply {
+            moveTo(tip.x, tip.y)
+            lineTo(base.x + across.x, base.y + across.y)
+            lineTo(base.x - across.x, base.y - across.y)
+            close()
+        }
     drawPath(path, color)
 }
 
 private val Axis.gripSize: DpSize
-    get() = when (this) {
-        Axis.HORIZONTAL -> DpSize(GripLong, GripShort)
-        Axis.VERTICAL -> DpSize(GripShort, GripLong)
-    }
+    get() =
+        when (this) {
+            Axis.HORIZONTAL -> DpSize(GripLong, GripShort)
+            Axis.VERTICAL -> DpSize(GripShort, GripLong)
+        }
 
 internal const val GRIP = "grip"
 
 private val GripLong = 28.dp
 private val GripShort = 16.dp
 private val ArrowLength = 5.dp
-private const val ArrowReach = 0.36f
-private const val ArrowSpread = 0.8f
-private const val HighlightScale = 1.3f
+private const val ARROW_REACH = 0.36f
+private const val ARROW_SPREAD = 0.8f
+private const val HIGHLIGHT_SCALE = 1.3f
 
 @Preview
 @Composable
-private fun HandleGripPreview() = TrimLabPreview {
-    Row(Modifier.padding(16.dp), horizontalArrangement = Arrangement.spacedBy(16.dp)) {
-        HandleGrip(Axis.HORIZONTAL, dragged = false, description = "Side margin")
-        HandleGrip(Axis.HORIZONTAL, dragged = true, description = "Side margin")
-        HandleGrip(Axis.VERTICAL, dragged = false, description = "Chair rail height")
-        HandleGrip(Axis.VERTICAL, dragged = true, description = "Chair rail height")
-        HandleGrip(Axis.HORIZONTAL, dragged = false, description = "Box gap", highlighted = true)
+private fun HandleGripPreview() =
+    TrimLabPreview {
+        Row(Modifier.padding(16.dp), horizontalArrangement = Arrangement.spacedBy(16.dp)) {
+            HandleGrip(Axis.HORIZONTAL, dragged = false, description = "Side margin")
+            HandleGrip(Axis.HORIZONTAL, dragged = true, description = "Side margin")
+            HandleGrip(Axis.VERTICAL, dragged = false, description = "Chair rail height")
+            HandleGrip(Axis.VERTICAL, dragged = true, description = "Chair rail height")
+            HandleGrip(Axis.HORIZONTAL, dragged = false, description = "Box gap", highlighted = true)
+        }
     }
-}

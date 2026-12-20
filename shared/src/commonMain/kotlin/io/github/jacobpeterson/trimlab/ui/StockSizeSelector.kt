@@ -14,6 +14,7 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
+import io.github.jacobpeterson.tapeline.Length
 import io.github.jacobpeterson.tapeline.MeasurementFormat
 import io.github.jacobpeterson.tapeline.format
 import io.github.jacobpeterson.trimlab.editor.EditorState
@@ -21,7 +22,6 @@ import io.github.jacobpeterson.trimlab.model.LayerId
 import io.github.jacobpeterson.trimlab.model.Measurement
 import io.github.jacobpeterson.trimlab.model.TrimLayer
 import io.github.jacobpeterson.trimlab.model.allows
-import io.github.jacobpeterson.tapeline.Length
 import io.github.jacobpeterson.trimlab.model.trim.BoardAndBatten
 import io.github.jacobpeterson.trimlab.model.trim.Lumber
 import io.github.jacobpeterson.trimlab.model.trim.Standard
@@ -44,18 +44,28 @@ fun StockSizeSelector(
     val format = remember(design.units) { MeasurementFormat(system = design.units.toTapeline()) }
 
     FlowRow(
-        modifier.padding(contentPadding).fillMaxWidth().selectableGroup().testTag(stockSizesTag(stock.measurement)),
+        modifier
+            .padding(contentPadding)
+            .fillMaxWidth()
+            .selectableGroup()
+            .testTag(stockSizesTag(stock.measurement)),
         horizontalArrangement = Arrangement.spacedBy(8.dp),
     ) {
         for (size in stock.sizes) {
             FilterChip(
                 selected = size == current,
-                onClick = { if (size != current) onAction(EditorAction.SetMeasurement(layer.id, stock.measurement, size)) },
+                onClick = {
+                    if (size != current) onAction(EditorAction.SetMeasurement(layer.id, stock.measurement, size))
+                },
                 label = { Text(stock.labelFor(size, format)) },
                 enabled = design.allows(layer.id, stock.measurement, size),
             )
         }
-        FilterChip(selected = current !in stock.sizes, onClick = { onCustom(layer.id, stock.measurement) }, label = { Text("Custom") })
+        FilterChip(
+            selected = current !in stock.sizes,
+            onClick = { onCustom(layer.id, stock.measurement) },
+            label = { Text("Custom") },
+        )
     }
 }
 
@@ -64,7 +74,10 @@ internal val EditorState.selectedLayer: TrimLayer? get() = selection?.let(design
 internal val TrimLayer.stockSizes: List<Standard.StockSizes>
     get() = spec.standards.filterIsInstance<Standard.StockSizes>()
 
-private fun Standard.StockSizes.labelFor(size: Length, format: MeasurementFormat): String {
+private fun Standard.StockSizes.labelFor(
+    size: Length,
+    format: MeasurementFormat,
+): String {
     val lumber = Lumber.withFace(size)?.takeIf { measurement in BoughtAsLumber }
     return if (lumber == null) size.format(format) else "${lumber.nominal} · ${size.format(format)}"
 }
@@ -75,17 +88,23 @@ private val BoughtAsLumber = setOf(Measurement.BATTEN_WIDTH, Measurement.TOP_RAI
 
 @Preview(widthDp = 360)
 @Composable
-private fun StockSizeSelectorPreview() = TrimLabPreview {
-    StockSizeSelector(SampleDesigns.state(selection = SampleDesigns.baseboard), onAction = {}, onCustom = { _, _ -> })
-}
+private fun StockSizeSelectorPreview() =
+    TrimLabPreview {
+        StockSizeSelector(SampleDesigns.state(selection = SampleDesigns.baseboard), onAction = {}, onCustom = {
+            _,
+            _,
+            ->
+        })
+    }
 
 @Preview(widthDp = 360)
 @Composable
-private fun LumberChipsPreview() = TrimLabPreview {
-    StockSizeSelector(
-        SampleDesigns.state(SampleDesigns.boardAndBattenWall, selection = SampleDesigns.boardAndBatten),
-        onAction = {},
-        onCustom = { _, _ -> },
-        stock = BoardAndBatten.StockTopRails,
-    )
-}
+private fun LumberChipsPreview() =
+    TrimLabPreview {
+        StockSizeSelector(
+            SampleDesigns.state(SampleDesigns.boardAndBattenWall, selection = SampleDesigns.boardAndBatten),
+            onAction = {},
+            onCustom = { _, _ -> },
+            stock = BoardAndBatten.StockTopRails,
+        )
+    }

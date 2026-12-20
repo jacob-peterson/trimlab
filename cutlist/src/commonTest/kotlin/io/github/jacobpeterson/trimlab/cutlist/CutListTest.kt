@@ -22,17 +22,25 @@ import kotlin.test.assertEquals
 class CutListTest {
     private val wall = Wall(Length.feetAndInches(12), Length.feetAndInches(8))
 
-    private fun design(vararg layers: Pair<String, TrimSpec>, wall: Wall = this.wall, units: UnitSystem = UnitSystem.IMPERIAL) =
-        WallDesign(wall, layers.map { (id, spec) -> TrimLayer(LayerId(id), spec, TrimLayer.DefaultColor) }, units)
+    private fun design(
+        vararg layers: Pair<String, TrimSpec>,
+        wall: Wall = this.wall,
+        units: UnitSystem = UnitSystem.IMPERIAL,
+    ) = WallDesign(wall, layers.map { (id, spec) -> TrimLayer(LayerId(id), spec, TrimLayer.DefaultColor) }, units)
 
-    private fun material(layer: String, part: Part, face: Length) = Material(LayerId(layer), part, face)
+    private fun material(
+        layer: String,
+        part: Part,
+        face: Length,
+    ) = Material(LayerId(layer), part, face)
 
     @Test
     fun eachRunIsOneSquareCutTheWidthOfTheWall() {
-        val cuts = design(
-            "base" to Baseboard(Length.inches(4, 1, 4)),
-            "rail" to ChairRail(Length.inches(32), Length.inches(3)),
-        ).cutList().cuts
+        val cuts =
+            design(
+                "base" to Baseboard(Length.inches(4, 1, 4)),
+                "rail" to ChairRail(Length.inches(32), Length.inches(3)),
+            ).cutList().cuts
 
         assertEquals(
             listOf(
@@ -45,7 +53,8 @@ class CutListTest {
 
     @Test
     fun battensAreCountedAndEachRailIsItsOwnMaterial() {
-        val battens = BoardAndBatten(Length.inches(2), Length.inches(10), Length.inches(4), Length.inches(1), Region.FULL_HEIGHT)
+        val battens =
+            BoardAndBatten(Length.inches(2), Length.inches(10), Length.inches(4), Length.inches(1), Region.FULL_HEIGHT)
 
         val cuts = design("battens" to battens, wall = Wall(Length.inches(26), Length.inches(30))).cutList().cuts
 
@@ -65,7 +74,10 @@ class CutListTest {
 
         val cuts = design("shiplap" to shiplap, wall = Wall(Length.inches(96), Length.inches(23))).cutList().cuts
 
-        assertEquals(listOf(Cut(material("shiplap", Part.BOARD, Length.inches(5)), Length.inches(96), 5, EndCut.SQUARE)), cuts)
+        assertEquals(
+            listOf(Cut(material("shiplap", Part.BOARD, Length.inches(5)), Length.inches(96), 5, EndCut.SQUARE)),
+            cuts,
+        )
     }
 
     @Test
@@ -85,15 +97,16 @@ class CutListTest {
 
     @Test
     fun eachBoxIsFourMiteredPiecesMeasuredOnTheLongEdge() {
-        val frames = PictureFrame(
-            boxCount = 2,
-            sideMargin = Length.inches(4),
-            gap = Length.inches(4),
-            topMargin = Length.inches(5),
-            bottomMargin = Length.inches(5),
-            moldingWidth = Length.inches(1, 1, 4),
-            region = Region.FULL_HEIGHT,
-        )
+        val frames =
+            PictureFrame(
+                boxCount = 2,
+                sideMargin = Length.inches(4),
+                gap = Length.inches(4),
+                topMargin = Length.inches(5),
+                bottomMargin = Length.inches(5),
+                moldingWidth = Length.inches(1, 1, 4),
+                region = Region.FULL_HEIGHT,
+            )
 
         val cuts = design("frames" to frames, wall = Wall(Length.inches(40), Length.inches(30))).cutList().cuts
 
@@ -106,7 +119,17 @@ class CutListTest {
 
     @Test
     fun stackedBoxesShareTheirWidthCutsAndAddTheUpperHeight() {
-        val frames = PictureFrame(2, Length.inches(4), Length.inches(4), Length.inches(5), Length.inches(5), Length.inches(1), Region.FULL_HEIGHT, upperRowHeights = listOf(Length.inches(6)))
+        val frames =
+            PictureFrame(
+                2,
+                Length.inches(4),
+                Length.inches(4),
+                Length.inches(5),
+                Length.inches(5),
+                Length.inches(1),
+                Region.FULL_HEIGHT,
+                upperRowHeights = listOf(Length.inches(6)),
+            )
 
         val cuts = design("frames" to frames, wall = Wall(Length.inches(40), Length.inches(30))).cutList().cuts
 
@@ -123,7 +146,16 @@ class CutListTest {
 
     @Test
     fun boxesThatDifferByLessThanASixteenthShareACut() {
-        val frames = PictureFrame(3, Length.inches(4), Length.inches(4), Length.inches(5), Length.inches(5), Length.inches(1), Region.FULL_HEIGHT)
+        val frames =
+            PictureFrame(
+                3,
+                Length.inches(4),
+                Length.inches(4),
+                Length.inches(5),
+                Length.inches(5),
+                Length.inches(1),
+                Region.FULL_HEIGHT,
+            )
 
         val cuts = design("frames" to frames, wall = Wall(Length.inches(100, 1, 64), Length.inches(30))).cutList().cuts
 
@@ -136,28 +168,34 @@ class CutListTest {
 
     @Test
     fun lengthsAreRoundedToASixteenth() {
-        val cuts = design("base" to Baseboard(Length.inches(4)), wall = Wall(Length.inches(100, 1, 64), wall.height)).cutList().cuts
+        val cuts =
+            design(
+                "base" to Baseboard(Length.inches(4)),
+                wall = Wall(Length.inches(100, 1, 64), wall.height),
+            ).cutList().cuts
 
         assertEquals(Length.inches(100), cuts.single().length)
     }
 
     @Test
     fun metricLengthsAreRoundedToAMillimetre() {
-        val cuts = design(
-            "base" to Baseboard(Length.millimetres(100)),
-            wall = Wall(Length.inches(100), wall.height),
-            units = UnitSystem.METRIC,
-        ).cutList().cuts
+        val cuts =
+            design(
+                "base" to Baseboard(Length.millimetres(100)),
+                wall = Wall(Length.inches(100), wall.height),
+                units = UnitSystem.METRIC,
+            ).cutList().cuts
 
         assertEquals(Length.millimetres(2540), cuts.single().length)
     }
 
     @Test
     fun cutsAreGroupedByLayer() {
-        val list = design(
-            "base" to Baseboard(Length.inches(4)),
-            "rail" to ChairRail(Length.inches(32), Length.inches(3)),
-        ).cutList()
+        val list =
+            design(
+                "base" to Baseboard(Length.inches(4)),
+                "rail" to ChairRail(Length.inches(32), Length.inches(3)),
+            ).cutList()
 
         assertEquals(listOf(LayerId("base"), LayerId("rail")), list.byLayer.keys.toList())
     }

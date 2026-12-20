@@ -8,14 +8,17 @@ import androidx.compose.runtime.Composable
 import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalDensity
-import androidx.compose.ui.unit.Density
 import androidx.compose.ui.tooling.preview.Preview
+import androidx.compose.ui.unit.Density
 import androidx.compose.ui.unit.DpSize
 import androidx.compose.ui.unit.dp
 import io.github.jacobpeterson.trimlab.ui.theme.TrimLabPreview
 
 @Composable
-fun ScreenOfSize(screen: DpSize, content: @Composable () -> Unit) {
+fun ScreenOfSize(
+    screen: DpSize,
+    content: @Composable () -> Unit,
+) {
     BoxWithConstraints {
         val shrink = minOf(1f, maxWidth / screen.width, maxHeight / screen.height)
         val density = LocalDensity.current
@@ -27,6 +30,7 @@ fun ScreenOfSize(screen: DpSize, content: @Composable () -> Unit) {
 
 @Preview(widthDp = 430, heightDp = 200)
 @Composable
-private fun ScreenOfSizePreview() = TrimLabPreview {
-    ScreenOfSize(DpSize(860.dp, 400.dp)) { WallCanvas(SampleDesigns.chairRailWall, Modifier.fillMaxSize()) }
-}
+private fun ScreenOfSizePreview() =
+    TrimLabPreview {
+        ScreenOfSize(DpSize(860.dp, 400.dp)) { WallCanvas(SampleDesigns.chairRailWall, Modifier.fillMaxSize()) }
+    }

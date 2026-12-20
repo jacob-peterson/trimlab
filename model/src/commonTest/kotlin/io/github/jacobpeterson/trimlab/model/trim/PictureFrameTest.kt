@@ -69,7 +69,10 @@ class PictureFrameTest {
     fun moreRowsAreEqualAboveABottomRowTwiceAsTall() {
         val stacked = frame.withRows(4, Length.inches(60))
 
-        assertEquals(listOf(Length.inches(16), Length.inches(8), Length.inches(8), Length.inches(8)), stacked.boxHeightsIn(Length.inches(60)))
+        assertEquals(
+            listOf(Length.inches(16), Length.inches(8), Length.inches(8), Length.inches(8)),
+            stacked.boxHeightsIn(Length.inches(60)),
+        )
     }
 
     @Test
@@ -92,8 +95,14 @@ class PictureFrameTest {
     fun movingASplitUpTradesHeightBetweenTheRowsBesideIt() {
         val stacked = frame.copy(upperRowHeights = listOf(Length.inches(8), Length.inches(6), Length.inches(5)))
 
-        assertEquals(listOf(Length.inches(10), Length.inches(4), Length.inches(5)), stacked.withSplitMoved(1, Length.inches(2))?.upperRowHeights)
-        assertEquals(listOf(Length.inches(6), Length.inches(6), Length.inches(5)), stacked.withSplitMoved(0, Length.inches(2))?.upperRowHeights)
+        assertEquals(
+            listOf(Length.inches(10), Length.inches(4), Length.inches(5)),
+            stacked.withSplitMoved(1, Length.inches(2))?.upperRowHeights,
+        )
+        assertEquals(
+            listOf(Length.inches(6), Length.inches(6), Length.inches(5)),
+            stacked.withSplitMoved(0, Length.inches(2))?.upperRowHeights,
+        )
         assertNull(stacked.withSplitMoved(3, Length.inches(2)))
     }
 

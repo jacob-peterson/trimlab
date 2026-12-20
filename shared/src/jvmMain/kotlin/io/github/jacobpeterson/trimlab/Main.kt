@@ -6,12 +6,13 @@ import androidx.compose.ui.window.application
 import androidx.compose.ui.window.rememberWindowState
 import io.github.jacobpeterson.trimlab.ui.App
 
-fun main() = application {
-    Window(
-        onCloseRequest = ::exitApplication,
-        title = "TrimLab",
-        state = rememberWindowState(width = 420.dp, height = 860.dp),
-    ) {
-        App()
+fun main() =
+    application {
+        Window(
+            onCloseRequest = ::exitApplication,
+            title = "TrimLab",
+            state = rememberWindowState(width = 420.dp, height = 860.dp),
+        ) {
+            App()
+        }
     }
-}

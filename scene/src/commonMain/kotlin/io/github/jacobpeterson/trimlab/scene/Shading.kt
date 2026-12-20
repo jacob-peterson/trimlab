@@ -2,7 +2,10 @@ package io.github.jacobpeterson.trimlab.scene
 
 import io.github.jacobpeterson.trimlab.model.Rgb
 
-internal fun Rgb.toward(target: Rgb, percent: Int): Rgb {
+internal fun Rgb.toward(
+    target: Rgb,
+    percent: Int,
+): Rgb {
     fun channel(shift: Int): Int {
         val from = (hex shr shift) and 0xFF
         val to = (target.hex shr shift) and 0xFF

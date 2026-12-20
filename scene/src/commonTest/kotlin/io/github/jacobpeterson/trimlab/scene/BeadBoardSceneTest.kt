@@ -21,12 +21,18 @@ class BeadBoardSceneTest {
     private val layer = LayerId("bead-board")
     private val beadBoard = BeadBoard(Length.inches(2), Length.inches(6), Length.inches(1), Region.FULL_HEIGHT)
 
-    private fun scene(spec: BeadBoard = beadBoard, wall: Wall = this.wall) =
-        SceneBuilder().build(WallDesign(wall, listOf(TrimLayer(layer, spec, trim)), UnitSystem.IMPERIAL))
+    private fun scene(
+        spec: BeadBoard = beadBoard,
+        wall: Wall = this.wall,
+    ) = SceneBuilder().build(WallDesign(wall, listOf(TrimLayer(layer, spec, trim)), UnitSystem.IMPERIAL))
 
     @Test
     fun eachBeadIsAShadedLineDownItsBoard() {
-        val beads = scene().elements.filterIsInstance<Line>().filter { it.start.x == it.end.x && it.start.x.ticks % Length.inches(6).ticks != 0L }
+        val beads =
+            scene().elements.filterIsInstance<Line>().filter {
+                it.start.x == it.end.x &&
+                    it.start.x.ticks % Length.inches(6).ticks != 0L
+            }
 
         assertEquals(listOf(2L, 4, 8, 10, 14, 16, 20, 22).map { Length.inches(it) }, beads.map { it.start.x })
         assertEquals(setOf(shade), beads.map { it.color }.toSet())
@@ -47,7 +53,11 @@ class BeadBoardSceneTest {
                     at = Point(Length.inches(2), Length.inches(14, 1, 2)),
                     value = Length.inches(2),
                     range = Length.inches(0, 1, 16)..Length.inches(5, 15, 16),
-                    rules = SnapRules(Precision.Sixteenth, listOf(Guide.FromGeometry(Geometry.CENTRE_BEAD, Length.inches(3)))),
+                    rules =
+                        SnapRules(
+                            Precision.Sixteenth,
+                            listOf(Guide.FromGeometry(Geometry.CENTRE_BEAD, Length.inches(3))),
+                        ),
                     span = Length.Zero..Length.inches(29),
                 ),
             ),

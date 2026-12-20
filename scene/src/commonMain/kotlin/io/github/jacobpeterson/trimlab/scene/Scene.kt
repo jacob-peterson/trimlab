@@ -12,22 +12,34 @@ data class Scene(
     val handles: List<Handle> = emptyList(),
     val pieces: List<ScenePiece> = emptyList(),
 ) {
-    fun layerAt(point: Point, reach: Length = Length.Zero): LayerId? = pieces.asReversed()
-        .map { it to it.rect.distanceTo(point) }
-        .filter { (_, distance) -> distance <= reach }
-        .minByOrNull { (_, distance) -> distance }
-        ?.first
-        ?.layer
+    fun layerAt(
+        point: Point,
+        reach: Length = Length.Zero,
+    ): LayerId? =
+        pieces
+            .asReversed()
+            .map { it to it.rect.distanceTo(point) }
+            .filter { (_, distance) -> distance <= reach }
+            .minByOrNull { (_, distance) -> distance }
+            ?.first
+            ?.layer
 }
 
-data class ScenePiece(val layer: LayerId, val rect: Rect)
-
-private fun Rect.distanceTo(point: Point): Length = maxOf(
-    maxOf(left - point.x, point.x - right, Length.Zero),
-    maxOf(bottom - point.y, point.y - top, Length.Zero),
+data class ScenePiece(
+    val layer: LayerId,
+    val rect: Rect,
 )
 
-data class Point(val x: Length, val y: Length)
+private fun Rect.distanceTo(point: Point): Length =
+    maxOf(
+        maxOf(left - point.x, point.x - right, Length.Zero),
+        maxOf(bottom - point.y, point.y - top, Length.Zero),
+    )
+
+data class Point(
+    val x: Length,
+    val y: Length,
+)
 
 enum class Axis {
     HORIZONTAL,
@@ -35,13 +47,27 @@ enum class Axis {
 }
 
 sealed interface SceneElement {
-    data class Fill(val rect: Rect, val color: Rgb) : SceneElement
+    data class Fill(
+        val rect: Rect,
+        val color: Rgb,
+    ) : SceneElement
 
-    data class Line(val start: Point, val end: Point, val color: Rgb) : SceneElement
+    data class Line(
+        val start: Point,
+        val end: Point,
+        val color: Rgb,
+    ) : SceneElement
 
-    data class Shadow(val rect: Rect, val opacity: Float) : SceneElement
+    data class Shadow(
+        val rect: Rect,
+        val opacity: Float,
+    ) : SceneElement
 
-    data class Light(val rect: Rect, val brighten: Float, val darken: Float) : SceneElement
+    data class Light(
+        val rect: Rect,
+        val brighten: Float,
+        val darken: Float,
+    ) : SceneElement
 }
 
 sealed interface Dimension {
@@ -49,5 +75,8 @@ sealed interface Dimension {
 
     data object WallHeight : Dimension
 
-    data class Of(val layer: LayerId, val measurement: Measurement) : Dimension
+    data class Of(
+        val layer: LayerId,
+        val measurement: Measurement,
+    ) : Dimension
 }

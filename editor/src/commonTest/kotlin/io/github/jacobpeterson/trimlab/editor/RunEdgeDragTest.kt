@@ -16,14 +16,15 @@ class RunEdgeDragTest {
     private val wall = Wall(width = Length.feetAndInches(12), height = Length.feetAndInches(8))
     private val base = LayerId("base")
     private val crown = LayerId("crown")
-    private val design = WallDesign(
-        wall,
-        listOf(
-            TrimLayer(base, Baseboard(Length.inches(4, 1, 4)), TrimLayer.DefaultColor),
-            TrimLayer(crown, Crown(Length.inches(3, 5, 8)), TrimLayer.DefaultColor),
-        ),
-        UnitSystem.IMPERIAL,
-    )
+    private val design =
+        WallDesign(
+            wall,
+            listOf(
+                TrimLayer(base, Baseboard(Length.inches(4, 1, 4)), TrimLayer.DefaultColor),
+                TrimLayer(crown, Crown(Length.inches(3, 5, 8)), TrimLayer.DefaultColor),
+            ),
+            UnitSystem.IMPERIAL,
+        )
 
     @Test
     fun draggingTheBaseboardsTopEdgeSetsItsHeight() {
@@ -33,7 +34,12 @@ class RunEdgeDragTest {
         editor.dragTo(HandleId.BaseboardHeight(base), Length.inches(5, 3, 16), Length.Zero)
         editor.endDrag()
 
-        assertEquals(Baseboard(Length.inches(5, 3, 16)), editor.state.value.design.layer(base)?.spec)
+        assertEquals(
+            Baseboard(Length.inches(5, 3, 16)),
+            editor.state.value.design
+                .layer(base)
+                ?.spec,
+        )
         assertEquals(true, editor.state.value.canUndo)
     }
 
@@ -45,6 +51,11 @@ class RunEdgeDragTest {
         editor.dragTo(HandleId.CrownDrop(crown), Length.inches(91), Length.Zero)
         editor.endDrag()
 
-        assertEquals(Crown(Length.inches(5)), editor.state.value.design.layer(crown)?.spec)
+        assertEquals(
+            Crown(Length.inches(5)),
+            editor.state.value.design
+                .layer(crown)
+                ?.spec,
+        )
     }
 }

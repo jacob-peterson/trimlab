@@ -15,31 +15,49 @@ class BoxRowsStepperTest : ComposeUiTest() {
     private val sent = mutableListOf<EditorAction>()
 
     @Test
-    fun oneRowCanOnlyGrow() = runComposeUiTest {
-        setContent { BoxRowsStepper(SampleDesigns.state(SampleDesigns.pictureFrameWall, SampleDesigns.pictureFrames), { sent += it }) }
+    fun oneRowCanOnlyGrow() =
+        runComposeUiTest {
+            setContent {
+                BoxRowsStepper(SampleDesigns.state(SampleDesigns.pictureFrameWall, SampleDesigns.pictureFrames), {
+                    sent +=
+                        it
+                })
+            }
 
-        onNodeWithText("1").assertExists()
-        onNodeWithContentDescription("Fewer rows").assertIsNotEnabled()
-        onNodeWithContentDescription("More rows").performClick()
+            onNodeWithText("1").assertExists()
+            onNodeWithContentDescription("Fewer rows").assertIsNotEnabled()
+            onNodeWithContentDescription("More rows").performClick()
 
-        assertEquals(listOf<EditorAction>(EditorAction.SetBoxRows(SampleDesigns.pictureFrames, 2)), sent)
-    }
-
-    @Test
-    fun theStepperStopsAtTheMostRowsThatFit() = runComposeUiTest {
-        setContent { BoxRowsStepper(SampleDesigns.state(SampleDesigns.stackedFrameWall, SampleDesigns.pictureFrames), { sent += it }) }
-
-        onNodeWithText("2").assertExists()
-        onNodeWithContentDescription("More rows").assertIsNotEnabled()
-        onNodeWithContentDescription("Fewer rows").assertIsEnabled().performClick()
-
-        assertEquals(listOf<EditorAction>(EditorAction.SetBoxRows(SampleDesigns.pictureFrames, 1)), sent)
-    }
+            assertEquals(listOf<EditorAction>(EditorAction.SetBoxRows(SampleDesigns.pictureFrames, 2)), sent)
+        }
 
     @Test
-    fun onlyPictureFramesHaveRows() = runComposeUiTest {
-        setContent { BoxRowsStepper(SampleDesigns.state(SampleDesigns.pictureFrameWall, SampleDesigns.chairRail), { sent += it }) }
+    fun theStepperStopsAtTheMostRowsThatFit() =
+        runComposeUiTest {
+            setContent {
+                BoxRowsStepper(SampleDesigns.state(SampleDesigns.stackedFrameWall, SampleDesigns.pictureFrames), {
+                    sent +=
+                        it
+                })
+            }
 
-        onNodeWithText("Rows").assertDoesNotExist()
-    }
+            onNodeWithText("2").assertExists()
+            onNodeWithContentDescription("More rows").assertIsNotEnabled()
+            onNodeWithContentDescription("Fewer rows").assertIsEnabled().performClick()
+
+            assertEquals(listOf<EditorAction>(EditorAction.SetBoxRows(SampleDesigns.pictureFrames, 1)), sent)
+        }
+
+    @Test
+    fun onlyPictureFramesHaveRows() =
+        runComposeUiTest {
+            setContent {
+                BoxRowsStepper(SampleDesigns.state(SampleDesigns.pictureFrameWall, SampleDesigns.chairRail), {
+                    sent +=
+                        it
+                })
+            }
+
+            onNodeWithText("Rows").assertDoesNotExist()
+        }
 }

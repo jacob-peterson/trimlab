@@ -35,13 +35,25 @@ fun DesignTopBar(
         title = { Text("TrimLab") },
         modifier = modifier,
         actions = {
-            IconButton(onClick = { onAction(EditorAction.Undo) }, enabled = state.canUndo) { AppIcon(AppIcon.UNDO, "Undo") }
-            IconButton(onClick = { onAction(EditorAction.Redo) }, enabled = state.canRedo) { AppIcon(AppIcon.REDO, "Redo") }
+            IconButton(
+                onClick = { onAction(EditorAction.Undo) },
+                enabled = state.canUndo,
+            ) { AppIcon(AppIcon.UNDO, "Undo") }
+            IconButton(
+                onClick = { onAction(EditorAction.Redo) },
+                enabled = state.canRedo,
+            ) { AppIcon(AppIcon.REDO, "Redo") }
             Box {
                 IconButton(onClick = { menu = true }) { AppIcon(AppIcon.MORE, "More") }
                 DropdownMenu(expanded = menu, onDismissRequest = { menu = false }) {
-                    DropdownMenuItem(text = { Text("Wall size") }, onClick = { menu = false; onWallSize() })
-                    DropdownMenuItem(text = { Text("Cut list") }, onClick = { menu = false; onCutList() })
+                    DropdownMenuItem(text = { Text("Wall size") }, onClick = {
+                        menu = false
+                        onWallSize()
+                    })
+                    DropdownMenuItem(text = { Text("Cut list") }, onClick = {
+                        menu = false
+                        onCutList()
+                    })
                     HorizontalDivider()
                     UnitSystem.entries.forEach { units ->
                         val chosen = units == state.design.units
@@ -61,20 +73,26 @@ fun DesignTopBar(
 }
 
 internal val UnitSystem.displayName: String
-    get() = when (this) {
-        UnitSystem.IMPERIAL -> "Inches"
-        UnitSystem.METRIC -> "Millimetres"
-    }
+    get() =
+        when (this) {
+            UnitSystem.IMPERIAL -> "Inches"
+            UnitSystem.METRIC -> "Millimetres"
+        }
 
 @Preview(widthDp = 400)
 @Composable
-private fun DesignTopBarPreview() = TrimLabPreview {
-    val edited = WallEditorViewModel(SampleDesigns.chairRailWall).apply { onAction(EditorAction.DeleteLayer(SampleDesigns.baseboard)) }
-    DesignTopBar(edited.state.value, onAction = {}, onWallSize = {}, onCutList = {})
-}
+private fun DesignTopBarPreview() =
+    TrimLabPreview {
+        val edited =
+            WallEditorViewModel(SampleDesigns.chairRailWall).apply {
+                onAction(EditorAction.DeleteLayer(SampleDesigns.baseboard))
+            }
+        DesignTopBar(edited.state.value, onAction = {}, onWallSize = {}, onCutList = {})
+    }
 
 @Preview(widthDp = 400, heightDp = 320)
 @Composable
-private fun DesignTopBarMenuPreview() = TrimLabPreview {
-    DesignTopBar(SampleDesigns.state(), onAction = {}, onWallSize = {}, onCutList = {}, menuOpen = true)
-}
+private fun DesignTopBarMenuPreview() =
+    TrimLabPreview {
+        DesignTopBar(SampleDesigns.state(), onAction = {}, onWallSize = {}, onCutList = {}, menuOpen = true)
+    }

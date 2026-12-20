@@ -29,10 +29,19 @@ class PanelDragTest {
     private fun editor(frame: PictureFrame = PictureFrame.forWall(wall)) =
         WallEditor(WallDesign(wall, listOf(TrimLayer(frames, frame, TrimLayer.DefaultColor)), UnitSystem.IMPERIAL))
 
-    private val WallEditor.frame: PictureFrame get() = state.value.design.layer(frames)?.spec as PictureFrame
+    private val WallEditor.frame: PictureFrame get() =
+        state.value.design
+            .layer(frames)
+            ?.spec as PictureFrame
 
-    private fun WallEditor.drag(handle: HandleId, by: Length) {
-        val from = state.value.scene.layerHandles.single { it.id == handle }.value
+    private fun WallEditor.drag(
+        handle: HandleId,
+        by: Length,
+    ) {
+        val from =
+            state.value.scene.layerHandles
+                .single { it.id == handle }
+                .value
         beginDrag(handle)
         dragTo(handle, from + by, pull)
     }
@@ -93,7 +102,11 @@ class PanelDragTest {
         editor.addLayer(ChairRail.forWall(wall))
 
         assertEquals(emptyList(), editor.state.value.problems)
-        assertEquals(8, editor.state.value.scene.pieces.count { it.layer == frames })
+        assertEquals(
+            8,
+            editor.state.value.scene.pieces
+                .count { it.layer == frames },
+        )
         assertEquals(listOf(Length.inches(6, 1, 4)), editor.frame.upperRowHeights)
     }
 
@@ -104,7 +117,11 @@ class PanelDragTest {
         val tall = editor.frame.upperRowHeights
 
         editor.addLayer(ChairRail.forWall(wall))
-        editor.deleteLayer(editor.state.value.design.layers.last().id)
+        editor.deleteLayer(
+            editor.state.value.design.layers
+                .last()
+                .id,
+        )
 
         assertEquals(tall, editor.frame.upperRowHeights)
     }
@@ -114,7 +131,12 @@ class PanelDragTest {
         val editor = editor()
         editor.setBoxRows(frames, 2)
         editor.addLayer(ChairRail.forWall(wall))
-        val rail = HandleId.ChairRailHeight(editor.state.value.design.layers.last().id)
+        val rail =
+            HandleId.ChairRailHeight(
+                editor.state.value.design.layers
+                    .last()
+                    .id,
+            )
 
         editor.drag(rail, -Length.inches(5))
 
@@ -142,7 +164,8 @@ class PanelDragTest {
 
     @Test
     fun raisingAMiddleSplitGrowsTheRowBelowItAndShrinksTheRowAbove() {
-        val editor = editor(PictureFrame.forWall(wall).copy(upperRowHeights = listOf(Length.inches(10), Length.inches(8))))
+        val rows = listOf(Length.inches(10), Length.inches(8))
+        val editor = editor(PictureFrame.forWall(wall).copy(upperRowHeights = rows))
 
         editor.drag(HandleId.RowSplit(frames, 1), Length.inches(2))
 
@@ -198,7 +221,8 @@ class PanelDragTest {
         editor.drag(margin, -Length.inches(1, 1, 2))
 
         assertEquals(Length.inches(4), editor.frame.sideMargin)
-        assertEquals(Guide.FromGeometry(Geometry.EQUAL_MARGIN_AND_GAP, Length.inches(4)), editor.state.value.activeGuide)
+        val equal = Guide.FromGeometry(Geometry.EQUAL_MARGIN_AND_GAP, Length.inches(4))
+        assertEquals(equal, editor.state.value.activeGuide)
     }
 
     @Test
@@ -217,30 +241,47 @@ class PanelDragTest {
     @Test
     fun draggingTheBattenSpacingChangesTheTargetAndTheEnginePicksTheCount() {
         val battens = LayerId("battens")
-        val editor = WallEditor(
-            WallDesign(wall, listOf(TrimLayer(battens, BoardAndBatten.forWall(wall), TrimLayer.DefaultColor)), UnitSystem.IMPERIAL),
-        )
+        val editor =
+            WallEditor(
+                WallDesign(
+                    wall,
+                    listOf(TrimLayer(battens, BoardAndBatten.forWall(wall), TrimLayer.DefaultColor)),
+                    UnitSystem.IMPERIAL,
+                ),
+            )
         val spacing = HandleId.BattenSpacing(battens)
-        fun count() = editor.state.value.scene.pieces.count { it.layer == battens } - 3
+
+        fun count() =
+            editor.state.value.scene.pieces
+                .count { it.layer == battens } - 3
 
         assertEquals(9, count())
         editor.drag(spacing, Length.inches(8))
         editor.endDrag()
 
-        assertEquals(Length.inches(24), (editor.state.value.design.layer(battens)?.spec as BoardAndBatten).targetSpacing)
+        val spec =
+            editor.state.value.design
+                .layer(battens)
+                ?.spec as BoardAndBatten
+        assertEquals(Length.inches(24), spec.targetSpacing)
         assertEquals(6, count())
     }
 
     @Test
     fun movingPictureFramesAboveTheRailRefitsTheirRowsInOneUndoEntry() {
-        val design = WallDesign(
-            wall,
-            listOf(
-                TrimLayer(LayerId("rail"), ChairRail(Length.inches(32), Length.inches(2)), TrimLayer.DefaultColor),
-                TrimLayer(frames, PictureFrame.forWall(wall).withRows(2, Length.inches(31)), TrimLayer.DefaultColor),
-            ),
-            UnitSystem.IMPERIAL,
-        )
+        val design =
+            WallDesign(
+                wall,
+                listOf(
+                    TrimLayer(LayerId("rail"), ChairRail(Length.inches(32), Length.inches(2)), TrimLayer.DefaultColor),
+                    TrimLayer(
+                        frames,
+                        PictureFrame.forWall(wall).withRows(2, Length.inches(31)),
+                        TrimLayer.DefaultColor,
+                    ),
+                ),
+                UnitSystem.IMPERIAL,
+            )
         val editor = WallEditor(design)
 
         editor.setRegion(frames, Region.ABOVE_RAIL)
@@ -255,22 +296,30 @@ class PanelDragTest {
     fun shiplapBalanceChangesAndRunsHaveNoRegion() {
         val shiplap = LayerId("shiplap")
         val rail = LayerId("rail")
-        val editor = WallEditor(
-            WallDesign(
-                wall,
-                listOf(
-                    TrimLayer(shiplap, Shiplap.forWall(wall), TrimLayer.DefaultColor),
-                    TrimLayer(rail, ChairRail(Length.inches(32), Length.inches(2)), TrimLayer.DefaultColor),
+        val editor =
+            WallEditor(
+                WallDesign(
+                    wall,
+                    listOf(
+                        TrimLayer(shiplap, Shiplap.forWall(wall), TrimLayer.DefaultColor),
+                        TrimLayer(rail, ChairRail(Length.inches(32), Length.inches(2)), TrimLayer.DefaultColor),
+                    ),
+                    UnitSystem.IMPERIAL,
                 ),
-                UnitSystem.IMPERIAL,
-            ),
-        )
+            )
 
         editor.setBalance(shiplap, Balance.TOP)
         editor.setRegion(rail, Region.ABOVE_RAIL)
         editor.setBalance(rail, Balance.TOP)
 
-        assertEquals(Balance.TOP, (editor.state.value.design.layer(shiplap)?.spec as Shiplap).balance)
+        assertEquals(
+            Balance.TOP,
+            (
+                editor.state.value.design
+                    .layer(shiplap)
+                    ?.spec as Shiplap
+            ).balance,
+        )
         editor.undo()
         assertFalse(editor.state.value.canUndo)
     }
@@ -278,32 +327,61 @@ class PanelDragTest {
     @Test
     fun draggingTheBeadSpacingSnapsToACentreBead() {
         val beadBoard = LayerId("bead-board")
-        val editor = WallEditor(
-            WallDesign(wall, listOf(TrimLayer(beadBoard, BeadBoard.forWall(wall), TrimLayer.DefaultColor)), UnitSystem.IMPERIAL),
-        )
+        val editor =
+            WallEditor(
+                WallDesign(
+                    wall,
+                    listOf(TrimLayer(beadBoard, BeadBoard.forWall(wall), TrimLayer.DefaultColor)),
+                    UnitSystem.IMPERIAL,
+                ),
+            )
         val spacing = HandleId.BeadSpacing(beadBoard)
 
         editor.drag(spacing, Length.inches(1, 5, 8))
-        assertEquals(Length.inches(3, 3, 8), (editor.state.value.design.layer(beadBoard)?.spec as BeadBoard).beadSpacing)
+        assertEquals(Length.inches(3, 3, 8), editor.beadSpacing(beadBoard))
 
         editor.dragTo(spacing, Length.inches(1, 7, 8), pull)
         editor.endDrag()
-        assertEquals(Length.inches(1, 3, 4), (editor.state.value.design.layer(beadBoard)?.spec as BeadBoard).beadSpacing)
+        assertEquals(Length.inches(1, 3, 4), editor.beadSpacing(beadBoard))
     }
 
     @Test
     fun draggingTheBoardFaceUpWidensEveryBoardInOneUndoEntry() {
         val shiplap = LayerId("shiplap")
-        val editor = WallEditor(
-            WallDesign(wall, listOf(TrimLayer(shiplap, Shiplap.forWall(wall), TrimLayer.DefaultColor)), UnitSystem.IMPERIAL),
-        )
+        val editor =
+            WallEditor(
+                WallDesign(
+                    wall,
+                    listOf(TrimLayer(shiplap, Shiplap.forWall(wall), TrimLayer.DefaultColor)),
+                    UnitSystem.IMPERIAL,
+                ),
+            )
         val face = HandleId.BoardFace(shiplap)
 
         editor.drag(face, Length.inches(2, 1, 4))
         editor.endDrag()
 
-        assertEquals(Length.inches(7, 1, 2), (editor.state.value.design.layer(shiplap)?.spec as Shiplap).boardFace)
+        assertEquals(
+            Length.inches(7, 1, 2),
+            (
+                editor.state.value.design
+                    .layer(shiplap)
+                    ?.spec as Shiplap
+            ).boardFace,
+        )
         editor.undo()
-        assertEquals(Shiplap.forWall(wall), editor.state.value.design.layer(shiplap)?.spec)
+        assertEquals(
+            Shiplap.forWall(wall),
+            editor.state.value.design
+                .layer(shiplap)
+                ?.spec,
+        )
     }
+
+    private fun WallEditor.beadSpacing(layer: LayerId): Length =
+        (
+            state.value.design
+                .layer(layer)
+                ?.spec as BeadBoard
+        ).beadSpacing
 }

@@ -50,15 +50,16 @@ internal fun EditingScreen(
 
 @Preview(widthDp = 400, heightDp = 600)
 @Composable
-private fun EditingScreenPreview() = TrimLabPreview {
-    EditingScreen(
-        title = "Wall size",
-        onClose = {},
-        wallHeight = 240.dp,
-        wall = { WallCanvas(SampleDesigns.chairRailWall, it) },
-        modifier = Modifier.fillMaxSize(),
-        contentPadding = PaddingValues(horizontal = 16.dp),
-    ) {
-        Text("Controls", Modifier.padding(horizontal = 16.dp))
+private fun EditingScreenPreview() =
+    TrimLabPreview {
+        EditingScreen(
+            title = "Wall size",
+            onClose = {},
+            wallHeight = 240.dp,
+            wall = { WallCanvas(SampleDesigns.chairRailWall, it) },
+            modifier = Modifier.fillMaxSize(),
+            contentPadding = PaddingValues(horizontal = 16.dp),
+        ) {
+            Text("Controls", Modifier.padding(horizontal = 16.dp))
+        }
     }
-}

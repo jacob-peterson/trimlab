@@ -25,7 +25,11 @@ class SheenSceneTest {
 
     private val Rgb.level: Int get() = (hex shr 16) and 0xFF
 
-    private fun scene(profile: Profile, sheen: Sheen, wallSheen: Sheen = Sheen.EGGSHELL) = SceneBuilder().build(
+    private fun scene(
+        profile: Profile,
+        sheen: Sheen,
+        wallSheen: Sheen = Sheen.EGGSHELL,
+    ) = SceneBuilder().build(
         WallDesign(
             wall,
             listOf(TrimLayer(LayerId("rail"), ChairRail(Length.inches(32), Length.inches(4), profile), paint, sheen)),
@@ -34,7 +38,10 @@ class SheenSceneTest {
         ),
     )
 
-    private fun rail(profile: Profile, sheen: Sheen): List<Fill> = scene(profile, sheen).overTheWall.filterIsInstance<Fill>()
+    private fun rail(
+        profile: Profile,
+        sheen: Sheen,
+    ): List<Fill> = scene(profile, sheen).overTheWall.filterIsInstance<Fill>()
 
     @Test
     fun sheensRunFromFlatToSemiGloss() {
@@ -63,7 +70,13 @@ class SheenSceneTest {
 
     @Test
     fun aFlatFaceLooksTheSameInEverySheen() {
-        assertEquals(1, Sheen.entries.map { rail(Profile.FLAT, it) }.distinct().size)
+        assertEquals(
+            1,
+            Sheen.entries
+                .map { rail(Profile.FLAT, it) }
+                .distinct()
+                .size,
+        )
     }
 
     @Test
@@ -71,12 +84,27 @@ class SheenSceneTest {
         val shadows = Sheen.entries.map { sheen -> scene(Profile.COLONIAL, sheen).elements.filterIsInstance<Shadow>() }
 
         assertEquals(1, shadows.distinct().size)
-        assertEquals(listOf(Shadow(Rect(Length.Zero, Length.inches(29, 1, 4), wall.width, Length.inches(30)), SceneBuilder.RUN_SHADOW_OPACITY)), shadows.first())
+        assertEquals(
+            listOf(
+                Shadow(
+                    Rect(Length.Zero, Length.inches(29, 1, 4), wall.width, Length.inches(30)),
+                    SceneBuilder.RUN_SHADOW_OPACITY,
+                ),
+            ),
+            shadows.first(),
+        )
     }
 
     @Test
     fun aGlossierWallCatchesMoreLightFromAbove() {
-        val brighten = glossiest.map { sheen -> scene(Profile.FLAT, Sheen.SEMI_GLOSS, wallSheen = sheen).elements.filterIsInstance<Light>().single().brighten }
+        val brighten =
+            glossiest.map { sheen ->
+                scene(
+                    Profile.FLAT,
+                    Sheen.SEMI_GLOSS,
+                    wallSheen = sheen,
+                ).elements.filterIsInstance<Light>().single().brighten
+            }
 
         assertTrue(brighten.zipWithNext().all { (duller, glossier) -> duller < glossier }, "$brighten")
         assertEquals(SceneBuilder.WALL_BRIGHTEN, brighten[glossiest.indexOf(Sheen.EGGSHELL)])

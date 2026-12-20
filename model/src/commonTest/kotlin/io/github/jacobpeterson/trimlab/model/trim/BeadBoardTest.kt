@@ -32,7 +32,10 @@ class BeadBoardTest {
 
     @Test
     fun eachMeasurementChangesItsOwnValue() {
-        assertEquals(Length.inches(2), beadBoard.withMeasurement(Measurement.BEAD_SPACING, Length.inches(2))?.beadSpacing)
+        assertEquals(
+            Length.inches(2),
+            beadBoard.withMeasurement(Measurement.BEAD_SPACING, Length.inches(2))?.beadSpacing,
+        )
         assertEquals(Length.inches(5), beadBoard.withMeasurement(Measurement.BOARD_WIDTH, Length.inches(5))?.boardWidth)
         assertEquals(Length.inches(2), beadBoard.withMeasurement(Measurement.CAP_HEIGHT, Length.inches(2))?.capHeight)
         assertNull(beadBoard.withMeasurement(Measurement.BOARD_FACE, Length.inches(2)))
@@ -40,7 +43,12 @@ class BeadBoardTest {
 
     @Test
     fun beadSpacingAndBoardWidthRunAcrossTheWallAndTheCapUpTheRegion() {
-        val design = WallDesign(wall, listOf(TrimLayer(LayerId("bead-board"), beadBoard, TrimLayer.DefaultColor)), UnitSystem.IMPERIAL)
+        val design =
+            WallDesign(
+                wall,
+                listOf(TrimLayer(LayerId("bead-board"), beadBoard, TrimLayer.DefaultColor)),
+                UnitSystem.IMPERIAL,
+            )
 
         assertEquals(Length.Zero..wall.width, design.rangeOf(LayerId("bead-board"), Measurement.BEAD_SPACING))
         assertEquals(Length.Zero..wall.width, design.rangeOf(LayerId("bead-board"), Measurement.BOARD_WIDTH))

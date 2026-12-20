@@ -8,8 +8,12 @@ import kotlin.test.assertNull
 import kotlin.test.assertTrue
 
 class RectTest {
-    private fun rect(left: Long, bottom: Long, right: Long, top: Long) =
-        Rect(Length.inches(left), Length.inches(bottom), Length.inches(right), Length.inches(top))
+    private fun rect(
+        left: Long,
+        bottom: Long,
+        right: Long,
+        top: Long,
+    ) = Rect(Length.inches(left), Length.inches(bottom), Length.inches(right), Length.inches(top))
 
     @Test
     fun sizeComesFromTheEdges() {

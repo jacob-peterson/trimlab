@@ -19,35 +19,39 @@ import kotlin.test.assertEquals
 @OptIn(ExperimentalTestApi::class)
 class WallCanvasTest : ComposeUiTest() {
     @Test
-    fun aCanvasSmallerThanItsPaddingDrawsNothing() = runComposeUiTest {
-        setContent { WallCanvas(SampleDesigns.chairRailWall, Modifier.size(20.dp).testTag(CANVAS)) }
+    fun aCanvasSmallerThanItsPaddingDrawsNothing() =
+        runComposeUiTest {
+            setContent { WallCanvas(SampleDesigns.chairRailWall, Modifier.size(20.dp).testTag(CANVAS)) }
 
-        onNodeWithTag(CANVAS).assertIsDisplayed()
-    }
-
-    @Test
-    fun paintsTheWallInTheMiddleOfTheCanvas() = runComposeUiTest {
-        setContent { WallCanvas(SampleDesigns.emptyWall, Modifier.size(300.dp, 240.dp).testTag(CANVAS)) }
-
-        val pixels = onNodeWithTag(CANVAS).captureToImage().toPixelMap()
-
-        assertEquals(WallDesign.DefaultWallColor.toColor(), pixels[pixels.width / 2, pixels.height / 2])
-    }
+            onNodeWithTag(CANVAS).assertIsDisplayed()
+        }
 
     @Test
-    fun readsTheWallSizeAloud() = runComposeUiTest {
-        setContent { WallCanvas(SampleDesigns.chairRailWall, Modifier.size(300.dp, 240.dp).testTag(CANVAS)) }
+    fun paintsTheWallInTheMiddleOfTheCanvas() =
+        runComposeUiTest {
+            setContent { WallCanvas(SampleDesigns.emptyWall, Modifier.size(300.dp, 240.dp).testTag(CANVAS)) }
 
-        onNodeWithTag(CANVAS).assertContentDescriptionEquals("Wall 12 feet wide by 8 feet tall")
-    }
+            val pixels = onNodeWithTag(CANVAS).captureToImage().toPixelMap()
+
+            assertEquals(WallDesign.DefaultWallColor.toColor(), pixels[pixels.width / 2, pixels.height / 2])
+        }
 
     @Test
-    fun readsAMetricWallInMillimetres() = runComposeUiTest {
-        val metric = SampleDesigns.emptyWall.copy(units = UnitSystem.METRIC)
-        setContent { WallCanvas(metric, Modifier.size(300.dp, 240.dp).testTag(CANVAS)) }
+    fun readsTheWallSizeAloud() =
+        runComposeUiTest {
+            setContent { WallCanvas(SampleDesigns.chairRailWall, Modifier.size(300.dp, 240.dp).testTag(CANVAS)) }
 
-        onNodeWithTag(CANVAS).assertContentDescriptionEquals("Wall 3658 millimetres wide by 2438 millimetres tall")
-    }
+            onNodeWithTag(CANVAS).assertContentDescriptionEquals("Wall 12 feet wide by 8 feet tall")
+        }
+
+    @Test
+    fun readsAMetricWallInMillimetres() =
+        runComposeUiTest {
+            val metric = SampleDesigns.emptyWall.copy(units = UnitSystem.METRIC)
+            setContent { WallCanvas(metric, Modifier.size(300.dp, 240.dp).testTag(CANVAS)) }
+
+            onNodeWithTag(CANVAS).assertContentDescriptionEquals("Wall 3658 millimetres wide by 2438 millimetres tall")
+        }
 
     private companion object {
         const val CANVAS = "wall"

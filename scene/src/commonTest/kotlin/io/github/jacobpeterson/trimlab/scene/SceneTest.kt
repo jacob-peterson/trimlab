@@ -32,7 +32,10 @@ class SceneTest {
         assertNull(pieces.layerAt(between, reach = Length.inches(1)))
         assertEquals(LayerId("rail"), pieces.layerAt(between, reach = Length.inches(2)))
         assertEquals(LayerId("rail"), pieces.layerAt(between, reach = Length.inches(10)))
-        assertEquals(LayerId("cap"), pieces.layerAt(Point(Length.inches(50), Length.inches(38)), reach = Length.inches(10)))
+        assertEquals(
+            LayerId("cap"),
+            pieces.layerAt(Point(Length.inches(50), Length.inches(38)), reach = Length.inches(10)),
+        )
     }
 
     @Test
@@ -40,12 +43,14 @@ class SceneTest {
         assertNull(Scene(rect, emptyList()).layerAt(Point(Length.inches(50), Length.inches(32)), Length.inches(100)))
     }
 
-    private val pieces = Scene(
-        bounds = Rect(Length.Zero, Length.Zero, Length.inches(100), Length.inches(96)),
-        elements = emptyList(),
-        pieces = listOf(
-            ScenePiece(LayerId("rail"), rect),
-            ScenePiece(LayerId("cap"), rect.copy(bottom = Length.inches(39), top = Length.inches(42))),
-        ),
-    )
+    private val pieces =
+        Scene(
+            bounds = Rect(Length.Zero, Length.Zero, Length.inches(100), Length.inches(96)),
+            elements = emptyList(),
+            pieces =
+                listOf(
+                    ScenePiece(LayerId("rail"), rect),
+                    ScenePiece(LayerId("cap"), rect.copy(bottom = Length.inches(39), top = Length.inches(42))),
+                ),
+        )
 }

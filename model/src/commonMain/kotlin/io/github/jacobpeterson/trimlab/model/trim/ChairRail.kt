@@ -24,11 +24,15 @@ data class ChairRail(
     override val measurements: Map<Measurement, Length>
         get() = mapOf(Measurement.RAIL_CENTER_HEIGHT to centerHeight, Measurement.RAIL_HEIGHT to railHeight)
 
-    override fun withMeasurement(measurement: Measurement, value: Length): ChairRail? = when (measurement) {
-        Measurement.RAIL_CENTER_HEIGHT -> copy(centerHeight = value)
-        Measurement.RAIL_HEIGHT -> copy(railHeight = value)
-        else -> null
-    }
+    override fun withMeasurement(
+        measurement: Measurement,
+        value: Length,
+    ): ChairRail? =
+        when (measurement) {
+            Measurement.RAIL_CENTER_HEIGHT -> copy(centerHeight = value)
+            Measurement.RAIL_HEIGHT -> copy(railHeight = value)
+            else -> null
+        }
 
     companion object {
         val StandardCenterHeight = Standard.WallHeightFraction(Measurement.RAIL_CENTER_HEIGHT, 1, 3)
@@ -37,7 +41,10 @@ data class ChairRail(
 
         private val Standards: List<Standard> = listOf(StandardCenterHeight)
 
-        fun forWall(wall: Wall, railHeight: Length = DefaultRailHeight, profile: Profile = Profile.FLAT): ChairRail =
-            ChairRail(StandardCenterHeight.valueOn(wall), railHeight, profile)
+        fun forWall(
+            wall: Wall,
+            railHeight: Length = DefaultRailHeight,
+            profile: Profile = Profile.FLAT,
+        ): ChairRail = ChairRail(StandardCenterHeight.valueOn(wall), railHeight, profile)
     }
 }

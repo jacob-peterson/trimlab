@@ -1,0 +1,44 @@
+build:
+  maxIssues: 0
+
+complexity:
+  CyclomaticComplexMethod:
+    ignoreSimpleWhenEntries: true
+    ignoreAnnotated: ['Composable']
+  LongMethod:
+    ignoreAnnotated: ['Composable', 'Test']
+  LongParameterList:
+    ignoreDefaultParameters: true
+    ignoreAnnotated: ['Composable']
+  TooManyFunctions:
+    excludes: ['**/*Test/**']
+    ignorePrivate: true
+    thresholdInFiles: 15
+    thresholdInClasses: 30
+  LargeClass:
+    excludes: ['**/*Test/**']
+
+naming:
+  MatchingDeclarationName:
+    active: false
+  FunctionNaming:
+    ignoreAnnotated: ['Composable']
+  TopLevelPropertyNaming:
+    constantPattern: '[A-Z][A-Za-z0-9_]*'
+    privatePropertyPattern: '[A-Za-z][_A-Za-z0-9]*'
+
+style:
+  DestructuringDeclarationWithTooManyEntries:
+    excludes: ['**/*Test/**']
+  MagicNumber:
+    excludes: ['**/*Test/**']
+    ignoreNumbers: ['-1', '0', '1', '2', '3', '8', '16', '100', '0.5', '0xFF']
+    ignoreEnums: true
+    ignorePropertyDeclaration: true
+    ignoreCompanionObjectPropertyDeclaration: true
+    ignoreAnnotated: ['Preview', 'Composable']
+  ReturnCount:
+    max: 5
+    excludeGuardClauses: true
+  UnusedPrivateMember:
+    ignoreAnnotated: ['Preview']

@@ -31,65 +31,69 @@ class WallSizeRowsTest : ComposeUiTest() {
     private val opened = mutableListOf<Dimension>()
 
     @Test
-    fun theSteppersNudgeTheWallAnEighthAtATime() = runComposeUiTest {
-        val viewModel = showOpenWall()
-        val wall = viewModel.state.value.design.wall
+    fun theSteppersNudgeTheWallAnEighthAtATime() =
+        runComposeUiTest {
+            val viewModel = showOpenWall()
+            val wall = viewModel.state.value.design.wall
 
-        onNodeWithContentDescription("Increase wall width").performScrollTo().performClick()
-        onNodeWithContentDescription("Decrease wall height").performScrollTo().performClick()
-        waitForIdle()
+            onNodeWithContentDescription("Increase wall width").performScrollTo().performClick()
+            onNodeWithContentDescription("Decrease wall height").performScrollTo().performClick()
+            waitForIdle()
 
-        assertEquals(wall.width + Length.inches(0, 1, 8), viewModel.state.value.design.wall.width)
-        assertEquals(wall.height - Length.inches(0, 1, 8), viewModel.state.value.design.wall.height)
-    }
-
-    @Test
-    fun draggingARowSidewaysScrubsTheWallAsOneUndoEntry() = runComposeUiTest {
-        val viewModel = showOpenWall()
-        val wall = viewModel.state.value.design.wall
-        val row = onNodeWithText("Wall height").performScrollTo()
-
-        row.performTouchInput {
-            down(centerLeft + Offset(8f, 0f))
-            moveBy(Offset(40.dp.toPx(), 0f))
-            moveBy(Offset(60.dp.toPx(), 0f))
+            assertEquals(wall.width + Length.inches(0, 1, 8), viewModel.state.value.design.wall.width)
+            assertEquals(wall.height - Length.inches(0, 1, 8), viewModel.state.value.design.wall.height)
         }
-        waitForIdle()
-        assertFalse(viewModel.state.value.canUndo)
-        row.performTouchInput { up() }
-        waitForIdle()
-
-        assertTrue(viewModel.state.value.design.wall.height > wall.height)
-        assertEquals(wall.width, viewModel.state.value.design.wall.width)
-        viewModel.onAction(EditorAction.Undo)
-        assertEquals(wall, viewModel.state.value.design.wall)
-    }
 
     @Test
-    fun tappingARowOpensItsField() = runComposeUiTest {
-        showOpenWall()
+    fun draggingARowSidewaysScrubsTheWallAsOneUndoEntry() =
+        runComposeUiTest {
+            val viewModel = showOpenWall()
+            val wall = viewModel.state.value.design.wall
+            val row = onNodeWithText("Wall height").performScrollTo()
 
-        onNodeWithText("Wall height").performScrollTo().performClick()
-        waitForIdle()
+            row.performTouchInput {
+                down(centerLeft + Offset(8f, 0f))
+                moveBy(Offset(40.dp.toPx(), 0f))
+                moveBy(Offset(60.dp.toPx(), 0f))
+            }
+            waitForIdle()
+            assertFalse(viewModel.state.value.canUndo)
+            row.performTouchInput { up() }
+            waitForIdle()
 
-        assertEquals(listOf<Dimension>(Dimension.WallHeight), opened)
-    }
+            assertTrue(viewModel.state.value.design.wall.height > wall.height)
+            assertEquals(wall.width, viewModel.state.value.design.wall.width)
+            viewModel.onAction(EditorAction.Undo)
+            assertEquals(wall, viewModel.state.value.design.wall)
+        }
 
     @Test
-    fun touchingARowHighlightsItsGripOnTheWall() = runComposeUiTest {
-        showOpenWall()
-        val grip = onNode(hasTestTag(GRIP) and hasContentDescription("Wall width"))
-        grip.assertIsNotSelected()
+    fun tappingARowOpensItsField() =
+        runComposeUiTest {
+            showOpenWall()
 
-        val row = onNodeWithText("Wall width").performScrollTo()
-        row.performTouchInput { down(centerLeft) }
-        waitForIdle()
-        grip.assertIsSelected()
+            onNodeWithText("Wall height").performScrollTo().performClick()
+            waitForIdle()
 
-        row.performTouchInput { up() }
-        waitForIdle()
-        grip.assertIsNotSelected()
-    }
+            assertEquals(listOf<Dimension>(Dimension.WallHeight), opened)
+        }
+
+    @Test
+    fun touchingARowHighlightsItsGripOnTheWall() =
+        runComposeUiTest {
+            showOpenWall()
+            val grip = onNode(hasTestTag(GRIP) and hasContentDescription("Wall width"))
+            grip.assertIsNotSelected()
+
+            val row = onNodeWithText("Wall width").performScrollTo()
+            row.performTouchInput { down(centerLeft) }
+            waitForIdle()
+            grip.assertIsSelected()
+
+            row.performTouchInput { up() }
+            waitForIdle()
+            grip.assertIsNotSelected()
+        }
 
     private fun Ui.showOpenWall(): WallEditorViewModel {
         val viewModel = WallEditorViewModel(SampleDesigns.chairRailWall)

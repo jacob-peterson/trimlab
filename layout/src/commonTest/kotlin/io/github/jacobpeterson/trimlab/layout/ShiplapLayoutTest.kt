@@ -20,22 +20,41 @@ class ShiplapLayoutTest {
     private val gap = Length.inches(0, 1, 2)
     private val shiplap = Shiplap(face, gap, Balance.TOP)
 
-    private fun design(vararg specs: TrimSpec, wall: Wall = this.wall) = WallDesign(
+    private fun design(
+        vararg specs: TrimSpec,
+        wall: Wall = this.wall,
+    ) = WallDesign(
         wall,
         specs.mapIndexed { i, spec -> TrimLayer(LayerId("layer-$i"), spec, TrimLayer.DefaultColor) },
         UnitSystem.IMPERIAL,
     )
 
-    private fun rows(spec: Shiplap, height: Length) =
-        design(spec, wall = wall.copy(height = height)).layout().pieces.filter { it.part == Part.BOARD }.map { it.bounds }
+    private fun rows(
+        spec: Shiplap,
+        height: Length,
+    ) = design(
+        spec,
+        wall = wall.copy(height = height),
+    ).layout().pieces.filter { it.part == Part.BOARD }.map { it.bounds }
 
-    private fun faces(spec: Shiplap, height: Length) = rows(spec, height).map { it.height }
+    private fun faces(
+        spec: Shiplap,
+        height: Length,
+    ) = rows(spec, height).map { it.height }
 
-    private fun inches(whole: Long, numerator: Long = 0, denominator: Long = 1) = Length.inches(whole, numerator, denominator)
+    private fun inches(
+        whole: Long,
+        numerator: Long = 0,
+        denominator: Long = 1,
+    ) = Length.inches(whole, numerator, denominator)
 
     @Test
     fun rowsRunUpFromTheBaseboardAcrossTheWholeWall() {
-        val rows = design(Baseboard(inches(4)), shiplap).layout().pieces.filter { it.part == Part.BOARD }.map { it.bounds }
+        val rows =
+            design(
+                Baseboard(inches(4)),
+                shiplap,
+            ).layout().pieces.filter { it.part == Part.BOARD }.map { it.bounds }
 
         assertEquals(inches(4), rows.first().bottom)
         assertTrue(rows.all { it.left == Length.Zero && it.right == wall.width })
@@ -58,13 +77,22 @@ class ShiplapLayoutTest {
 
     @Test
     fun aSplitBalanceRipsTheTopAndBottomBoardsAlike() {
-        assertEquals(listOf(inches(5)) + List(3) { face } + inches(5), faces(shiplap.copy(balance = Balance.SPLIT), inches(30)))
+        assertEquals(
+            listOf(inches(5)) + List(3) { face } + inches(5),
+            faces(shiplap.copy(balance = Balance.SPLIT), inches(30)),
+        )
     }
 
     @Test
     fun aRipUnderHalfABoardIsSharedWithTheNextBoard() {
         assertEquals(List(3) { face } + inches(3, 3, 4) + inches(3, 3, 4), faces(shiplap, inches(27, 1, 2)))
-        assertEquals(listOf(inches(3, 3, 4), inches(3, 3, 4)) + List(3) { face }, faces(shiplap.copy(balance = Balance.BOTTOM), inches(27, 1, 2)))
+        assertEquals(
+            listOf(inches(3, 3, 4), inches(3, 3, 4)) +
+                List(3) {
+                    face
+                },
+            faces(shiplap.copy(balance = Balance.BOTTOM), inches(27, 1, 2)),
+        )
     }
 
     @Test
@@ -93,7 +121,10 @@ class ShiplapLayoutTest {
                 val gaps = rows.zipWithNext { below, above -> above.bottom - below.top }
                 val edges = rows.first().bottom + (height - rows.last().top)
 
-                assertTrue(rows.all { it.height * 2 >= face && it.height <= face }, "$balance at $height: ${rows.map { it.height }}")
+                assertTrue(
+                    rows.all { it.height * 2 >= face && it.height <= face },
+                    "$balance at $height: ${rows.map { it.height }}",
+                )
                 assertTrue(gaps.all { it == gap }, "$balance at $height")
                 assertTrue(edges >= Length.Zero && edges <= gap, "$balance at $height leaves $edges")
                 height += sixteenth

@@ -29,87 +29,96 @@ class DragHintTest : ComposeUiTest() {
     private val back = SystemBack()
 
     @Test
-    fun nothingSelectedShowsNoHint() = runComposeUiTest {
-        showDesign(selection = null)
+    fun nothingSelectedShowsNoHint() =
+        runComposeUiTest {
+            showDesign(selection = null)
 
-        onNodeWithTag(DRAG_HINT).assertDoesNotExist()
-    }
-
-    @Test
-    fun aSelectedLayerWithGripsShowsTheHintUntilGotIt() = runComposeUiTest {
-        val hints = showDesign()
-
-        onNodeWithTag(DRAG_HINT).assertIsDisplayed()
-        onNodeWithText("Got it").performClick()
-        waitForIdle()
-
-        onNodeWithTag(DRAG_HINT).assertDoesNotExist()
-        assertTrue(hints.seen(Hint.DRAG))
-    }
-
-    @Test
-    fun theFirstDragOnTheWallRetiresTheHint() = runComposeUiTest {
-        val hints = showDesign()
-
-        onNode(hasTestTag(GRIP) and hasContentDescription("Gap between boxes")).performTouchInput {
-            down(center)
-            moveBy(Offset(40.dp.toPx(), 0f))
-            moveBy(Offset(20.dp.toPx(), 0f))
-            up()
+            onNodeWithTag(DRAG_HINT).assertDoesNotExist()
         }
-        waitForIdle()
-
-        assertTrue(hints.seen(Hint.DRAG))
-        onNodeWithTag(DRAG_HINT).assertDoesNotExist()
-    }
 
     @Test
-    fun scrubbingASettingRetiresTheHint() = runComposeUiTest {
-        val hints = showDesign()
+    fun aSelectedLayerWithGripsShowsTheHintUntilGotIt() =
+        runComposeUiTest {
+            val hints = showDesign()
 
-        onNodeWithText("Gap between boxes").performScrollTo().performTouchInput { swipeRight() }
-        waitForIdle()
+            onNodeWithTag(DRAG_HINT).assertIsDisplayed()
+            onNodeWithText("Got it").performClick()
+            waitForIdle()
 
-        assertTrue(hints.seen(Hint.DRAG))
-    }
-
-    @Test
-    fun aSeenHintStaysAway() = runComposeUiTest {
-        val hints = showDesign(hints = InMemoryHints(Hint.DRAG))
-
-        onNodeWithTag(DRAG_HINT).assertDoesNotExist()
-        assertTrue(hints.seen(Hint.DRAG))
-    }
+            onNodeWithTag(DRAG_HINT).assertDoesNotExist()
+            assertTrue(hints.seen(Hint.DRAG))
+        }
 
     @Test
-    fun openingTheKeypadHidesTheHintWithoutRetiringIt() = runComposeUiTest {
-        val hints = InMemoryHints()
-        val viewModel = WallEditorViewModel(SampleDesigns.pictureFrameWall)
-        viewModel.onAction(EditorAction.Select(SampleDesigns.pictureFrames))
-        setContent {
-            val state by viewModel.state.collectAsStateWithLifecycle()
-            back.Provide {
-                DesignScreen(
-                    state = state,
-                    onAction = viewModel::onAction,
-                    wallHeight = 360.dp,
-                    onWallSize = {},
-                    onCutList = {},
-                    onDimension = {},
-                    onCustom = { _, _ -> },
-                    modifier = Modifier.size(400.dp, 800.dp),
-                    keypad = Measurement.BOX_GAP,
-                    hints = hints,
-                )
+    fun theFirstDragOnTheWallRetiresTheHint() =
+        runComposeUiTest {
+            val hints = showDesign()
+
+            onNode(hasTestTag(GRIP) and hasContentDescription("Gap between boxes")).performTouchInput {
+                down(center)
+                moveBy(Offset(40.dp.toPx(), 0f))
+                moveBy(Offset(20.dp.toPx(), 0f))
+                up()
             }
+            waitForIdle()
+
+            assertTrue(hints.seen(Hint.DRAG))
+            onNodeWithTag(DRAG_HINT).assertDoesNotExist()
         }
-        waitForIdle()
 
-        onNodeWithTag(DRAG_HINT).assertDoesNotExist()
-        assertFalse(hints.seen(Hint.DRAG))
-    }
+    @Test
+    fun scrubbingASettingRetiresTheHint() =
+        runComposeUiTest {
+            val hints = showDesign()
 
-    private fun Ui.showDesign(selection: LayerId? = SampleDesigns.pictureFrames, hints: HintStore = InMemoryHints()): HintStore {
+            onNodeWithText("Gap between boxes").performScrollTo().performTouchInput { swipeRight() }
+            waitForIdle()
+
+            assertTrue(hints.seen(Hint.DRAG))
+        }
+
+    @Test
+    fun aSeenHintStaysAway() =
+        runComposeUiTest {
+            val hints = showDesign(hints = InMemoryHints(Hint.DRAG))
+
+            onNodeWithTag(DRAG_HINT).assertDoesNotExist()
+            assertTrue(hints.seen(Hint.DRAG))
+        }
+
+    @Test
+    fun openingTheKeypadHidesTheHintWithoutRetiringIt() =
+        runComposeUiTest {
+            val hints = InMemoryHints()
+            val viewModel = WallEditorViewModel(SampleDesigns.pictureFrameWall)
+            viewModel.onAction(EditorAction.Select(SampleDesigns.pictureFrames))
+            setContent {
+                val state by viewModel.state.collectAsStateWithLifecycle()
+                back.Provide {
+                    DesignScreen(
+                        state = state,
+                        onAction = viewModel::onAction,
+                        wallHeight = 360.dp,
+                        onWallSize = {},
+                        onCutList = {},
+                        onDimension = {},
+                        onCustom = { _, _ -> },
+                        modifier = Modifier.size(400.dp, 800.dp),
+                        keypad = Measurement.BOX_GAP,
+                        hints = hints,
+                    )
+                }
+            }
+            waitForIdle()
+
+            onNodeWithTag(DRAG_HINT).assertDoesNotExist()
+            assertFalse(hints.seen(Hint.DRAG))
+        }
+
+    private fun Ui.showDesign(
+        selection: LayerId? = SampleDesigns.pictureFrames,
+        hints: HintStore = InMemoryHints(),
+    ): HintStore {
         val viewModel = WallEditorViewModel(SampleDesigns.pictureFrameWall)
         viewModel.onAction(EditorAction.Select(selection))
         setContent {

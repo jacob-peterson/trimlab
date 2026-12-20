@@ -21,7 +21,9 @@ import io.github.jacobpeterson.trimlab.ui.theme.TrimLabPreview
 import org.jetbrains.compose.resources.DrawableResource
 import org.jetbrains.compose.resources.painterResource
 
-internal enum class AppIcon(val resource: DrawableResource) {
+internal enum class AppIcon(
+    val resource: DrawableResource,
+) {
     UNDO(Res.drawable.ic_undo),
     REDO(Res.drawable.ic_redo),
     ADD(Res.drawable.ic_add),
@@ -31,14 +33,20 @@ internal enum class AppIcon(val resource: DrawableResource) {
 }
 
 @Composable
-internal fun AppIcon(icon: AppIcon, contentDescription: String?, modifier: Modifier = Modifier, tint: Color = LocalContentColor.current) {
+internal fun AppIcon(
+    icon: AppIcon,
+    contentDescription: String?,
+    modifier: Modifier = Modifier,
+    tint: Color = LocalContentColor.current,
+) {
     Icon(painterResource(icon.resource), contentDescription, modifier, tint)
 }
 
 @Preview
 @Composable
-private fun AppIconPreview() = TrimLabPreview {
-    Row(Modifier.padding(16.dp), horizontalArrangement = Arrangement.spacedBy(16.dp)) {
-        AppIcon.entries.forEach { AppIcon(it, it.name) }
+private fun AppIconPreview() =
+    TrimLabPreview {
+        Row(Modifier.padding(16.dp), horizontalArrangement = Arrangement.spacedBy(16.dp)) {
+            AppIcon.entries.forEach { AppIcon(it, it.name) }
+        }
     }
-}

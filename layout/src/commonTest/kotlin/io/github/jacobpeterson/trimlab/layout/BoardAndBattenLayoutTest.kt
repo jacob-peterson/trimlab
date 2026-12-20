@@ -16,25 +16,40 @@ import kotlin.test.assertTrue
 
 class BoardAndBattenLayoutTest {
     private val wall = Wall(width = Length.feetAndInches(12), height = Length.feetAndInches(8))
-    private val battens = BoardAndBatten(
-        battenWidth = Length.inches(3),
-        targetSpacing = Length.inches(20),
-        topRailHeight = Length.inches(4),
-        capHeight = Length.inches(1),
-    )
+    private val battens =
+        BoardAndBatten(
+            battenWidth = Length.inches(3),
+            targetSpacing = Length.inches(20),
+            topRailHeight = Length.inches(4),
+            capHeight = Length.inches(1),
+        )
     private val base = Baseboard(Length.inches(4))
     private val rail = ChairRail(centerHeight = Length.inches(40), railHeight = Length.inches(2))
 
-    private fun design(vararg specs: TrimSpec, wall: Wall = this.wall) = WallDesign(
+    private fun design(
+        vararg specs: TrimSpec,
+        wall: Wall = this.wall,
+    ) = WallDesign(
         wall,
         specs.mapIndexed { i, spec -> TrimLayer(LayerId("layer-$i"), spec, TrimLayer.DefaultColor) },
         UnitSystem.IMPERIAL,
     )
 
-    private fun parts(design: WallDesign, part: Part) = design.layout().pieces.filter { it.part == part }.map { it.bounds }
+    private fun parts(
+        design: WallDesign,
+        part: Part,
+    ) = design
+        .layout()
+        .pieces
+        .filter { it.part == part }
+        .map { it.bounds }
 
-    private fun rect(left: Long, bottom: Long, right: Long, top: Long) =
-        Rect(Length.inches(left), Length.inches(bottom), Length.inches(right), Length.inches(top))
+    private fun rect(
+        left: Long,
+        bottom: Long,
+        right: Long,
+        top: Long,
+    ) = Rect(Length.inches(left), Length.inches(bottom), Length.inches(right), Length.inches(top))
 
     @Test
     fun battensStandOnTheBaseboardUnderATopRailAndCap() {
@@ -82,7 +97,10 @@ class BoardAndBattenLayoutTest {
 
         assertEquals(
             listOf(Length(30), Length(31), Length(30)),
-            parts(design(spec, wall = wall.copy(width = Length(131))), Part.BATTEN).zipWithNext { left, right -> right.left - left.right },
+            parts(design(spec, wall = wall.copy(width = Length(131))), Part.BATTEN).zipWithNext { left, right ->
+                right.left -
+                    left.right
+            },
         )
     }
 

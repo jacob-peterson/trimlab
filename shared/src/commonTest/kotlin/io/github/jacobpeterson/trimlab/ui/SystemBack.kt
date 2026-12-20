@@ -10,12 +10,14 @@ import androidx.navigationevent.compose.LocalNavigationEventDispatcherOwner
 internal class SystemBack {
     private val dispatcher = NavigationEventDispatcher()
     private val input = DirectNavigationEventInput().also(dispatcher::addInput)
-    private val owner = object : NavigationEventDispatcherOwner {
-        override val navigationEventDispatcher = dispatcher
-    }
+    private val owner =
+        object : NavigationEventDispatcherOwner {
+            override val navigationEventDispatcher = dispatcher
+        }
 
     fun press() = input.backCompleted()
 
     @Composable
-    fun Provide(content: @Composable () -> Unit) = CompositionLocalProvider(LocalNavigationEventDispatcherOwner provides owner, content = content)
+    fun Provide(content: @Composable () -> Unit) =
+        CompositionLocalProvider(LocalNavigationEventDispatcherOwner provides owner, content = content)
 }

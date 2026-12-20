@@ -20,7 +20,10 @@ import androidx.compose.ui.unit.dp
 import io.github.jacobpeterson.trimlab.ui.theme.TrimLabPreview
 
 @Composable
-fun EmptyWallInvite(onAddTrim: () -> Unit, modifier: Modifier = Modifier) {
+fun EmptyWallInvite(
+    onAddTrim: () -> Unit,
+    modifier: Modifier = Modifier,
+) {
     Surface(modifier, shape = RoundedCornerShape(16.dp), tonalElevation = 2.dp, shadowElevation = 2.dp) {
         Column(
             Modifier.padding(horizontal = 20.dp, vertical = 16.dp),
@@ -45,6 +48,7 @@ fun EmptyWallInvite(onAddTrim: () -> Unit, modifier: Modifier = Modifier) {
 
 @Preview(widthDp = 360)
 @Composable
-private fun EmptyWallInvitePreview() = TrimLabPreview {
-    EmptyWallInvite(onAddTrim = {}, modifier = Modifier.padding(24.dp))
-}
+private fun EmptyWallInvitePreview() =
+    TrimLabPreview {
+        EmptyWallInvite(onAddTrim = {}, modifier = Modifier.padding(24.dp))
+    }

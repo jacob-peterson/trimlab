@@ -16,20 +16,35 @@ import kotlin.test.assertTrue
 
 class BeadBoardLayoutTest {
     private val wall = Wall(width = Length.inches(24), height = Length.inches(60))
-    private val beadBoard = BeadBoard(beadSpacing = Length.inches(2), boardWidth = Length.inches(6), capHeight = Length.inches(1))
+    private val beadBoard =
+        BeadBoard(beadSpacing = Length.inches(2), boardWidth = Length.inches(6), capHeight = Length.inches(1))
     private val base = Baseboard(Length.inches(4))
     private val rail = ChairRail(centerHeight = Length.inches(36), railHeight = Length.inches(2))
 
-    private fun design(vararg specs: TrimSpec, wall: Wall = this.wall) = WallDesign(
+    private fun design(
+        vararg specs: TrimSpec,
+        wall: Wall = this.wall,
+    ) = WallDesign(
         wall,
         specs.mapIndexed { i, spec -> TrimLayer(LayerId("layer-$i"), spec, TrimLayer.DefaultColor) },
         UnitSystem.IMPERIAL,
     )
 
-    private fun parts(design: WallDesign, part: Part) = design.layout().pieces.filter { it.part == part }.map { it.bounds }
+    private fun parts(
+        design: WallDesign,
+        part: Part,
+    ) = design
+        .layout()
+        .pieces
+        .filter { it.part == part }
+        .map { it.bounds }
 
-    private fun rect(left: Long, bottom: Long, right: Long, top: Long) =
-        Rect(Length.inches(left), Length.inches(bottom), Length.inches(right), Length.inches(top))
+    private fun rect(
+        left: Long,
+        bottom: Long,
+        right: Long,
+        top: Long,
+    ) = Rect(Length.inches(left), Length.inches(bottom), Length.inches(right), Length.inches(top))
 
     private fun centres(beads: List<Rect>) = beads.map { it.left + it.width / 2 }
 
@@ -46,7 +61,12 @@ class BeadBoardLayoutTest {
         val beads = parts(design(base, rail, beadBoard), Part.BEAD)
 
         assertEquals(listOf(2L, 4, 8, 10, 14, 16, 20, 22).map { Length.inches(it) }, centres(beads))
-        assertTrue(beads.all { it.bottom == Length.inches(4) && it.top == Length.inches(34) && it.width == Length.inches(0, 1, 8) })
+        assertTrue(
+            beads.all {
+                it.bottom == Length.inches(4) && it.top == Length.inches(34) &&
+                    it.width == Length.inches(0, 1, 8)
+            },
+        )
     }
 
     @Test

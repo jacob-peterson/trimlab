@@ -17,8 +17,11 @@ class BuyListTest {
 
     private fun cuts(vararg cuts: Cut) = CutList(cuts.toList())
 
-    private fun cut(inches: Long, quantity: Int = 1, material: Material = rail) =
-        Cut(material, Length.inches(inches), quantity, EndCut.SQUARE)
+    private fun cut(
+        inches: Long,
+        quantity: Int = 1,
+        material: Material = rail,
+    ) = Cut(material, Length.inches(inches), quantity, EndCut.SQUARE)
 
     @Test
     fun cutsArePackedLongestFirstIntoTheFewestSticks() {
@@ -84,7 +87,10 @@ class BuyListTest {
         val buy = cuts(cut(50, material = base), cut(50)).buyList()
 
         assertEquals(listOf(Purchase(base, eightFeet, 1), Purchase(rail, eightFeet, 1)), buy.purchases)
-        assertEquals(listOf(Offcut(base, Length.inches(45, 7, 8)), Offcut(rail, Length.inches(45, 7, 8))), buy.leftovers)
+        assertEquals(
+            listOf(Offcut(base, Length.inches(45, 7, 8)), Offcut(rail, Length.inches(45, 7, 8))),
+            buy.leftovers,
+        )
     }
 
     @Test

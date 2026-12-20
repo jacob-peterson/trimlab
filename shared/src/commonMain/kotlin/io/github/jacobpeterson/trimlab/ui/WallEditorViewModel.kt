@@ -6,7 +6,9 @@ import io.github.jacobpeterson.trimlab.editor.WallEditor
 import io.github.jacobpeterson.trimlab.model.WallDesign
 import kotlinx.coroutines.flow.StateFlow
 
-class WallEditorViewModel(initial: WallDesign) : ViewModel() {
+class WallEditorViewModel(
+    initial: WallDesign,
+) : ViewModel() {
     private val editor = WallEditor(initial)
 
     val state: StateFlow<EditorState> = editor.state

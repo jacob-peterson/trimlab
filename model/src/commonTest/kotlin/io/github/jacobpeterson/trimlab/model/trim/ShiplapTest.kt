@@ -14,7 +14,12 @@ class ShiplapTest {
     @Test
     fun aNewShiplapIsNickelGapOneBySixFullHeightAndBalanced() {
         assertEquals(
-            Shiplap(boardFace = Length.inches(5, 1, 4), gap = Length.inches(0, 1, 8), balance = Balance.SPLIT, region = Region.FULL_HEIGHT),
+            Shiplap(
+                boardFace = Length.inches(5, 1, 4),
+                gap = Length.inches(0, 1, 8),
+                balance = Balance.SPLIT,
+                region = Region.FULL_HEIGHT,
+            ),
             shiplap,
         )
     }

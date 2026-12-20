@@ -25,7 +25,8 @@ import io.github.jacobpeterson.trimlab.scene.SceneElement.Line
 import io.github.jacobpeterson.trimlab.scene.SceneElement.Shadow
 
 class SceneBuilder {
-    fun build(design: WallDesign): Scene = build(design.layout(), design.units.snapGrid, design.wallColor, design.lowerWall(), design.wallSheen)
+    fun build(design: WallDesign): Scene =
+        build(design.layout(), design.units.snapGrid, design.wallColor, design.lowerWall(), design.wallSheen)
 
     fun build(
         layout: Layout,
@@ -37,34 +38,50 @@ class SceneBuilder {
         val bounds = layout.bounds
         if (bounds.isEmpty) return Scene(bounds, emptyList())
 
-        val elements = buildList {
-            add(Fill(bounds, wallColor))
-            lowerWall?.let { add(Fill(bounds.copy(top = it.top), it.color)) }
-            add(Light(bounds, WALL_BRIGHTEN * wallSheen.shine.toFloat(), WALL_DARKEN))
-            layout.pieces.forEach { addAll(it.shapes()) }
-            layout.pieces.forEach { piece -> piece.shadow(bounds)?.let(::add) }
-            add(Fill(bounds.copy(top = bounds.bottom, bottom = bounds.bottom - FloorDepth), FloorColor))
-            add(Line(Point(bounds.left, bounds.top), Point(bounds.right, bounds.top), wallColor.toward(Black, DARK_PERCENT)))
-        }
-        val railFloor = layout.pieces
-            .filter { it.layer.spec is Baseboard }
-            .maxOfOrNull { it.bounds.top }
-            ?: bounds.bottom
-        val railCeiling = layout.pieces
-            .filter { it.layer.spec is Crown }
-            .minOfOrNull { it.bounds.bottom }
-            ?: bounds.top
-        val handles = bounds.wallHandles(grid) + layout.pieces.mapNotNull { it.heightHandle(layout.wall, railFloor, railCeiling, grid) } +
-            layout.runEdgeHandles(railFloor, railCeiling, grid) +
-            layout.pictureFrameHandles(grid) +
-            layout.battenSpacingHandles(grid) +
-            layout.boardFaceHandles(grid) +
-            layout.beadSpacingHandles(grid)
+        val elements =
+            buildList {
+                add(Fill(bounds, wallColor))
+                lowerWall?.let { add(Fill(bounds.copy(top = it.top), it.color)) }
+                add(Light(bounds, WALL_BRIGHTEN * wallSheen.shine.toFloat(), WALL_DARKEN))
+                layout.pieces.forEach { addAll(it.shapes()) }
+                layout.pieces.forEach { piece -> piece.shadow(bounds)?.let(::add) }
+                add(Fill(bounds.copy(top = bounds.bottom, bottom = bounds.bottom - FloorDepth), FloorColor))
+                add(
+                    Line(
+                        Point(bounds.left, bounds.top),
+                        Point(bounds.right, bounds.top),
+                        wallColor.toward(Black, DARK_PERCENT),
+                    ),
+                )
+            }
+        val railFloor =
+            layout.pieces
+                .filter { it.layer.spec is Baseboard }
+                .maxOfOrNull { it.bounds.top }
+                ?: bounds.bottom
+        val railCeiling =
+            layout.pieces
+                .filter { it.layer.spec is Crown }
+                .minOfOrNull { it.bounds.bottom }
+                ?: bounds.top
+        val handles =
+            bounds.wallHandles(grid) +
+                layout.pieces.mapNotNull { it.heightHandle(layout.wall, railFloor, railCeiling, grid) } +
+                layout.runEdgeHandles(railFloor, railCeiling, grid) +
+                layout.pictureFrameHandles(grid) +
+                layout.battenSpacingHandles(grid) +
+                layout.boardFaceHandles(grid) +
+                layout.beadSpacingHandles(grid)
         val pieces = layout.pieces.filter { it.part != Part.BEAD }.map { ScenePiece(it.layer.id, it.bounds) }
         return Scene(bounds, elements, handles, pieces)
     }
 
-    private fun Piece.heightHandle(wall: Wall, floor: Length, ceiling: Length, grid: Precision): Handle? {
+    private fun Piece.heightHandle(
+        wall: Wall,
+        floor: Length,
+        ceiling: Length,
+        grid: Precision,
+    ): Handle? {
         val spec = layer.spec as? ChairRail ?: return null
         if (spec.railHeight <= Length.Zero) return null
         val below = spec.railHeight / 2
@@ -78,51 +95,78 @@ class SceneBuilder {
             at = Point(bounds.left + bounds.width / 2, spec.centerHeight),
             value = spec.centerHeight,
             range = range,
-            rules = SnapRules(
-                grid,
-                (spec.guidesFor(Measurement.RAIL_CENTER_HEIGHT, wall) + Guide.FromGeometry(Geometry.CENTRED, (floor + ceiling) / 2))
-                    .filter { it.at in range },
-            ),
+            rules =
+                SnapRules(
+                    grid,
+                    (
+                        spec.guidesFor(Measurement.RAIL_CENTER_HEIGHT, wall) +
+                            Guide.FromGeometry(Geometry.CENTRED, (floor + ceiling) / 2)
+                    ).filter { it.at in range },
+                ),
         )
     }
 
-    private fun TrimSpec.guidesFor(measurement: Measurement, wall: Wall): List<Guide> =
-        standards.filter { it.measurement == measurement }.map { Guide.FromStandard(it, it.valueOn(wall)) }
+    private fun TrimSpec.guidesFor(
+        measurement: Measurement,
+        wall: Wall,
+    ): List<Guide> = standards.filter { it.measurement == measurement }.map { Guide.FromStandard(it, it.valueOn(wall)) }
 
-    private fun Piece.shapes(): List<SceneElement> = when (part) {
-        Part.RUN -> bands(Edge.TOP)
-        Part.BOX -> frame((layer.spec as? PictureFrame)?.moldingWidth ?: Length.Zero)
-        Part.BACKING -> listOf(Fill(bounds, layer.color))
-        Part.RAIL, Part.CAP -> bands(Edge.TOP) + bounds.outline(shade)
-        Part.BATTEN -> bands(Edge.LEFT) + bounds.outline(shade)
-        Part.BEADED_BOARD -> listOf(Fill(bounds, layer.color)) + bounds.outline(shade)
-        Part.BEAD -> listOf(bounds.centreLine(shade))
-        Part.BOARD -> bounds.outline(shade).let { (bottom, _, top) -> bands(Edge.TOP) + bottom + top }
-    }
+    private fun Piece.shapes(): List<SceneElement> =
+        when (part) {
+            Part.RUN -> bands(Edge.TOP)
+            Part.BOX -> frame((layer.spec as? PictureFrame)?.moldingWidth ?: Length.Zero)
+            Part.BACKING -> listOf(Fill(bounds, layer.color))
+            Part.RAIL, Part.CAP -> bands(Edge.TOP) + bounds.outline(shade)
+            Part.BATTEN -> bands(Edge.LEFT) + bounds.outline(shade)
+            Part.BEADED_BOARD -> listOf(Fill(bounds, layer.color)) + bounds.outline(shade)
+            Part.BEAD -> listOf(bounds.centreLine(shade))
+            Part.BOARD -> bounds.outline(shade).let { (bottom, _, top) -> bands(Edge.TOP) + bottom + top }
+        }
 
-    private fun Piece.bands(from: Edge, rect: Rect = bounds): List<Fill> = layer.spec.profile.bands(rect, from, layer.color, layer.sheen)
+    private fun Piece.bands(
+        from: Edge,
+        rect: Rect = bounds,
+    ): List<Fill> = layer.spec.profile.bands(rect, from, layer.color, layer.sheen)
 
-    private fun Piece.shadow(wall: Rect): Shadow? = when (part) {
-        Part.RUN, Part.RAIL, Part.CAP -> bounds.copy(top = bounds.bottom, bottom = maxOf(wall.bottom, bounds.bottom - RunShadow))
-            .takeUnless { it.isEmpty }
-            ?.let { Shadow(it, RUN_SHADOW_OPACITY) }
-        Part.BOX -> bounds.opening((layer.spec as? PictureFrame)?.moldingWidth ?: Length.Zero)
-            ?.let { it.copy(bottom = maxOf(it.bottom, it.top - BoxShadow)) }
-            ?.let { Shadow(it, BOX_SHADOW_OPACITY) }
-        else -> null
-    }
+    private fun Piece.shadow(wall: Rect): Shadow? =
+        when (part) {
+            Part.RUN, Part.RAIL, Part.CAP -> {
+                bounds
+                    .copy(
+                        top = bounds.bottom,
+                        bottom =
+                            maxOf(
+                                wall.bottom,
+                                bounds.bottom - RunShadow,
+                            ),
+                    ).takeUnless { it.isEmpty }
+                    ?.let { Shadow(it, RUN_SHADOW_OPACITY) }
+            }
+
+            Part.BOX -> {
+                bounds
+                    .opening((layer.spec as? PictureFrame)?.moldingWidth ?: Length.Zero)
+                    ?.let { it.copy(bottom = maxOf(it.bottom, it.top - BoxShadow)) }
+                    ?.let { Shadow(it, BOX_SHADOW_OPACITY) }
+            }
+
+            else -> {
+                null
+            }
+        }
 
     private val Piece.shade: Rgb get() = layer.color.toward(Black, DARK_PERCENT)
 
     private fun Piece.frame(molding: Length): List<SceneElement> {
         val color = layer.color
         val opening = bounds.opening(molding) ?: return listOf(Fill(bounds, color)) + bounds.outline(shade)
-        val strips = listOf(
-            bounds.copy(bottom = opening.top) to Edge.TOP,
-            bounds.copy(top = opening.bottom) to Edge.BOTTOM,
-            Rect(bounds.left, opening.bottom, opening.left, opening.top) to Edge.LEFT,
-            Rect(opening.right, opening.bottom, bounds.right, opening.top) to Edge.RIGHT,
-        )
+        val strips =
+            listOf(
+                bounds.copy(bottom = opening.top) to Edge.TOP,
+                bounds.copy(top = opening.bottom) to Edge.BOTTOM,
+                Rect(bounds.left, opening.bottom, opening.left, opening.top) to Edge.LEFT,
+                Rect(opening.right, opening.bottom, bounds.right, opening.top) to Edge.RIGHT,
+            )
         return strips.flatMap { (strip, from) -> bands(from, strip) } + bounds.outline(shade) + opening.outline(shade)
     }
 
@@ -140,7 +184,10 @@ class SceneBuilder {
 }
 
 private fun Rect.opening(molding: Length): Rect? =
-    Rect(left + molding, bottom + molding, right - molding, top - molding).takeUnless { molding <= Length.Zero || it.isEmpty }
+    Rect(left + molding, bottom + molding, right - molding, top - molding).takeUnless {
+        molding <= Length.Zero ||
+            it.isEmpty
+    }
 
 private fun Rect.outline(color: Rgb): List<Line> {
     val corners = listOf(Point(left, bottom), Point(right, bottom), Point(right, top), Point(left, top))

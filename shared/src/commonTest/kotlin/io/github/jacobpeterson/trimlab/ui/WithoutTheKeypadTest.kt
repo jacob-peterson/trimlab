@@ -8,12 +8,12 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.semantics.SemanticsProperties
 import androidx.compose.ui.test.ExperimentalTestApi
+import androidx.compose.ui.test.assert
 import androidx.compose.ui.test.hasAnyAncestor
 import androidx.compose.ui.test.hasContentDescription
 import androidx.compose.ui.test.hasTestTag
 import androidx.compose.ui.test.hasText
 import androidx.compose.ui.test.isEnabled
-import androidx.compose.ui.test.assert
 import androidx.compose.ui.test.performClick
 import androidx.compose.ui.test.performScrollTo
 import androidx.compose.ui.test.v2.runComposeUiTest
@@ -35,61 +35,90 @@ import kotlin.test.assertNotEquals
 @OptIn(ExperimentalTestApi::class)
 class WithoutTheKeypadTest : ComposeUiTest() {
     private val crown = LayerId("crown")
-    private val walls = listOf(
-        SampleDesigns.chairRailWall to SampleDesigns.baseboard,
-        SampleDesigns.chairRailWall to SampleDesigns.chairRail,
-        SampleDesigns.chairRailWall.copy(
-            layers = SampleDesigns.chairRailWall.layers + TrimLayer(crown, Crown.forWall(SampleDesigns.chairRailWall.wall), TrimLayer.DefaultColor),
-        ) to crown,
-        SampleDesigns.pictureFrameWall to SampleDesigns.pictureFrames,
-        SampleDesigns.boardAndBattenWall to SampleDesigns.boardAndBatten,
-        SampleDesigns.shiplapWall to SampleDesigns.shiplap,
-        SampleDesigns.beadBoardWall to SampleDesigns.beadBoard,
-    )
+    private val walls =
+        listOf(
+            SampleDesigns.chairRailWall to SampleDesigns.baseboard,
+            SampleDesigns.chairRailWall to SampleDesigns.chairRail,
+            SampleDesigns.chairRailWall.copy(
+                layers =
+                    SampleDesigns.chairRailWall.layers +
+                        TrimLayer(crown, Crown.forWall(SampleDesigns.chairRailWall.wall), TrimLayer.DefaultColor),
+            ) to crown,
+            SampleDesigns.pictureFrameWall to SampleDesigns.pictureFrames,
+            SampleDesigns.boardAndBattenWall to SampleDesigns.boardAndBatten,
+            SampleDesigns.shiplapWall to SampleDesigns.shiplap,
+            SampleDesigns.beadBoardWall to SampleDesigns.beadBoard,
+        )
 
     @Test
-    fun everyMeasurementOfEveryTrimChangesWithAChipOrAStepper() = runComposeUiTest {
-        var viewModel by mutableStateOf(WallEditorViewModel(SampleDesigns.emptyWall))
-        val keypadOpened = mutableListOf<Pair<LayerId, Measurement>>()
-        setContent {
-            val state by viewModel.state.collectAsStateWithLifecycle()
-            LayerPanel(state, viewModel::onAction, Modifier.verticalScroll(rememberScrollState()), onEditMeasurement = { layer, measurement -> keypadOpened += layer to measurement })
-        }
-        val covered = mutableSetOf<TrimKind>()
-
-        for ((design, layer) in walls) {
-            viewModel = WallEditorViewModel(design).apply { onAction(EditorAction.Select(layer)) }
-            waitForIdle()
-            val spec = design.layer(layer)!!.spec
-            for (measurement in spec.measurements.keys) {
-                val before = viewModel.measured(layer, measurement)
-                val stock = design.layer(layer)!!.stockSizes.firstOrNull { it.measurement == measurement }
-                if (stock != null) {
-                    val other = stock.sizes.first { it != before && viewModel.state.value.design.allows(layer, measurement, it) }
-                    onNode(hasText(chipLabel(measurement, other)) and hasAnyAncestor(hasTestTag(stockSizesTag(measurement)))).performScrollTo().performClick()
-                } else {
-                    val noun = measurement.displayName.lowercase()
-                    val stepper = listOf("Increase", "Decrease").map { onNode(hasContentDescription("$it $noun")) }
-                        .first { it.performScrollTo().fetchSemanticsNode().config.contains(SemanticsProperties.Disabled).not() }
-                    stepper.assert(isEnabled()).performClick()
-                }
-                waitForIdle()
-
-                assertNotEquals(before, viewModel.measured(layer, measurement), "${spec.kind} $measurement did not change")
+    fun everyMeasurementOfEveryTrimChangesWithAChipOrAStepper() =
+        runComposeUiTest {
+            var viewModel by mutableStateOf(WallEditorViewModel(SampleDesigns.emptyWall))
+            val keypadOpened = mutableListOf<Pair<LayerId, Measurement>>()
+            setContent {
+                val state by viewModel.state.collectAsStateWithLifecycle()
+                LayerPanel(
+                    state,
+                    viewModel::onAction,
+                    Modifier.verticalScroll(rememberScrollState()),
+                    onEditMeasurement = { layer, measurement -> keypadOpened += layer to measurement },
+                )
             }
-            covered += spec.kind
+            val covered = mutableSetOf<TrimKind>()
+
+            for ((design, layer) in walls) {
+                viewModel = WallEditorViewModel(design).apply { onAction(EditorAction.Select(layer)) }
+                waitForIdle()
+                val spec = design.layer(layer)!!.spec
+                for (measurement in spec.measurements.keys) {
+                    val before = viewModel.measured(layer, measurement)
+                    val stock = design.layer(layer)!!.stockSizes.firstOrNull { it.measurement == measurement }
+                    if (stock != null) {
+                        val design = viewModel.state.value.design
+                        val other = stock.sizes.first { it != before && design.allows(layer, measurement, it) }
+                        val chip =
+                            hasText(chipLabel(measurement, other)) and
+                                hasAnyAncestor(hasTestTag(stockSizesTag(measurement)))
+                        onNode(chip).performScrollTo().performClick()
+                    } else {
+                        val noun = measurement.displayName.lowercase()
+                        val stepper =
+                            listOf("Increase", "Decrease")
+                                .map { onNode(hasContentDescription("$it $noun")) }
+                                .first {
+                                    SemanticsProperties.Disabled !in it.performScrollTo().fetchSemanticsNode().config
+                                }
+                        stepper.assert(isEnabled()).performClick()
+                    }
+                    waitForIdle()
+
+                    val after = viewModel.measured(layer, measurement)
+                    assertNotEquals(before, after, "${spec.kind} $measurement did not change")
+                }
+                covered += spec.kind
+            }
+
+            assertEquals(TrimKind.entries.toSet(), covered)
+            assertEquals(emptyList(), keypadOpened)
         }
 
-        assertEquals(TrimKind.entries.toSet(), covered)
-        assertEquals(emptyList(), keypadOpened)
-    }
-
-    private fun chipLabel(measurement: Measurement, size: Length): String {
+    private fun chipLabel(
+        measurement: Measurement,
+        size: Length,
+    ): String {
         val shown = size.format(MeasurementFormat())
-        val lumber = Lumber.withFace(size)?.takeIf { measurement in setOf(Measurement.BATTEN_WIDTH, Measurement.TOP_RAIL_HEIGHT, Measurement.CAP_HEIGHT) }
+        val sawn = setOf(Measurement.BATTEN_WIDTH, Measurement.TOP_RAIL_HEIGHT, Measurement.CAP_HEIGHT)
+        val lumber = Lumber.withFace(size)?.takeIf { measurement in sawn }
         return if (lumber == null) shown else "${lumber.nominal} · $shown"
     }
 
-    private fun WallEditorViewModel.measured(layer: LayerId, measurement: Measurement): Length? =
-        state.value.design.layer(layer)?.spec?.measurements?.get(measurement)
+    private fun WallEditorViewModel.measured(
+        layer: LayerId,
+        measurement: Measurement,
+    ): Length? =
+        state.value.design
+            .layer(layer)
+            ?.spec
+            ?.measurements
+            ?.get(measurement)
 }

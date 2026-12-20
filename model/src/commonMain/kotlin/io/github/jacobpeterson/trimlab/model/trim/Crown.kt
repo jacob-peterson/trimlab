@@ -4,7 +4,10 @@ import io.github.jacobpeterson.tapeline.Length
 import io.github.jacobpeterson.trimlab.model.Measurement
 import io.github.jacobpeterson.trimlab.model.Wall
 
-data class Crown(val drop: Length, override val profile: Profile = Profile.FLAT) : RunSpec {
+data class Crown(
+    val drop: Length,
+    override val profile: Profile = Profile.FLAT,
+) : RunSpec {
     override val kind: TrimKind get() = TrimKind.CROWN
 
     override val standards: List<Standard> get() = Standards
@@ -15,29 +18,38 @@ data class Crown(val drop: Length, override val profile: Profile = Profile.FLAT)
 
     override val measurements: Map<Measurement, Length> get() = mapOf(Measurement.CROWN_DROP to drop)
 
-    override fun withMeasurement(measurement: Measurement, value: Length): Crown? = when (measurement) {
-        Measurement.CROWN_DROP -> copy(drop = value)
-        else -> null
-    }
+    override fun withMeasurement(
+        measurement: Measurement,
+        value: Length,
+    ): Crown? =
+        when (measurement) {
+            Measurement.CROWN_DROP -> copy(drop = value)
+            else -> null
+        }
 
     companion object {
-        val StockDrops = Standard.StockSizes(
-            Measurement.CROWN_DROP,
-            sizes = listOf(
-                Length.inches(2, 1, 4),
-                Length.inches(3, 1, 4),
-                Length.inches(3, 5, 8),
-                Length.inches(4, 1, 4),
-                Length.inches(4, 5, 8),
-                Length.inches(5, 1, 4),
-                Length.inches(6, 5, 8),
-                Length.inches(7, 1, 4),
-            ),
-            default = Length.inches(3, 5, 8),
-        )
+        val StockDrops =
+            Standard.StockSizes(
+                Measurement.CROWN_DROP,
+                sizes =
+                    listOf(
+                        Length.inches(2, 1, 4),
+                        Length.inches(3, 1, 4),
+                        Length.inches(3, 5, 8),
+                        Length.inches(4, 1, 4),
+                        Length.inches(4, 5, 8),
+                        Length.inches(5, 1, 4),
+                        Length.inches(6, 5, 8),
+                        Length.inches(7, 1, 4),
+                    ),
+                default = Length.inches(3, 5, 8),
+            )
 
         private val Standards: List<Standard> = listOf(StockDrops)
 
-        fun forWall(wall: Wall, profile: Profile = Profile.FLAT): Crown = Crown(StockDrops.valueOn(wall), profile)
+        fun forWall(
+            wall: Wall,
+            profile: Profile = Profile.FLAT,
+        ): Crown = Crown(StockDrops.valueOn(wall), profile)
     }
 }

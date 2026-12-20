@@ -15,7 +15,9 @@ interface HintStore {
     fun markSeen(hint: Hint)
 }
 
-class InMemoryHints(vararg seen: Hint) : HintStore {
+class InMemoryHints(
+    vararg seen: Hint,
+) : HintStore {
     private var seen by mutableStateOf(seen.toSet())
 
     override fun seen(hint: Hint): Boolean = hint in seen
@@ -25,7 +27,10 @@ class InMemoryHints(vararg seen: Hint) : HintStore {
     }
 }
 
-internal class SavedHints(private val load: (String) -> Boolean, private val save: (String) -> Unit) : HintStore {
+internal class SavedHints(
+    private val load: (String) -> Boolean,
+    private val save: (String) -> Unit,
+) : HintStore {
     private var seen by mutableStateOf(Hint.entries.filter { load(it.key) }.toSet())
 
     override fun seen(hint: Hint): Boolean = hint in seen

@@ -75,7 +75,17 @@ private fun WallSizeRow(
         units = state.design.units,
         range = handle.range,
         onEdit = { onDimension(dimension) },
-        onChange = { onAction(if (id == HandleId.WallWidth) EditorAction.SetWall(it, wall.height) else EditorAction.SetWall(wall.width, it)) },
+        onChange = {
+            onAction(
+                if (id ==
+                    HandleId.WallWidth
+                ) {
+                    EditorAction.SetWall(it, wall.height)
+                } else {
+                    EditorAction.SetWall(wall.width, it)
+                },
+            )
+        },
         onScrubStart = { onAction(EditorAction.BeginDrag(id)) },
         onScrub = { onAction(EditorAction.DragTo(id, it, Length.Zero)) },
         onScrubEnd = { onAction(EditorAction.EndDrag) },
@@ -89,18 +99,21 @@ private val WallInset = 12.dp
 
 @Preview(widthDp = 400)
 @Composable
-private fun OpenWallSectionPreview() = TrimLabPreview {
-    WallSection(
-        SampleDesigns.state(SampleDesigns.chairRailWall.copy(lowerWallColor = Rgb(0x2C3A4F))),
-        open = true,
-        onToggle = {},
-        onAction = {},
-        contentPadding = PaddingValues(horizontal = 16.dp),
-    )
-}
+private fun OpenWallSectionPreview() =
+    TrimLabPreview {
+        WallSection(
+            SampleDesigns.state(SampleDesigns.chairRailWall.copy(lowerWallColor = Rgb(0x2C3A4F))),
+            open = true,
+            onToggle = {},
+            onAction = {},
+            contentPadding = PaddingValues(horizontal = 16.dp),
+        )
+    }
 
 @Preview(widthDp = 400)
 @Composable
-private fun ClosedWallSectionPreview() = TrimLabPreview {
-    WallSection(SampleDesigns.state(), open = false, onToggle = {}, onAction = {}, contentPadding = PaddingValues(horizontal = 16.dp))
-}
+private fun ClosedWallSectionPreview() =
+    TrimLabPreview {
+        WallSection(SampleDesigns.state(), open = false, onToggle = {
+        }, onAction = {}, contentPadding = PaddingValues(horizontal = 16.dp))
+    }

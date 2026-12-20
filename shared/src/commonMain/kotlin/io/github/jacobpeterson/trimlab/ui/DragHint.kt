@@ -18,7 +18,10 @@ import androidx.compose.ui.unit.dp
 import io.github.jacobpeterson.trimlab.ui.theme.TrimLabPreview
 
 @Composable
-fun DragHint(onDismiss: () -> Unit, modifier: Modifier = Modifier) {
+fun DragHint(
+    onDismiss: () -> Unit,
+    modifier: Modifier = Modifier,
+) {
     val shape = RoundedCornerShape(24.dp)
     Row(
         modifier
@@ -29,7 +32,11 @@ fun DragHint(onDismiss: () -> Unit, modifier: Modifier = Modifier) {
         verticalAlignment = Alignment.CenterVertically,
         horizontalArrangement = Arrangement.spacedBy(8.dp),
     ) {
-        Text("Drag a dot on the wall to resize", style = MaterialTheme.typography.bodyMedium, color = MaterialTheme.colorScheme.inverseOnSurface)
+        Text(
+            "Drag a dot on the wall to resize",
+            style = MaterialTheme.typography.bodyMedium,
+            color = MaterialTheme.colorScheme.inverseOnSurface,
+        )
         TextButton(onClick = onDismiss) {
             Text("Got it", color = MaterialTheme.colorScheme.inversePrimary)
         }
@@ -40,6 +47,7 @@ internal const val DRAG_HINT = "drag-hint"
 
 @Preview(widthDp = 360)
 @Composable
-private fun DragHintPreview() = TrimLabPreview {
-    DragHint(onDismiss = {}, modifier = Modifier.padding(16.dp))
-}
+private fun DragHintPreview() =
+    TrimLabPreview {
+        DragHint(onDismiss = {}, modifier = Modifier.padding(16.dp))
+    }

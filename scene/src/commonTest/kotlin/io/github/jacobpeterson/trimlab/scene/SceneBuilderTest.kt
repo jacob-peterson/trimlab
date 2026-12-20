@@ -32,24 +32,41 @@ class SceneBuilderTest {
     private val trim = Rgb(0x808080)
     private val builder = SceneBuilder()
 
-    private fun layer(id: String, spec: TrimSpec) = TrimLayer(LayerId(id), spec, trim)
+    private fun layer(
+        id: String,
+        spec: TrimSpec,
+    ) = TrimLayer(LayerId(id), spec, trim)
 
-    private fun scene(vararg layers: TrimLayer, wall: Wall = this.wall) =
-        builder.build(WallDesign(wall, layers.toList(), UnitSystem.IMPERIAL).layout(), wallColor = paint)
+    private fun scene(
+        vararg layers: TrimLayer,
+        wall: Wall = this.wall,
+    ) = builder.build(WallDesign(wall, layers.toList(), UnitSystem.IMPERIAL).layout(), wallColor = paint)
 
-    private fun run(bottom: Length, top: Length) = Rect(Length.Zero, bottom, wall.width, top)
+    private fun run(
+        bottom: Length,
+        top: Length,
+    ) = Rect(Length.Zero, bottom, wall.width, top)
 
-    private val room = listOf(
-        Fill(Rect(Length.Zero, -SceneBuilder.FloorDepth, wall.width, Length.Zero), SceneBuilder.FloorColor),
-        Line(Point(Length.Zero, wall.height), Point(wall.width, wall.height), paint.toward(Black, SceneBuilder.DARK_PERCENT)),
-    )
+    private val room =
+        listOf(
+            Fill(Rect(Length.Zero, -SceneBuilder.FloorDepth, wall.width, Length.Zero), SceneBuilder.FloorColor),
+            Line(
+                Point(Length.Zero, wall.height),
+                Point(wall.width, wall.height),
+                paint.toward(Black, SceneBuilder.DARK_PERCENT),
+            ),
+        )
 
     @Test
     fun anEmptyWallIsPaintedAndLitFromAbove() {
         val scene = scene()
 
         assertEquals(wallBounds, scene.bounds)
-        assertEquals(listOf(Fill(wallBounds, paint), Light(wallBounds, SceneBuilder.WALL_BRIGHTEN, SceneBuilder.WALL_DARKEN)) + room, scene.elements)
+        assertEquals(
+            listOf(Fill(wallBounds, paint), Light(wallBounds, SceneBuilder.WALL_BRIGHTEN, SceneBuilder.WALL_DARKEN)) +
+                room,
+            scene.elements,
+        )
     }
 
     @Test
@@ -57,7 +74,10 @@ class SceneBuilderTest {
         val scene = scene(layer("crown", Crown(Length.inches(4))))
         val (floor, ceiling) = scene.elements.takeLast(2)
 
-        assertEquals(Fill(Rect(Length.Zero, -SceneBuilder.FloorDepth, wall.width, Length.Zero), SceneBuilder.FloorColor), floor)
+        assertEquals(
+            Fill(Rect(Length.Zero, -SceneBuilder.FloorDepth, wall.width, Length.Zero), SceneBuilder.FloorColor),
+            floor,
+        )
         assertIs<Line>(ceiling)
         assertEquals(wall.height, ceiling.start.y)
         assertEquals(wall.height, ceiling.end.y)
@@ -67,10 +87,19 @@ class SceneBuilderTest {
     @Test
     fun aLowerWallIsPaintedOverTheWallUpToItsTop() {
         val navy = Rgb(0x2C3A4F)
-        val scene = builder.build(Layout(wall, emptyList()), wallColor = paint, lowerWall = LowerWall(Length.inches(30), navy))
+        val scene =
+            builder.build(
+                Layout(wall, emptyList()),
+                wallColor = paint,
+                lowerWall = LowerWall(Length.inches(30), navy),
+            )
 
         assertEquals(
-            listOf(Fill(wallBounds, paint), Fill(Rect(Length.Zero, Length.Zero, wall.width, Length.inches(30)), navy), Light(wallBounds, SceneBuilder.WALL_BRIGHTEN, SceneBuilder.WALL_DARKEN)),
+            listOf(
+                Fill(wallBounds, paint),
+                Fill(Rect(Length.Zero, Length.Zero, wall.width, Length.inches(30)), navy),
+                Light(wallBounds, SceneBuilder.WALL_BRIGHTEN, SceneBuilder.WALL_DARKEN),
+            ),
             scene.elements.take(3),
         )
     }
@@ -93,7 +122,10 @@ class SceneBuilderTest {
     fun shapedTrimIsBandedFromItsProfileInItsOwnColor() {
         val scene = scene(layer("base", Baseboard(Length.inches(6), Profile.BEVELED)))
 
-        assertEquals(Profile.BEVELED.bands(run(Length.Zero, Length.inches(6)), Edge.TOP, trim), scene.overTheWall.take(3))
+        assertEquals(
+            Profile.BEVELED.bands(run(Length.Zero, Length.inches(6)), Edge.TOP, trim),
+            scene.overTheWall.take(3),
+        )
     }
 
     @Test
@@ -102,15 +134,22 @@ class SceneBuilderTest {
         val scene = scene(layer("base", Baseboard(Length(2), Profile.COLONIAL)), wall = sliver)
 
         assertIs<Fill>(scene.overTheWall.first())
-        assertEquals(Length(2), scene.overTheWall.filterIsInstance<Fill>().sumOf { it.rect.height.ticks }.let(::Length))
+        assertEquals(
+            Length(2),
+            scene.overTheWall
+                .filterIsInstance<Fill>()
+                .sumOf { it.rect.height.ticks }
+                .let(::Length),
+        )
     }
 
     @Test
     fun wallThenLightThenTrimInLayerOrderThenTheirShadows() {
-        val scene = scene(
-            layer("base", Baseboard(Length.inches(5))),
-            layer("rail", ChairRail(centerHeight = Length.inches(32), railHeight = Length.inches(3))),
-        )
+        val scene =
+            scene(
+                layer("base", Baseboard(Length.inches(5))),
+                layer("rail", ChairRail(centerHeight = Length.inches(32), railHeight = Length.inches(3))),
+            )
 
         assertEquals(
             listOf(
@@ -126,10 +165,11 @@ class SceneBuilderTest {
 
     @Test
     fun eachPieceIsListedUnderItsLayerInLayerOrder() {
-        val scene = scene(
-            layer("base", Baseboard(Length.inches(5))),
-            layer("rail", ChairRail(centerHeight = Length.inches(32), railHeight = Length.inches(3))),
-        )
+        val scene =
+            scene(
+                layer("base", Baseboard(Length.inches(5))),
+                layer("rail", ChairRail(centerHeight = Length.inches(32), railHeight = Length.inches(3))),
+            )
 
         assertEquals(
             listOf(
@@ -142,10 +182,11 @@ class SceneBuilderTest {
 
     @Test
     fun aChairRailHasAHeightHandleThatKeepsItBetweenTheBaseboardAndTheCeiling() {
-        val scene = scene(
-            layer("base", Baseboard(Length.inches(5))),
-            layer("rail", ChairRail(centerHeight = Length.inches(32), railHeight = Length.inches(3))),
-        )
+        val scene =
+            scene(
+                layer("base", Baseboard(Length.inches(5))),
+                layer("rail", ChairRail(centerHeight = Length.inches(32), railHeight = Length.inches(3))),
+            )
 
         assertEquals(
             listOf(
@@ -155,13 +196,14 @@ class SceneBuilderTest {
                     at = Point(Length.feetAndInches(6), Length.inches(32)),
                     value = Length.inches(32),
                     range = Length.inches(6, 1, 2)..Length.inches(94, 1, 2),
-                    rules = SnapRules(
-                        Precision.Sixteenth,
-                        listOf(
-                            Guide.FromStandard(ChairRail.StandardCenterHeight, Length.inches(32)),
-                            Guide.FromGeometry(Geometry.CENTRED, Length.inches(50, 1, 2)),
+                    rules =
+                        SnapRules(
+                            Precision.Sixteenth,
+                            listOf(
+                                Guide.FromStandard(ChairRail.StandardCenterHeight, Length.inches(32)),
+                                Guide.FromGeometry(Geometry.CENTRED, Length.inches(50, 1, 2)),
+                            ),
                         ),
-                    ),
                 ),
             ),
             scene.railHandles,
@@ -172,18 +214,29 @@ class SceneBuilderTest {
     fun withNoBaseboardTheRailCanComeDownToTheFloor() {
         val scene = scene(layer("rail", ChairRail(centerHeight = Length.inches(32), railHeight = Length.inches(3))))
 
-        assertEquals(Length.inches(1, 1, 2), scene.railHandles.single().range.start)
+        assertEquals(
+            Length.inches(1, 1, 2),
+            scene.railHandles
+                .single()
+                .range.start,
+        )
     }
 
     @Test
     fun theTallestBaseboardSetsTheRailsLowestHeight() {
-        val scene = scene(
-            layer("short", Baseboard(Length.inches(3))),
-            layer("tall", Baseboard(Length.inches(7))),
-            layer("rail", ChairRail(centerHeight = Length.inches(32), railHeight = Length.inches(4))),
-        )
+        val scene =
+            scene(
+                layer("short", Baseboard(Length.inches(3))),
+                layer("tall", Baseboard(Length.inches(7))),
+                layer("rail", ChairRail(centerHeight = Length.inches(32), railHeight = Length.inches(4))),
+            )
 
-        assertEquals(Length.inches(9), scene.railHandles.single().range.start)
+        assertEquals(
+            Length.inches(9),
+            scene.railHandles
+                .single()
+                .range.start,
+        )
     }
 
     @Test
@@ -191,7 +244,14 @@ class SceneBuilderTest {
         val rail = layer("rail", ChairRail(centerHeight = Length.inches(32), railHeight = Length.inches(3)))
         val layout = WallDesign(wall, listOf(rail), UnitSystem.METRIC).layout()
 
-        assertEquals(Precision.Millimetre, builder.build(layout, Precision.Millimetre).layerHandles.single().rules.grid)
+        assertEquals(
+            Precision.Millimetre,
+            builder
+                .build(layout, Precision.Millimetre)
+                .layerHandles
+                .single()
+                .rules.grid,
+        )
     }
 
     @Test
@@ -204,34 +264,47 @@ class SceneBuilderTest {
 
     @Test
     fun oneThirdOfTheWallIsNoMagnetWhenTheRailCannotReachIt() {
-        val scene = scene(
-            layer("base", Baseboard(Length.inches(40))),
-            layer("rail", ChairRail(centerHeight = Length.inches(48), railHeight = Length.inches(3))),
-        )
+        val scene =
+            scene(
+                layer("base", Baseboard(Length.inches(40))),
+                layer("rail", ChairRail(centerHeight = Length.inches(48), railHeight = Length.inches(3))),
+            )
 
-        assertEquals(emptyList(), scene.railHandles.single().rules.magnets.filterIsInstance<Guide.FromStandard>())
+        assertEquals(
+            emptyList(),
+            scene.railHandles
+                .single()
+                .rules.magnets
+                .filterIsInstance<Guide.FromStandard>(),
+        )
     }
 
     @Test
     fun theRailIsCentredBetweenTheBaseboardAndTheCrown() {
-        val scene = scene(
-            layer("base", Baseboard(Length.inches(4))),
-            layer("crown", Crown(Length.inches(6))),
-            layer("rail", ChairRail(centerHeight = Length.inches(32), railHeight = Length.inches(3))),
-        )
+        val scene =
+            scene(
+                layer("base", Baseboard(Length.inches(4))),
+                layer("crown", Crown(Length.inches(6))),
+                layer("rail", ChairRail(centerHeight = Length.inches(32), railHeight = Length.inches(3))),
+            )
 
         assertEquals(
             Guide.FromGeometry(Geometry.CENTRED, Length.inches(47)),
-            scene.railHandles.single().rules.magnets.filterIsInstance<Guide.FromGeometry>().single(),
+            scene.railHandles
+                .single()
+                .rules.magnets
+                .filterIsInstance<Guide.FromGeometry>()
+                .single(),
         )
     }
 
     @Test
     fun aRailWithNoRoomBetweenBaseboardAndCeilingHasNoHandle() {
-        val scene = scene(
-            layer("base", Baseboard(Length.inches(95))),
-            layer("rail", ChairRail(centerHeight = Length.inches(32), railHeight = Length.inches(3))),
-        )
+        val scene =
+            scene(
+                layer("base", Baseboard(Length.inches(95))),
+                layer("rail", ChairRail(centerHeight = Length.inches(32), railHeight = Length.inches(3))),
+            )
 
         assertEquals(emptyList(), scene.railHandles)
     }
@@ -259,12 +332,18 @@ class SceneBuilderTest {
 
     @Test
     fun theCrownSetsTheRailsHighestHeight() {
-        val scene = scene(
-            layer("rail", ChairRail(centerHeight = Length.inches(32), railHeight = Length.inches(3))),
-            layer("crown", Crown(Length.inches(7, 1, 4))),
-        )
+        val scene =
+            scene(
+                layer("rail", ChairRail(centerHeight = Length.inches(32), railHeight = Length.inches(3))),
+                layer("crown", Crown(Length.inches(7, 1, 4))),
+            )
 
-        assertEquals(Length.inches(87, 1, 4), scene.railHandles.single().range.endInclusive)
+        assertEquals(
+            Length.inches(87, 1, 4),
+            scene.railHandles
+                .single()
+                .range.endInclusive,
+        )
     }
 
     private val Scene.railHandles: List<Handle> get() = handles.filter { it.id is HandleId.ChairRailHeight }

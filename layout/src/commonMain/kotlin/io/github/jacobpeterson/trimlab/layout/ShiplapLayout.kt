@@ -19,22 +19,35 @@ private fun Shiplap.facesUp(height: Length): Pair<Length, List<Length>> {
     if (full == 0) return Length.Zero to listOf(height)
     if (left == Length.Zero) return Length.Zero to List(full) { boardFace }
     if (ripped <= Length.Zero) {
-        val below = when (balance) {
-            Balance.TOP -> Length.Zero
-            Balance.BOTTOM -> left
-            Balance.SPLIT -> left / 2
-        }
+        val below =
+            when (balance) {
+                Balance.TOP -> Length.Zero
+                Balance.BOTTOM -> left
+                Balance.SPLIT -> left / 2
+            }
         return below to List(full) { boardFace }
     }
     val (lower, upper) = (boardFace + ripped).splitFromCentre(2)
-    val faces = when {
-        balance == Balance.SPLIT -> listOf(lower) + List(full - 1) { boardFace } + upper
-        ripped * 2 >= boardFace -> when (balance) {
-            Balance.TOP -> List(full) { boardFace } + ripped
-            else -> listOf(ripped) + List(full) { boardFace }
+    val faces =
+        when {
+            balance == Balance.SPLIT -> {
+                listOf(lower) + List(full - 1) { boardFace } + upper
+            }
+
+            ripped * 2 >= boardFace -> {
+                when (balance) {
+                    Balance.TOP -> List(full) { boardFace } + ripped
+                    else -> listOf(ripped) + List(full) { boardFace }
+                }
+            }
+
+            balance == Balance.TOP -> {
+                List(full - 1) { boardFace } + lower + upper
+            }
+
+            else -> {
+                listOf(lower, upper) + List(full - 1) { boardFace }
+            }
         }
-        balance == Balance.TOP -> List(full - 1) { boardFace } + lower + upper
-        else -> listOf(lower, upper) + List(full - 1) { boardFace }
-    }
     return Length.Zero to faces
 }

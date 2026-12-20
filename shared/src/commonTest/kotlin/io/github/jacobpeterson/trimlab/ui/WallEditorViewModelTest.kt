@@ -20,28 +20,30 @@ import kotlin.test.assertSame
 import kotlin.test.assertTrue
 
 class WallEditorViewModelTest {
-    private val design = WallDesign(
-        Wall(width = Length.feetAndInches(12), height = Length.feetAndInches(8)),
-        emptyList(),
-        UnitSystem.IMPERIAL,
-    )
+    private val design =
+        WallDesign(
+            Wall(width = Length.feetAndInches(12), height = Length.feetAndInches(8)),
+            emptyList(),
+            UnitSystem.IMPERIAL,
+        )
     private val factory = viewModelFactory { initializer { WallEditorViewModel(design) } }
     private val store = ViewModelStore()
 
     private fun viewModel() = ViewModelProvider.create(store, factory)[WallEditorViewModel::class]
 
     @Test
-    fun aRecreatedScreenGetsTheSameEditorWithItsHistory() = runTest {
-        viewModel().onAction(EditorAction.AddLayer(Baseboard(Length.inches(5)), TrimLayer.DefaultColor))
+    fun aRecreatedScreenGetsTheSameEditorWithItsHistory() =
+        runTest {
+            viewModel().onAction(EditorAction.AddLayer(Baseboard(Length.inches(5)), TrimLayer.DefaultColor))
 
-        val again = viewModel()
+            val again = viewModel()
 
-        again.state.test {
-            val state = awaitItem()
-            assertEquals(listOf(LayerId("baseboard")), state.design.layers.map { it.id })
-            assertTrue(state.canUndo)
+            again.state.test {
+                val state = awaitItem()
+                assertEquals(listOf(LayerId("baseboard")), state.design.layers.map { it.id })
+                assertTrue(state.canUndo)
+            }
         }
-    }
 
     @Test
     fun aClearedStoreStartsAFreshEditor() {

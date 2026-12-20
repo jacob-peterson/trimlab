@@ -38,20 +38,21 @@ class WallEditorTest {
         get() = (design.layers.single { it.id == LayerId("rail") }.spec as ChairRail).centerHeight
 
     @Test
-    fun startsFromTheGivenDesign() = runTest {
-        val design = empty.copy(layers = listOf(TrimLayer(LayerId("base"), baseboard, red)))
+    fun startsFromTheGivenDesign() =
+        runTest {
+            val design = empty.copy(layers = listOf(TrimLayer(LayerId("base"), baseboard, red)))
 
-        WallEditor(design).state.test {
-            val state = awaitItem()
-            assertEquals(design, state.design)
-            assertEquals(SceneBuilder().build(design), state.scene)
-            assertEquals(emptyList(), state.problems)
-            assertNull(state.selection)
-            assertNull(state.activeGuide)
-            assertFalse(state.canUndo)
-            assertFalse(state.canRedo)
+            WallEditor(design).state.test {
+                val state = awaitItem()
+                assertEquals(design, state.design)
+                assertEquals(SceneBuilder().build(design), state.scene)
+                assertEquals(emptyList(), state.problems)
+                assertNull(state.selection)
+                assertNull(state.activeGuide)
+                assertFalse(state.canUndo)
+                assertFalse(state.canRedo)
+            }
         }
-    }
 
     @Test
     fun theCutListFollowsTheDesign() {
@@ -59,128 +60,150 @@ class WallEditorTest {
 
         editor.setWall(Length.feetAndInches(10), wall.height)
 
-        assertEquals(editor.state.value.design.cutList(), editor.state.value.cutList)
-        assertEquals(Length.feetAndInches(10), editor.state.value.cutList.cuts.single().length)
-    }
-
-    @Test
-    fun addedLayerGoesOnTopAndIsSelected() = runTest {
-        val editor = WallEditor(empty)
-
-        editor.state.test {
-            skipItems(1)
-
-            editor.addLayer(baseboard)
-            editor.addLayer(rail, red)
-
-            assertEquals(LayerId("baseboard"), awaitItem().selection)
-            val state = awaitItem()
-            assertEquals(
-                listOf(
-                    TrimLayer(LayerId("baseboard"), baseboard, TrimLayer.DefaultColor),
-                    TrimLayer(LayerId("chair-rail"), rail, red),
-                ),
-                state.design.layers,
-            )
-            assertEquals(LayerId("chair-rail"), state.selection)
-        }
-    }
-
-    @Test
-    fun aSecondLayerOfAKindGetsTheNextFreeId() = runTest {
-        val editor = WallEditor(empty.copy(layers = listOf(TrimLayer(LayerId("chair-rail-2"), rail, red))))
-
-        editor.addLayer(rail)
-        editor.addLayer(rail)
-
         assertEquals(
-            listOf("chair-rail-2", "chair-rail", "chair-rail-3"),
-            editor.state.value.design.layers.map { it.id.value },
+            editor.state.value.design
+                .cutList(),
+            editor.state.value.cutList,
+        )
+        assertEquals(
+            Length.feetAndInches(10),
+            editor.state.value.cutList.cuts
+                .single()
+                .length,
         )
     }
 
     @Test
-    fun resizingTheWallRedrawsAndRevalidates() = runTest {
-        val editor = WallEditor(empty)
-        editor.addLayer(rail)
+    fun addedLayerGoesOnTopAndIsSelected() =
+        runTest {
+            val editor = WallEditor(empty)
 
-        editor.state.test {
-            skipItems(1)
+            editor.state.test {
+                skipItems(1)
 
-            editor.setWall(Length.feetAndInches(10), Length.inches(30))
+                editor.addLayer(baseboard)
+                editor.addLayer(rail, red)
 
-            val state = awaitItem()
-            assertEquals(Wall(Length.feetAndInches(10), Length.inches(30)), state.design.wall)
-            assertEquals(Length.feetAndInches(10), state.scene.bounds.width)
+                assertEquals(LayerId("baseboard"), awaitItem().selection)
+                val state = awaitItem()
+                assertEquals(
+                    listOf(
+                        TrimLayer(LayerId("baseboard"), baseboard, TrimLayer.DefaultColor),
+                        TrimLayer(LayerId("chair-rail"), rail, red),
+                    ),
+                    state.design.layers,
+                )
+                assertEquals(LayerId("chair-rail"), state.selection)
+            }
+        }
+
+    @Test
+    fun aSecondLayerOfAKindGetsTheNextFreeId() =
+        runTest {
+            val editor = WallEditor(empty.copy(layers = listOf(TrimLayer(LayerId("chair-rail-2"), rail, red))))
+
+            editor.addLayer(rail)
+            editor.addLayer(rail)
+
             assertEquals(
-                listOf(DesignProblem.LayerOutOfBounds(LayerId("chair-rail"), DesignProblem.Side.TOP, Length.inches(3, 1, 2))),
-                state.problems,
+                listOf("chair-rail-2", "chair-rail", "chair-rail-3"),
+                editor.state.value.design.layers
+                    .map { it.id.value },
             )
         }
-    }
 
     @Test
-    fun selectionFollowsSelectAndClears() = runTest {
-        val editor = WallEditor(empty)
-        editor.addLayer(baseboard)
-        editor.addLayer(rail)
+    fun resizingTheWallRedrawsAndRevalidates() =
+        runTest {
+            val editor = WallEditor(empty)
+            editor.addLayer(rail)
 
-        editor.state.test {
-            assertEquals(LayerId("chair-rail"), awaitItem().selection)
+            editor.state.test {
+                skipItems(1)
 
-            editor.select(LayerId("baseboard"))
-            assertEquals(LayerId("baseboard"), awaitItem().selection)
+                editor.setWall(Length.feetAndInches(10), Length.inches(30))
 
-            editor.select(null)
-            assertNull(awaitItem().selection)
+                val state = awaitItem()
+                assertEquals(Wall(Length.feetAndInches(10), Length.inches(30)), state.design.wall)
+                assertEquals(Length.feetAndInches(10), state.scene.bounds.width)
+                assertEquals(
+                    listOf(
+                        DesignProblem.LayerOutOfBounds(
+                            LayerId("chair-rail"),
+                            DesignProblem.Side.TOP,
+                            Length.inches(3, 1, 2),
+                        ),
+                    ),
+                    state.problems,
+                )
+            }
         }
-    }
 
     @Test
-    fun selectingALayerThatIsNotThereChangesNothing() = runTest {
-        val editor = WallEditor(empty)
-        editor.addLayer(baseboard)
+    fun selectionFollowsSelectAndClears() =
+        runTest {
+            val editor = WallEditor(empty)
+            editor.addLayer(baseboard)
+            editor.addLayer(rail)
 
-        editor.state.test {
-            skipItems(1)
+            editor.state.test {
+                assertEquals(LayerId("chair-rail"), awaitItem().selection)
 
-            editor.select(LayerId("crown"))
+                editor.select(LayerId("baseboard"))
+                assertEquals(LayerId("baseboard"), awaitItem().selection)
 
-            expectNoEvents()
-            assertEquals(LayerId("baseboard"), editor.state.value.selection)
+                editor.select(null)
+                assertNull(awaitItem().selection)
+            }
         }
-    }
 
     @Test
-    fun undoReturnsToTheDesignBeforeEachEditAndRedoReappliesIt() = runTest {
-        val editor = WallEditor(empty)
-        editor.addLayer(baseboard)
-        editor.setWall(Length.feetAndInches(10), Length.feetAndInches(9))
-        val edited = editor.state.value.design
+    fun selectingALayerThatIsNotThereChangesNothing() =
+        runTest {
+            val editor = WallEditor(empty)
+            editor.addLayer(baseboard)
 
-        editor.state.test {
-            skipItems(1)
+            editor.state.test {
+                skipItems(1)
 
-            editor.undo()
-            val resized = awaitItem()
-            assertEquals(wall, resized.design.wall)
-            assertTrue(resized.canUndo)
-            assertTrue(resized.canRedo)
+                editor.select(LayerId("crown"))
 
-            editor.undo()
-            val start = awaitItem()
-            assertEquals(empty, start.design)
-            assertFalse(start.canUndo)
-
-            editor.redo()
-            editor.redo()
-            skipItems(1)
-            val redone = awaitItem()
-            assertEquals(edited, redone.design)
-            assertEquals(SceneBuilder().build(edited), redone.scene)
-            assertFalse(redone.canRedo)
+                expectNoEvents()
+                assertEquals(LayerId("baseboard"), editor.state.value.selection)
+            }
         }
-    }
+
+    @Test
+    fun undoReturnsToTheDesignBeforeEachEditAndRedoReappliesIt() =
+        runTest {
+            val editor = WallEditor(empty)
+            editor.addLayer(baseboard)
+            editor.setWall(Length.feetAndInches(10), Length.feetAndInches(9))
+            val edited = editor.state.value.design
+
+            editor.state.test {
+                skipItems(1)
+
+                editor.undo()
+                val resized = awaitItem()
+                assertEquals(wall, resized.design.wall)
+                assertTrue(resized.canUndo)
+                assertTrue(resized.canRedo)
+
+                editor.undo()
+                val start = awaitItem()
+                assertEquals(empty, start.design)
+                assertFalse(start.canUndo)
+
+                editor.redo()
+                editor.redo()
+                skipItems(1)
+                val redone = awaitItem()
+                assertEquals(edited, redone.design)
+                assertEquals(SceneBuilder().build(edited), redone.scene)
+                assertFalse(redone.canRedo)
+            }
+        }
 
     @Test
     fun draggingTheTopEdgeRaisesTheWallOntoANineFootCeilingWithRoomToGrow() {
@@ -256,448 +279,508 @@ class WallEditorTest {
         editor.setLayerColor(LayerId("rail"), navy)
         editor.setLayerColor(LayerId("missing"), navy)
 
-        assertEquals(listOf(navy, red), editor.state.value.design.layers.map { it.color })
-        editor.undo()
-        assertEquals(listOf(red, red), editor.state.value.design.layers.map { it.color })
-    }
-
-    @Test
-    fun deletingALayerRemovesItInOneUndoEntry() = runTest {
-        val editor = WallEditor(empty)
-        editor.addLayer(baseboard)
-        editor.addLayer(rail, red)
-        val before = editor.state.value.design
-
-        editor.deleteLayer(LayerId("baseboard"))
-
-        assertEquals(listOf(LayerId("chair-rail")), editor.state.value.design.layers.map { it.id })
-        assertEquals(SceneBuilder().build(editor.state.value.design), editor.state.value.scene)
-
-        editor.undo()
-
-        assertEquals(before, editor.state.value.design)
-    }
-
-    @Test
-    fun deletingTheSelectedLayerClearsTheSelection() = runTest {
-        val editor = WallEditor(empty)
-        editor.addLayer(baseboard)
-
-        editor.deleteLayer(LayerId("baseboard"))
-
-        assertNull(editor.state.value.selection)
-    }
-
-    @Test
-    fun deletingAnotherLayerKeepsTheSelection() = runTest {
-        val editor = WallEditor(empty)
-        editor.addLayer(baseboard)
-        editor.addLayer(rail)
-
-        editor.deleteLayer(LayerId("baseboard"))
-
-        assertEquals(LayerId("chair-rail"), editor.state.value.selection)
-    }
-
-    @Test
-    fun deletingALayerThatIsNotThereChangesNothing() = runTest {
-        val editor = WallEditor(railed)
-
-        editor.state.test {
-            skipItems(1)
-
-            editor.deleteLayer(LayerId("crown"))
-
-            expectNoEvents()
-            assertEquals(railed, editor.state.value.design)
-            assertFalse(editor.state.value.canUndo)
-        }
-    }
-
-    @Test
-    fun deletingALayerMidDragKeepsTheDragAsItsOwnUndoEntry() = runTest {
-        val editor = WallEditor(railed)
-        editor.beginDrag(railHandle)
-        editor.dragTo(railHandle, Length.inches(40), pull)
-
-        editor.deleteLayer(LayerId("rail"))
-        assertEquals(emptyList(), editor.state.value.design.layers)
-
-        editor.undo()
-        assertEquals(Length.inches(40), editor.state.value.railCenter)
-    }
-
-    @Test
-    fun settingAMeasurementChangesItInOneUndoEntry() = runTest {
-        val editor = WallEditor(railed)
-
-        editor.setMeasurement(LayerId("rail"), Measurement.RAIL_CENTER_HEIGHT, Length.inches(36))
-
-        assertEquals(Length.inches(36), editor.state.value.railCenter)
-        assertEquals(SceneBuilder().build(editor.state.value.design), editor.state.value.scene)
-
-        editor.undo()
-
-        assertEquals(railed, editor.state.value.design)
-        assertFalse(editor.state.value.canUndo)
-    }
-
-    @Test
-    fun anyMeasurementOfAnyLayerCanBeSet() = runTest {
-        val editor = WallEditor(empty)
-        editor.addLayer(baseboard)
-        editor.addLayer(rail)
-
-        editor.setMeasurement(LayerId("baseboard"), Measurement.BASEBOARD_HEIGHT, Length.inches(7, 1, 4))
-        editor.setMeasurement(LayerId("chair-rail"), Measurement.RAIL_HEIGHT, Length.inches(2, 1, 2))
-        editor.setMeasurement(LayerId("chair-rail"), Measurement.RAIL_CENTER_HEIGHT, Length.inches(34))
-
         assertEquals(
-            listOf(
-                Baseboard(Length.inches(7, 1, 4)),
-                ChairRail(centerHeight = Length.inches(34), railHeight = Length.inches(2, 1, 2)),
-            ),
-            editor.state.value.design.layers.map { it.spec },
+            listOf(navy, red),
+            editor.state.value.design.layers
+                .map { it.color },
+        )
+        editor.undo()
+        assertEquals(
+            listOf(red, red),
+            editor.state.value.design.layers
+                .map { it.color },
         )
     }
 
     @Test
-    fun aMeasurementTheLayerDoesNotHaveChangesNothing() = runTest {
-        val editor = WallEditor(railed)
+    fun deletingALayerRemovesItInOneUndoEntry() =
+        runTest {
+            val editor = WallEditor(empty)
+            editor.addLayer(baseboard)
+            editor.addLayer(rail, red)
+            val before = editor.state.value.design
 
-        editor.state.test {
-            skipItems(1)
+            editor.deleteLayer(LayerId("baseboard"))
 
-            editor.setMeasurement(LayerId("rail"), Measurement.BASEBOARD_HEIGHT, Length.inches(4))
-            editor.setMeasurement(LayerId("crown"), Measurement.RAIL_HEIGHT, Length.inches(4))
+            assertEquals(
+                listOf(LayerId("chair-rail")),
+                editor.state.value.design.layers
+                    .map { it.id },
+            )
+            assertEquals(SceneBuilder().build(editor.state.value.design), editor.state.value.scene)
 
-            expectNoEvents()
+            editor.undo()
+
+            assertEquals(before, editor.state.value.design)
+        }
+
+    @Test
+    fun deletingTheSelectedLayerClearsTheSelection() =
+        runTest {
+            val editor = WallEditor(empty)
+            editor.addLayer(baseboard)
+
+            editor.deleteLayer(LayerId("baseboard"))
+
+            assertNull(editor.state.value.selection)
+        }
+
+    @Test
+    fun deletingAnotherLayerKeepsTheSelection() =
+        runTest {
+            val editor = WallEditor(empty)
+            editor.addLayer(baseboard)
+            editor.addLayer(rail)
+
+            editor.deleteLayer(LayerId("baseboard"))
+
+            assertEquals(LayerId("chair-rail"), editor.state.value.selection)
+        }
+
+    @Test
+    fun deletingALayerThatIsNotThereChangesNothing() =
+        runTest {
+            val editor = WallEditor(railed)
+
+            editor.state.test {
+                skipItems(1)
+
+                editor.deleteLayer(LayerId("crown"))
+
+                expectNoEvents()
+                assertEquals(railed, editor.state.value.design)
+                assertFalse(editor.state.value.canUndo)
+            }
+        }
+
+    @Test
+    fun deletingALayerMidDragKeepsTheDragAsItsOwnUndoEntry() =
+        runTest {
+            val editor = WallEditor(railed)
+            editor.beginDrag(railHandle)
+            editor.dragTo(railHandle, Length.inches(40), pull)
+
+            editor.deleteLayer(LayerId("rail"))
+            assertEquals(emptyList(), editor.state.value.design.layers)
+
+            editor.undo()
+            assertEquals(Length.inches(40), editor.state.value.railCenter)
+        }
+
+    @Test
+    fun settingAMeasurementChangesItInOneUndoEntry() =
+        runTest {
+            val editor = WallEditor(railed)
+
+            editor.setMeasurement(LayerId("rail"), Measurement.RAIL_CENTER_HEIGHT, Length.inches(36))
+
+            assertEquals(Length.inches(36), editor.state.value.railCenter)
+            assertEquals(SceneBuilder().build(editor.state.value.design), editor.state.value.scene)
+
+            editor.undo()
+
             assertEquals(railed, editor.state.value.design)
             assertFalse(editor.state.value.canUndo)
         }
-    }
 
     @Test
-    fun aBaseboardCannotReachPastTheRailOrTheWall() = runTest {
-        val editor = WallEditor(railed)
-        editor.addLayer(baseboard)
-        val before = editor.state.value.design
+    fun anyMeasurementOfAnyLayerCanBeSet() =
+        runTest {
+            val editor = WallEditor(empty)
+            editor.addLayer(baseboard)
+            editor.addLayer(rail)
 
-        editor.setMeasurement(LayerId("baseboard"), Measurement.BASEBOARD_HEIGHT, Length.inches(31))
-        editor.setMeasurement(LayerId("baseboard"), Measurement.BASEBOARD_HEIGHT, Length.feetAndInches(9))
+            editor.setMeasurement(LayerId("baseboard"), Measurement.BASEBOARD_HEIGHT, Length.inches(7, 1, 4))
+            editor.setMeasurement(LayerId("chair-rail"), Measurement.RAIL_HEIGHT, Length.inches(2, 1, 2))
+            editor.setMeasurement(LayerId("chair-rail"), Measurement.RAIL_CENTER_HEIGHT, Length.inches(34))
 
-        assertEquals(before, editor.state.value.design)
-    }
-
-    @Test
-    fun settingAMeasurementToItsValueIsNotAnUndoEntry() = runTest {
-        val editor = WallEditor(railed)
-
-        editor.setMeasurement(LayerId("rail"), Measurement.RAIL_CENTER_HEIGHT, rail.centerHeight)
-
-        assertFalse(editor.state.value.canUndo)
-    }
-
-    @Test
-    fun settingAMeasurementMidDragKeepsTheDragAsItsOwnUndoEntry() = runTest {
-        val editor = WallEditor(railed)
-        editor.beginDrag(railHandle)
-        editor.dragTo(railHandle, Length.inches(40), pull)
-
-        editor.setMeasurement(LayerId("rail"), Measurement.RAIL_HEIGHT, Length.inches(4))
-
-        editor.undo()
-        assertEquals(Length.inches(40), editor.state.value.railCenter)
-        assertEquals(rail.railHeight, (editor.state.value.design.layers.single().spec as ChairRail).railHeight)
-    }
-
-    @Test
-    fun undoingALayerClearsItsSelection() = runTest {
-        val editor = WallEditor(empty)
-        editor.addLayer(baseboard)
-
-        editor.undo()
-
-        assertNull(editor.state.value.selection)
-    }
-
-    @Test
-    fun undoKeepsTheSelectionWhileItsLayerRemains() = runTest {
-        val editor = WallEditor(empty)
-        editor.addLayer(baseboard)
-        editor.setWall(Length.feetAndInches(10), Length.feetAndInches(9))
-
-        editor.undo()
-
-        assertEquals(LayerId("baseboard"), editor.state.value.selection)
-    }
-
-    @Test
-    fun selectingIsNotAnUndoEntry() = runTest {
-        val editor = WallEditor(empty.copy(layers = listOf(TrimLayer(LayerId("base"), baseboard, red))))
-
-        editor.select(LayerId("base"))
-
-        assertFalse(editor.state.value.canUndo)
-    }
-
-    @Test
-    fun anEditThatChangesNothingIsNotAnUndoEntry() = runTest {
-        val editor = WallEditor(empty)
-
-        editor.setWall(wall.width, wall.height)
-
-        assertFalse(editor.state.value.canUndo)
-    }
-
-    @Test
-    fun aNewEditAfterUndoClearsRedo() = runTest {
-        val editor = WallEditor(empty)
-        editor.addLayer(baseboard)
-        editor.undo()
-
-        editor.addLayer(rail)
-
-        assertFalse(editor.state.value.canRedo)
-        assertEquals(listOf(LayerId("chair-rail")), editor.state.value.design.layers.map { it.id })
-    }
-
-    @Test
-    fun undoWithNothingToUndoEmitsNothing() = runTest {
-        val editor = WallEditor(empty)
-
-        editor.state.test {
-            skipItems(1)
-
-            editor.undo()
-            editor.redo()
-
-            expectNoEvents()
+            assertEquals(
+                listOf(
+                    Baseboard(Length.inches(7, 1, 4)),
+                    ChairRail(centerHeight = Length.inches(34), railHeight = Length.inches(2, 1, 2)),
+                ),
+                editor.state.value.design.layers
+                    .map { it.spec },
+            )
         }
-    }
 
     @Test
-    fun theSceneOffersAHandleForTheChairRail() = runTest {
-        WallEditor(railed).state.test {
-            assertEquals(listOf(railHandle), awaitItem().scene.layerHandles.map { it.id })
+    fun aMeasurementTheLayerDoesNotHaveChangesNothing() =
+        runTest {
+            val editor = WallEditor(railed)
+
+            editor.state.test {
+                skipItems(1)
+
+                editor.setMeasurement(LayerId("rail"), Measurement.BASEBOARD_HEIGHT, Length.inches(4))
+                editor.setMeasurement(LayerId("crown"), Measurement.RAIL_HEIGHT, Length.inches(4))
+
+                expectNoEvents()
+                assertEquals(railed, editor.state.value.design)
+                assertFalse(editor.state.value.canUndo)
+            }
         }
-    }
 
     @Test
-    fun aDragMovesTheRailEveryFrameAndUndoesInOneStep() = runTest {
-        val editor = WallEditor(railed)
+    fun aBaseboardCannotReachPastTheRailOrTheWall() =
+        runTest {
+            val editor = WallEditor(railed)
+            editor.addLayer(baseboard)
+            val before = editor.state.value.design
 
-        editor.state.test {
-            skipItems(1)
+            editor.setMeasurement(LayerId("baseboard"), Measurement.BASEBOARD_HEIGHT, Length.inches(31))
+            editor.setMeasurement(LayerId("baseboard"), Measurement.BASEBOARD_HEIGHT, Length.feetAndInches(9))
 
+            assertEquals(before, editor.state.value.design)
+        }
+
+    @Test
+    fun settingAMeasurementToItsValueIsNotAnUndoEntry() =
+        runTest {
+            val editor = WallEditor(railed)
+
+            editor.setMeasurement(LayerId("rail"), Measurement.RAIL_CENTER_HEIGHT, rail.centerHeight)
+
+            assertFalse(editor.state.value.canUndo)
+        }
+
+    @Test
+    fun settingAMeasurementMidDragKeepsTheDragAsItsOwnUndoEntry() =
+        runTest {
+            val editor = WallEditor(railed)
             editor.beginDrag(railHandle)
-            editor.dragTo(railHandle, Length.inches(34), pull)
-            val first = awaitItem()
-            assertEquals(Length.inches(34), first.railCenter)
-            assertEquals(Length.inches(34), first.scene.layerHandles.single().value)
-            assertFalse(first.canUndo)
-
-            editor.dragTo(railHandle, Length.inches(36), pull)
-            assertEquals(Length.inches(36), awaitItem().railCenter)
-
-            editor.endDrag()
-            val ended = awaitItem()
-            assertEquals(Length.inches(36), ended.railCenter)
-            assertTrue(ended.canUndo)
-
-            editor.undo()
-            val undone = awaitItem()
-            assertEquals(Length.inches(32), undone.railCenter)
-            assertFalse(undone.canUndo)
-
-            editor.redo()
-            assertEquals(Length.inches(36), awaitItem().railCenter)
-        }
-    }
-
-    @Test
-    fun aDragIsHeldWithinTheHandlesRange() = runTest {
-        val editor = WallEditor(railed)
-
-        editor.beginDrag(railHandle)
-        editor.dragTo(railHandle, Length.Zero, pull)
-        assertEquals(Length.inches(1, 1, 2), editor.state.value.railCenter)
-
-        editor.dragTo(railHandle, Length.feetAndInches(9), pull)
-        assertEquals(Length.inches(94, 1, 2), editor.state.value.railCenter)
-        assertEquals(emptyList(), editor.state.value.problems)
-    }
-
-    @Test
-    fun draggingWithoutBeginDragChangesNothing() = runTest {
-        val editor = WallEditor(railed)
-
-        editor.state.test {
-            skipItems(1)
-
-            editor.dragTo(railHandle, Length.inches(40), pull)
-            editor.endDrag()
-
-            expectNoEvents()
-        }
-    }
-
-    @Test
-    fun aHandleTheSceneDoesNotHaveCannotBeDragged() = runTest {
-        val editor = WallEditor(railed)
-        val missing = HandleId.ChairRailHeight(LayerId("crown"))
-
-        editor.state.test {
-            skipItems(1)
-
-            editor.beginDrag(missing)
-            editor.dragTo(missing, Length.inches(40), pull)
             editor.dragTo(railHandle, Length.inches(40), pull)
 
-            expectNoEvents()
-        }
-    }
-
-    @Test
-    fun aDragThatEndsWhereItStartedIsNotAnUndoEntry() = runTest {
-        val editor = WallEditor(railed)
-
-        editor.beginDrag(railHandle)
-        editor.dragTo(railHandle, Length.inches(40), pull)
-        editor.dragTo(railHandle, Length.inches(32), pull)
-        editor.endDrag()
-
-        assertFalse(editor.state.value.canUndo)
-    }
-
-    @Test
-    fun aCancelledDragPutsTheRailBackAndIsNotAnUndoEntry() = runTest {
-        val editor = WallEditor(railed)
-        editor.beginDrag(railHandle)
-        editor.dragTo(railHandle, Length.inches(31), pull)
-
-        editor.cancelDrag()
-
-        assertEquals(Length.inches(32), editor.state.value.railCenter)
-        assertNull(editor.state.value.activeGuide)
-        assertFalse(editor.state.value.canUndo)
-        editor.dragTo(railHandle, Length.inches(40), pull)
-        assertEquals(Length.inches(32), editor.state.value.railCenter)
-    }
-
-    @Test
-    fun anEditDuringADragKeepsTheDragAsItsOwnUndoEntry() = runTest {
-        val editor = WallEditor(railed)
-        editor.beginDrag(railHandle)
-        editor.dragTo(railHandle, Length.inches(40), pull)
-
-        editor.setWall(Length.feetAndInches(10), Length.feetAndInches(9))
-        editor.dragTo(railHandle, Length.inches(50), pull)
-
-        editor.state.test {
-            val edited = awaitItem()
-            assertEquals(Length.inches(40), edited.railCenter)
-            assertEquals(Length.feetAndInches(9), edited.design.wall.height)
+            editor.setMeasurement(LayerId("rail"), Measurement.RAIL_HEIGHT, Length.inches(4))
 
             editor.undo()
-            val beforeResize = awaitItem()
-            assertEquals(wall, beforeResize.design.wall)
-            assertEquals(Length.inches(40), beforeResize.railCenter)
+            assertEquals(Length.inches(40), editor.state.value.railCenter)
+            assertEquals(
+                rail.railHeight,
+                (
+                    editor.state.value.design.layers
+                        .single()
+                        .spec as ChairRail
+                ).railHeight,
+            )
+        }
+
+    @Test
+    fun undoingALayerClearsItsSelection() =
+        runTest {
+            val editor = WallEditor(empty)
+            editor.addLayer(baseboard)
 
             editor.undo()
-            assertEquals(Length.inches(32), awaitItem().railCenter)
+
+            assertNull(editor.state.value.selection)
         }
-    }
 
     @Test
-    fun undoDuringADragRecordsTheDragThenStepsBackOverIt() = runTest {
-        val editor = WallEditor(railed)
-        editor.beginDrag(railHandle)
-        editor.dragTo(railHandle, Length.inches(40), pull)
+    fun undoKeepsTheSelectionWhileItsLayerRemains() =
+        runTest {
+            val editor = WallEditor(empty)
+            editor.addLayer(baseboard)
+            editor.setWall(Length.feetAndInches(10), Length.feetAndInches(9))
 
-        editor.undo()
+            editor.undo()
 
-        assertEquals(Length.inches(32), editor.state.value.railCenter)
-        assertTrue(editor.state.value.canRedo)
-        editor.redo()
-        assertEquals(Length.inches(40), editor.state.value.railCenter)
-    }
+            assertEquals(LayerId("baseboard"), editor.state.value.selection)
+        }
 
     @Test
-    fun aDragNearOneThirdOfTheWallSnapsThereAndNamesTheGuideUntilItEnds() = runTest {
-        val editor = WallEditor(railed)
+    fun selectingIsNotAnUndoEntry() =
+        runTest {
+            val editor = WallEditor(empty.copy(layers = listOf(TrimLayer(LayerId("base"), baseboard, red))))
 
-        editor.state.test {
-            skipItems(1)
+            editor.select(LayerId("base"))
+
+            assertFalse(editor.state.value.canUndo)
+        }
+
+    @Test
+    fun anEditThatChangesNothingIsNotAnUndoEntry() =
+        runTest {
+            val editor = WallEditor(empty)
+
+            editor.setWall(wall.width, wall.height)
+
+            assertFalse(editor.state.value.canUndo)
+        }
+
+    @Test
+    fun aNewEditAfterUndoClearsRedo() =
+        runTest {
+            val editor = WallEditor(empty)
+            editor.addLayer(baseboard)
+            editor.undo()
+
+            editor.addLayer(rail)
+
+            assertFalse(editor.state.value.canRedo)
+            assertEquals(
+                listOf(LayerId("chair-rail")),
+                editor.state.value.design.layers
+                    .map { it.id },
+            )
+        }
+
+    @Test
+    fun undoWithNothingToUndoEmitsNothing() =
+        runTest {
+            val editor = WallEditor(empty)
+
+            editor.state.test {
+                skipItems(1)
+
+                editor.undo()
+                editor.redo()
+
+                expectNoEvents()
+            }
+        }
+
+    @Test
+    fun theSceneOffersAHandleForTheChairRail() =
+        runTest {
+            WallEditor(railed).state.test {
+                assertEquals(listOf(railHandle), awaitItem().scene.layerHandles.map { it.id })
+            }
+        }
+
+    @Test
+    fun aDragMovesTheRailEveryFrameAndUndoesInOneStep() =
+        runTest {
+            val editor = WallEditor(railed)
+
+            editor.state.test {
+                skipItems(1)
+
+                editor.beginDrag(railHandle)
+                editor.dragTo(railHandle, Length.inches(34), pull)
+                val first = awaitItem()
+                assertEquals(Length.inches(34), first.railCenter)
+                assertEquals(
+                    Length.inches(34),
+                    first.scene.layerHandles
+                        .single()
+                        .value,
+                )
+                assertFalse(first.canUndo)
+
+                editor.dragTo(railHandle, Length.inches(36), pull)
+                assertEquals(Length.inches(36), awaitItem().railCenter)
+
+                editor.endDrag()
+                val ended = awaitItem()
+                assertEquals(Length.inches(36), ended.railCenter)
+                assertTrue(ended.canUndo)
+
+                editor.undo()
+                val undone = awaitItem()
+                assertEquals(Length.inches(32), undone.railCenter)
+                assertFalse(undone.canUndo)
+
+                editor.redo()
+                assertEquals(Length.inches(36), awaitItem().railCenter)
+            }
+        }
+
+    @Test
+    fun aDragIsHeldWithinTheHandlesRange() =
+        runTest {
+            val editor = WallEditor(railed)
+
+            editor.beginDrag(railHandle)
+            editor.dragTo(railHandle, Length.Zero, pull)
+            assertEquals(Length.inches(1, 1, 2), editor.state.value.railCenter)
+
+            editor.dragTo(railHandle, Length.feetAndInches(9), pull)
+            assertEquals(Length.inches(94, 1, 2), editor.state.value.railCenter)
+            assertEquals(emptyList(), editor.state.value.problems)
+        }
+
+    @Test
+    fun draggingWithoutBeginDragChangesNothing() =
+        runTest {
+            val editor = WallEditor(railed)
+
+            editor.state.test {
+                skipItems(1)
+
+                editor.dragTo(railHandle, Length.inches(40), pull)
+                editor.endDrag()
+
+                expectNoEvents()
+            }
+        }
+
+    @Test
+    fun aHandleTheSceneDoesNotHaveCannotBeDragged() =
+        runTest {
+            val editor = WallEditor(railed)
+            val missing = HandleId.ChairRailHeight(LayerId("crown"))
+
+            editor.state.test {
+                skipItems(1)
+
+                editor.beginDrag(missing)
+                editor.dragTo(missing, Length.inches(40), pull)
+                editor.dragTo(railHandle, Length.inches(40), pull)
+
+                expectNoEvents()
+            }
+        }
+
+    @Test
+    fun aDragThatEndsWhereItStartedIsNotAnUndoEntry() =
+        runTest {
+            val editor = WallEditor(railed)
+
+            editor.beginDrag(railHandle)
+            editor.dragTo(railHandle, Length.inches(40), pull)
+            editor.dragTo(railHandle, Length.inches(32), pull)
+            editor.endDrag()
+
+            assertFalse(editor.state.value.canUndo)
+        }
+
+    @Test
+    fun aCancelledDragPutsTheRailBackAndIsNotAnUndoEntry() =
+        runTest {
+            val editor = WallEditor(railed)
+            editor.beginDrag(railHandle)
+            editor.dragTo(railHandle, Length.inches(31), pull)
+
+            editor.cancelDrag()
+
+            assertEquals(Length.inches(32), editor.state.value.railCenter)
+            assertNull(editor.state.value.activeGuide)
+            assertFalse(editor.state.value.canUndo)
+            editor.dragTo(railHandle, Length.inches(40), pull)
+            assertEquals(Length.inches(32), editor.state.value.railCenter)
+        }
+
+    @Test
+    fun anEditDuringADragKeepsTheDragAsItsOwnUndoEntry() =
+        runTest {
+            val editor = WallEditor(railed)
+            editor.beginDrag(railHandle)
+            editor.dragTo(railHandle, Length.inches(40), pull)
+
+            editor.setWall(Length.feetAndInches(10), Length.feetAndInches(9))
+            editor.dragTo(railHandle, Length.inches(50), pull)
+
+            editor.state.test {
+                val edited = awaitItem()
+                assertEquals(Length.inches(40), edited.railCenter)
+                assertEquals(Length.feetAndInches(9), edited.design.wall.height)
+
+                editor.undo()
+                val beforeResize = awaitItem()
+                assertEquals(wall, beforeResize.design.wall)
+                assertEquals(Length.inches(40), beforeResize.railCenter)
+
+                editor.undo()
+                assertEquals(Length.inches(32), awaitItem().railCenter)
+            }
+        }
+
+    @Test
+    fun undoDuringADragRecordsTheDragThenStepsBackOverIt() =
+        runTest {
+            val editor = WallEditor(railed)
+            editor.beginDrag(railHandle)
+            editor.dragTo(railHandle, Length.inches(40), pull)
+
+            editor.undo()
+
+            assertEquals(Length.inches(32), editor.state.value.railCenter)
+            assertTrue(editor.state.value.canRedo)
+            editor.redo()
+            assertEquals(Length.inches(40), editor.state.value.railCenter)
+        }
+
+    @Test
+    fun aDragNearOneThirdOfTheWallSnapsThereAndNamesTheGuideUntilItEnds() =
+        runTest {
+            val editor = WallEditor(railed)
+
+            editor.state.test {
+                skipItems(1)
+
+                editor.beginDrag(railHandle)
+                editor.dragTo(railHandle, Length.inches(36), pull)
+                assertNull(awaitItem().activeGuide)
+
+                editor.dragTo(railHandle, Length.inches(32, 3, 4), pull)
+                val caught = awaitItem()
+                assertEquals(Length.inches(32), caught.railCenter)
+                assertEquals(oneThird, caught.activeGuide)
+
+                editor.dragTo(railHandle, Length.inches(33, 1, 2), pull)
+                val released = awaitItem()
+                assertEquals(Length.inches(33, 1, 2), released.railCenter)
+                assertNull(released.activeGuide)
+
+                editor.dragTo(railHandle, Length.inches(31, 1, 4), pull)
+                assertEquals(oneThird, awaitItem().activeGuide)
+
+                editor.endDrag()
+                val ended = awaitItem()
+                assertEquals(Length.inches(32), ended.railCenter)
+                assertNull(ended.activeGuide)
+            }
+        }
+
+    @Test
+    fun theDraggedHandleIsNamedFromItsFirstMoveUntilTheDragEnds() =
+        runTest {
+            val editor = WallEditor(railed)
+
+            editor.state.test {
+                assertNull(awaitItem().dragging)
+
+                editor.beginDrag(railHandle)
+                editor.dragTo(railHandle, Length.inches(36), pull)
+                assertEquals(railHandle, awaitItem().dragging)
+
+                editor.endDrag()
+                assertNull(awaitItem().dragging)
+            }
+        }
+
+    @Test
+    fun aCancelledDragNamesNoHandle() =
+        runTest {
+            val editor = WallEditor(railed)
 
             editor.beginDrag(railHandle)
             editor.dragTo(railHandle, Length.inches(36), pull)
-            assertNull(awaitItem().activeGuide)
+            editor.cancelDrag()
 
-            editor.dragTo(railHandle, Length.inches(32, 3, 4), pull)
-            val caught = awaitItem()
-            assertEquals(Length.inches(32), caught.railCenter)
-            assertEquals(oneThird, caught.activeGuide)
-
-            editor.dragTo(railHandle, Length.inches(33, 1, 2), pull)
-            val released = awaitItem()
-            assertEquals(Length.inches(33, 1, 2), released.railCenter)
-            assertNull(released.activeGuide)
-
-            editor.dragTo(railHandle, Length.inches(31, 1, 4), pull)
-            assertEquals(oneThird, awaitItem().activeGuide)
-
-            editor.endDrag()
-            val ended = awaitItem()
-            assertEquals(Length.inches(32), ended.railCenter)
-            assertNull(ended.activeGuide)
+            assertNull(editor.state.value.dragging)
         }
-    }
 
     @Test
-    fun theDraggedHandleIsNamedFromItsFirstMoveUntilTheDragEnds() = runTest {
-        val editor = WallEditor(railed)
-
-        editor.state.test {
-            assertNull(awaitItem().dragging)
+    fun aDragOffTheGridLandsOnTheNearestSixteenth() =
+        runTest {
+            val editor = WallEditor(railed)
 
             editor.beginDrag(railHandle)
-            editor.dragTo(railHandle, Length.inches(36), pull)
-            assertEquals(railHandle, awaitItem().dragging)
+            editor.dragTo(railHandle, Length.inches(40) + Length(300), pull)
 
-            editor.endDrag()
-            assertNull(awaitItem().dragging)
+            assertEquals(Length.inches(40, 1, 16), editor.state.value.railCenter)
         }
-    }
 
     @Test
-    fun aCancelledDragNamesNoHandle() = runTest {
-        val editor = WallEditor(railed)
+    fun aMetricDesignSnapsToWholeMillimetres() =
+        runTest {
+            val editor = WallEditor(railed.copy(units = UnitSystem.METRIC))
 
-        editor.beginDrag(railHandle)
-        editor.dragTo(railHandle, Length.inches(36), pull)
-        editor.cancelDrag()
+            editor.beginDrag(railHandle)
+            editor.dragTo(railHandle, Length.millimetres(1000) + Length(170), Length.Zero)
 
-        assertNull(editor.state.value.dragging)
-    }
-
-    @Test
-    fun aDragOffTheGridLandsOnTheNearestSixteenth() = runTest {
-        val editor = WallEditor(railed)
-
-        editor.beginDrag(railHandle)
-        editor.dragTo(railHandle, Length.inches(40) + Length(300), pull)
-
-        assertEquals(Length.inches(40, 1, 16), editor.state.value.railCenter)
-    }
-
-    @Test
-    fun aMetricDesignSnapsToWholeMillimetres() = runTest {
-        val editor = WallEditor(railed.copy(units = UnitSystem.METRIC))
-
-        editor.beginDrag(railHandle)
-        editor.dragTo(railHandle, Length.millimetres(1000) + Length(170), Length.Zero)
-
-        assertEquals(Length.millimetres(1001), editor.state.value.railCenter)
-    }
+            assertEquals(Length.millimetres(1001), editor.state.value.railCenter)
+        }
 }

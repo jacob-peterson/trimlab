@@ -38,6 +38,9 @@ jobs:
 
       - uses: gradle/actions/setup-gradle@v6
 
+      - name: Check formatting with Spotless and ktlint, and run detekt
+        run: ./gradlew spotlessCheck detekt
+
       - name: Test every module on the JVM and the Android host
         run: ./gradlew jvmTest testAndroidHostTest
 

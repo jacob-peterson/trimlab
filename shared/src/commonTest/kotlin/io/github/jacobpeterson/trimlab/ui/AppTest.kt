@@ -3,7 +3,6 @@ package io.github.jacobpeterson.trimlab.ui
 import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.ui.semantics.SemanticsActions
 import androidx.compose.ui.test.ExperimentalTestApi
-import androidx.compose.ui.test.performSemanticsAction
 import androidx.compose.ui.test.assert
 import androidx.compose.ui.test.assertIsFocused
 import androidx.compose.ui.test.assertIsNotEnabled
@@ -17,6 +16,7 @@ import androidx.compose.ui.test.onNodeWithTag
 import androidx.compose.ui.test.onNodeWithText
 import androidx.compose.ui.test.performClick
 import androidx.compose.ui.test.performScrollTo
+import androidx.compose.ui.test.performSemanticsAction
 import androidx.compose.ui.test.v2.runComposeUiTest
 import androidx.navigationevent.DirectNavigationEventInput
 import androidx.navigationevent.NavigationEventDispatcher
@@ -35,138 +35,150 @@ class AppTest : ComposeUiTest() {
     private val systemBack = DirectNavigationEventInput().also(dispatcher::addInput)
 
     @Test
-    fun theWallKeepsItsWidthWhenTheKeypadOpens() = runComposeUiTest {
-        showApp()
-        val before = onNodeWithTag(WALL).fetchSemanticsNode().boundsInRoot
+    fun theWallKeepsItsWidthWhenTheKeypadOpens() =
+        runComposeUiTest {
+            showApp()
+            val before = onNodeWithTag(WALL).fetchSemanticsNode().boundsInRoot
 
-        onNodeWithText("Baseboard").performScrollTo().performClick()
-        onNodeWithText("Custom").performScrollTo().performClick()
-        onNodeWithText("Done").assertExists()
+            onNodeWithText("Baseboard").performScrollTo().performClick()
+            onNodeWithText("Custom").performScrollTo().performClick()
+            onNodeWithText("Done").assertExists()
 
-        assertEquals(before.width, onNodeWithTag(WALL).fetchSemanticsNode().boundsInRoot.width)
-    }
-
-    @Test
-    fun customOpensItsOwnScreenInPlaceOfTheLayers() = runComposeUiTest {
-        showApp()
-        onNodeWithText("Baseboard").performScrollTo().performClick()
-
-        onNodeWithText("Custom").performScrollTo().performClick()
-
-        onNodeWithText("Baseboard height").assertExists()
-        onNodeWithText("Done").assertExists()
-        onNodeWithText("Chair rail").assertDoesNotExist()
-        onNodeWithText("Wall size").assertDoesNotExist()
-
-        onNodeWithText("Cancel").performClick()
-
-        onNodeWithText("Baseboard").assertIsSelected()
-        onNodeWithText("Done").assertDoesNotExist()
-    }
+            assertEquals(before.width, onNodeWithTag(WALL).fetchSemanticsNode().boundsInRoot.width)
+        }
 
     @Test
-    fun backLeavesTheCustomSizeScreenThenClearsTheSelection() = runComposeUiTest {
-        showApp()
-        onNodeWithText("Baseboard").performScrollTo().performClick()
-        onNodeWithText("Custom").performScrollTo().performClick()
+    fun customOpensItsOwnScreenInPlaceOfTheLayers() =
+        runComposeUiTest {
+            showApp()
+            onNodeWithText("Baseboard").performScrollTo().performClick()
 
-        pressBack()
+            onNodeWithText("Custom").performScrollTo().performClick()
 
-        onNodeWithText("Done").assertDoesNotExist()
-        onNodeWithText("Baseboard").assertIsSelected()
+            onNodeWithText("Baseboard height").assertExists()
+            onNodeWithText("Done").assertExists()
+            onNodeWithText("Chair rail").assertDoesNotExist()
+            onNodeWithText("Wall size").assertDoesNotExist()
 
-        pressBack()
+            onNodeWithText("Cancel").performClick()
 
-        onNodeWithText("Custom").assertDoesNotExist()
-        onNodeWithText("Baseboard").assertIsNotSelected()
-        assertFalse(backFellThrough)
-    }
-
-    @Test
-    fun backLeavesTheWallSizeScreen() = runComposeUiTest {
-        showApp()
-        openMenu("Wall size")
-        onNodeWithText("Back to design").assertExists()
-
-        pressBack()
-
-        onNodeWithText("Back to design").assertDoesNotExist()
-        assertFalse(backFellThrough)
-    }
+            onNodeWithText("Baseboard").assertIsSelected()
+            onNodeWithText("Done").assertDoesNotExist()
+        }
 
     @Test
-    fun theCutListOpensFromTheDesignAndBackClosesIt() = runComposeUiTest {
-        showApp()
-        openMenu("Cut list")
-        onNodeWithText("Buy").assertExists()
+    fun backLeavesTheCustomSizeScreenThenClearsTheSelection() =
+        runComposeUiTest {
+            showApp()
+            onNodeWithText("Baseboard").performScrollTo().performClick()
+            onNodeWithText("Custom").performScrollTo().performClick()
 
-        pressBack()
+            pressBack()
 
-        onNodeWithText("Buy").assertDoesNotExist()
-        assertFalse(backFellThrough)
-    }
+            onNodeWithText("Done").assertDoesNotExist()
+            onNodeWithText("Baseboard").assertIsSelected()
 
-    @Test
-    fun tappingTheRailsPillOpensItsHeight() = runComposeUiTest {
-        showApp()
-        onNodeWithText("Chair rail").performScrollTo().performClick()
+            pressBack()
 
-        tapPill("Chair rail height")
-
-        onNodeWithText("Chair rail height").assertExists()
-        onNodeWithTag(MEASUREMENT_FIELD).assert(hasText("2' 8\""))
-
-        onNodeWithText("Cancel").performClick()
-        onNodeWithText("Chair rail").assertIsSelected()
-    }
+            onNodeWithText("Custom").assertDoesNotExist()
+            onNodeWithText("Baseboard").assertIsNotSelected()
+            assertFalse(backFellThrough)
+        }
 
     @Test
-    fun tappingTheWallHeightPillOpensWallSizeOnTheHeightField() = runComposeUiTest {
-        showApp()
-        onNodeWithText("Wall").performScrollTo().performClick()
+    fun backLeavesTheWallSizeScreen() =
+        runComposeUiTest {
+            showApp()
+            openMenu("Wall size")
+            onNodeWithText("Back to design").assertExists()
 
-        tapPill("Wall height")
+            pressBack()
 
-        onNodeWithText("Wall size").assertExists()
-        onNodeWithTag(HEIGHT_FIELD).assertIsFocused()
-    }
-
-    @Test
-    fun aCrownAddedFromThePickerTakesItsSizeFromItsSelector() = runComposeUiTest {
-        showApp()
-
-        onNodeWithTag(ADD_TRIM).performScrollTo().performClick()
-        onNodeWithContentDescription("Add crown").performScrollTo().performClick()
-        waitForIdle()
-
-        onNodeWithText("Crown").assertIsSelected()
-        chip("3 5/8\"").assertIsSelected()
-
-        chip("5 1/4\"").performScrollTo().performClick()
-        waitForIdle()
-
-        chip("5 1/4\"").assertIsSelected()
-        onNodeWithText("5 1/4\" drop").assertExists()
-
-        onNodeWithTag(ADD_TRIM).performScrollTo().performClick()
-        onNodeWithContentDescription("Add crown").assertIsNotEnabled()
-    }
+            onNodeWithText("Back to design").assertDoesNotExist()
+            assertFalse(backFellThrough)
+        }
 
     @Test
-    fun backWithNothingToCloseLeavesTheApp() = runComposeUiTest {
-        showApp()
+    fun theCutListOpensFromTheDesignAndBackClosesIt() =
+        runComposeUiTest {
+            showApp()
+            openMenu("Cut list")
+            onNodeWithText("Buy").assertExists()
 
-        pressBack()
+            pressBack()
 
-        assertTrue(backFellThrough)
-    }
+            onNodeWithText("Buy").assertDoesNotExist()
+            assertFalse(backFellThrough)
+        }
+
+    @Test
+    fun tappingTheRailsPillOpensItsHeight() =
+        runComposeUiTest {
+            showApp()
+            onNodeWithText("Chair rail").performScrollTo().performClick()
+
+            tapPill("Chair rail height")
+
+            onNodeWithText("Chair rail height").assertExists()
+            onNodeWithTag(MEASUREMENT_FIELD).assert(hasText("2' 8\""))
+
+            onNodeWithText("Cancel").performClick()
+            onNodeWithText("Chair rail").assertIsSelected()
+        }
+
+    @Test
+    fun tappingTheWallHeightPillOpensWallSizeOnTheHeightField() =
+        runComposeUiTest {
+            showApp()
+            onNodeWithText("Wall").performScrollTo().performClick()
+
+            tapPill("Wall height")
+
+            onNodeWithText("Wall size").assertExists()
+            onNodeWithTag(HEIGHT_FIELD).assertIsFocused()
+        }
+
+    @Test
+    fun aCrownAddedFromThePickerTakesItsSizeFromItsSelector() =
+        runComposeUiTest {
+            showApp()
+
+            onNodeWithTag(ADD_TRIM).performScrollTo().performClick()
+            onNodeWithContentDescription("Add crown").performScrollTo().performClick()
+            waitForIdle()
+
+            onNodeWithText("Crown").assertIsSelected()
+            chip("3 5/8\"").assertIsSelected()
+
+            chip("5 1/4\"").performScrollTo().performClick()
+            waitForIdle()
+
+            chip("5 1/4\"").assertIsSelected()
+            onNodeWithText("5 1/4\" drop").assertExists()
+
+            onNodeWithTag(ADD_TRIM).performScrollTo().performClick()
+            onNodeWithContentDescription("Add crown").assertIsNotEnabled()
+        }
+
+    @Test
+    fun backWithNothingToCloseLeavesTheApp() =
+        runComposeUiTest {
+            showApp()
+
+            pressBack()
+
+            assertTrue(backFellThrough)
+        }
 
     private fun Ui.showApp() {
-        val owner = object : NavigationEventDispatcherOwner {
-            override val navigationEventDispatcher = dispatcher
-        }
+        val owner =
+            object : NavigationEventDispatcherOwner {
+                override val navigationEventDispatcher = dispatcher
+            }
         setContent {
-            CompositionLocalProvider(LocalNavigationEventDispatcherOwner provides owner) { App(InMemoryHints(Hint.DRAG)) }
+            CompositionLocalProvider(
+                LocalNavigationEventDispatcherOwner provides owner,
+            ) { App(InMemoryHints(Hint.DRAG)) }
         }
         waitForIdle()
     }
@@ -178,7 +190,9 @@ class AppTest : ComposeUiTest() {
     }
 
     private fun Ui.tapPill(name: String) {
-        onNode(hasTestTag(VALUE_PILL) and hasContentDescription(name, substring = true)).performSemanticsAction(SemanticsActions.OnClick)
+        onNode(
+            hasTestTag(VALUE_PILL) and hasContentDescription(name, substring = true),
+        ).performSemanticsAction(SemanticsActions.OnClick)
         waitForIdle()
     }
 

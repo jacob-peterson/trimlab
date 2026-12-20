@@ -11,43 +11,89 @@ import io.github.jacobpeterson.trimlab.model.trim.TrimSpec
 import io.github.jacobpeterson.trimlab.scene.HandleId
 
 sealed interface EditorAction {
-    data class Select(val layer: LayerId?) : EditorAction
+    data class Select(
+        val layer: LayerId?,
+    ) : EditorAction
 
-    data class AddLayer(val spec: TrimSpec, val color: Rgb) : EditorAction
+    data class AddLayer(
+        val spec: TrimSpec,
+        val color: Rgb,
+    ) : EditorAction
 
-    data class DeleteLayer(val layer: LayerId) : EditorAction
+    data class DeleteLayer(
+        val layer: LayerId,
+    ) : EditorAction
 
-    data class SetWall(val width: Length, val height: Length) : EditorAction
+    data class SetWall(
+        val width: Length,
+        val height: Length,
+    ) : EditorAction
 
-    data class SetUnits(val units: UnitSystem) : EditorAction
+    data class SetUnits(
+        val units: UnitSystem,
+    ) : EditorAction
 
-    data class SetWallColor(val color: Rgb) : EditorAction
+    data class SetWallColor(
+        val color: Rgb,
+    ) : EditorAction
 
-    data class SetLowerWallColor(val color: Rgb) : EditorAction
+    data class SetLowerWallColor(
+        val color: Rgb,
+    ) : EditorAction
 
-    data class SetLayerColor(val layer: LayerId, val color: Rgb) : EditorAction
+    data class SetLayerColor(
+        val layer: LayerId,
+        val color: Rgb,
+    ) : EditorAction
 
-    data class SetMeasurement(val layer: LayerId, val measurement: Measurement, val value: Length) : EditorAction
+    data class SetMeasurement(
+        val layer: LayerId,
+        val measurement: Measurement,
+        val value: Length,
+    ) : EditorAction
 
-    data class SetRegion(val layer: LayerId, val region: Region) : EditorAction
+    data class SetRegion(
+        val layer: LayerId,
+        val region: Region,
+    ) : EditorAction
 
-    data class SetBalance(val layer: LayerId, val balance: Balance) : EditorAction
+    data class SetBalance(
+        val layer: LayerId,
+        val balance: Balance,
+    ) : EditorAction
 
-    data class SetBoxRows(val layer: LayerId, val rows: Int) : EditorAction
+    data class SetBoxRows(
+        val layer: LayerId,
+        val rows: Int,
+    ) : EditorAction
 
-    data class BeginDrag(val handle: HandleId) : EditorAction
+    data class BeginDrag(
+        val handle: HandleId,
+    ) : EditorAction
 
-    data class DragTo(val handle: HandleId, val value: Length, val pull: Length) : EditorAction
+    data class DragTo(
+        val handle: HandleId,
+        val value: Length,
+        val pull: Length,
+    ) : EditorAction
 
     data object EndDrag : EditorAction
 
-    data class StepHandle(val handle: HandleId, val steps: Int) : EditorAction
+    data class StepHandle(
+        val handle: HandleId,
+        val steps: Int,
+    ) : EditorAction
 
     data object CancelDrag : EditorAction
 
-    data class BeginScrub(val layer: LayerId, val measurement: Measurement) : EditorAction
+    data class BeginScrub(
+        val layer: LayerId,
+        val measurement: Measurement,
+    ) : EditorAction
 
-    data class ScrubTo(val value: Length) : EditorAction
+    data class ScrubTo(
+        val value: Length,
+    ) : EditorAction
 
     data object EndScrub : EditorAction
 

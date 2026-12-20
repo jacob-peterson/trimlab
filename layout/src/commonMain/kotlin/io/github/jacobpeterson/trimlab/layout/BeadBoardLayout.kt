@@ -26,7 +26,10 @@ private fun BeadBoard.boardWidthsIn(width: Length): List<Length> {
     return listOf(first) + List(full - 1) { boardWidth } + last
 }
 
-private fun BeadBoard.beadsOn(plank: Rect, fromRight: Boolean): List<Rect> {
+private fun BeadBoard.beadsOn(
+    plank: Rect,
+    fromRight: Boolean,
+): List<Rect> {
     if (beadSpacing <= Length.Zero) return emptyList()
     val half = BeadWidth / 2
     return generateSequence(beadSpacing) { it + beadSpacing }

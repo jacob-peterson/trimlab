@@ -32,52 +32,58 @@ import androidx.compose.ui.test.ComposeUiTest as Ui
 @OptIn(ExperimentalTestApi::class)
 class ValueRowTest : ComposeUiTest() {
     @Test
-    fun theSteppersNudgeAValueAnEighthAtATime() = runComposeUiTest {
-        val viewModel = showFrames()
+    fun theSteppersNudgeAValueAnEighthAtATime() =
+        runComposeUiTest {
+            val viewModel = showFrames()
 
-        onNodeWithContentDescription("Increase side margin").performScrollTo().performClick()
-        onNodeWithContentDescription("Increase side margin").performClick()
-        onNodeWithContentDescription("Decrease top margin").performScrollTo().performClick()
-        waitForIdle()
+            onNodeWithContentDescription("Increase side margin").performScrollTo().performClick()
+            onNodeWithContentDescription("Increase side margin").performClick()
+            onNodeWithContentDescription("Decrease top margin").performScrollTo().performClick()
+            waitForIdle()
 
-        assertEquals(Length.inches(4, 1, 4), viewModel.frames().sideMargin)
-        assertEquals(Length.inches(3, 7, 8), viewModel.frames().topMargin)
-        onNodeWithText("4 1/4\"").assertExists()
-    }
-
-    @Test
-    fun aStepperStopsWhereTheValueCanGoNoFurther() = runComposeUiTest {
-        val viewModel = showFrames()
-        viewModel.onAction(EditorAction.SetMeasurement(SampleDesigns.pictureFrames, Measurement.SIDE_MARGIN, Length.inches(0, 1, 8)))
-        waitForIdle()
-
-        onNodeWithContentDescription("Decrease side margin").performScrollTo().assertIsNotEnabled().performClick()
-
-        assertEquals(Length.inches(0, 1, 8), viewModel.frames().sideMargin)
-    }
-
-    @Test
-    fun draggingARowSidewaysScrubsItsValueAsOneUndoEntry() = runComposeUiTest {
-        val viewModel = showFrames()
-        val row = onNodeWithText("Gap between boxes").performScrollTo()
-
-        row.performTouchInput {
-            down(centerLeft + Offset(8f, 0f))
-            moveBy(Offset(40.dp.toPx(), 0f))
-            moveBy(Offset(60.dp.toPx(), 0f))
+            assertEquals(Length.inches(4, 1, 4), viewModel.frames().sideMargin)
+            assertEquals(Length.inches(3, 7, 8), viewModel.frames().topMargin)
+            onNodeWithText("4 1/4\"").assertExists()
         }
-        waitForIdle()
-        assertEquals(Measurement.BOX_GAP, viewModel.state.value.scrubbing)
-        assertFalse(viewModel.state.value.canUndo)
 
-        row.performTouchInput { up() }
-        waitForIdle()
+    @Test
+    fun aStepperStopsWhereTheValueCanGoNoFurther() =
+        runComposeUiTest {
+            val viewModel = showFrames()
+            val eighth = Length.inches(0, 1, 8)
+            viewModel.onAction(
+                EditorAction.SetMeasurement(SampleDesigns.pictureFrames, Measurement.SIDE_MARGIN, eighth),
+            )
+            waitForIdle()
 
-        assertTrue(viewModel.frames().gap > PictureFrame.DefaultMargin, "the gap is ${viewModel.frames().gap}")
-        viewModel.onAction(EditorAction.Undo)
-        assertEquals(PictureFrame.DefaultMargin, viewModel.frames().gap)
-        assertFalse(viewModel.state.value.canUndo)
-    }
+            onNodeWithContentDescription("Decrease side margin").performScrollTo().assertIsNotEnabled().performClick()
+
+            assertEquals(Length.inches(0, 1, 8), viewModel.frames().sideMargin)
+        }
+
+    @Test
+    fun draggingARowSidewaysScrubsItsValueAsOneUndoEntry() =
+        runComposeUiTest {
+            val viewModel = showFrames()
+            val row = onNodeWithText("Gap between boxes").performScrollTo()
+
+            row.performTouchInput {
+                down(centerLeft + Offset(8f, 0f))
+                moveBy(Offset(40.dp.toPx(), 0f))
+                moveBy(Offset(60.dp.toPx(), 0f))
+            }
+            waitForIdle()
+            assertEquals(Measurement.BOX_GAP, viewModel.state.value.scrubbing)
+            assertFalse(viewModel.state.value.canUndo)
+
+            row.performTouchInput { up() }
+            waitForIdle()
+
+            assertTrue(viewModel.frames().gap > PictureFrame.DefaultMargin, "the gap is ${viewModel.frames().gap}")
+            viewModel.onAction(EditorAction.Undo)
+            assertEquals(PictureFrame.DefaultMargin, viewModel.frames().gap)
+            assertFalse(viewModel.state.value.canUndo)
+        }
 
     @Test
     fun aNudgeLandsOnTheStepGridFirst() {
@@ -90,30 +96,35 @@ class ValueRowTest : ComposeUiTest() {
     }
 
     @Test
-    fun scrubbingPastWholeInchesTicksEachOne() = runComposeUiTest {
-        val haptics = RecordingHaptics()
-        val viewModel = showFrames(haptics)
-        val start = viewModel.frames().gap
-        val row = onNodeWithText("Gap between boxes").performScrollTo()
+    fun scrubbingPastWholeInchesTicksEachOne() =
+        runComposeUiTest {
+            val haptics = RecordingHaptics()
+            val viewModel = showFrames(haptics)
+            val start = viewModel.frames().gap
+            val row = onNodeWithText("Gap between boxes").performScrollTo()
 
-        row.performTouchInput {
-            down(centerLeft + Offset(8f, 0f))
-            repeat(20) { moveBy(Offset(6.dp.toPx(), 0f)) }
-            up()
+            row.performTouchInput {
+                down(centerLeft + Offset(8f, 0f))
+                repeat(20) { moveBy(Offset(6.dp.toPx(), 0f)) }
+                up()
+            }
+            waitForIdle()
+
+            val end = viewModel.frames().gap
+            val inches = (end.ticks / Length.inches(1).ticks - start.ticks / Length.inches(1).ticks).toInt()
+            assertTrue(inches >= 1, "the gap went from $start to $end")
+            assertEquals(List(inches) { HapticFeedbackType.SegmentFrequentTick }, haptics.performed)
         }
-        waitForIdle()
-
-        val end = viewModel.frames().gap
-        val inches = (end.ticks / Length.inches(1).ticks - start.ticks / Length.inches(1).ticks).toInt()
-        assertTrue(inches >= 1, "the gap went from $start to $end")
-        assertEquals(List(inches) { HapticFeedbackType.SegmentFrequentTick }, haptics.performed)
-    }
 
     @Test
     fun aScrubTicksOnEachWholeInchItReachesAndBumpsAtTheEnds() {
         val inch = Length.inches(1)
         val range = Length.inches(0, 1, 8)..Length.inches(10)
-        fun tick(from: Length, to: Length) = scrubTick(from, to, inch, range)
+
+        fun tick(
+            from: Length,
+            to: Length,
+        ) = scrubTick(from, to, inch, range)
 
         assertEquals(HapticFeedbackType.SegmentFrequentTick, tick(Length.inches(2, 7, 8), Length.inches(3)))
         assertNull(tick(Length.inches(3), Length.inches(3, 1, 8)))
@@ -138,5 +149,8 @@ class ValueRowTest : ComposeUiTest() {
         return viewModel
     }
 
-    private fun WallEditorViewModel.frames(): PictureFrame = state.value.design.layer(SampleDesigns.pictureFrames)?.spec as PictureFrame
+    private fun WallEditorViewModel.frames(): PictureFrame =
+        state.value.design
+            .layer(SampleDesigns.pictureFrames)
+            ?.spec as PictureFrame
 }

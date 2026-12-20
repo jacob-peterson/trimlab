@@ -15,13 +15,18 @@ class UndoStack<T> private constructor(
     val canRedo: Boolean get() = future.isNotEmpty()
 
     fun record(next: T): UndoStack<T> =
-        if (next == present) this else UndoStack(next, (past + present).takeLast(limit), emptyList(), limit)
+        if (next ==
+            present
+        ) {
+            this
+        } else {
+            UndoStack(next, (past + present).takeLast(limit), emptyList(), limit)
+        }
 
     fun undo(): UndoStack<T> =
         if (canUndo) UndoStack(past.last(), past.dropLast(1), listOf(present) + future, limit) else this
 
-    fun redo(): UndoStack<T> =
-        if (canRedo) UndoStack(future.first(), past + present, future.drop(1), limit) else this
+    fun redo(): UndoStack<T> = if (canRedo) UndoStack(future.first(), past + present, future.drop(1), limit) else this
 
     companion object {
         const val DEFAULT_LIMIT = 100

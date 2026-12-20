@@ -21,23 +21,36 @@ class PictureFrameSceneTest {
     private val wall = Wall(width = Length.inches(40), height = Length.inches(30))
     private val trim = Rgb(0x808080)
     private val shade = trim.toward(Black, SceneBuilder.DARK_PERCENT)
-    private val frame = PictureFrame(
-        boxCount = 1,
-        sideMargin = Length.inches(4),
-        gap = Length.inches(4),
-        topMargin = Length.inches(5),
-        bottomMargin = Length.inches(5),
-        moldingWidth = Length.inches(2),
-    )
+    private val frame =
+        PictureFrame(
+            boxCount = 1,
+            sideMargin = Length.inches(4),
+            gap = Length.inches(4),
+            topMargin = Length.inches(5),
+            bottomMargin = Length.inches(5),
+            moldingWidth = Length.inches(2),
+        )
 
     private fun scene(spec: TrimSpec) =
         SceneBuilder().build(WallDesign(wall, listOf(TrimLayer(LayerId("frames"), spec, trim)), UnitSystem.IMPERIAL))
 
-    private fun rect(left: Long, bottom: Long, right: Long, top: Long) =
-        Rect(Length.inches(left), Length.inches(bottom), Length.inches(right), Length.inches(top))
+    private fun rect(
+        left: Long,
+        bottom: Long,
+        right: Long,
+        top: Long,
+    ) = Rect(Length.inches(left), Length.inches(bottom), Length.inches(right), Length.inches(top))
 
-    private fun outline(left: Long, bottom: Long, right: Long, top: Long): List<Line> {
-        fun at(x: Long, y: Long) = Point(Length.inches(x), Length.inches(y))
+    private fun outline(
+        left: Long,
+        bottom: Long,
+        right: Long,
+        top: Long,
+    ): List<Line> {
+        fun at(
+            x: Long,
+            y: Long,
+        ) = Point(Length.inches(x), Length.inches(y))
         return listOf(
             Line(at(left, bottom), at(right, bottom), shade),
             Line(at(right, bottom), at(right, top), shade),
@@ -55,7 +68,10 @@ class PictureFrameSceneTest {
                 Fill(rect(4, 7, 6, 23), trim),
                 Fill(rect(34, 7, 36, 23), trim),
             ) + outline(4, 5, 36, 25) + outline(6, 7, 34, 23) +
-                Shadow(Rect(Length.inches(6), Length.inches(22, 1, 2), Length.inches(34), Length.inches(23)), SceneBuilder.BOX_SHADOW_OPACITY),
+                Shadow(
+                    Rect(Length.inches(6), Length.inches(22, 1, 2), Length.inches(34), Length.inches(23)),
+                    SceneBuilder.BOX_SHADOW_OPACITY,
+                ),
             scene(frame).overTheWall,
         )
     }
@@ -96,7 +112,10 @@ class PictureFrameSceneTest {
 
     @Test
     fun theSideMarginHandleSitsOnTheLeftEdgeOfTheFirstBoxWithTheGapAsAMagnet() {
-        val handle = scene(frame.copy(boxCount = 2, gap = Length.inches(3))).layerHandles.single { it.id is HandleId.SideMargin }
+        val handle =
+            scene(frame.copy(boxCount = 2, gap = Length.inches(3))).layerHandles.single {
+                it.id is HandleId.SideMargin
+            }
 
         assertEquals(
             Handle(
@@ -105,10 +124,11 @@ class PictureFrameSceneTest {
                 at = Point(Length.inches(4), Length.inches(15)),
                 value = Length.inches(4),
                 range = Length.inches(0, 1, 16)..Length.inches(12, 1, 2),
-                rules = SnapRules(
-                    Precision.Sixteenth,
-                    listOf(Guide.FromGeometry(Geometry.EQUAL_MARGIN_AND_GAP, Length.inches(3))),
-                ),
+                rules =
+                    SnapRules(
+                        Precision.Sixteenth,
+                        listOf(Guide.FromGeometry(Geometry.EQUAL_MARGIN_AND_GAP, Length.inches(3))),
+                    ),
                 span = Length.inches(5)..Length.inches(25),
             ),
             handle,
@@ -120,7 +140,12 @@ class PictureFrameSceneTest {
         val scene = scene(frame.copy(boxCount = 3, gap = Length.inches(3)))
         val handle = scene.layerHandles.single { it.id is HandleId.BoxGap }
 
-        assertEquals(scene.pieces.last().rect.left, handle.at.x)
+        assertEquals(
+            scene.pieces
+                .last()
+                .rect.left,
+            handle.at.x,
+        )
         assertEquals(Length.inches(3), handle.value)
         assertEquals(Length.inches(0, 1, 16)..Length.inches(7), handle.range)
         assertEquals(listOf(Guide.FromGeometry(Geometry.EQUAL_MARGIN_AND_GAP, Length.inches(4))), handle.rules.magnets)
@@ -128,14 +153,21 @@ class PictureFrameSceneTest {
 
     @Test
     fun theSideMarginCatchesEveryStudMarkItCanReach() {
-        val wide = SceneBuilder().build(
-            WallDesign(Wall(Length.inches(120), wall.height), listOf(TrimLayer(LayerId("frames"), frame.copy(boxCount = 2), trim)), UnitSystem.IMPERIAL),
-        )
+        val wide =
+            SceneBuilder().build(
+                WallDesign(
+                    Wall(Length.inches(120), wall.height),
+                    listOf(TrimLayer(LayerId("frames"), frame.copy(boxCount = 2), trim)),
+                    UnitSystem.IMPERIAL,
+                ),
+            )
         val margin = wide.handles.single { it.id is HandleId.SideMargin }
 
         assertEquals(
             listOf(Length.inches(16), Length.inches(32), Length.inches(48)),
-            margin.rules.magnets.filter { (it as? Guide.FromGeometry)?.geometry == Geometry.STUD_MARK }.map { it.at },
+            margin.rules.magnets
+                .filter { (it as? Guide.FromGeometry)?.geometry == Geometry.STUD_MARK }
+                .map { it.at },
         )
     }
 
@@ -150,43 +182,82 @@ class PictureFrameSceneTest {
                 at = Point(Length.inches(11), Length.inches(19)),
                 value = Length.inches(19),
                 range = Length.inches(15)..Length.inches(19),
-                rules = SnapRules(Precision.Sixteenth, listOf(Guide.FromGeometry(Geometry.EQUAL_ROWS, Length.inches(17)))),
+                rules =
+                    SnapRules(
+                        Precision.Sixteenth,
+                        listOf(Guide.FromGeometry(Geometry.EQUAL_ROWS, Length.inches(17))),
+                    ),
                 span = Length.inches(4)..Length.inches(36),
             ),
             scene.layerHandles.single { it.id is HandleId.RowSplit },
         )
-        assertEquals(Length.inches(22), scene.layerHandles.single { it.id is HandleId.BoxGap }.at.x)
+        assertEquals(
+            Length.inches(22),
+            scene.layerHandles
+                .single { it.id is HandleId.BoxGap }
+                .at.x,
+        )
     }
 
     @Test
     fun eachPairOfRowsHasItsOwnSplitBetweenItsNeighbours() {
-        val tall = SceneBuilder().build(
-            WallDesign(
-                Wall(wall.width, Length.inches(60)),
-                listOf(TrimLayer(LayerId("frames"), frame.copy(boxCount = 1, upperRowHeights = listOf(Length.inches(10), Length.inches(8))), trim)),
-                UnitSystem.IMPERIAL,
-            ),
-        )
+        val tall =
+            SceneBuilder().build(
+                WallDesign(
+                    Wall(wall.width, Length.inches(60)),
+                    listOf(
+                        TrimLayer(
+                            LayerId("frames"),
+                            frame.copy(boxCount = 1, upperRowHeights = listOf(Length.inches(10), Length.inches(8))),
+                            trim,
+                        ),
+                    ),
+                    UnitSystem.IMPERIAL,
+                ),
+            )
         val splits = tall.handles.filter { it.id is HandleId.RowSplit }
 
-        assertEquals(listOf(HandleId.RowSplit(LayerId("frames"), 0), HandleId.RowSplit(LayerId("frames"), 1)), splits.map { it.id })
+        assertEquals(
+            listOf(
+                HandleId.RowSplit(LayerId("frames"), 0),
+                HandleId.RowSplit(LayerId("frames"), 1),
+            ),
+            splits.map {
+                it.id
+            },
+        )
         assertEquals(listOf(Length.inches(33), Length.inches(47)), splits.map { it.value })
         assertEquals(Length.inches(15)..Length.inches(37), splits[0].range)
         assertEquals(Length.inches(43)..Length.inches(49), splits[1].range)
-        assertEquals(Length.inches(46), splits[1].rules.magnets.single { (it as Guide.FromGeometry).geometry == Geometry.EQUAL_ROWS }.at)
+        assertEquals(
+            Length.inches(46),
+            splits[1]
+                .rules.magnets
+                .single {
+                    (it as Guide.FromGeometry).geometry ==
+                        Geometry.EQUAL_ROWS
+                }.at,
+        )
     }
 
     @Test
     fun aSingleBoxHasNoGapHandle() {
         assertEquals(
             listOf(HandleId.SideMargin(LayerId("frames")), HandleId.BoxCount(LayerId("frames"))),
-            scene(frame).layerHandles.map { it.id }.filterNot { it is HandleId.TopMargin || it is HandleId.BottomMargin },
+            scene(
+                frame,
+            ).layerHandles.map { it.id }.filterNot { it is HandleId.TopMargin || it is HandleId.BottomMargin },
         )
     }
 
     @Test
     fun anEqualMarginOrGapOutOfReachIsNoMagnet() {
-        val handle = scene(frame.copy(boxCount = 2, sideMargin = Length.inches(12), gap = Length.inches(2))).layerHandles.single { it.id is HandleId.BoxGap }
+        val handle =
+            scene(
+                frame.copy(boxCount = 2, sideMargin = Length.inches(12), gap = Length.inches(2)),
+            ).layerHandles.single {
+                it.id is HandleId.BoxGap
+            }
 
         assertEquals(emptyList(), handle.rules.magnets)
     }

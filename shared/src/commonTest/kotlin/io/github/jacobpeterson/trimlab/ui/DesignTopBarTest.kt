@@ -19,53 +19,63 @@ class DesignTopBarTest : ComposeUiTest() {
     private val opened = mutableListOf<String>()
 
     @Test
-    fun undoAndRedoStepThroughEditsAndAreOnlyEnabledWhenThereIsOne() = runComposeUiTest {
-        val viewModel = showBar()
-        onNodeWithContentDescription("Undo").assertIsNotEnabled()
-        onNodeWithContentDescription("Redo").assertIsNotEnabled()
+    fun undoAndRedoStepThroughEditsAndAreOnlyEnabledWhenThereIsOne() =
+        runComposeUiTest {
+            val viewModel = showBar()
+            onNodeWithContentDescription("Undo").assertIsNotEnabled()
+            onNodeWithContentDescription("Redo").assertIsNotEnabled()
 
-        runOnIdle { viewModel.onAction(EditorAction.DeleteLayer(SampleDesigns.baseboard)) }
-        onNodeWithContentDescription("Undo").assertIsEnabled().performClick()
-        waitForIdle()
+            runOnIdle { viewModel.onAction(EditorAction.DeleteLayer(SampleDesigns.baseboard)) }
+            onNodeWithContentDescription("Undo").assertIsEnabled().performClick()
+            waitForIdle()
 
-        assertEquals(SampleDesigns.chairRailWall, viewModel.state.value.design)
-        onNodeWithContentDescription("Undo").assertIsNotEnabled()
-        onNodeWithContentDescription("Redo").assertIsEnabled().performClick()
-        waitForIdle()
+            assertEquals(SampleDesigns.chairRailWall, viewModel.state.value.design)
+            onNodeWithContentDescription("Undo").assertIsNotEnabled()
+            onNodeWithContentDescription("Redo").assertIsEnabled().performClick()
+            waitForIdle()
 
-        assertEquals(listOf(SampleDesigns.chairRail), viewModel.state.value.design.layers.map { it.id })
-        onNodeWithContentDescription("Redo").assertIsNotEnabled()
-    }
-
-    @Test
-    fun theMenuOpensWallSizeAndTheCutList() = runComposeUiTest {
-        showBar()
-
-        onNodeWithContentDescription("More").performClick()
-        onNodeWithText("Wall size").performClick()
-        onNodeWithText("Wall size").assertDoesNotExist()
-        onNodeWithContentDescription("More").performClick()
-        onNodeWithText("Cut list").performClick()
-
-        assertEquals(listOf("wall size", "cut list"), opened)
-    }
+            assertEquals(
+                listOf(SampleDesigns.chairRail),
+                viewModel.state.value.design.layers
+                    .map { it.id },
+            )
+            onNodeWithContentDescription("Redo").assertIsNotEnabled()
+        }
 
     @Test
-    fun theMenuSwitchesUnits() = runComposeUiTest {
-        val viewModel = showBar()
+    fun theMenuOpensWallSizeAndTheCutList() =
+        runComposeUiTest {
+            showBar()
 
-        onNodeWithContentDescription("More").performClick()
-        onNodeWithText("Millimetres").performClick()
-        waitForIdle()
+            onNodeWithContentDescription("More").performClick()
+            onNodeWithText("Wall size").performClick()
+            onNodeWithText("Wall size").assertDoesNotExist()
+            onNodeWithContentDescription("More").performClick()
+            onNodeWithText("Cut list").performClick()
 
-        assertEquals(UnitSystem.METRIC, viewModel.state.value.design.units)
-    }
+            assertEquals(listOf("wall size", "cut list"), opened)
+        }
+
+    @Test
+    fun theMenuSwitchesUnits() =
+        runComposeUiTest {
+            val viewModel = showBar()
+
+            onNodeWithContentDescription("More").performClick()
+            onNodeWithText("Millimetres").performClick()
+            waitForIdle()
+
+            assertEquals(UnitSystem.METRIC, viewModel.state.value.design.units)
+        }
 
     private fun Ui.showBar(): WallEditorViewModel {
         val viewModel = WallEditorViewModel(SampleDesigns.chairRailWall)
         setContent {
             val state by viewModel.state.collectAsStateWithLifecycle()
-            DesignTopBar(state, viewModel::onAction, onWallSize = { opened += "wall size" }, onCutList = { opened += "cut list" })
+            DesignTopBar(state, viewModel::onAction, onWallSize = { opened += "wall size" }, onCutList = {
+                opened +=
+                    "cut list"
+            })
         }
         waitForIdle()
         return viewModel

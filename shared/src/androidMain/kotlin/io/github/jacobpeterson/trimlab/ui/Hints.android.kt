@@ -10,6 +10,9 @@ internal actual fun rememberSavedHints(): HintStore {
     val context = LocalContext.current.applicationContext
     return remember(context) {
         val preferences = context.getSharedPreferences("hints", Context.MODE_PRIVATE)
-        SavedHints(load = { preferences.getBoolean(it, false) }, save = { preferences.edit().putBoolean(it, true).apply() })
+        SavedHints(
+            load = { preferences.getBoolean(it, false) },
+            save = { preferences.edit().putBoolean(it, true).apply() },
+        )
     }
 }

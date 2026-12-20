@@ -17,7 +17,16 @@ class RegionsTest {
     private val crown = Crown(Length.inches(4))
 
     private fun design(vararg specs: TrimSpec) =
-        WallDesign(wall, specs.mapIndexed { i, spec -> TrimLayer(LayerId("layer-$i"), spec, TrimLayer.DefaultColor) }, UnitSystem.IMPERIAL)
+        WallDesign(
+            wall,
+            specs.mapIndexed {
+                i,
+                spec,
+                ->
+                TrimLayer(LayerId("layer-$i"), spec, TrimLayer.DefaultColor)
+            },
+            UnitSystem.IMPERIAL,
+        )
 
     @Test
     fun belowTheRailRunsFromTheBaseboardToTheBottomOfTheRail() {
@@ -38,7 +47,10 @@ class RegionsTest {
     fun theLowerWallPaintRunsUpToTheBottomOfTheRail() {
         val navy = Rgb(0x2C3A4F)
 
-        assertEquals(LowerWall(Length.inches(30, 1, 2), navy), design(base, rail).copy(lowerWallColor = navy).lowerWall())
+        assertEquals(
+            LowerWall(Length.inches(30, 1, 2), navy),
+            design(base, rail).copy(lowerWallColor = navy).lowerWall(),
+        )
     }
 
     @Test

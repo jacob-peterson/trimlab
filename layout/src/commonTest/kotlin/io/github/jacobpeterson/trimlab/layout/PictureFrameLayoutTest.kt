@@ -20,13 +20,21 @@ class PictureFrameLayoutTest {
     private val base = Baseboard(Length.inches(4))
     private val rail = ChairRail(centerHeight = Length.inches(32), railHeight = Length.inches(3))
 
-    private fun design(vararg specs: TrimSpec, wall: Wall = this.wall) = WallDesign(
+    private fun design(
+        vararg specs: TrimSpec,
+        wall: Wall = this.wall,
+    ) = WallDesign(
         wall,
         specs.mapIndexed { i, spec -> TrimLayer(LayerId("layer-$i"), spec, TrimLayer.DefaultColor) },
         UnitSystem.IMPERIAL,
     )
 
-    private fun boxes(design: WallDesign) = design.layout().pieces.filter { it.part == Part.BOX }.map { it.bounds }
+    private fun boxes(design: WallDesign) =
+        design
+            .layout()
+            .pieces
+            .filter { it.part == Part.BOX }
+            .map { it.bounds }
 
     @Test
     fun boxesFillTheSpaceBelowTheRailInsideTheirMargins() {
@@ -81,7 +89,10 @@ class PictureFrameLayoutTest {
     @Test
     fun boxesThatWouldHaveNoWidthOrHeightAreLeftOut() {
         assertEquals(emptyList(), boxes(design(frame.copy(boxCount = 40))))
-        assertEquals(emptyList(), boxes(design(frame.copy(topMargin = Length.feetAndInches(5), bottomMargin = Length.feetAndInches(5)))))
+        assertEquals(
+            emptyList(),
+            boxes(design(frame.copy(topMargin = Length.feetAndInches(5), bottomMargin = Length.feetAndInches(5)))),
+        )
     }
 
     @Test
@@ -105,7 +116,14 @@ class PictureFrameLayoutTest {
         val lefts = listOf(4L, 39L, 74L, 109L)
         assertEquals(
             lefts.map { Rect(Length.inches(it), Length.inches(8), Length.inches(it + 31), Length.inches(18)) } +
-                lefts.map { Rect(Length.inches(it), Length.inches(22), Length.inches(it + 31), Length.inches(26, 1, 2)) },
+                lefts.map {
+                    Rect(
+                        Length.inches(it),
+                        Length.inches(22),
+                        Length.inches(it + 31),
+                        Length.inches(26, 1, 2),
+                    )
+                },
             boxes,
         )
     }

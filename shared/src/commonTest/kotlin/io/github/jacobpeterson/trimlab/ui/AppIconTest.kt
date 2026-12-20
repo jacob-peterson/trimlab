@@ -9,11 +9,12 @@ import kotlin.test.Test
 @OptIn(ExperimentalTestApi::class)
 class AppIconTest : ComposeUiTest() {
     @Test
-    fun everyIconLoadsFromItsVectorResource() = runComposeUiTest {
-        setContent {
-            AppIcon.entries.forEach { AppIcon(it, it.name) }
-        }
+    fun everyIconLoadsFromItsVectorResource() =
+        runComposeUiTest {
+            setContent {
+                AppIcon.entries.forEach { AppIcon(it, it.name) }
+            }
 
-        AppIcon.entries.forEach { onNodeWithContentDescription(it.name).assertIsDisplayed() }
-    }
+            AppIcon.entries.forEach { onNodeWithContentDescription(it.name).assertIsDisplayed() }
+        }
 }

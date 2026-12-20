@@ -20,16 +20,22 @@ class ScrubTest {
     private val wall = Wall(width = Length.feetAndInches(12), height = Length.feetAndInches(8))
     private val base = LayerId("base")
     private val rail = LayerId("rail")
-    private val design = WallDesign(
-        wall,
-        listOf(
-            TrimLayer(base, Baseboard(Length.inches(4, 1, 4)), TrimLayer.DefaultColor),
-            TrimLayer(rail, ChairRail(Length.inches(32), Length.inches(3)), TrimLayer.DefaultColor),
-        ),
-        UnitSystem.IMPERIAL,
-    )
+    private val design =
+        WallDesign(
+            wall,
+            listOf(
+                TrimLayer(base, Baseboard(Length.inches(4, 1, 4)), TrimLayer.DefaultColor),
+                TrimLayer(rail, ChairRail(Length.inches(32), Length.inches(3)), TrimLayer.DefaultColor),
+            ),
+            UnitSystem.IMPERIAL,
+        )
 
-    private val WallEditor.railSize: Length get() = (state.value.design.layer(rail)?.spec as ChairRail).railHeight
+    private val WallEditor.railSize: Length get() =
+        (
+            state.value.design
+                .layer(rail)
+                ?.spec as ChairRail
+        ).railHeight
 
     @Test
     fun aScrubChangesTheValueLiveAndEndsAsOneUndoEntry() {
@@ -70,7 +76,12 @@ class ScrubTest {
         editor.scrubTo(Length.inches(40))
         editor.endScrub()
 
-        assertEquals(Baseboard(Length.inches(5)), editor.state.value.design.layer(base)?.spec)
+        assertEquals(
+            Baseboard(Length.inches(5)),
+            editor.state.value.design
+                .layer(base)
+                ?.spec,
+        )
     }
 
     @Test

@@ -88,69 +88,136 @@ internal fun ValueRow(
                     scrubbed = next
                     move(next)
                 }
-            }
-            .clickable(role = Role.Button, onClickLabel = "Edit $noun", onClick = onEdit),
+            }.clickable(role = Role.Button, onClickLabel = "Edit $noun", onClick = onEdit),
         verticalAlignment = Alignment.CenterVertically,
     ) {
         Text(name, style = MaterialTheme.typography.bodyMedium, modifier = Modifier.weight(1f))
-        IconButton(onClick = { lower?.let(onChange) }, enabled = lower != null, modifier = Modifier.semantics { contentDescription = "Decrease $noun" }) {
+        IconButton(
+            onClick = { lower?.let(onChange) },
+            enabled = lower != null,
+            modifier =
+                Modifier.semantics {
+                    contentDescription =
+                        "Decrease $noun"
+                },
+        ) {
             Text("−", style = MaterialTheme.typography.titleMedium)
         }
-        Text(value.format(format), style = MaterialTheme.typography.bodyLarge, color = MaterialTheme.colorScheme.primary)
-        IconButton(onClick = { higher?.let(onChange) }, enabled = higher != null, modifier = Modifier.semantics { contentDescription = "Increase $noun" }) {
+        Text(
+            value.format(format),
+            style = MaterialTheme.typography.bodyLarge,
+            color = MaterialTheme.colorScheme.primary,
+        )
+        IconButton(
+            onClick = { higher?.let(onChange) },
+            enabled = higher != null,
+            modifier =
+                Modifier.semantics {
+                    contentDescription =
+                        "Increase $noun"
+                },
+        ) {
             Text("+", style = MaterialTheme.typography.titleMedium)
         }
     }
 }
 
-internal fun <T : Any> Modifier.touching(setting: T, onTouch: (T?) -> Unit): Modifier = pointerInput(setting) {
-    awaitEachGesture {
-        awaitFirstDown(requireUnconsumed = false, pass = PointerEventPass.Initial)
-        onTouch(setting)
-        try {
-            do {
-                val event = awaitPointerEvent(PointerEventPass.Initial)
-            } while (event.changes.any { it.pressed })
-        } finally {
-            onTouch(null)
+internal fun <T : Any> Modifier.touching(
+    setting: T,
+    onTouch: (T?) -> Unit,
+): Modifier =
+    pointerInput(setting) {
+        awaitEachGesture {
+            awaitFirstDown(requireUnconsumed = false, pass = PointerEventPass.Initial)
+            onTouch(setting)
+            try {
+                do {
+                    val event = awaitPointerEvent(PointerEventPass.Initial)
+                } while (event.changes.any { it.pressed })
+            } finally {
+                onTouch(null)
+            }
         }
     }
-}
 
-internal fun Length.nudged(step: Length, steps: Int): Length {
+internal fun Length.nudged(
+    step: Length,
+    steps: Int,
+): Length {
     if (steps == 0 || step <= Length.Zero) return this
     val below = ticks.floorDiv(step.ticks)
     val base = if (steps > 0 || below * step.ticks == ticks) below else below + 1
     return Length((base + steps) * step.ticks)
 }
 
-internal fun scrubTick(from: Length, to: Length, whole: Length, range: ClosedRange<Length>): HapticFeedbackType? = when {
-    to == range.start || to == range.endInclusive -> HapticFeedbackType.GestureThresholdActivate
-    to > from && to.ticks.floorDiv(whole.ticks) > from.ticks.floorDiv(whole.ticks) -> HapticFeedbackType.SegmentFrequentTick
-    to < from && -to.ticks.floorDiv(-whole.ticks) < -from.ticks.floorDiv(-whole.ticks) -> HapticFeedbackType.SegmentFrequentTick
-    else -> null
-}
+internal fun scrubTick(
+    from: Length,
+    to: Length,
+    whole: Length,
+    range: ClosedRange<Length>,
+): HapticFeedbackType? =
+    when {
+        to == range.start || to == range.endInclusive -> HapticFeedbackType.GestureThresholdActivate
+
+        to > from && to.ticks.floorDiv(
+            whole.ticks,
+        ) > from.ticks.floorDiv(whole.ticks) -> HapticFeedbackType.SegmentFrequentTick
+
+        to < from && -to.ticks.floorDiv(
+            -whole.ticks,
+        ) < -from.ticks.floorDiv(-whole.ticks) -> HapticFeedbackType.SegmentFrequentTick
+
+        else -> null
+    }
 
 internal val UnitSystem.whole: Length
-    get() = when (this) {
-        UnitSystem.IMPERIAL -> Length.inches(1)
-        UnitSystem.METRIC -> Length.millimetres(10)
-    }
+    get() =
+        when (this) {
+            UnitSystem.IMPERIAL -> Length.inches(1)
+            UnitSystem.METRIC -> Length.millimetres(10)
+        }
 
 internal val UnitSystem.nudge: Length
-    get() = when (this) {
-        UnitSystem.IMPERIAL -> Length.inches(0, 1, 8)
-        UnitSystem.METRIC -> Length.millimetres(1)
-    }
+    get() =
+        when (this) {
+            UnitSystem.IMPERIAL -> Length.inches(0, 1, 8)
+            UnitSystem.METRIC -> Length.millimetres(1)
+        }
 
 private val ScrubPerStep = 6.dp
 
 @Preview(widthDp = 360)
 @Composable
-private fun ValueRowPreview() = TrimLabPreview {
-    val format = MeasurementFormat()
-    Column(Modifier.padding(16.dp)) {
-        ValueRow("Side margin", Length.inches(4), format, UnitSystem.IMPERIAL, Length.inches(0, 1, 8)..Length.inches(20), {}, {}, {}, {}, {})
-        ValueRow("Gap between boxes", Length.inches(0, 1, 8), format, UnitSystem.IMPERIAL, Length.inches(0, 1, 8)..Length.inches(20), {}, {}, {}, {}, {})
+private fun ValueRowPreview() =
+    TrimLabPreview {
+        val format = MeasurementFormat()
+        Column(Modifier.padding(16.dp)) {
+            ValueRow(
+                "Side margin",
+                Length.inches(
+                    4,
+                ),
+                format,
+                UnitSystem.IMPERIAL,
+                Length.inches(0, 1, 8)..Length.inches(20),
+                {
+                },
+                {},
+                {},
+                {},
+                {},
+            )
+            ValueRow(
+                "Gap between boxes",
+                Length.inches(0, 1, 8),
+                format,
+                UnitSystem.IMPERIAL,
+                Length.inches(0, 1, 8)..Length.inches(20),
+                {},
+                {},
+                {},
+                {},
+                {},
+            )
+        }
     }
-}

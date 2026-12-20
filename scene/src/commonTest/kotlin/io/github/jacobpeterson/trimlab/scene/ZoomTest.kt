@@ -49,6 +49,15 @@ class ZoomTest {
         assertFalse(rect(0, 0, 200, 20).covers(wall))
     }
 
-    private fun rect(left: Int, bottom: Int, right: Int, top: Int) =
-        Rect(Length.inches(left.toLong()), Length.inches(bottom.toLong()), Length.inches(right.toLong()), Length.inches(top.toLong()))
+    private fun rect(
+        left: Int,
+        bottom: Int,
+        right: Int,
+        top: Int,
+    ) = Rect(
+        Length.inches(left.toLong()),
+        Length.inches(bottom.toLong()),
+        Length.inches(right.toLong()),
+        Length.inches(top.toLong()),
+    )
 }

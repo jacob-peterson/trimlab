@@ -20,26 +20,41 @@ data class Shiplap(
     override val measurements: Map<Measurement, Length>
         get() = mapOf(Measurement.BOARD_FACE to boardFace, Measurement.BOARD_GAP to gap)
 
-    override fun withMeasurement(measurement: Measurement, value: Length): Shiplap? = when (measurement) {
-        Measurement.BOARD_FACE -> copy(boardFace = value)
-        Measurement.BOARD_GAP -> copy(gap = value)
-        else -> null
-    }
+    override fun withMeasurement(
+        measurement: Measurement,
+        value: Length,
+    ): Shiplap? =
+        when (measurement) {
+            Measurement.BOARD_FACE -> copy(boardFace = value)
+            Measurement.BOARD_GAP -> copy(gap = value)
+            else -> null
+        }
 
     companion object {
         val DefaultBoardFace = Length.inches(5, 1, 4)
 
-        val StockGaps = Standard.StockSizes(
-            Measurement.BOARD_GAP,
-            sizes = listOf(Length.inches(0, 1, 16), Length.inches(0, 1, 8), Length.inches(0, 3, 16), Length.inches(0, 1, 4)),
-            default = Length.inches(0, 1, 8),
-        )
+        val StockGaps =
+            Standard.StockSizes(
+                Measurement.BOARD_GAP,
+                sizes =
+                    listOf(
+                        Length.inches(0, 1, 16),
+                        Length.inches(0, 1, 8),
+                        Length.inches(0, 3, 16),
+                        Length.inches(0, 1, 4),
+                    ),
+                default = Length.inches(0, 1, 8),
+            )
 
         val DefaultGap = StockGaps.default
 
         private val Standards: List<Standard> = listOf(StockGaps)
 
-        fun forWall(wall: Wall, region: Region = Region.FULL_HEIGHT, profile: Profile = Profile.FLAT): Shiplap =
-            Shiplap(DefaultBoardFace, DefaultGap, Balance.SPLIT, region, profile)
+        @Suppress("UnusedParameter")
+        fun forWall(
+            wall: Wall,
+            region: Region = Region.FULL_HEIGHT,
+            profile: Profile = Profile.FLAT,
+        ): Shiplap = Shiplap(DefaultBoardFace, DefaultGap, Balance.SPLIT, region, profile)
     }
 }

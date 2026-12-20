@@ -40,7 +40,10 @@ import io.github.jacobpeterson.trimlab.ui.theme.TrimLabPreview
 import io.github.jacobpeterson.tapeline.UnitSystem as TapelineUnits
 
 @Composable
-fun WallCanvas(design: WallDesign, modifier: Modifier = Modifier) {
+fun WallCanvas(
+    design: WallDesign,
+    modifier: Modifier = Modifier,
+) {
     val scene = remember(design) { SceneBuilder().build(design) }
     WallCanvas(scene, design.units, modifier)
 }
@@ -64,15 +67,38 @@ fun WallCanvas(
         val viewport = wallViewport(frame, size.width, size.height) ?: return@Canvas
         scene.elements.forEach { element ->
             when (element) {
-                is Fill -> drawWallRect(viewport, element.rect, element.color)
-                is Shadow -> drawFade(viewport, element.rect, listOf(Color.Black.copy(alpha = element.opacity), Color.Transparent))
-                is Light -> drawFade(viewport, element.rect, listOf(Color.White.copy(alpha = element.brighten), Color.Transparent, Color.Black.copy(alpha = element.darken)))
-                is Line -> drawLine(
-                    element.color.toColor(),
-                    viewport.toScreen(element.start).toOffset(),
-                    viewport.toScreen(element.end).toOffset(),
-                    RevealStroke.toPx(),
-                )
+                is Fill -> {
+                    drawWallRect(viewport, element.rect, element.color)
+                }
+
+                is Shadow -> {
+                    drawFade(
+                        viewport,
+                        element.rect,
+                        listOf(Color.Black.copy(alpha = element.opacity), Color.Transparent),
+                    )
+                }
+
+                is Light -> {
+                    drawFade(
+                        viewport,
+                        element.rect,
+                        listOf(
+                            Color.White.copy(alpha = element.brighten),
+                            Color.Transparent,
+                            Color.Black.copy(alpha = element.darken),
+                        ),
+                    )
+                }
+
+                is Line -> {
+                    drawLine(
+                        element.color.toColor(),
+                        viewport.toScreen(element.start).toOffset(),
+                        viewport.toScreen(element.end).toOffset(),
+                        RevealStroke.toPx(),
+                    )
+                }
             }
         }
         scene.pieces.filter { it.layer in warnings }.forEach { drawOutline(viewport, it.rect, error, dashed = true) }
@@ -84,35 +110,65 @@ fun WallCanvas(
 internal fun Scene.spokenSize(format: MeasurementFormat): String =
     "Wall ${bounds.width.spoken(format)} wide by ${bounds.height.spoken(format)} tall"
 
-internal fun Density.wallViewport(bounds: Rect, width: Float, height: Float): Viewport? =
-    Viewport.fitting(bounds, width, height, WallPadding.toPx())
+internal fun Density.wallViewport(
+    bounds: Rect,
+    width: Float,
+    height: Float,
+): Viewport? = Viewport.fitting(bounds, width, height, WallPadding.toPx())
 
-private fun DrawScope.drawWallRect(viewport: Viewport, rect: Rect, color: Rgb) {
+private fun DrawScope.drawWallRect(
+    viewport: Viewport,
+    rect: Rect,
+    color: Rgb,
+) {
     val screen = viewport.toScreen(rect)
     drawRect(color.toColor(), Offset(screen.left, screen.top), Size(screen.width, screen.height))
 }
 
-private fun DrawScope.drawFade(viewport: Viewport, rect: Rect, colors: List<Color>) {
+private fun DrawScope.drawFade(
+    viewport: Viewport,
+    rect: Rect,
+    colors: List<Color>,
+) {
     val screen = viewport.toScreen(rect)
-    drawRect(Brush.verticalGradient(colors, startY = screen.top, endY = screen.bottom), Offset(screen.left, screen.top), Size(screen.width, screen.height))
+    drawRect(
+        Brush.verticalGradient(colors, startY = screen.top, endY = screen.bottom),
+        Offset(screen.left, screen.top),
+        Size(screen.width, screen.height),
+    )
 }
 
-private fun DrawScope.drawOutline(viewport: Viewport, rect: Rect, color: Color, dashed: Boolean = false) {
+private fun DrawScope.drawOutline(
+    viewport: Viewport,
+    rect: Rect,
+    color: Color,
+    dashed: Boolean = false,
+) {
     val screen = viewport.toScreen(rect)
     val stroke = OutlineStroke.toPx()
     drawRect(
         color,
         Offset(screen.left - stroke / 2, screen.top - stroke / 2),
         Size(screen.width + stroke, screen.height + stroke),
-        style = Stroke(stroke, pathEffect = if (dashed) PathEffect.dashPathEffect(floatArrayOf(stroke * 2, stroke * 2)) else null),
+        style =
+            Stroke(
+                stroke,
+                pathEffect = if (dashed) PathEffect.dashPathEffect(floatArrayOf(stroke * 2, stroke * 2)) else null,
+            ),
     )
 }
 
-private fun DrawScope.drawGuide(viewport: Viewport, wall: Rect, handle: Handle, color: Color) {
-    val (from, to) = when (handle.axis) {
-        Axis.VERTICAL -> Point(wall.left, handle.at.y) to Point(wall.right, handle.at.y)
-        Axis.HORIZONTAL -> Point(handle.at.x, wall.bottom) to Point(handle.at.x, wall.top)
-    }
+private fun DrawScope.drawGuide(
+    viewport: Viewport,
+    wall: Rect,
+    handle: Handle,
+    color: Color,
+) {
+    val (from, to) =
+        when (handle.axis) {
+            Axis.VERTICAL -> Point(wall.left, handle.at.y) to Point(wall.right, handle.at.y)
+            Axis.HORIZONTAL -> Point(handle.at.x, wall.bottom) to Point(handle.at.x, wall.top)
+        }
     val start = viewport.toScreen(from).toOffset()
     val end = viewport.toScreen(to).toOffset()
     val dash = GuideDash.toPx()
@@ -121,10 +177,11 @@ private fun DrawScope.drawGuide(viewport: Viewport, wall: Rect, handle: Handle, 
 
 internal fun ScreenPoint.toOffset() = Offset(x, y)
 
-internal fun UnitSystem.toTapeline(): TapelineUnits = when (this) {
-    UnitSystem.IMPERIAL -> TapelineUnits.Imperial
-    UnitSystem.METRIC -> TapelineUnits.Metric
-}
+internal fun UnitSystem.toTapeline(): TapelineUnits =
+    when (this) {
+        UnitSystem.IMPERIAL -> TapelineUnits.Imperial
+        UnitSystem.METRIC -> TapelineUnits.Metric
+    }
 
 internal val WallPadding = 12.dp
 private val GuideStroke = 1.5.dp
@@ -165,6 +222,7 @@ private fun ShiplapWallPreview() = WallCanvasPreview(SampleDesigns.shiplapWall)
 private fun BeadBoardWallPreview() = WallCanvasPreview(SampleDesigns.beadBoardWall)
 
 @Composable
-private fun WallCanvasPreview(design: WallDesign) = TrimLabPreview {
-    WallCanvas(design, Modifier.fillMaxSize())
-}
+private fun WallCanvasPreview(design: WallDesign) =
+    TrimLabPreview {
+        WallCanvas(design, Modifier.fillMaxSize())
+    }

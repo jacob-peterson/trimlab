@@ -8,25 +8,45 @@ import io.github.jacobpeterson.trimlab.model.trim.Baseboard
 import io.github.jacobpeterson.trimlab.model.trim.ChairRail
 import io.github.jacobpeterson.trimlab.model.trim.Crown
 
-internal fun Layout.runEdgeHandles(floor: Length, ceiling: Length, grid: Precision): List<Handle> {
+internal fun Layout.runEdgeHandles(
+    floor: Length,
+    ceiling: Length,
+    grid: Precision,
+): List<Handle> {
     val step = Length(grid.stepTicks)
     val rails = pieces.filter { (it.layer.spec as? ChairRail)?.let { rail -> rail.railHeight > Length.Zero } == true }
     val baseboardTop = minOf(ceiling, rails.minOfOrNull { it.bounds.bottom } ?: ceiling)
     val crownBottom = maxOf(floor, rails.maxOfOrNull { it.bounds.top } ?: floor)
     return pieces.mapNotNull { piece ->
         when (val spec = piece.layer.spec) {
-            is Baseboard -> piece.edgeHandle(HandleId.BaseboardHeight(piece.layer.id), spec.height, step..maxOf(step, baseboardTop), grid)
+            is Baseboard -> {
+                piece.edgeHandle(
+                    HandleId.BaseboardHeight(piece.layer.id),
+                    spec.height,
+                    step..maxOf(step, baseboardTop),
+                    grid,
+                )
+            }
+
             is Crown -> {
                 val bottom = spec.bottomOn(wall)
                 val highest = wall.height - step
                 piece.edgeHandle(HandleId.CrownDrop(piece.layer.id), bottom, minOf(crownBottom, highest)..highest, grid)
             }
-            else -> null
+
+            else -> {
+                null
+            }
         }
     }
 }
 
-private fun Piece.edgeHandle(id: HandleId, edge: Length, range: ClosedRange<Length>, grid: Precision) = Handle(
+private fun Piece.edgeHandle(
+    id: HandleId,
+    edge: Length,
+    range: ClosedRange<Length>,
+    grid: Precision,
+) = Handle(
     id = id,
     axis = Axis.VERTICAL,
     at = Point(bounds.left + bounds.width / 2, edge),

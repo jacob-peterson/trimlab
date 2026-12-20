@@ -6,34 +6,77 @@ import io.github.jacobpeterson.trimlab.model.Rgb
 import kotlin.math.roundToInt
 import kotlin.math.roundToLong
 
-fun Scene.between(to: Scene, t: Float): Scene? {
+fun Scene.between(
+    to: Scene,
+    t: Float,
+): Scene? {
     if (elements.size != to.elements.size) return null
     val tweened = elements.zip(to.elements) { a, b -> a.between(b, t) ?: return null }
     val starts = handles.associate { it.id to it.at }
     return to.copy(
         bounds = bounds.between(to.bounds, t),
         elements = tweened,
-        handles = to.handles.map { handle -> starts[handle.id]?.let { handle.copy(at = it.between(handle.at, t)) } ?: handle },
+        handles =
+            to.handles.map { handle ->
+                starts[handle.id]?.let { handle.copy(at = it.between(handle.at, t)) }
+                    ?: handle
+            },
     )
 }
 
-fun Rect.between(to: Rect, t: Float): Rect =
+fun Rect.between(
+    to: Rect,
+    t: Float,
+): Rect =
     Rect(left.between(to.left, t), bottom.between(to.bottom, t), right.between(to.right, t), top.between(to.top, t))
 
-private fun SceneElement.between(to: SceneElement, t: Float): SceneElement? = when {
-    this is SceneElement.Fill && to is SceneElement.Fill -> SceneElement.Fill(rect.between(to.rect, t), color.between(to.color, t))
-    this is SceneElement.Line && to is SceneElement.Line -> SceneElement.Line(start.between(to.start, t), end.between(to.end, t), color.between(to.color, t))
-    this is SceneElement.Shadow && to is SceneElement.Shadow -> SceneElement.Shadow(rect.between(to.rect, t), opacity + (to.opacity - opacity) * t)
-    this is SceneElement.Light && to is SceneElement.Light ->
-        SceneElement.Light(rect.between(to.rect, t), brighten + (to.brighten - brighten) * t, darken + (to.darken - darken) * t)
-    else -> null
-}
+private fun SceneElement.between(
+    to: SceneElement,
+    t: Float,
+): SceneElement? =
+    when {
+        this is SceneElement.Fill && to is SceneElement.Fill -> {
+            SceneElement.Fill(rect.between(to.rect, t), color.between(to.color, t))
+        }
 
-private fun Point.between(to: Point, t: Float): Point = Point(x.between(to.x, t), y.between(to.y, t))
+        this is SceneElement.Line && to is SceneElement.Line -> {
+            SceneElement.Line(start.between(to.start, t), end.between(to.end, t), color.between(to.color, t))
+        }
 
-private fun Length.between(to: Length, t: Float): Length = Length(ticks + ((to.ticks - ticks) * t.toDouble()).roundToLong())
+        this is SceneElement.Shadow && to is SceneElement.Shadow -> {
+            SceneElement.Shadow(
+                rect.between(to.rect, t),
+                opacity + (to.opacity - opacity) * t,
+            )
+        }
 
-private fun Rgb.between(to: Rgb, t: Float): Rgb {
+        this is SceneElement.Light && to is SceneElement.Light -> {
+            SceneElement.Light(
+                rect.between(to.rect, t),
+                brighten + (to.brighten - brighten) * t,
+                darken + (to.darken - darken) * t,
+            )
+        }
+
+        else -> {
+            null
+        }
+    }
+
+private fun Point.between(
+    to: Point,
+    t: Float,
+): Point = Point(x.between(to.x, t), y.between(to.y, t))
+
+private fun Length.between(
+    to: Length,
+    t: Float,
+): Length = Length(ticks + ((to.ticks - ticks) * t.toDouble()).roundToLong())
+
+private fun Rgb.between(
+    to: Rgb,
+    t: Float,
+): Rgb {
     fun channel(shift: Int): Int {
         val from = (hex shr shift) and 0xFF
         val target = (to.hex shr shift) and 0xFF

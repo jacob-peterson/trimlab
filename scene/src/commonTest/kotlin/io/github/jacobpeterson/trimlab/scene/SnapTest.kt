@@ -16,8 +16,14 @@ class SnapTest {
 
     @Test
     fun withNoMagnetNearbyTheValueRoundsToTheNearestSixteenth() {
-        assertEquals(Snapped(Length.inches(10), null), imperial.snap(Length.inches(10) + Length(sixteenth / 2 - 1), pull))
-        assertEquals(Snapped(Length.inches(10, 1, 16), null), imperial.snap(Length.inches(10) + Length(sixteenth / 2), pull))
+        assertEquals(
+            Snapped(Length.inches(10), null),
+            imperial.snap(Length.inches(10) + Length(sixteenth / 2 - 1), pull),
+        )
+        assertEquals(
+            Snapped(Length.inches(10, 1, 16), null),
+            imperial.snap(Length.inches(10) + Length(sixteenth / 2), pull),
+        )
     }
 
     @Test
@@ -75,14 +81,15 @@ class SnapTest {
     @Test
     fun aHandleNeverSnapsOutsideItsRange() {
         val start = Length.inches(6) + Length(100)
-        val handle = Handle(
-            id = HandleId.ChairRailHeight(LayerId("rail")),
-            axis = Axis.VERTICAL,
-            at = Point(Length.Zero, Length.inches(32)),
-            value = Length.inches(32),
-            range = start..Length.inches(90),
-            rules = imperial,
-        )
+        val handle =
+            Handle(
+                id = HandleId.ChairRailHeight(LayerId("rail")),
+                axis = Axis.VERTICAL,
+                at = Point(Length.Zero, Length.inches(32)),
+                value = Length.inches(32),
+                range = start..Length.inches(90),
+                rules = imperial,
+            )
 
         assertEquals(Snapped(start, null), handle.snap(Length.inches(6), pull))
         assertEquals(Snapped(start, null), handle.snap(Length.Zero, pull))
@@ -93,14 +100,15 @@ class SnapTest {
     @Test
     fun aGuideOnAShortHandlePullsFromAnEighthOfItsRangeAtMost() {
         val centre = Guide.FromGeometry(Geometry.CENTRE_BEAD, Length.inches(2))
-        val handle = Handle(
-            id = HandleId.BeadSpacing(LayerId("bead-board")),
-            axis = Axis.HORIZONTAL,
-            at = Point(Length.inches(2), Length.inches(10)),
-            value = Length.inches(2),
-            range = Length.Zero..Length.inches(4),
-            rules = SnapRules(Precision.Sixteenth, listOf(centre)),
-        )
+        val handle =
+            Handle(
+                id = HandleId.BeadSpacing(LayerId("bead-board")),
+                axis = Axis.HORIZONTAL,
+                at = Point(Length.inches(2), Length.inches(10)),
+                value = Length.inches(2),
+                range = Length.Zero..Length.inches(4),
+                rules = SnapRules(Precision.Sixteenth, listOf(centre)),
+            )
 
         assertEquals(Snapped(Length.inches(3), null), handle.snap(Length.inches(3), Length.inches(4)))
         assertEquals(Snapped(Length.inches(2), centre), handle.snap(Length.inches(2, 7, 16), Length.inches(4)))

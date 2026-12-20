@@ -14,29 +14,54 @@ sealed interface HandleId {
         override val layer: LayerId? get() = null
     }
 
-    data class BaseboardHeight(override val layer: LayerId) : HandleId
+    data class BaseboardHeight(
+        override val layer: LayerId,
+    ) : HandleId
 
-    data class ChairRailHeight(override val layer: LayerId) : HandleId
+    data class ChairRailHeight(
+        override val layer: LayerId,
+    ) : HandleId
 
-    data class CrownDrop(override val layer: LayerId) : HandleId
+    data class CrownDrop(
+        override val layer: LayerId,
+    ) : HandleId
 
-    data class BoxCount(override val layer: LayerId) : HandleId
+    data class BoxCount(
+        override val layer: LayerId,
+    ) : HandleId
 
-    data class SideMargin(override val layer: LayerId) : HandleId
+    data class SideMargin(
+        override val layer: LayerId,
+    ) : HandleId
 
-    data class BoxGap(override val layer: LayerId) : HandleId
+    data class BoxGap(
+        override val layer: LayerId,
+    ) : HandleId
 
-    data class TopMargin(override val layer: LayerId) : HandleId
+    data class TopMargin(
+        override val layer: LayerId,
+    ) : HandleId
 
-    data class BottomMargin(override val layer: LayerId) : HandleId
+    data class BottomMargin(
+        override val layer: LayerId,
+    ) : HandleId
 
-    data class RowSplit(override val layer: LayerId, val split: Int) : HandleId
+    data class RowSplit(
+        override val layer: LayerId,
+        val split: Int,
+    ) : HandleId
 
-    data class BattenSpacing(override val layer: LayerId) : HandleId
+    data class BattenSpacing(
+        override val layer: LayerId,
+    ) : HandleId
 
-    data class BoardFace(override val layer: LayerId) : HandleId
+    data class BoardFace(
+        override val layer: LayerId,
+    ) : HandleId
 
-    data class BeadSpacing(override val layer: LayerId) : HandleId
+    data class BeadSpacing(
+        override val layer: LayerId,
+    ) : HandleId
 }
 
 data class Handle(
@@ -48,7 +73,10 @@ data class Handle(
     val rules: SnapRules,
     val span: ClosedRange<Length>? = null,
 ) {
-    fun snap(raw: Length, pull: Length): Snapped {
+    fun snap(
+        raw: Length,
+        pull: Length,
+    ): Snapped {
         val snapped = rules.snap(raw.coerceIn(range), minOf(pull, (range.endInclusive - range.start) / MOST_PULL_SHARE))
         return if (snapped.value in range) snapped else Snapped(snapped.value.coerceIn(range), null)
     }

@@ -1,21 +1,20 @@
 package io.github.jacobpeterson.trimlab.ui
 
+import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.size
+import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.setValue
-import androidx.compose.ui.unit.DpSize
-import androidx.compose.runtime.Composable
-import androidx.compose.foundation.layout.fillMaxSize
-import io.github.jacobpeterson.trimlab.model.Measurement
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.semantics.SemanticsActions
 import androidx.compose.ui.test.ExperimentalTestApi
 import androidx.compose.ui.test.SemanticsMatcher
 import androidx.compose.ui.test.assertIsDisplayed
-import androidx.compose.ui.test.hasContentDescription
+import androidx.compose.ui.test.assertIsNotEnabled
 import androidx.compose.ui.test.assertIsNotSelected
 import androidx.compose.ui.test.assertIsSelected
+import androidx.compose.ui.test.hasContentDescription
 import androidx.compose.ui.test.hasTestTag
 import androidx.compose.ui.test.hasText
 import androidx.compose.ui.test.onAllNodesWithContentDescription
@@ -27,11 +26,12 @@ import androidx.compose.ui.test.performScrollTo
 import androidx.compose.ui.test.performTouchInput
 import androidx.compose.ui.test.swipeLeft
 import androidx.compose.ui.test.v2.runComposeUiTest
+import androidx.compose.ui.unit.DpSize
 import androidx.compose.ui.unit.dp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
-import io.github.jacobpeterson.trimlab.model.WallDesign
-import androidx.compose.ui.test.assertIsNotEnabled
 import io.github.jacobpeterson.trimlab.model.LayerId
+import io.github.jacobpeterson.trimlab.model.Measurement
+import io.github.jacobpeterson.trimlab.model.WallDesign
 import kotlin.test.Test
 import kotlin.test.assertEquals
 import kotlin.test.assertTrue
@@ -42,138 +42,164 @@ class DesignScreenTest : ComposeUiTest() {
     private val back = SystemBack()
 
     @Test
-    fun theLayersSitBelowTheWallAndScrollInPlace() = runComposeUiTest {
-        showDesign(SampleDesigns.pictureFrameWall)
-        val wall = onNodeWithTag(WALL).fetchSemanticsNode().boundsInRoot
-        val sheet = onNodeWithTag(LAYER_SHEET).fetchSemanticsNode().boundsInRoot
-        assertTrue(sheet.top >= wall.bottom)
-
-        onNodeWithTag(ADD_TRIM).performScrollTo()
-        waitForIdle()
-
-        assertEquals(sheet, onNodeWithTag(LAYER_SHEET).fetchSemanticsNode().boundsInRoot)
-        assertEquals(wall, onNodeWithTag(WALL).fetchSemanticsNode().boundsInRoot)
-        onNodeWithTag(ADD_TRIM).assertIsDisplayed()
-        onNodeWithContentDescription("More").assertIsDisplayed()
-    }
-
-    @Test
-    fun anEmptyWallInvitesTheFirstTrimAndGoesAwayOnceThereIsSome() = runComposeUiTest {
-        val viewModel = showDesign(SampleDesigns.emptyWall)
-
-        onNodeWithText("A blank wall").assertIsDisplayed()
-        onNode(hasText("Add trim") and !hasTestTag(ADD_TRIM)).performClick()
-        waitForIdle()
-        onNodeWithContentDescription("Add baseboard").assertIsDisplayed().performClick()
-        waitForIdle()
-
-        assertEquals(1, viewModel.state.value.design.layers.size)
-        onNodeWithText("A blank wall").assertDoesNotExist()
-        onNodeWithTag(ADD_TRIM_SHEET).assertDoesNotExist()
-    }
-
-    @Test
-    fun swipingALayerAwayDeletesItAndTheSnackbarBringsItBack() = runComposeUiTest {
-        val viewModel = showDesign(SampleDesigns.chairRailWall)
-
-        onNodeWithText("Baseboard").performTouchInput { swipeLeft() }
-        waitForIdle()
-
-        assertEquals(listOf(SampleDesigns.chairRail), viewModel.state.value.design.layers.map { it.id })
-        onNodeWithText("Baseboard deleted").assertIsDisplayed()
-
-        onNodeWithText("Undo").performClick()
-        waitForIdle()
-
-        assertEquals(SampleDesigns.chairRailWall, viewModel.state.value.design)
-        onNodeWithText("Baseboard").assertIsDisplayed()
-    }
-
-    @Test
-    fun aLayerCanBeDeletedWithoutSwiping() = runComposeUiTest {
-        val viewModel = showDesign(SampleDesigns.chairRailWall)
-
-        val delete = onNode(hasDeleteAction("Delete chair rail")).fetchSemanticsNode().config[SemanticsActions.CustomActions]
-        runOnIdle { delete.single { it.label == "Delete chair rail" }.action() }
-        waitForIdle()
-
-        assertEquals(listOf(SampleDesigns.baseboard), viewModel.state.value.design.layers.map { it.id })
-        onNodeWithText("Chair rail deleted").assertIsDisplayed()
-    }
-
-    @Test
-    fun theWallSectionShowsTheWallsGripsAndColorsWhileOpen() = runComposeUiTest {
-        val viewModel = showDesign(SampleDesigns.chairRailWall)
-        onNodeWithText("Wall above rail").assertDoesNotExist()
-        assertEquals(0, onAllNodesWithContentDescription("Wall width").fetchSemanticsNodes().size)
-
-        onNodeWithText("Wall").performScrollTo().performClick()
-        waitForIdle()
-
-        onNodeWithText("Wall above rail").assertExists()
-        onNodeWithContentDescription("Wall width").assertExists()
-
-        runOnIdle { viewModel.onAction(EditorAction.Select(SampleDesigns.chairRail)) }
-        waitForIdle()
-
-        onNodeWithText("Wall above rail").assertDoesNotExist()
-        assertEquals(0, onAllNodesWithContentDescription("Wall width").fetchSemanticsNodes().size)
-    }
-
-    @Test
-    fun openingTheWallSectionLetsGoOfTheSelectedLayer() = runComposeUiTest {
-        val viewModel = showDesign(SampleDesigns.chairRailWall)
-        runOnIdle { viewModel.onAction(EditorAction.Select(SampleDesigns.chairRail)) }
-        waitForIdle()
-
-        onNodeWithText("Wall").performScrollTo().performClick()
-        waitForIdle()
-
-        assertEquals(null, viewModel.state.value.selection)
-        onNodeWithContentDescription("Wall height").assertExists()
-    }
-
-    private fun hasDeleteAction(label: String) = SemanticsMatcher("has $label") { node ->
-        node.config.getOrElseNullable(SemanticsActions.CustomActions) { null }.orEmpty().any { it.label == label }
-    }
-
-    @Test
-    fun landscapePutsThePanelBesideTheWall() = runComposeUiTest {
-        var keypad by mutableStateOf<Measurement?>(null)
-        val viewModel = showDesign(SampleDesigns.chairRailWall, screen = DpSize(860.dp, 400.dp)) { keypad }
-        runOnIdle { viewModel.onAction(EditorAction.Select(SampleDesigns.chairRail)) }
-        waitForIdle()
-
-        fun assertBeside(tag: String) {
+    fun theLayersSitBelowTheWallAndScrollInPlace() =
+        runComposeUiTest {
+            showDesign(SampleDesigns.pictureFrameWall)
             val wall = onNodeWithTag(WALL).fetchSemanticsNode().boundsInRoot
-            val panel = onNodeWithTag(tag).fetchSemanticsNode().boundsInRoot
-            assertTrue(panel.left >= wall.right, "$tag starts right of the wall: $panel, $wall")
-            assertTrue(panel.top <= wall.bottom && panel.bottom >= wall.top, "$tag sits alongside the wall: $panel, $wall")
-            assertTrue(wall.width > panel.width, "the wall keeps most of the width: $panel, $wall")
+            val sheet = onNodeWithTag(LAYER_SHEET).fetchSemanticsNode().boundsInRoot
+            assertTrue(sheet.top >= wall.bottom)
+
+            onNodeWithTag(ADD_TRIM).performScrollTo()
+            waitForIdle()
+
+            assertEquals(sheet, onNodeWithTag(LAYER_SHEET).fetchSemanticsNode().boundsInRoot)
+            assertEquals(wall, onNodeWithTag(WALL).fetchSemanticsNode().boundsInRoot)
+            onNodeWithTag(ADD_TRIM).assertIsDisplayed()
+            onNodeWithContentDescription("More").assertIsDisplayed()
         }
 
-        assertBeside(LAYER_SHEET)
+    @Test
+    fun anEmptyWallInvitesTheFirstTrimAndGoesAwayOnceThereIsSome() =
+        runComposeUiTest {
+            val viewModel = showDesign(SampleDesigns.emptyWall)
 
-        keypad = Measurement.RAIL_CENTER_HEIGHT
-        waitForIdle()
-        assertBeside(KEYPAD_SHEET)
+            onNodeWithText("A blank wall").assertIsDisplayed()
+            onNode(hasText("Add trim") and !hasTestTag(ADD_TRIM)).performClick()
+            waitForIdle()
+            onNodeWithContentDescription("Add baseboard").assertIsDisplayed().performClick()
+            waitForIdle()
 
-        keypad = null
-        waitForIdle()
-        onNodeWithTag(ADD_TRIM).performScrollTo().performClick()
-        waitForIdle()
-        assertBeside(ADD_TRIM_SHEET)
-    }
+            assertEquals(1, viewModel.state.value.design.layers.size)
+            onNodeWithText("A blank wall").assertDoesNotExist()
+            onNodeWithTag(ADD_TRIM_SHEET).assertDoesNotExist()
+        }
 
     @Test
-    fun portraitKeepsThePanelUnderTheWall() = runComposeUiTest {
-        showDesign(SampleDesigns.chairRailWall, screen = DpSize(400.dp, 640.dp))
+    fun swipingALayerAwayDeletesItAndTheSnackbarBringsItBack() =
+        runComposeUiTest {
+            val viewModel = showDesign(SampleDesigns.chairRailWall)
 
-        val wall = onNodeWithTag(WALL).fetchSemanticsNode().boundsInRoot
-        val sheet = onNodeWithTag(LAYER_SHEET).fetchSemanticsNode().boundsInRoot
-        assertTrue(sheet.top >= wall.bottom)
-        assertEquals(wall.width, sheet.width)
-    }
+            onNodeWithText("Baseboard").performTouchInput { swipeLeft() }
+            waitForIdle()
+
+            assertEquals(
+                listOf(SampleDesigns.chairRail),
+                viewModel.state.value.design.layers
+                    .map { it.id },
+            )
+            onNodeWithText("Baseboard deleted").assertIsDisplayed()
+
+            onNodeWithText("Undo").performClick()
+            waitForIdle()
+
+            assertEquals(SampleDesigns.chairRailWall, viewModel.state.value.design)
+            onNodeWithText("Baseboard").assertIsDisplayed()
+        }
+
+    @Test
+    fun aLayerCanBeDeletedWithoutSwiping() =
+        runComposeUiTest {
+            val viewModel = showDesign(SampleDesigns.chairRailWall)
+
+            val delete =
+                onNode(
+                    hasDeleteAction("Delete chair rail"),
+                ).fetchSemanticsNode().config[SemanticsActions.CustomActions]
+            runOnIdle { delete.single { it.label == "Delete chair rail" }.action() }
+            waitForIdle()
+
+            assertEquals(
+                listOf(SampleDesigns.baseboard),
+                viewModel.state.value.design.layers
+                    .map { it.id },
+            )
+            onNodeWithText("Chair rail deleted").assertIsDisplayed()
+        }
+
+    @Test
+    fun theWallSectionShowsTheWallsGripsAndColorsWhileOpen() =
+        runComposeUiTest {
+            val viewModel = showDesign(SampleDesigns.chairRailWall)
+            onNodeWithText("Wall above rail").assertDoesNotExist()
+            assertEquals(0, onAllNodesWithContentDescription("Wall width").fetchSemanticsNodes().size)
+
+            onNodeWithText("Wall").performScrollTo().performClick()
+            waitForIdle()
+
+            onNodeWithText("Wall above rail").assertExists()
+            onNodeWithContentDescription("Wall width").assertExists()
+
+            runOnIdle { viewModel.onAction(EditorAction.Select(SampleDesigns.chairRail)) }
+            waitForIdle()
+
+            onNodeWithText("Wall above rail").assertDoesNotExist()
+            assertEquals(0, onAllNodesWithContentDescription("Wall width").fetchSemanticsNodes().size)
+        }
+
+    @Test
+    fun openingTheWallSectionLetsGoOfTheSelectedLayer() =
+        runComposeUiTest {
+            val viewModel = showDesign(SampleDesigns.chairRailWall)
+            runOnIdle { viewModel.onAction(EditorAction.Select(SampleDesigns.chairRail)) }
+            waitForIdle()
+
+            onNodeWithText("Wall").performScrollTo().performClick()
+            waitForIdle()
+
+            assertEquals(null, viewModel.state.value.selection)
+            onNodeWithContentDescription("Wall height").assertExists()
+        }
+
+    private fun hasDeleteAction(label: String) =
+        SemanticsMatcher("has $label") { node ->
+            node.config
+                .getOrElseNullable(SemanticsActions.CustomActions) { null }
+                .orEmpty()
+                .any { it.label == label }
+        }
+
+    @Test
+    fun landscapePutsThePanelBesideTheWall() =
+        runComposeUiTest {
+            var keypad by mutableStateOf<Measurement?>(null)
+            val viewModel = showDesign(SampleDesigns.chairRailWall, screen = DpSize(860.dp, 400.dp)) { keypad }
+            runOnIdle { viewModel.onAction(EditorAction.Select(SampleDesigns.chairRail)) }
+            waitForIdle()
+
+            fun assertBeside(tag: String) {
+                val wall = onNodeWithTag(WALL).fetchSemanticsNode().boundsInRoot
+                val panel = onNodeWithTag(tag).fetchSemanticsNode().boundsInRoot
+                assertTrue(panel.left >= wall.right, "$tag starts right of the wall: $panel, $wall")
+                assertTrue(
+                    panel.top <= wall.bottom && panel.bottom >= wall.top,
+                    "$tag sits alongside the wall: $panel, $wall",
+                )
+                assertTrue(wall.width > panel.width, "the wall keeps most of the width: $panel, $wall")
+            }
+
+            assertBeside(LAYER_SHEET)
+
+            keypad = Measurement.RAIL_CENTER_HEIGHT
+            waitForIdle()
+            assertBeside(KEYPAD_SHEET)
+
+            keypad = null
+            waitForIdle()
+            onNodeWithTag(ADD_TRIM).performScrollTo().performClick()
+            waitForIdle()
+            assertBeside(ADD_TRIM_SHEET)
+        }
+
+    @Test
+    fun portraitKeepsThePanelUnderTheWall() =
+        runComposeUiTest {
+            showDesign(SampleDesigns.chairRailWall, screen = DpSize(400.dp, 640.dp))
+
+            val wall = onNodeWithTag(WALL).fetchSemanticsNode().boundsInRoot
+            val sheet = onNodeWithTag(LAYER_SHEET).fetchSemanticsNode().boundsInRoot
+            assertTrue(sheet.top >= wall.bottom)
+            assertEquals(wall.width, sheet.width)
+        }
 
     private fun Ui.showDesign(
         design: WallDesign,
@@ -181,7 +207,11 @@ class DesignScreenTest : ComposeUiTest() {
         keypad: () -> Measurement? = { null },
     ): WallEditorViewModel {
         val viewModel = WallEditorViewModel(design)
-        if (design.layer(SampleDesigns.pictureFrames) != null) viewModel.onAction(EditorAction.Select(SampleDesigns.pictureFrames))
+        if (design.layer(SampleDesigns.pictureFrames) !=
+            null
+        ) {
+            viewModel.onAction(EditorAction.Select(SampleDesigns.pictureFrames))
+        }
         setContent {
             val state by viewModel.state.collectAsStateWithLifecycle()
             back.Provide {
@@ -210,52 +240,54 @@ class DesignScreenTest : ComposeUiTest() {
     }
 
     @Test
-    fun oneButtonOpensTheTrimCardsAndBackClosesThem() = runComposeUiTest {
-        val viewModel = showDesign(SampleDesigns.chairRailWall)
+    fun oneButtonOpensTheTrimCardsAndBackClosesThem() =
+        runComposeUiTest {
+            val viewModel = showDesign(SampleDesigns.chairRailWall)
 
-        onNodeWithTag(ADD_TRIM).performScrollTo().performClick()
-        waitForIdle()
+            onNodeWithTag(ADD_TRIM).performScrollTo().performClick()
+            waitForIdle()
 
-        onNodeWithTag(LAYER_SHEET).assertDoesNotExist()
-        onNodeWithText("Runs").assertExists()
-        onNodeWithText("Panels").assertExists()
-        onNodeWithContentDescription("Add chair rail").assertIsNotEnabled()
-        onNodeWithContentDescription("Add shiplap").performScrollTo().performClick()
-        waitForIdle()
+            onNodeWithTag(LAYER_SHEET).assertDoesNotExist()
+            onNodeWithText("Runs").assertExists()
+            onNodeWithText("Panels").assertExists()
+            onNodeWithContentDescription("Add chair rail").assertIsNotEnabled()
+            onNodeWithContentDescription("Add shiplap").performScrollTo().performClick()
+            waitForIdle()
 
-        assertEquals(LayerId("shiplap"), viewModel.state.value.selection)
-        onNodeWithTag(ADD_TRIM_SHEET).assertDoesNotExist()
-        onNodeWithTag(LAYER_SHEET).assertExists()
+            assertEquals(LayerId("shiplap"), viewModel.state.value.selection)
+            onNodeWithTag(ADD_TRIM_SHEET).assertDoesNotExist()
+            onNodeWithTag(LAYER_SHEET).assertExists()
 
-        onNodeWithTag(ADD_TRIM).performScrollTo().performClick()
-        onNodeWithText("Close").performClick()
-        waitForIdle()
-        onNodeWithTag(ADD_TRIM_SHEET).assertDoesNotExist()
+            onNodeWithTag(ADD_TRIM).performScrollTo().performClick()
+            onNodeWithText("Close").performClick()
+            waitForIdle()
+            onNodeWithTag(ADD_TRIM_SHEET).assertDoesNotExist()
 
-        onNodeWithTag(ADD_TRIM).performScrollTo().performClick()
-        waitForIdle()
-        runOnIdle { back.press() }
-        waitForIdle()
-        onNodeWithTag(ADD_TRIM_SHEET).assertDoesNotExist()
-        onNodeWithTag(LAYER_SHEET).assertExists()
-    }
+            onNodeWithTag(ADD_TRIM).performScrollTo().performClick()
+            waitForIdle()
+            runOnIdle { back.press() }
+            waitForIdle()
+            onNodeWithTag(ADD_TRIM_SHEET).assertDoesNotExist()
+            onNodeWithTag(LAYER_SHEET).assertExists()
+        }
 
     @Test
-    fun touchingASettingHighlightsItsGripUntilTheFingerLifts() = runComposeUiTest {
-        showDesign(SampleDesigns.pictureFrameWall)
-        val gap = onNode(hasTestTag(GRIP) and hasContentDescription("Gap between boxes"))
-        gap.assertIsNotSelected()
+    fun touchingASettingHighlightsItsGripUntilTheFingerLifts() =
+        runComposeUiTest {
+            showDesign(SampleDesigns.pictureFrameWall)
+            val gap = onNode(hasTestTag(GRIP) and hasContentDescription("Gap between boxes"))
+            gap.assertIsNotSelected()
 
-        val row = onNodeWithText("Gap between boxes").performScrollTo()
-        row.performTouchInput { down(centerLeft) }
-        waitForIdle()
+            val row = onNodeWithText("Gap between boxes").performScrollTo()
+            row.performTouchInput { down(centerLeft) }
+            waitForIdle()
 
-        gap.assertIsSelected()
-        onNode(hasTestTag(GRIP) and hasContentDescription("Side margin")).assertIsNotSelected()
+            gap.assertIsSelected()
+            onNode(hasTestTag(GRIP) and hasContentDescription("Side margin")).assertIsNotSelected()
 
-        row.performTouchInput { up() }
-        waitForIdle()
+            row.performTouchInput { up() }
+            waitForIdle()
 
-        gap.assertIsNotSelected()
-    }
+            gap.assertIsNotSelected()
+        }
 }

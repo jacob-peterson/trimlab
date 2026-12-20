@@ -25,24 +25,26 @@ class WallSetupKeyboardTest : ComposeUiTest() {
     private val requests = mutableListOf<PlatformTextInputMethodRequest>()
 
     @Test
-    fun tappingAWallSideLeavesThePhoneKeyboardDown() = runComposeUiTest {
-        show()
+    fun tappingAWallSideLeavesThePhoneKeyboardDown() =
+        runComposeUiTest {
+            show()
 
-        onNodeWithTag(WIDTH_FIELD).performClick()
-        waitForIdle()
+            onNodeWithTag(WIDTH_FIELD).performClick()
+            waitForIdle()
 
-        assertEquals(0, requests.size)
-    }
+            assertEquals(0, requests.size)
+        }
 
     @Test
-    fun tappingAnOrdinaryFieldStillAsksForThePhoneKeyboard() = runComposeUiTest {
-        show()
+    fun tappingAnOrdinaryFieldStillAsksForThePhoneKeyboard() =
+        runComposeUiTest {
+            show()
 
-        onNodeWithTag(PLAIN_FIELD).performClick()
-        waitForIdle()
+            onNodeWithTag(PLAIN_FIELD).performClick()
+            waitForIdle()
 
-        assertEquals(1, requests.size)
-    }
+            assertEquals(1, requests.size)
+        }
 
     private fun Ui.show() {
         val viewModel = WallEditorViewModel(SampleDesigns.chairRailWall)
@@ -54,7 +56,13 @@ class WallSetupKeyboardTest : ComposeUiTest() {
             }) {
                 Column {
                     BasicTextField(rememberTextFieldState(), Modifier.testTag(PLAIN_FIELD))
-                    WallSetupScreen(state, viewModel::onAction, onClose = {}, wallHeight = 240.dp, modifier = Modifier.weight(1f))
+                    WallSetupScreen(
+                        state,
+                        viewModel::onAction,
+                        onClose = {},
+                        wallHeight = 240.dp,
+                        modifier = Modifier.weight(1f),
+                    )
                 }
             }
         }

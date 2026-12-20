@@ -2,7 +2,9 @@ package io.github.jacobpeterson.trimlab.model.trim
 
 import io.github.jacobpeterson.trimlab.model.Wall
 
-enum class TrimKind(val slug: String) {
+enum class TrimKind(
+    val slug: String,
+) {
     BASEBOARD("baseboard"),
     CHAIR_RAIL("chair-rail"),
     CROWN("crown"),
@@ -12,13 +14,14 @@ enum class TrimKind(val slug: String) {
     BEAD_BOARD("bead-board"),
     ;
 
-    fun forWall(wall: Wall): TrimSpec = when (this) {
-        BASEBOARD -> Baseboard.forWall(wall)
-        CHAIR_RAIL -> ChairRail.forWall(wall)
-        CROWN -> Crown.forWall(wall)
-        PICTURE_FRAME -> PictureFrame.forWall(wall)
-        BOARD_AND_BATTEN -> BoardAndBatten.forWall(wall)
-        SHIPLAP -> Shiplap.forWall(wall)
-        BEAD_BOARD -> BeadBoard.forWall(wall)
-    }
+    fun forWall(wall: Wall): TrimSpec =
+        when (this) {
+            BASEBOARD -> Baseboard.forWall(wall)
+            CHAIR_RAIL -> ChairRail.forWall(wall)
+            CROWN -> Crown.forWall(wall)
+            PICTURE_FRAME -> PictureFrame.forWall(wall)
+            BOARD_AND_BATTEN -> BoardAndBatten.forWall(wall)
+            SHIPLAP -> Shiplap.forWall(wall)
+            BEAD_BOARD -> BeadBoard.forWall(wall)
+        }
 }

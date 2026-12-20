@@ -54,12 +54,28 @@ fun BoxRowsStepper(
 
 @Preview(widthDp = 360)
 @Composable
-private fun BoxRowsStepperPreview() = TrimLabPreview {
-    BoxRowsStepper(SampleDesigns.state(SampleDesigns.fullHeightFrameWall, selection = SampleDesigns.pictureFrames), onAction = {})
-}
+private fun BoxRowsStepperPreview() =
+    TrimLabPreview {
+        BoxRowsStepper(
+            SampleDesigns.state(
+                SampleDesigns.fullHeightFrameWall,
+                selection = SampleDesigns.pictureFrames,
+            ),
+            onAction = {
+            },
+        )
+    }
 
 @Preview(widthDp = 360)
 @Composable
-private fun FullBoxRowsStepperPreview() = TrimLabPreview {
-    BoxRowsStepper(SampleDesigns.state(SampleDesigns.stackedFrameWall, selection = SampleDesigns.pictureFrames), onAction = {})
-}
+private fun FullBoxRowsStepperPreview() =
+    TrimLabPreview {
+        BoxRowsStepper(
+            SampleDesigns.state(
+                SampleDesigns.stackedFrameWall,
+                selection = SampleDesigns.pictureFrames,
+            ),
+            onAction = {
+            },
+        )
+    }

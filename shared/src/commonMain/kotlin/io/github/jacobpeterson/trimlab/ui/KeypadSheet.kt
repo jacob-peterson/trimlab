@@ -18,9 +18,9 @@ import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.key
 import androidx.compose.runtime.mutableStateOf
-import androidx.compose.runtime.setValue
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.rememberUpdatedState
+import androidx.compose.runtime.setValue
 import androidx.compose.runtime.snapshotFlow
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
@@ -73,7 +73,11 @@ internal fun KeypadSheet(
             verticalArrangement = Arrangement.spacedBy(12.dp),
         ) {
             Row(Modifier.padding(contentPadding).fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {
-                Text(measurement.displayName, style = MaterialTheme.typography.titleLarge, modifier = Modifier.weight(1f))
+                Text(
+                    measurement.displayName,
+                    style = MaterialTheme.typography.titleLarge,
+                    modifier = Modifier.weight(1f),
+                )
                 TextButton(onClick = {
                     send(EditorAction.CancelScrub)
                     close()
@@ -120,13 +124,14 @@ internal const val KEYPAD_SHEET = "keypad-sheet"
 
 @Preview(widthDp = 400, heightDp = 480)
 @Composable
-private fun KeypadSheetPreview() = TrimLabPreview {
-    KeypadSheet(
-        SampleDesigns.state(selection = SampleDesigns.baseboard),
-        Measurement.BASEBOARD_HEIGHT,
-        onAction = {},
-        onClose = {},
-        modifier = Modifier.fillMaxSize(),
-        contentPadding = PaddingValues(horizontal = 16.dp),
-    )
-}
+private fun KeypadSheetPreview() =
+    TrimLabPreview {
+        KeypadSheet(
+            SampleDesigns.state(selection = SampleDesigns.baseboard),
+            Measurement.BASEBOARD_HEIGHT,
+            onAction = {},
+            onClose = {},
+            modifier = Modifier.fillMaxSize(),
+            contentPadding = PaddingValues(horizontal = 16.dp),
+        )
+    }

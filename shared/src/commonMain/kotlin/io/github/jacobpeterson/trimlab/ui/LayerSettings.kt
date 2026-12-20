@@ -2,9 +2,9 @@ package io.github.jacobpeterson.trimlab.ui
 
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxWidth
-import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
@@ -55,21 +55,39 @@ internal fun LayerSettings(
                 Section("Size") {
                     stocks.forEach { stock ->
                         if (stocks.size > 1) {
-                            Text(stock.measurement.displayName, style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
+                            Text(
+                                stock.measurement.displayName,
+                                style = MaterialTheme.typography.bodySmall,
+                                color = MaterialTheme.colorScheme.onSurfaceVariant,
+                            )
                         }
-                        StockSizeSelector(state, onAction, onEditMeasurement, Modifier.touching(stock.measurement, onTouchSetting), stock = stock)
+                        StockSizeSelector(
+                            state,
+                            onAction,
+                            onEditMeasurement,
+                            Modifier.touching(stock.measurement, onTouchSetting),
+                            stock = stock,
+                        )
                     }
                 }
             }
             BoxRowsStepper(state, onAction)
             if (spec is PanelSpec && state.design.hasRail()) {
                 Section("Covers") {
-                    Segmented(Region.entries, spec.region, { it.label }) { onAction(EditorAction.SetRegion(layer.id, it)) }
+                    Segmented(
+                        Region.entries,
+                        spec.region,
+                        { it.label },
+                    ) { onAction(EditorAction.SetRegion(layer.id, it)) }
                 }
             }
             if (spec is Shiplap) {
                 Section("Ripped board") {
-                    Segmented(Balance.entries, spec.balance, { it.label }) { onAction(EditorAction.SetBalance(layer.id, it)) }
+                    Segmented(
+                        Balance.entries,
+                        spec.balance,
+                        { it.label },
+                    ) { onAction(EditorAction.SetBalance(layer.id, it)) }
                 }
             }
             val values = spec.measurements.filterKeys { measurement -> stocks.none { it.measurement == measurement } }
@@ -82,7 +100,12 @@ internal fun LayerSettings(
                             value = value,
                             format = format,
                             units = state.design.units,
-                            range = state.design.rangeOf(layer.id, measurement)?.let { maxOf(step, it.start)..it.endInclusive }?.takeUnless { it.isEmpty() },
+                            range =
+                                state.design
+                                    .rangeOf(layer.id, measurement)
+                                    ?.let {
+                                        maxOf(step, it.start)..it.endInclusive
+                                    }?.takeUnless { it.isEmpty() },
                             onEdit = { onEditMeasurement(layer.id, measurement) },
                             onChange = { onAction(EditorAction.SetMeasurement(layer.id, measurement, it)) },
                             onScrubStart = { onAction(EditorAction.BeginScrub(layer.id, measurement)) },
@@ -94,7 +117,9 @@ internal fun LayerSettings(
                 }
             }
         }
-        ColorPicker("Color", layer.color, { onAction(EditorAction.SetLayerColor(layer.id, it)) }, contentPadding = contentPadding)
+        ColorPicker("Color", layer.color, {
+            onAction(EditorAction.SetLayerColor(layer.id, it))
+        }, contentPadding = contentPadding)
         TextButton(onClick = onDelete, modifier = Modifier.align(Alignment.End).padding(contentPadding)) {
             AppIcon(AppIcon.DELETE, contentDescription = null, modifier = Modifier.size(18.dp))
             Spacer(Modifier.width(8.dp))
@@ -104,7 +129,10 @@ internal fun LayerSettings(
 }
 
 @Composable
-private fun Section(title: String, content: @Composable () -> Unit) {
+private fun Section(
+    title: String,
+    content: @Composable () -> Unit,
+) {
     Column(verticalArrangement = Arrangement.spacedBy(6.dp)) {
         Text(title, style = MaterialTheme.typography.labelLarge)
         content()
@@ -112,7 +140,12 @@ private fun Section(title: String, content: @Composable () -> Unit) {
 }
 
 @Composable
-private fun <T> Segmented(options: List<T>, selected: T, label: (T) -> String, onPick: (T) -> Unit) {
+private fun <T> Segmented(
+    options: List<T>,
+    selected: T,
+    label: (T) -> String,
+    onPick: (T) -> Unit,
+) {
     SingleChoiceSegmentedButtonRow(Modifier.fillMaxWidth()) {
         options.forEachIndexed { index, option ->
             SegmentedButton(
@@ -126,45 +159,55 @@ private fun <T> Segmented(options: List<T>, selected: T, label: (T) -> String, o
 }
 
 private val Region.label: String
-    get() = when (this) {
-        Region.BELOW_RAIL -> "Below rail"
-        Region.ABOVE_RAIL -> "Above rail"
-        Region.FULL_HEIGHT -> "Full height"
-    }
+    get() =
+        when (this) {
+            Region.BELOW_RAIL -> "Below rail"
+            Region.ABOVE_RAIL -> "Above rail"
+            Region.FULL_HEIGHT -> "Full height"
+        }
 
 private val Balance.label: String
-    get() = when (this) {
-        Balance.TOP -> "At top"
-        Balance.BOTTOM -> "At bottom"
-        Balance.SPLIT -> "Split"
-    }
+    get() =
+        when (this) {
+            Balance.TOP -> "At top"
+            Balance.BOTTOM -> "At bottom"
+            Balance.SPLIT -> "Split"
+        }
 
 internal const val LAYER_SETTINGS = "layer-settings"
 
 @Preview(widthDp = 360, heightDp = 640)
 @Composable
-private fun PictureFrameSettingsPreview() = TrimLabPreview {
-    val state = SampleDesigns.state(SampleDesigns.pictureFrameWall, selection = SampleDesigns.pictureFrames)
-    LayerSettings(state, state.selectedLayer!!, {}, { _, _ -> }, {}, Modifier.padding(vertical = 16.dp), PaddingValues(horizontal = 16.dp))
-}
+private fun PictureFrameSettingsPreview() =
+    TrimLabPreview {
+        val state = SampleDesigns.state(SampleDesigns.pictureFrameWall, selection = SampleDesigns.pictureFrames)
+        LayerSettings(state, state.selectedLayer!!, {
+        }, { _, _ -> }, {}, Modifier.padding(vertical = 16.dp), PaddingValues(horizontal = 16.dp))
+    }
 
 @Preview(widthDp = 360, heightDp = 640)
 @Composable
-private fun ShiplapSettingsPreview() = TrimLabPreview {
-    val state = SampleDesigns.state(SampleDesigns.shiplapWall, selection = SampleDesigns.shiplap)
-    LayerSettings(state, state.selectedLayer!!, {}, { _, _ -> }, {}, Modifier.padding(vertical = 16.dp), PaddingValues(horizontal = 16.dp))
-}
+private fun ShiplapSettingsPreview() =
+    TrimLabPreview {
+        val state = SampleDesigns.state(SampleDesigns.shiplapWall, selection = SampleDesigns.shiplap)
+        LayerSettings(state, state.selectedLayer!!, {
+        }, { _, _ -> }, {}, Modifier.padding(vertical = 16.dp), PaddingValues(horizontal = 16.dp))
+    }
 
 @Preview(widthDp = 360, heightDp = 720)
 @Composable
-private fun BoardAndBattenSettingsPreview() = TrimLabPreview {
-    val state = SampleDesigns.state(SampleDesigns.boardAndBattenWall, selection = SampleDesigns.boardAndBatten)
-    LayerSettings(state, state.selectedLayer!!, {}, { _, _ -> }, {}, Modifier.padding(vertical = 16.dp), PaddingValues(horizontal = 16.dp))
-}
+private fun BoardAndBattenSettingsPreview() =
+    TrimLabPreview {
+        val state = SampleDesigns.state(SampleDesigns.boardAndBattenWall, selection = SampleDesigns.boardAndBatten)
+        LayerSettings(state, state.selectedLayer!!, {
+        }, { _, _ -> }, {}, Modifier.padding(vertical = 16.dp), PaddingValues(horizontal = 16.dp))
+    }
 
 @Preview(widthDp = 360, heightDp = 480)
 @Composable
-private fun BaseboardSettingsPreview() = TrimLabPreview {
-    val state = SampleDesigns.state(selection = SampleDesigns.baseboard)
-    LayerSettings(state, state.selectedLayer!!, {}, { _, _ -> }, {}, Modifier.padding(vertical = 16.dp), PaddingValues(horizontal = 16.dp))
-}
+private fun BaseboardSettingsPreview() =
+    TrimLabPreview {
+        val state = SampleDesigns.state(selection = SampleDesigns.baseboard)
+        LayerSettings(state, state.selectedLayer!!, {
+        }, { _, _ -> }, {}, Modifier.padding(vertical = 16.dp), PaddingValues(horizontal = 16.dp))
+    }

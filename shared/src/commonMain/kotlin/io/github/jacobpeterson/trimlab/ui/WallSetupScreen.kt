@@ -54,8 +54,14 @@ fun WallSetupScreen(
 
     LaunchedEffect(Unit) {
         when (initialFocus) {
-            Dimension.WallWidth -> widthFocus.requestFocus()
-            Dimension.WallHeight -> heightFocus.requestFocus()
+            Dimension.WallWidth -> {
+                widthFocus.requestFocus()
+            }
+
+            Dimension.WallHeight -> {
+                heightFocus.requestFocus()
+            }
+
             else -> {}
         }
     }
@@ -78,10 +84,14 @@ fun WallSetupScreen(
             horizontalArrangement = Arrangement.spacedBy(12.dp),
             verticalAlignment = Alignment.CenterVertically,
         ) {
-            WallSideField(width, { wall.width }, "Width", WIDTH_FIELD, onFocus = { active = width }, Modifier.weight(1f).focusRequester(widthFocus)) {
+            WallSideField(width, {
+                wall.width
+            }, "Width", WIDTH_FIELD, onFocus = { active = width }, Modifier.weight(1f).focusRequester(widthFocus)) {
                 send(EditorAction.SetWall(it, wall.height))
             }
-            WallSideField(height, { wall.height }, "Height", HEIGHT_FIELD, onFocus = { active = height }, Modifier.weight(1f).focusRequester(heightFocus)) {
+            WallSideField(height, {
+                wall.height
+            }, "Height", HEIGHT_FIELD, onFocus = { active = height }, Modifier.weight(1f).focusRequester(heightFocus)) {
                 send(EditorAction.SetWall(wall.width, it))
             }
             UnitSwitch(active)
@@ -115,6 +125,7 @@ internal const val HEIGHT_FIELD = "wall-height"
 
 @Preview(widthDp = 400, heightDp = 800)
 @Composable
-private fun WallSetupScreenPreview() = TrimLabPreview {
-    WallSetupScreen(SampleDesigns.state(), onAction = {}, onClose = {}, wallHeight = 240.dp)
-}
+private fun WallSetupScreenPreview() =
+    TrimLabPreview {
+        WallSetupScreen(SampleDesigns.state(), onAction = {}, onClose = {}, wallHeight = 240.dp)
+    }

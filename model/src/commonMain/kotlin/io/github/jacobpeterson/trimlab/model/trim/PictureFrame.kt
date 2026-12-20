@@ -29,22 +29,27 @@ data class PictureFrame(
     override fun withRegion(region: Region): PictureFrame = copy(region = region)
 
     override val measurements: Map<Measurement, Length>
-        get() = mapOf(
-            Measurement.SIDE_MARGIN to sideMargin,
-            Measurement.BOX_GAP to gap,
-            Measurement.TOP_MARGIN to topMargin,
-            Measurement.BOTTOM_MARGIN to bottomMargin,
-            Measurement.MOLDING_WIDTH to moldingWidth,
-        )
+        get() =
+            mapOf(
+                Measurement.SIDE_MARGIN to sideMargin,
+                Measurement.BOX_GAP to gap,
+                Measurement.TOP_MARGIN to topMargin,
+                Measurement.BOTTOM_MARGIN to bottomMargin,
+                Measurement.MOLDING_WIDTH to moldingWidth,
+            )
 
-    override fun withMeasurement(measurement: Measurement, value: Length): PictureFrame? = when (measurement) {
-        Measurement.SIDE_MARGIN -> copy(sideMargin = value)
-        Measurement.BOX_GAP -> copy(gap = value)
-        Measurement.TOP_MARGIN -> copy(topMargin = value)
-        Measurement.BOTTOM_MARGIN -> copy(bottomMargin = value)
-        Measurement.MOLDING_WIDTH -> copy(moldingWidth = value)
-        else -> null
-    }
+    override fun withMeasurement(
+        measurement: Measurement,
+        value: Length,
+    ): PictureFrame? =
+        when (measurement) {
+            Measurement.SIDE_MARGIN -> copy(sideMargin = value)
+            Measurement.BOX_GAP -> copy(gap = value)
+            Measurement.TOP_MARGIN -> copy(topMargin = value)
+            Measurement.BOTTOM_MARGIN -> copy(bottomMargin = value)
+            Measurement.MOLDING_WIDTH -> copy(moldingWidth = value)
+            else -> null
+        }
 
     fun boxWidthIn(width: Length): Length = (width - sideMargin * 2 - gap * (boxCount - 1)) / boxCount
 
@@ -65,13 +70,20 @@ data class PictureFrame(
             .last()
     }
 
-    fun withRows(rows: Int, height: Length): PictureFrame = when {
-        rows == this.rows -> this
-        rows <= 1 -> copy(upperRowHeights = emptyList())
-        else -> copy(upperRowHeights = List(rows - 1) { defaultRowHeightIn(height, rows) })
-    }
+    fun withRows(
+        rows: Int,
+        height: Length,
+    ): PictureFrame =
+        when {
+            rows == this.rows -> this
+            rows <= 1 -> copy(upperRowHeights = emptyList())
+            else -> copy(upperRowHeights = List(rows - 1) { defaultRowHeightIn(height, rows) })
+        }
 
-    fun withSplitMoved(split: Int, up: Length): PictureFrame? {
+    fun withSplitMoved(
+        split: Int,
+        up: Length,
+    ): PictureFrame? {
         if (split !in upperRowHeights.indices) return null
         val heights = upperRowHeights.toMutableList()
         heights[split] -= up
@@ -79,17 +91,25 @@ data class PictureFrame(
         return copy(upperRowHeights = heights)
     }
 
-    fun withRowsRefitted(from: Length, to: Length, precision: Precision): PictureFrame {
+    fun withRowsRefitted(
+        from: Length,
+        to: Length,
+        precision: Precision,
+    ): PictureFrame {
         val before = rowRoomIn(from)
         val after = rowRoomIn(to)
-        if (upperRowHeights.isEmpty() || before == after || before <= Length.Zero || after <= Length.Zero) return this
-        return copy(upperRowHeights = upperRowHeights.map { Length(it.ticks * after.ticks / before.ticks).roundTo(precision) })
+        if (upperRowHeights.isEmpty() || before == after || minOf(before, after) <= Length.Zero) return this
+        return copy(
+            upperRowHeights = upperRowHeights.map { Length(it.ticks * after.ticks / before.ticks).roundTo(precision) },
+        )
     }
 
     private fun rowRoomIn(height: Length): Length = boxHeightIn(height) - gap * upperRowHeights.size
 
-    private fun defaultRowHeightIn(height: Length, rows: Int): Length =
-        (boxHeightIn(height) - gap * (rows - 1)) / (rows + 1)
+    private fun defaultRowHeightIn(
+        height: Length,
+        rows: Int,
+    ): Length = (boxHeightIn(height) - gap * (rows - 1)) / (rows + 1)
 
     fun mostBoxesIn(width: Length): Int {
         val pitch = (moldingWidth * SMALLEST_BOX_IN_MOLDINGS + gap).ticks
@@ -97,7 +117,10 @@ data class PictureFrame(
         return ((width - sideMargin * 2 + gap).ticks / pitch).toInt().coerceAtLeast(1)
     }
 
-    fun widenedBy(distance: Length, width: Length): PictureFrame {
+    fun widenedBy(
+        distance: Length,
+        width: Length,
+    ): PictureFrame {
         val box = boxWidthIn(width).ticks
         if (box <= 0) return this
         val steps = ((abs(distance.ticks) + box / 2 - 1) / box).toInt() * distance.ticks.sign
@@ -108,11 +131,18 @@ data class PictureFrame(
     companion object {
         val DefaultMargin = Length.inches(4)
 
-        val StockMoldingWidths = Standard.StockSizes(
-            Measurement.MOLDING_WIDTH,
-            sizes = listOf(Length.inches(0, 3, 4), Length.inches(1, 1, 4), Length.inches(1, 5, 8), Length.inches(2, 1, 4)),
-            default = Length.inches(1, 1, 4),
-        )
+        val StockMoldingWidths =
+            Standard.StockSizes(
+                Measurement.MOLDING_WIDTH,
+                sizes =
+                    listOf(
+                        Length.inches(0, 3, 4),
+                        Length.inches(1, 1, 4),
+                        Length.inches(1, 5, 8),
+                        Length.inches(2, 1, 4),
+                    ),
+                default = Length.inches(1, 1, 4),
+            )
 
         val DefaultMoldingWidth = StockMoldingWidths.default
 
@@ -122,7 +152,11 @@ data class PictureFrame(
 
         const val SMALLEST_BOX_IN_MOLDINGS = 3
 
-        fun forWall(wall: Wall, region: Region = Region.BELOW_RAIL, profile: Profile = Profile.FLAT): PictureFrame =
+        fun forWall(
+            wall: Wall,
+            region: Region = Region.BELOW_RAIL,
+            profile: Profile = Profile.FLAT,
+        ): PictureFrame =
             PictureFrame(
                 boxCount = countNearest(wall.width, DefaultMargin, DefaultMargin),
                 sideMargin = DefaultMargin,
@@ -134,7 +168,11 @@ data class PictureFrame(
                 profile = profile,
             )
 
-        private fun countNearest(width: Length, sideMargin: Length, gap: Length): Int {
+        private fun countNearest(
+            width: Length,
+            sideMargin: Length,
+            gap: Length,
+        ): Int {
             val pitch = (TargetBoxWidth + gap).ticks
             val room = (width - sideMargin * 2 + gap).ticks
             return ((room + pitch / 2) / pitch).toInt().coerceAtLeast(1)

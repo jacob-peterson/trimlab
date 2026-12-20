@@ -25,7 +25,10 @@ class ShiplapSceneTest {
     private fun scene(spec: Shiplap = shiplap) =
         SceneBuilder().build(WallDesign(wall, listOf(TrimLayer(LayerId("shiplap"), spec, trim)), UnitSystem.IMPERIAL))
 
-    private fun at(x: Long, y: Long) = Point(Length.inches(x), Length.inches(y))
+    private fun at(
+        x: Long,
+        y: Long,
+    ) = Point(Length.inches(x), Length.inches(y))
 
     @Test
     fun eachBoardIsAFillWithARevealAlongItsTopAndBottom() {
@@ -57,7 +60,13 @@ class ShiplapSceneTest {
             ),
             scene().layerHandles,
         )
-        assertEquals(Length.inches(13), scene(shiplap.copy(boardFace = Length.inches(5), balance = Balance.BOTTOM)).layerHandles.single().at.y)
+        assertEquals(
+            Length.inches(13),
+            scene(shiplap.copy(boardFace = Length.inches(5), balance = Balance.BOTTOM))
+                .layerHandles
+                .single()
+                .at.y,
+        )
     }
 
     @Test

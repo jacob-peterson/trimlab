@@ -19,14 +19,25 @@ class RunEdgeHandlesTest {
     private val rail = LayerId("rail")
     private val crown = LayerId("crown")
 
-    private fun handles(vararg layers: Pair<LayerId, TrimSpec>) = SceneBuilder()
-        .build(WallDesign(wall, layers.map { (id, spec) -> TrimLayer(id, spec, TrimLayer.DefaultColor) }, UnitSystem.IMPERIAL))
-        .handles
+    private fun handles(vararg layers: Pair<LayerId, TrimSpec>) =
+        SceneBuilder()
+            .build(
+                WallDesign(
+                    wall,
+                    layers.map { (id, spec) ->
+                        TrimLayer(id, spec, TrimLayer.DefaultColor)
+                    },
+                    UnitSystem.IMPERIAL,
+                ),
+            ).handles
 
     @Test
     fun theBaseboardsTopEdgeSetsItsHeightUpToTheRail() {
-        val handle = handles(base to Baseboard(Length.inches(4, 1, 4)), rail to ChairRail(Length.inches(32), Length.inches(3)))
-            .single { it.id == HandleId.BaseboardHeight(base) }
+        val handle =
+            handles(
+                base to Baseboard(Length.inches(4, 1, 4)),
+                rail to ChairRail(Length.inches(32), Length.inches(3)),
+            ).single { it.id == HandleId.BaseboardHeight(base) }
 
         assertEquals(Axis.VERTICAL, handle.axis)
         assertEquals(Point(Length.inches(72), Length.inches(4, 1, 4)), handle.at)
@@ -36,8 +47,11 @@ class RunEdgeHandlesTest {
 
     @Test
     fun theCrownsBottomEdgeSetsItsDropDownToTheRail() {
-        val handle = handles(crown to Crown(Length.inches(3, 5, 8)), rail to ChairRail(Length.inches(60), Length.inches(4)))
-            .single { it.id == HandleId.CrownDrop(crown) }
+        val handle =
+            handles(
+                crown to Crown(Length.inches(3, 5, 8)),
+                rail to ChairRail(Length.inches(60), Length.inches(4)),
+            ).single { it.id == HandleId.CrownDrop(crown) }
 
         assertEquals(Axis.VERTICAL, handle.axis)
         assertEquals(Point(Length.inches(72), Length.inches(92, 3, 8)), handle.at)

@@ -16,86 +16,97 @@ import io.github.jacobpeterson.trimlab.scene.Guide
 import io.github.jacobpeterson.trimlab.scene.HandleId
 
 internal val Measurement.displayName: String
-    get() = when (this) {
-        Measurement.BASEBOARD_HEIGHT -> "Baseboard height"
-        Measurement.RAIL_CENTER_HEIGHT -> "Chair rail height"
-        Measurement.RAIL_HEIGHT -> "Chair rail size"
-        Measurement.CROWN_DROP -> "Crown drop"
-        Measurement.SIDE_MARGIN -> "Side margin"
-        Measurement.BOX_GAP -> "Gap between boxes"
-        Measurement.TOP_MARGIN -> "Top margin"
-        Measurement.BOTTOM_MARGIN -> "Bottom margin"
-        Measurement.MOLDING_WIDTH -> "Molding width"
-        Measurement.BATTEN_WIDTH -> "Batten width"
-        Measurement.BATTEN_SPACING -> "Batten spacing"
-        Measurement.TOP_RAIL_HEIGHT -> "Top rail height"
-        Measurement.CAP_HEIGHT -> "Cap height"
-        Measurement.BOARD_FACE -> "Board face"
-        Measurement.BOARD_GAP -> "Gap between boards"
-        Measurement.BEAD_SPACING -> "Bead spacing"
-        Measurement.BOARD_WIDTH -> "Board width"
-    }
+    get() =
+        when (this) {
+            Measurement.BASEBOARD_HEIGHT -> "Baseboard height"
+            Measurement.RAIL_CENTER_HEIGHT -> "Chair rail height"
+            Measurement.RAIL_HEIGHT -> "Chair rail size"
+            Measurement.CROWN_DROP -> "Crown drop"
+            Measurement.SIDE_MARGIN -> "Side margin"
+            Measurement.BOX_GAP -> "Gap between boxes"
+            Measurement.TOP_MARGIN -> "Top margin"
+            Measurement.BOTTOM_MARGIN -> "Bottom margin"
+            Measurement.MOLDING_WIDTH -> "Molding width"
+            Measurement.BATTEN_WIDTH -> "Batten width"
+            Measurement.BATTEN_SPACING -> "Batten spacing"
+            Measurement.TOP_RAIL_HEIGHT -> "Top rail height"
+            Measurement.CAP_HEIGHT -> "Cap height"
+            Measurement.BOARD_FACE -> "Board face"
+            Measurement.BOARD_GAP -> "Gap between boards"
+            Measurement.BEAD_SPACING -> "Bead spacing"
+            Measurement.BOARD_WIDTH -> "Board width"
+        }
 
 internal val TrimKind.displayName: String
-    get() = when (this) {
-        TrimKind.BASEBOARD -> "Baseboard"
-        TrimKind.CHAIR_RAIL -> "Chair rail"
-        TrimKind.CROWN -> "Crown"
-        TrimKind.PICTURE_FRAME -> "Picture frames"
-        TrimKind.BOARD_AND_BATTEN -> "Board and batten"
-        TrimKind.SHIPLAP -> "Shiplap"
-        TrimKind.BEAD_BOARD -> "Bead board"
-    }
+    get() =
+        when (this) {
+            TrimKind.BASEBOARD -> "Baseboard"
+            TrimKind.CHAIR_RAIL -> "Chair rail"
+            TrimKind.CROWN -> "Crown"
+            TrimKind.PICTURE_FRAME -> "Picture frames"
+            TrimKind.BOARD_AND_BATTEN -> "Board and batten"
+            TrimKind.SHIPLAP -> "Shiplap"
+            TrimKind.BEAD_BOARD -> "Bead board"
+        }
 
 internal val Region.displayName: String
-    get() = when (this) {
-        Region.BELOW_RAIL -> "below the rail"
-        Region.ABOVE_RAIL -> "above the rail"
-        Region.FULL_HEIGHT -> "full height"
-    }
+    get() =
+        when (this) {
+            Region.BELOW_RAIL -> "below the rail"
+            Region.ABOVE_RAIL -> "above the rail"
+            Region.FULL_HEIGHT -> "full height"
+        }
 
 internal val Dimension.displayName: String
-    get() = when (this) {
-        Dimension.WallWidth -> "Wall width"
-        Dimension.WallHeight -> "Wall height"
-        is Dimension.Of -> measurement.displayName
-    }
+    get() =
+        when (this) {
+            Dimension.WallWidth -> "Wall width"
+            Dimension.WallHeight -> "Wall height"
+            is Dimension.Of -> measurement.displayName
+        }
 
 internal val HandleId.displayName: String
-    get() = when (this) {
-        HandleId.WallWidth -> Dimension.WallWidth.displayName
-        HandleId.WallHeight -> Dimension.WallHeight.displayName
-        is HandleId.BaseboardHeight -> Measurement.BASEBOARD_HEIGHT.displayName
-        is HandleId.ChairRailHeight -> Measurement.RAIL_CENTER_HEIGHT.displayName
-        is HandleId.CrownDrop -> Measurement.CROWN_DROP.displayName
-        is HandleId.TopMargin -> Measurement.TOP_MARGIN.displayName
-        is HandleId.BottomMargin -> Measurement.BOTTOM_MARGIN.displayName
-        is HandleId.BoxCount -> "Box count"
-        is HandleId.SideMargin -> Measurement.SIDE_MARGIN.displayName
-        is HandleId.BoxGap -> Measurement.BOX_GAP.displayName
-        is HandleId.RowSplit -> "Split between rows ${split + 1} and ${split + 2}"
-        is HandleId.BattenSpacing -> Measurement.BATTEN_SPACING.displayName
-        is HandleId.BoardFace -> Measurement.BOARD_FACE.displayName
-        is HandleId.BeadSpacing -> Measurement.BEAD_SPACING.displayName
-    }
+    get() =
+        when (this) {
+            HandleId.WallWidth -> Dimension.WallWidth.displayName
+            HandleId.WallHeight -> Dimension.WallHeight.displayName
+            is HandleId.BaseboardHeight -> Measurement.BASEBOARD_HEIGHT.displayName
+            is HandleId.ChairRailHeight -> Measurement.RAIL_CENTER_HEIGHT.displayName
+            is HandleId.CrownDrop -> Measurement.CROWN_DROP.displayName
+            is HandleId.TopMargin -> Measurement.TOP_MARGIN.displayName
+            is HandleId.BottomMargin -> Measurement.BOTTOM_MARGIN.displayName
+            is HandleId.BoxCount -> "Box count"
+            is HandleId.SideMargin -> Measurement.SIDE_MARGIN.displayName
+            is HandleId.BoxGap -> Measurement.BOX_GAP.displayName
+            is HandleId.RowSplit -> "Split between rows ${split + 1} and ${split + 2}"
+            is HandleId.BattenSpacing -> Measurement.BATTEN_SPACING.displayName
+            is HandleId.BoardFace -> Measurement.BOARD_FACE.displayName
+            is HandleId.BeadSpacing -> Measurement.BEAD_SPACING.displayName
+        }
 
 internal val Guide.displayName: String
-    get() = when (this) {
-        is Guide.FromStandard -> when (val rule = standard) {
-            is Standard.WallHeightFraction -> "${rule.numerator}/${rule.denominator} height"
-            is Standard.StockSizes -> "stock size"
+    get() =
+        when (this) {
+            is Guide.FromStandard -> {
+                when (val rule = standard) {
+                    is Standard.WallHeightFraction -> "${rule.numerator}/${rule.denominator} height"
+                    is Standard.StockSizes -> "stock size"
+                }
+            }
+
+            is Guide.FromGeometry -> {
+                when (geometry) {
+                    Geometry.EQUAL_MARGIN_AND_GAP -> "equal margins and gaps"
+                    Geometry.STUD_MARK -> "16\" stud mark"
+                    Geometry.STUD_SPACING -> "16\" on centre"
+                    Geometry.CENTRED -> "centred"
+                    Geometry.EQUAL_ROWS -> "equal rows"
+                    Geometry.UPPER_THIRD -> "upper box 1/3"
+                    Geometry.CEILING_HEIGHT -> "standard ceiling"
+                    Geometry.CENTRE_BEAD -> "centre bead"
+                }
+            }
         }
-        is Guide.FromGeometry -> when (geometry) {
-            Geometry.EQUAL_MARGIN_AND_GAP -> "equal margins and gaps"
-            Geometry.STUD_MARK -> "16\" stud mark"
-            Geometry.STUD_SPACING -> "16\" on centre"
-            Geometry.CENTRED -> "centred"
-            Geometry.EQUAL_ROWS -> "equal rows"
-            Geometry.UPPER_THIRD -> "upper box 1/3"
-            Geometry.CEILING_HEIGHT -> "standard ceiling"
-            Geometry.CENTRE_BEAD -> "centre bead"
-        }
-    }
 
 internal fun List<TrimLayer>.nameOf(layer: TrimLayer): String {
     val sameKind = filter { it.spec.kind == layer.spec.kind }
@@ -105,17 +116,46 @@ internal fun List<TrimLayer>.nameOf(layer: TrimLayer): String {
 
 internal fun WallDesign.nameOf(id: LayerId): String = layer(id)?.let { layers.nameOf(it) } ?: id.value
 
-internal fun DesignProblem.message(design: WallDesign, format: MeasurementFormat): String = when (this) {
-    is DesignProblem.WallSizeNotPositive -> "The wall needs a width and a height"
-    is DesignProblem.DuplicateLayerId -> "Two layers are both called ${layerId.value}"
-    is DesignProblem.MeasurementNotPositive -> "${measurement.displayName} must be more than zero"
-    is DesignProblem.LayerOutOfBounds -> when (side) {
-        DesignProblem.Side.TOP -> "${design.nameOf(layerId)} runs ${overshoot.format(format)} above the ceiling"
-        DesignProblem.Side.BOTTOM -> "${design.nameOf(layerId)} runs ${overshoot.format(format)} below the floor"
+internal fun DesignProblem.message(
+    design: WallDesign,
+    format: MeasurementFormat,
+): String =
+    when (this) {
+        is DesignProblem.WallSizeNotPositive -> {
+            "The wall needs a width and a height"
+        }
+
+        is DesignProblem.DuplicateLayerId -> {
+            "Two layers are both called ${layerId.value}"
+        }
+
+        is DesignProblem.MeasurementNotPositive -> {
+            "${measurement.displayName} must be more than zero"
+        }
+
+        is DesignProblem.LayerOutOfBounds -> {
+            when (side) {
+                DesignProblem.Side.TOP -> "${design.nameOf(layerId)} runs ${overshoot.format(format)} above the ceiling"
+
+                DesignProblem.Side.BOTTOM -> "${design.nameOf(
+                    layerId,
+                )} runs ${overshoot.format(format)} below the floor"
+            }
+        }
+
+        is DesignProblem.RailOverlapsBaseboard -> {
+            "${design.nameOf(layerId)} overlaps the ${design.nameOf(baseboardId).lowercase()}"
+        }
+
+        is DesignProblem.CrownOverlaps -> {
+            "${design.nameOf(layerId)} overlaps the ${design.nameOf(otherId).lowercase()}"
+        }
+
+        is DesignProblem.BattensDoNotFit -> {
+            "${design.nameOf(layerId)} has no room for a batten at each end"
+        }
+
+        is DesignProblem.BoxTooSmall -> {
+            "${design.nameOf(layerId)} are too small for ${moldingWidth.format(format)} molding"
+        }
     }
-    is DesignProblem.RailOverlapsBaseboard ->
-        "${design.nameOf(layerId)} overlaps the ${design.nameOf(baseboardId).lowercase()}"
-    is DesignProblem.CrownOverlaps -> "${design.nameOf(layerId)} overlaps the ${design.nameOf(otherId).lowercase()}"
-    is DesignProblem.BattensDoNotFit -> "${design.nameOf(layerId)} has no room for a batten at each end"
-    is DesignProblem.BoxTooSmall -> "${design.nameOf(layerId)} are too small for ${moldingWidth.format(format)} molding"
-}

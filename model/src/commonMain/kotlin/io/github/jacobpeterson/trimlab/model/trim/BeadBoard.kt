@@ -18,31 +18,45 @@ data class BeadBoard(
     override fun withRegion(region: Region): BeadBoard = copy(region = region)
 
     override val measurements: Map<Measurement, Length>
-        get() = mapOf(
-            Measurement.BEAD_SPACING to beadSpacing,
-            Measurement.BOARD_WIDTH to boardWidth,
-            Measurement.CAP_HEIGHT to capHeight,
-        )
+        get() =
+            mapOf(
+                Measurement.BEAD_SPACING to beadSpacing,
+                Measurement.BOARD_WIDTH to boardWidth,
+                Measurement.CAP_HEIGHT to capHeight,
+            )
 
-    override fun withMeasurement(measurement: Measurement, value: Length): BeadBoard? = when (measurement) {
-        Measurement.BEAD_SPACING -> copy(beadSpacing = value)
-        Measurement.BOARD_WIDTH -> copy(boardWidth = value)
-        Measurement.CAP_HEIGHT -> copy(capHeight = value)
-        else -> null
-    }
+    override fun withMeasurement(
+        measurement: Measurement,
+        value: Length,
+    ): BeadBoard? =
+        when (measurement) {
+            Measurement.BEAD_SPACING -> copy(beadSpacing = value)
+            Measurement.BOARD_WIDTH -> copy(boardWidth = value)
+            Measurement.CAP_HEIGHT -> copy(capHeight = value)
+            else -> null
+        }
 
     companion object {
         val DefaultBeadSpacing = Length.inches(1, 3, 4)
 
         val DefaultBoardWidth = Length.inches(3, 1, 2)
 
-        val StockCaps = Standard.StockSizes(Measurement.CAP_HEIGHT, sizes = CapHeights, default = Length.inches(1, 1, 2))
+        val StockCaps =
+            Standard.StockSizes(
+                Measurement.CAP_HEIGHT,
+                sizes = CapHeights,
+                default = Length.inches(1, 1, 2),
+            )
 
         val DefaultCapHeight = StockCaps.default
 
         private val Standards: List<Standard> = listOf(StockCaps)
 
-        fun forWall(wall: Wall, region: Region = Region.BELOW_RAIL, profile: Profile = Profile.FLAT): BeadBoard =
-            BeadBoard(DefaultBeadSpacing, DefaultBoardWidth, DefaultCapHeight, region, profile)
+        @Suppress("UnusedParameter")
+        fun forWall(
+            wall: Wall,
+            region: Region = Region.BELOW_RAIL,
+            profile: Profile = Profile.FLAT,
+        ): BeadBoard = BeadBoard(DefaultBeadSpacing, DefaultBoardWidth, DefaultCapHeight, region, profile)
     }
 }

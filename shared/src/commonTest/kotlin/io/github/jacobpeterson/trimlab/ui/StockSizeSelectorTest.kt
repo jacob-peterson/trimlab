@@ -28,94 +28,119 @@ class StockSizeSelectorTest : ComposeUiTest() {
     private val customTaps = mutableListOf<Pair<LayerId, Measurement>>()
 
     @Test
-    fun pickingFiveAndAQuarterResizesTheBaseboard() = runComposeUiTest {
-        val viewModel = showSelector(LayerId("baseboard"))
-        onNodeWithText("4 1/4\"").assertIsSelected()
+    fun pickingFiveAndAQuarterResizesTheBaseboard() =
+        runComposeUiTest {
+            val viewModel = showSelector(LayerId("baseboard"))
+            onNodeWithText("4 1/4\"").assertIsSelected()
 
-        onNodeWithText("5 1/4\"").performClick()
-        waitForIdle()
+            onNodeWithText("5 1/4\"").performClick()
+            waitForIdle()
 
-        assertEquals(Length.inches(5, 1, 4), viewModel.baseboardHeight())
-        assertTrue(viewModel.state.value.canUndo)
-        onNodeWithText("5 1/4\"").assertIsSelected()
-        onNodeWithText("4 1/4\"").assertIsNotSelected()
-    }
-
-    @Test
-    fun customAsksToTypeTheLayersStockMeasurement() = runComposeUiTest {
-        val viewModel = showSelector(LayerId("baseboard"))
-        onNodeWithText("Custom").assertIsNotSelected()
-
-        onNodeWithText("Custom").performClick()
-
-        assertEquals(listOf(LayerId("baseboard") to Measurement.BASEBOARD_HEIGHT), customTaps)
-        assertFalse(viewModel.state.value.canUndo)
-    }
+            assertEquals(Length.inches(5, 1, 4), viewModel.baseboardHeight())
+            assertTrue(viewModel.state.value.canUndo)
+            onNodeWithText("5 1/4\"").assertIsSelected()
+            onNodeWithText("4 1/4\"").assertIsNotSelected()
+        }
 
     @Test
-    fun aHeightThatIsNotStockSelectsCustom() = runComposeUiTest {
-        val viewModel = showSelector(LayerId("baseboard"))
+    fun customAsksToTypeTheLayersStockMeasurement() =
+        runComposeUiTest {
+            val viewModel = showSelector(LayerId("baseboard"))
+            onNodeWithText("Custom").assertIsNotSelected()
 
-        viewModel.onAction(EditorAction.SetMeasurement(LayerId("baseboard"), Measurement.BASEBOARD_HEIGHT, Length.inches(6)))
-        waitForIdle()
+            onNodeWithText("Custom").performClick()
 
-        onNodeWithText("Custom").assertIsSelected()
-        onNodeWithText("4 1/4\"").assertIsNotSelected()
-    }
-
-    @Test
-    fun sizesThatWouldReachTheRailAreDisabled() = runComposeUiTest {
-        val viewModel = showSelector(LayerId("baseboard"))
-
-        viewModel.onAction(EditorAction.SetMeasurement(LayerId("chair-rail"), Measurement.RAIL_CENTER_HEIGHT, Length.inches(8)))
-        waitForIdle()
-
-        onNodeWithText("5 1/4\"").assertIsEnabled()
-        onNodeWithText("7 1/4\"").assertIsNotEnabled().performClick()
-        assertEquals(Baseboard.StockHeights.default, viewModel.baseboardHeight())
-    }
+            assertEquals(listOf(LayerId("baseboard") to Measurement.BASEBOARD_HEIGHT), customTaps)
+            assertFalse(viewModel.state.value.canUndo)
+        }
 
     @Test
-    fun aLayerWithoutStockSizesShowsNoSelector() = runComposeUiTest {
-        showSelector(LayerId("chair-rail"))
+    fun aHeightThatIsNotStockSelectsCustom() =
+        runComposeUiTest {
+            val viewModel = showSelector(LayerId("baseboard"))
 
-        onNodeWithText("Custom").assertDoesNotExist()
-    }
+            viewModel.onAction(
+                EditorAction.SetMeasurement(LayerId("baseboard"), Measurement.BASEBOARD_HEIGHT, Length.inches(6)),
+            )
+            waitForIdle()
 
-    @Test
-    fun nothingSelectedShowsNoSelector() = runComposeUiTest {
-        showSelector(null)
-
-        onNodeWithText("Custom").assertDoesNotExist()
-    }
-
-    @Test
-    fun battensAreChosenAsLumberByTheirNominalSize() = runComposeUiTest {
-        val viewModel = showSelector(SampleDesigns.boardAndBatten, SampleDesigns.boardAndBattenWall, BoardAndBatten.StockBattenWidths)
-        onNodeWithText("1×3 · 2 1/2\"").assertIsSelected()
-
-        onNodeWithText("1×4 · 3 1/2\"").performClick()
-        waitForIdle()
-
-        assertEquals(Length.inches(3, 1, 2), (viewModel.state.value.design.layer(SampleDesigns.boardAndBatten)?.spec as BoardAndBatten).battenWidth)
-        onNodeWithText("Custom").performClick()
-        assertEquals(listOf(SampleDesigns.boardAndBatten to Measurement.BATTEN_WIDTH), customTaps)
-    }
+            onNodeWithText("Custom").assertIsSelected()
+            onNodeWithText("4 1/4\"").assertIsNotSelected()
+        }
 
     @Test
-    fun moldingThatIsNotLumberIsChosenByItsWidth() = runComposeUiTest {
-        showSelector(SampleDesigns.pictureFrames, SampleDesigns.pictureFrameWall)
+    fun sizesThatWouldReachTheRailAreDisabled() =
+        runComposeUiTest {
+            val viewModel = showSelector(LayerId("baseboard"))
 
-        onNodeWithText("1 1/4\"").assertIsSelected()
-        onNodeWithText("×", substring = true).assertDoesNotExist()
-    }
+            viewModel.onAction(
+                EditorAction.SetMeasurement(LayerId("chair-rail"), Measurement.RAIL_CENTER_HEIGHT, Length.inches(8)),
+            )
+            waitForIdle()
+
+            onNodeWithText("5 1/4\"").assertIsEnabled()
+            onNodeWithText("7 1/4\"").assertIsNotEnabled().performClick()
+            assertEquals(Baseboard.StockHeights.default, viewModel.baseboardHeight())
+        }
 
     @Test
-    fun anotherLayersStockSizesShowNothing() = runComposeUiTest {
-        showSelector(LayerId("baseboard"), stock = BoardAndBatten.StockBattenWidths)
+    fun aLayerWithoutStockSizesShowsNoSelector() =
+        runComposeUiTest {
+            showSelector(LayerId("chair-rail"))
 
-        onNodeWithText("Custom").assertDoesNotExist()
-    }
+            onNodeWithText("Custom").assertDoesNotExist()
+        }
+
+    @Test
+    fun nothingSelectedShowsNoSelector() =
+        runComposeUiTest {
+            showSelector(null)
+
+            onNodeWithText("Custom").assertDoesNotExist()
+        }
+
+    @Test
+    fun battensAreChosenAsLumberByTheirNominalSize() =
+        runComposeUiTest {
+            val viewModel =
+                showSelector(
+                    SampleDesigns.boardAndBatten,
+                    SampleDesigns.boardAndBattenWall,
+                    BoardAndBatten.StockBattenWidths,
+                )
+            onNodeWithText("1×3 · 2 1/2\"").assertIsSelected()
+
+            onNodeWithText("1×4 · 3 1/2\"").performClick()
+            waitForIdle()
+
+            assertEquals(
+                Length.inches(3, 1, 2),
+                (
+                    viewModel.state.value.design
+                        .layer(SampleDesigns.boardAndBatten)
+                        ?.spec as BoardAndBatten
+                ).battenWidth,
+            )
+            onNodeWithText("Custom").performClick()
+            assertEquals(listOf(SampleDesigns.boardAndBatten to Measurement.BATTEN_WIDTH), customTaps)
+        }
+
+    @Test
+    fun moldingThatIsNotLumberIsChosenByItsWidth() =
+        runComposeUiTest {
+            showSelector(SampleDesigns.pictureFrames, SampleDesigns.pictureFrameWall)
+
+            onNodeWithText("1 1/4\"").assertIsSelected()
+            onNodeWithText("×", substring = true).assertDoesNotExist()
+        }
+
+    @Test
+    fun anotherLayersStockSizesShowNothing() =
+        runComposeUiTest {
+            showSelector(LayerId("baseboard"), stock = BoardAndBatten.StockBattenWidths)
+
+            onNodeWithText("Custom").assertDoesNotExist()
+        }
 
     private fun Ui.showSelector(
         selection: LayerId?,
@@ -126,7 +151,10 @@ class StockSizeSelectorTest : ComposeUiTest() {
         viewModel.onAction(EditorAction.Select(selection))
         setContent {
             val state by viewModel.state.collectAsStateWithLifecycle()
-            StockSizeSelector(state, viewModel::onAction, onCustom = { layer, measurement -> customTaps += layer to measurement }, stock = stock)
+            StockSizeSelector(state, viewModel::onAction, onCustom = { layer, measurement ->
+                customTaps +=
+                    layer to measurement
+            }, stock = stock)
         }
         waitForIdle()
         return viewModel
@@ -134,4 +162,8 @@ class StockSizeSelectorTest : ComposeUiTest() {
 }
 
 internal fun WallEditorViewModel.baseboardHeight(): Length =
-    (state.value.design.layer(LayerId("baseboard"))!!.spec as Baseboard).height
+    (
+        state.value.design
+            .layer(LayerId("baseboard"))!!
+            .spec as Baseboard
+    ).height

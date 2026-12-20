@@ -27,65 +27,96 @@ internal object SampleDesigns {
 
     val emptyWall = WallDesign(wall, emptyList(), UnitSystem.IMPERIAL)
 
-    val chairRailWall = emptyWall.copy(
-        layers = listOf(
-            TrimLayer(baseboard, Baseboard.forWall(wall, Profile.BEVELED), TrimLayer.DefaultColor),
-            TrimLayer(chairRail, ChairRail.forWall(wall, Length.inches(3), Profile.ROUNDED), TrimLayer.DefaultColor),
-        ),
-    )
+    val chairRailWall =
+        emptyWall.copy(
+            layers =
+                listOf(
+                    TrimLayer(baseboard, Baseboard.forWall(wall, Profile.BEVELED), TrimLayer.DefaultColor),
+                    TrimLayer(
+                        chairRail,
+                        ChairRail.forWall(wall, Length.inches(3), Profile.ROUNDED),
+                        TrimLayer.DefaultColor,
+                    ),
+                ),
+        )
 
     val pictureFrames = LayerId("picture-frame")
 
-    val pictureFrameWall = chairRailWall.copy(
-        layers = chairRailWall.layers + TrimLayer(pictureFrames, PictureFrame.forWall(wall), TrimLayer.DefaultColor),
-    )
+    val pictureFrameWall =
+        chairRailWall.copy(
+            layers =
+                chairRailWall.layers +
+                    TrimLayer(
+                        pictureFrames,
+                        PictureFrame.forWall(wall),
+                        TrimLayer.DefaultColor,
+                    ),
+        )
 
-    val stackedFrameWall = chairRailWall.copy(
-        layers = chairRailWall.layers + TrimLayer(
-            pictureFrames,
-            PictureFrame.forWall(wall).copy(upperRowHeights = listOf(Length.inches(4, 3, 4))),
-            TrimLayer.DefaultColor,
-        ),
-    )
+    val stackedFrameWall =
+        chairRailWall.copy(
+            layers =
+                chairRailWall.layers +
+                    TrimLayer(
+                        pictureFrames,
+                        PictureFrame.forWall(wall).copy(upperRowHeights = listOf(Length.inches(4, 3, 4))),
+                        TrimLayer.DefaultColor,
+                    ),
+        )
 
-    val fullHeightFrameWall = emptyWall.copy(
-        layers = listOf(
-            TrimLayer(baseboard, Baseboard.forWall(wall, Profile.BEVELED), TrimLayer.DefaultColor),
-            TrimLayer(
-                pictureFrames,
-                PictureFrame.forWall(wall, Region.FULL_HEIGHT).withRows(3, Length.inches(91, 3, 4)),
-                TrimLayer.DefaultColor,
-            ),
-        ),
-    )
+    val fullHeightFrameWall =
+        emptyWall.copy(
+            layers =
+                listOf(
+                    TrimLayer(baseboard, Baseboard.forWall(wall, Profile.BEVELED), TrimLayer.DefaultColor),
+                    TrimLayer(
+                        pictureFrames,
+                        PictureFrame.forWall(wall, Region.FULL_HEIGHT).withRows(3, Length.inches(91, 3, 4)),
+                        TrimLayer.DefaultColor,
+                    ),
+                ),
+        )
 
     val boardAndBatten = LayerId("board-and-batten")
 
-    val boardAndBattenWall = chairRailWall.copy(
-        layers = chairRailWall.layers + TrimLayer(boardAndBatten, BoardAndBatten.forWall(wall), TrimLayer.DefaultColor),
-    )
+    val boardAndBattenWall =
+        chairRailWall.copy(
+            layers =
+                chairRailWall.layers + TrimLayer(boardAndBatten, BoardAndBatten.forWall(wall), TrimLayer.DefaultColor),
+        )
 
     val shiplap = LayerId("shiplap")
 
-    val shiplapWall = emptyWall.copy(
-        layers = listOf(
-            TrimLayer(shiplap, Shiplap.forWall(wall), TrimLayer.DefaultColor),
-            TrimLayer(baseboard, Baseboard.forWall(wall, Profile.BEVELED), TrimLayer.DefaultColor),
-        ),
-    )
+    val shiplapWall =
+        emptyWall.copy(
+            layers =
+                listOf(
+                    TrimLayer(shiplap, Shiplap.forWall(wall), TrimLayer.DefaultColor),
+                    TrimLayer(baseboard, Baseboard.forWall(wall, Profile.BEVELED), TrimLayer.DefaultColor),
+                ),
+        )
 
     val beadBoard = LayerId("bead-board")
 
-    val beadBoardWall = chairRailWall.copy(
-        layers = chairRailWall.layers + TrimLayer(beadBoard, BeadBoard.forWall(wall), TrimLayer.DefaultColor),
-    )
+    val beadBoardWall =
+        chairRailWall.copy(
+            layers = chairRailWall.layers + TrimLayer(beadBoard, BeadBoard.forWall(wall), TrimLayer.DefaultColor),
+        )
 
-    fun state(design: WallDesign = chairRailWall, selection: LayerId? = null): EditorState =
-        WallEditor(design).apply { select(selection) }.state.value
+    fun state(
+        design: WallDesign = chairRailWall,
+        selection: LayerId? = null,
+    ): EditorState = WallEditor(design).apply { select(selection) }.state.value
 
-    fun dragging(design: WallDesign, handle: HandleId, to: Length): EditorState = WallEditor(design).apply {
-        select(handle.layer)
-        beginDrag(handle)
-        dragTo(handle, to, Length.Zero)
-    }.state.value
+    fun dragging(
+        design: WallDesign,
+        handle: HandleId,
+        to: Length,
+    ): EditorState =
+        WallEditor(design)
+            .apply {
+                select(handle.layer)
+                beginDrag(handle)
+                dragTo(handle, to, Length.Zero)
+            }.state.value
 }

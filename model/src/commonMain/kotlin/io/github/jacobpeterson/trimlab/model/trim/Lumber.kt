@@ -2,7 +2,10 @@ package io.github.jacobpeterson.trimlab.model.trim
 
 import io.github.jacobpeterson.tapeline.Length
 
-enum class Lumber(val nominal: String, val face: Length) {
+enum class Lumber(
+    val nominal: String,
+    val face: Length,
+) {
     ONE_BY_TWO("1×2", Length.inches(1, 1, 2)),
     ONE_BY_THREE("1×3", Length.inches(2, 1, 2)),
     ONE_BY_FOUR("1×4", Length.inches(3, 1, 2)),

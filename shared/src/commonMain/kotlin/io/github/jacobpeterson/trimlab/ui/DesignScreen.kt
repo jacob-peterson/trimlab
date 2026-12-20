@@ -4,21 +4,21 @@ import androidx.compose.foundation.ScrollState
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.BoxWithConstraints
 import androidx.compose.foundation.layout.Column
-import androidx.compose.foundation.layout.Row
-import androidx.compose.foundation.layout.fillMaxHeight
-import androidx.compose.foundation.layout.width
-import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.layout.PaddingValues
+import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.WindowInsets
 import androidx.compose.foundation.layout.WindowInsetsSides
+import androidx.compose.foundation.layout.fillMaxHeight
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.only
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.safeDrawing
+import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.layout.windowInsetsPadding
 import androidx.compose.foundation.rememberScrollState
+import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material3.BottomSheetDefaults
 import androidx.compose.material3.ExperimentalMaterial3Api
@@ -84,7 +84,11 @@ fun DesignScreen(
     )
     LaunchedEffect(state.selection) { if (state.selection != null) wallOpen = false }
     val shaping = { action: EditorAction ->
-        if (action is EditorAction.DragTo || action is EditorAction.ScrubTo || action is EditorAction.StepHandle) hints.markSeen(Hint.DRAG)
+        if (action is EditorAction.DragTo || action is EditorAction.ScrubTo ||
+            action is EditorAction.StepHandle
+        ) {
+            hints.markSeen(Hint.DRAG)
+        }
         onAction(action)
     }
     val showWall = wallOpen && state.selection == null
@@ -95,10 +99,22 @@ fun DesignScreen(
         contentWindowInsets = WindowInsets(0),
     ) { padding ->
         BoxWithConstraints(Modifier.padding(padding).fillMaxSize()) {
-            val typing = keypad?.takeIf { state.selectedLayer?.spec?.measurements?.containsKey(it) == true }
-            val hinting = !hints.seen(Hint.DRAG) && typing == null && !adding && state.scene.handles.any { it.id.layer != null && it.id.layer == state.selection }
-            val wallArea = minOf(wallHeight, state.design.wall.heightToFill(maxWidth), maxHeight - if (typing == null) MinSheetHeight else KeypadSheetHeight)
-                .coerceAtLeast(MinWallArea)
+            val typing =
+                keypad?.takeIf {
+                    state.selectedLayer
+                        ?.spec
+                        ?.measurements
+                        ?.containsKey(it) == true
+                }
+            val hinting =
+                !hints.seen(Hint.DRAG) && typing == null && !adding &&
+                    state.scene.handles.any { it.id.layer != null && it.id.layer == state.selection }
+            val wallArea =
+                minOf(
+                    wallHeight,
+                    state.design.wall.heightToFill(maxWidth),
+                    maxHeight - if (typing == null) MinSheetHeight else KeypadSheetHeight,
+                ).coerceAtLeast(MinWallArea)
             val beside = maxWidth > maxHeight
             val fullHeight = maxHeight
             val sideWidth = minOf(SidePanelWidth, maxWidth / 2)
@@ -115,13 +131,23 @@ fun DesignScreen(
                     if (state.design.layers.isEmpty()) {
                         EmptyWallInvite(
                             onAddTrim = { adding = true },
-                            modifier = Modifier.align(Alignment.TopCenter).padding(top = tall / 4).padding(contentPadding),
+                            modifier =
+                                Modifier
+                                    .align(
+                                        Alignment.TopCenter,
+                                    ).padding(top = tall / 4)
+                                    .padding(contentPadding),
                         )
                     }
                     if (hinting) {
                         DragHint(
                             onDismiss = { hints.markSeen(Hint.DRAG) },
-                            modifier = Modifier.align(Alignment.BottomCenter).padding(bottom = 8.dp).padding(contentPadding),
+                            modifier =
+                                Modifier
+                                    .align(
+                                        Alignment.BottomCenter,
+                                    ).padding(bottom = 8.dp)
+                                    .padding(contentPadding),
                         )
                     }
                 }
@@ -134,7 +160,10 @@ fun DesignScreen(
                             measurement = typing,
                             onAction = onAction,
                             onClose = onCloseKeypad,
-                            modifier = Modifier.fillMaxSize().windowInsetsPadding(WindowInsets.safeDrawing.only(WindowInsetsSides.Bottom)),
+                            modifier =
+                                Modifier.fillMaxSize().windowInsetsPadding(
+                                    WindowInsets.safeDrawing.only(WindowInsetsSides.Bottom),
+                                ),
                             contentPadding = contentPadding,
                         )
                     } else if (adding) {
@@ -142,37 +171,51 @@ fun DesignScreen(
                             state = state,
                             onAction = onAction,
                             onClose = { adding = false },
-                            modifier = Modifier.fillMaxSize().windowInsetsPadding(WindowInsets.safeDrawing.only(WindowInsetsSides.Bottom)),
+                            modifier =
+                                Modifier.fillMaxSize().windowInsetsPadding(
+                                    WindowInsets.safeDrawing.only(WindowInsetsSides.Bottom),
+                                ),
                             contentPadding = contentPadding,
                         )
-                    } else LayerSheet(
-                        state = state,
-                        onAction = shaping,
-                        onCustom = onCustom,
-                        onDeleted = { name ->
-                            scope.launch {
-                                val result = snackbar.showSnackbar("$name deleted", actionLabel = "Undo", duration = SnackbarDuration.Short)
-                                if (result == SnackbarResult.ActionPerformed) onAction(EditorAction.Undo)
-                            }
-                        },
-                        wallOpen = showWall,
-                        onToggleWall = {
-                            if (!showWall) onAction(EditorAction.Select(null))
-                            wallOpen = !showWall
-                        },
-                        onAddTrim = { adding = true },
-                        onTouchSetting = { touched = it },
-                        onDimension = onDimension,
-                        scroll = sheetScroll,
-                        contentPadding = contentPadding,
-                    )
+                    } else {
+                        LayerSheet(
+                            state = state,
+                            onAction = shaping,
+                            onCustom = onCustom,
+                            onDeleted = { name ->
+                                scope.launch {
+                                    val result =
+                                        snackbar.showSnackbar(
+                                            "$name deleted",
+                                            actionLabel = "Undo",
+                                            duration = SnackbarDuration.Short,
+                                        )
+                                    if (result == SnackbarResult.ActionPerformed) onAction(EditorAction.Undo)
+                                }
+                            },
+                            wallOpen = showWall,
+                            onToggleWall = {
+                                if (!showWall) onAction(EditorAction.Select(null))
+                                wallOpen = !showWall
+                            },
+                            onAddTrim = { adding = true },
+                            onTouchSetting = { touched = it },
+                            onDimension = onDimension,
+                            scroll = sheetScroll,
+                            contentPadding = contentPadding,
+                        )
+                    }
                 }
             }
             if (beside) {
                 Row(Modifier.fillMaxSize()) {
                     wallSpot(Modifier.weight(1f).fillMaxHeight(), fullHeight)
                     panel(
-                        Modifier.width(sideWidth).fillMaxHeight().windowInsetsPadding(WindowInsets.safeDrawing.only(WindowInsetsSides.End)),
+                        Modifier
+                            .width(
+                                sideWidth,
+                            ).fillMaxHeight()
+                            .windowInsetsPadding(WindowInsets.safeDrawing.only(WindowInsetsSides.End)),
                         SidePanelShape,
                     )
                 }
@@ -187,7 +230,14 @@ fun DesignScreen(
 }
 
 private fun Wall.heightToFill(width: Dp): Dp =
-    if (this.width <= Length.Zero) Dp.Infinity else (width - WallPadding * 2) * (height.ticks.toFloat() / this.width.ticks) + WallPadding * 2
+    if (this.width <=
+        Length.Zero
+    ) {
+        Dp.Infinity
+    } else {
+        (width - WallPadding * 2) * (height.ticks.toFloat() / this.width.ticks) +
+            WallPadding * 2
+    }
 
 @Composable
 private fun LayerSheet(
@@ -218,7 +268,9 @@ private fun LayerSheet(
             onEditMeasurement = onCustom,
             onDeleted = onDeleted,
             contentPadding = contentPadding,
-            onTouchSetting = { measurement -> onTouchSetting(measurement?.let { m -> state.selection?.let { Dimension.Of(it, m) } }) },
+            onTouchSetting = { measurement ->
+                onTouchSetting(measurement?.let { m -> state.selection?.let { Dimension.Of(it, m) } })
+            },
         )
         WallSection(
             state = state,
@@ -252,14 +304,22 @@ private fun EmptyDesignScreenPreview() = DesignScreenPreview(SampleDesigns.state
 
 @Preview(widthDp = 400, heightDp = 860)
 @Composable
-private fun TypingDesignScreenPreview() = DesignScreenPreview(SampleDesigns.state(selection = SampleDesigns.chairRail), keypad = Measurement.RAIL_CENTER_HEIGHT)
+private fun TypingDesignScreenPreview() =
+    DesignScreenPreview(
+        SampleDesigns.state(selection = SampleDesigns.chairRail),
+        keypad = Measurement.RAIL_CENTER_HEIGHT,
+    )
 
 @Preview(widthDp = 860, heightDp = 400)
 @Composable
-private fun LandscapeDesignScreenPreview() = DesignScreenPreview(SampleDesigns.state(SampleDesigns.pictureFrameWall, selection = SampleDesigns.pictureFrames))
+private fun LandscapeDesignScreenPreview() =
+    DesignScreenPreview(SampleDesigns.state(SampleDesigns.pictureFrameWall, selection = SampleDesigns.pictureFrames))
 
 @Composable
-private fun DesignScreenPreview(state: EditorState, keypad: Measurement? = null) = TrimLabPreview {
+private fun DesignScreenPreview(
+    state: EditorState,
+    keypad: Measurement? = null,
+) = TrimLabPreview {
     DesignScreen(
         state = state,
         onAction = {},

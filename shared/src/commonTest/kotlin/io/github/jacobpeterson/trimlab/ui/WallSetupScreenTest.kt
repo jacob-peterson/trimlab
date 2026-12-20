@@ -28,63 +28,70 @@ import androidx.compose.ui.test.ComposeUiTest as Ui
 @OptIn(ExperimentalTestApi::class)
 class WallSetupScreenTest : ComposeUiTest() {
     @Test
-    fun typingAWidthResizesTheDesign() = runComposeUiTest {
-        val viewModel = showSetup()
+    fun typingAWidthResizesTheDesign() =
+        runComposeUiTest {
+            val viewModel = showSetup()
 
-        onNodeWithTag(WIDTH_FIELD).performTextReplacement("10' 6")
-        onNodeWithTag(WIDTH_FIELD).performImeAction()
-        waitForIdle()
+            onNodeWithTag(WIDTH_FIELD).performTextReplacement("10' 6")
+            onNodeWithTag(WIDTH_FIELD).performImeAction()
+            waitForIdle()
 
-        assertEquals(Wall(Length.feetAndInches(10, 6), Length.feetAndInches(8)), viewModel.wall())
-        assertEquals(Length.feetAndInches(10, 6), viewModel.state.value.scene.bounds.width)
-    }
-
-    @Test
-    fun theKeypadTypesIntoTheFocusedField() = runComposeUiTest {
-        val viewModel = showSetup()
-
-        onNodeWithTag(HEIGHT_FIELD).requestFocus()
-        onNodeWithTag(HEIGHT_FIELD).performTextClearance()
-        tap("9", "'", "6", "Done")
-
-        assertEquals(Wall(Length.feetAndInches(12), Length.feetAndInches(9, 6)), viewModel.wall())
-        assertShows(HEIGHT_FIELD, "9' 6\"")
-    }
+            assertEquals(Wall(Length.feetAndInches(10, 6), Length.feetAndInches(8)), viewModel.wall())
+            assertEquals(Length.feetAndInches(10, 6), viewModel.state.value.scene.bounds.width)
+        }
 
     @Test
-    fun aMetricWallTakesMillimetres() = runComposeUiTest {
-        val viewModel = showSetup(UnitSystem.METRIC)
+    fun theKeypadTypesIntoTheFocusedField() =
+        runComposeUiTest {
+            val viewModel = showSetup()
 
-        onNodeWithTag(WIDTH_FIELD).performTextReplacement("3200")
-        onNodeWithTag(WIDTH_FIELD).performImeAction()
-        waitForIdle()
+            onNodeWithTag(HEIGHT_FIELD).requestFocus()
+            onNodeWithTag(HEIGHT_FIELD).performTextClearance()
+            tap("9", "'", "6", "Done")
 
-        assertEquals(Length.millimetres(3200), viewModel.wall().width)
-        assertShows(WIDTH_FIELD, "3200 mm")
-    }
-
-    @Test
-    fun switchingTheKeypadToMillimetresSwitchesBothFields() = runComposeUiTest {
-        showSetup()
-
-        onNode(hasText("mm") and SemanticsMatcher.keyIsDefined(SemanticsProperties.Selected)).performScrollTo().performClick()
-        waitForIdle()
-
-        assertShows(WIDTH_FIELD, "3658 mm")
-        assertShows(HEIGHT_FIELD, "2438 mm")
-    }
+            assertEquals(Wall(Length.feetAndInches(12), Length.feetAndInches(9, 6)), viewModel.wall())
+            assertShows(HEIGHT_FIELD, "9' 6\"")
+        }
 
     @Test
-    fun clearingAFieldPutsTheWallBack() = runComposeUiTest {
-        val viewModel = showSetup()
+    fun aMetricWallTakesMillimetres() =
+        runComposeUiTest {
+            val viewModel = showSetup(UnitSystem.METRIC)
 
-        onNodeWithTag(WIDTH_FIELD).performTextClearance()
-        onNodeWithTag(WIDTH_FIELD).performImeAction()
-        waitForIdle()
+            onNodeWithTag(WIDTH_FIELD).performTextReplacement("3200")
+            onNodeWithTag(WIDTH_FIELD).performImeAction()
+            waitForIdle()
 
-        assertShows(WIDTH_FIELD, "12'")
-        assertFalse(viewModel.state.value.canUndo)
-    }
+            assertEquals(Length.millimetres(3200), viewModel.wall().width)
+            assertShows(WIDTH_FIELD, "3200 mm")
+        }
+
+    @Test
+    fun switchingTheKeypadToMillimetresSwitchesBothFields() =
+        runComposeUiTest {
+            showSetup()
+
+            onNode(
+                hasText("mm") and SemanticsMatcher.keyIsDefined(SemanticsProperties.Selected),
+            ).performScrollTo().performClick()
+            waitForIdle()
+
+            assertShows(WIDTH_FIELD, "3658 mm")
+            assertShows(HEIGHT_FIELD, "2438 mm")
+        }
+
+    @Test
+    fun clearingAFieldPutsTheWallBack() =
+        runComposeUiTest {
+            val viewModel = showSetup()
+
+            onNodeWithTag(WIDTH_FIELD).performTextClearance()
+            onNodeWithTag(WIDTH_FIELD).performImeAction()
+            waitForIdle()
+
+            assertShows(WIDTH_FIELD, "12'")
+            assertFalse(viewModel.state.value.canUndo)
+        }
 
     private fun Ui.showSetup(units: UnitSystem = UnitSystem.IMPERIAL): WallEditorViewModel {
         val viewModel = WallEditorViewModel(SampleDesigns.chairRailWall.copy(units = units))
@@ -97,11 +104,18 @@ class WallSetupScreenTest : ComposeUiTest() {
     }
 
     private fun Ui.tap(vararg labels: String) {
-        for (label in labels) onNode(hasText(label) and SemanticsMatcher.expectValue(SemanticsProperties.Role, Role.Button)).performScrollTo().performClick()
+        for (label in labels) {
+            onNode(
+                hasText(label) and SemanticsMatcher.expectValue(SemanticsProperties.Role, Role.Button),
+            ).performScrollTo().performClick()
+        }
         waitForIdle()
     }
 
-    private fun Ui.assertShows(field: String, text: String) {
+    private fun Ui.assertShows(
+        field: String,
+        text: String,
+    ) {
         onNodeWithTag(field).assert(hasText(text))
     }
 

@@ -7,14 +7,14 @@ import androidx.compose.foundation.border
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.RowScope
+import androidx.compose.foundation.layout.calculateEndPadding
+import androidx.compose.foundation.layout.calculateStartPadding
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.heightIn
-import androidx.compose.foundation.layout.PaddingValues
-import androidx.compose.foundation.layout.calculateEndPadding
-import androidx.compose.foundation.layout.calculateStartPadding
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.selection.selectable
@@ -22,8 +22,8 @@ import androidx.compose.foundation.selection.selectableGroup
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.SwipeToDismissBox
-import androidx.compose.material3.rememberSwipeToDismissBoxState
 import androidx.compose.material3.Text
+import androidx.compose.material3.rememberSwipeToDismissBoxState
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.key
@@ -42,9 +42,9 @@ import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
-import io.github.jacobpeterson.trimlab.editor.EditorState
 import io.github.jacobpeterson.tapeline.MeasurementFormat
 import io.github.jacobpeterson.tapeline.format
+import io.github.jacobpeterson.trimlab.editor.EditorState
 import io.github.jacobpeterson.trimlab.model.LayerId
 import io.github.jacobpeterson.trimlab.model.Measurement
 import io.github.jacobpeterson.trimlab.model.TrimLayer
@@ -92,9 +92,16 @@ fun LayerPanel(
                 SwipeToDismissBox(
                     state = rememberSwipeToDismissBoxState(),
                     backgroundContent = { DeleteBackground(contentPadding) },
-                    modifier = Modifier.padding(vertical = 2.dp).semantics {
-                        customActions = listOf(CustomAccessibilityAction("Delete ${name.lowercase()}") { delete(); true })
-                    },
+                    modifier =
+                        Modifier.padding(vertical = 2.dp).semantics {
+                            customActions =
+                                listOf(
+                                    CustomAccessibilityAction("Delete ${name.lowercase()}") {
+                                        delete()
+                                        true
+                                    },
+                                )
+                        },
                     enableDismissFromStartToEnd = false,
                     onDismiss = { delete() },
                 ) {
@@ -112,7 +119,16 @@ fun LayerPanel(
                             onClick = { onAction(EditorAction.Select(if (selected) null else layer.id)) },
                         )
                         AnimatedVisibility(visible = selected) {
-                            LayerSettings(state, layer, onAction, onEditMeasurement, delete, Modifier.padding(bottom = 12.dp), inset, onTouchSetting)
+                            LayerSettings(
+                                state,
+                                layer,
+                                onAction,
+                                onEditMeasurement,
+                                delete,
+                                Modifier.padding(bottom = 12.dp),
+                                inset,
+                                onTouchSetting,
+                            )
                         }
                     }
                 }
@@ -140,20 +156,33 @@ private fun RowScope.DeleteBackground(contentPadding: PaddingValues) {
         horizontalArrangement = Arrangement.End,
         verticalAlignment = Alignment.CenterVertically,
     ) {
-        AppIcon(AppIcon.DELETE, contentDescription = null, modifier = Modifier, tint = MaterialTheme.colorScheme.onErrorContainer)
+        AppIcon(
+            AppIcon.DELETE,
+            contentDescription = null,
+            modifier = Modifier,
+            tint = MaterialTheme.colorScheme.onErrorContainer,
+        )
     }
 }
 
 @Composable
-internal fun LayerRow(swatch: List<Color>, name: String, summary: String, selected: Boolean, inset: PaddingValues, onClick: () -> Unit) {
+internal fun LayerRow(
+    swatch: List<Color>,
+    name: String,
+    summary: String,
+    selected: Boolean,
+    inset: PaddingValues,
+    onClick: () -> Unit,
+) {
     val colors = MaterialTheme.colorScheme
     val turn by animateFloatAsState(if (selected) 180f else 0f)
     Row(
-        modifier = Modifier
-            .fillMaxWidth()
-            .heightIn(min = 56.dp)
-            .selectable(selected = selected, role = Role.RadioButton, onClick = onClick)
-            .padding(inset),
+        modifier =
+            Modifier
+                .fillMaxWidth()
+                .heightIn(min = 56.dp)
+                .selectable(selected = selected, role = Role.RadioButton, onClick = onClick)
+                .padding(inset),
         verticalAlignment = Alignment.CenterVertically,
         horizontalArrangement = Arrangement.spacedBy(12.dp),
     ) {
@@ -166,7 +195,11 @@ internal fun LayerRow(swatch: List<Color>, name: String, summary: String, select
             swatch.forEach { Box(Modifier.fillMaxWidth().weight(1f).background(it)) }
         }
         Column(Modifier.weight(1f).padding(vertical = 6.dp)) {
-            Text(name, style = MaterialTheme.typography.bodyLarge, color = if (selected) colors.onSecondaryContainer else colors.onSurface)
+            Text(
+                name,
+                style = MaterialTheme.typography.bodyLarge,
+                color = if (selected) colors.onSecondaryContainer else colors.onSurface,
+            )
             Text(
                 summary,
                 style = MaterialTheme.typography.bodySmall,
@@ -179,33 +212,65 @@ internal fun LayerRow(swatch: List<Color>, name: String, summary: String, select
     }
 }
 
-internal fun TrimLayer.summary(state: EditorState, format: MeasurementFormat): String {
+internal fun TrimLayer.summary(
+    state: EditorState,
+    format: MeasurementFormat,
+): String {
     val pieces = state.scene.pieces.count { it.layer == id }
-    val where = (spec as? PanelSpec)?.region?.takeIf { state.design.hasRail() }?.let { " · ${it.displayName}" }.orEmpty()
+    val where =
+        (spec as? PanelSpec)
+            ?.region
+            ?.takeIf { state.design.hasRail() }
+            ?.let { " · ${it.displayName}" }
+            .orEmpty()
     return when (val spec = spec) {
-        is Baseboard -> "${spec.height.format(format)} tall"
-        is ChairRail -> "${spec.railHeight.format(format)} rail at ${spec.centerHeight.format(format)}"
-        is Crown -> "${spec.drop.format(format)} drop"
+        is Baseboard -> {
+            "${spec.height.format(format)} tall"
+        }
+
+        is ChairRail -> {
+            "${spec.railHeight.format(format)} rail at ${spec.centerHeight.format(format)}"
+        }
+
+        is Crown -> {
+            "${spec.drop.format(format)} drop"
+        }
+
         is PictureFrame -> {
             val rows = if (spec.rows > 1) " in ${spec.rows} rows" else ""
             "${count(spec.boxCount, "box", "boxes")}$rows$where"
         }
-        is BoardAndBatten -> "${count(spec.battenCountIn(state.design.wall.width), "batten", "battens")}$where"
-        is Shiplap -> "${count(pieces, "board", "boards")}$where"
-        is BeadBoard -> "${count(pieces - 1, "board", "boards")}$where"
+
+        is BoardAndBatten -> {
+            "${count(spec.battenCountIn(state.design.wall.width), "batten", "battens")}$where"
+        }
+
+        is Shiplap -> {
+            "${count(pieces, "board", "boards")}$where"
+        }
+
+        is BeadBoard -> {
+            "${count(pieces - 1, "board", "boards")}$where"
+        }
     }
 }
 
-private fun count(n: Int, one: String, many: String): String = if (n == 1) "1 $one" else "$n $many"
+private fun count(
+    n: Int,
+    one: String,
+    many: String,
+): String = if (n == 1) "1 $one" else "$n $many"
 
 @Preview(widthDp = 360)
 @Composable
-private fun LayerPanelPreview() = TrimLabPreview {
-    LayerPanel(SampleDesigns.state(selection = SampleDesigns.baseboard), onAction = {})
-}
+private fun LayerPanelPreview() =
+    TrimLabPreview {
+        LayerPanel(SampleDesigns.state(selection = SampleDesigns.baseboard), onAction = {})
+    }
 
 @Preview(widthDp = 360)
 @Composable
-private fun EmptyLayerPanelPreview() = TrimLabPreview {
-    LayerPanel(SampleDesigns.state(SampleDesigns.emptyWall), onAction = {})
-}
+private fun EmptyLayerPanelPreview() =
+    TrimLabPreview {
+        LayerPanel(SampleDesigns.state(SampleDesigns.emptyWall), onAction = {})
+    }

@@ -31,20 +31,24 @@ import io.github.jacobpeterson.trimlab.model.WallDesign
 import io.github.jacobpeterson.trimlab.model.hasRail
 import io.github.jacobpeterson.trimlab.ui.theme.TrimLabPreview
 
-data class PaintColor(val name: String, val rgb: Rgb)
-
-val BasicColors: List<PaintColor> = listOf(
-    PaintColor("Warm white", TrimLayer.DefaultColor),
-    PaintColor("Greige", WallDesign.DefaultWallColor),
-    PaintColor("Cream", Rgb(0xF3E9D2)),
-    PaintColor("Pale grey", Rgb(0xD9D9D6)),
-    PaintColor("Sage", Rgb(0xB7C4A8)),
-    PaintColor("Dusty blue", Rgb(0x9FB3C8)),
-    PaintColor("Clay", Rgb(0xC9A38A)),
-    PaintColor("Forest", Rgb(0x3E5641)),
-    PaintColor("Navy", Rgb(0x2C3A4F)),
-    PaintColor("Charcoal", Rgb(0x3B3B3B)),
+data class PaintColor(
+    val name: String,
+    val rgb: Rgb,
 )
+
+val BasicColors: List<PaintColor> =
+    listOf(
+        PaintColor("Warm white", TrimLayer.DefaultColor),
+        PaintColor("Greige", WallDesign.DefaultWallColor),
+        PaintColor("Cream", Rgb(0xF3E9D2)),
+        PaintColor("Pale grey", Rgb(0xD9D9D6)),
+        PaintColor("Sage", Rgb(0xB7C4A8)),
+        PaintColor("Dusty blue", Rgb(0x9FB3C8)),
+        PaintColor("Clay", Rgb(0xC9A38A)),
+        PaintColor("Forest", Rgb(0x3E5641)),
+        PaintColor("Navy", Rgb(0x2C3A4F)),
+        PaintColor("Charcoal", Rgb(0x3B3B3B)),
+    )
 
 @Composable
 fun WallColorPicker(
@@ -55,11 +59,19 @@ fun WallColorPicker(
 ) {
     val design = state.design
     if (!design.hasRail()) {
-        ColorPicker("Wall color", design.wallColor, { onAction(EditorAction.SetWallColor(it)) }, modifier, contentPadding)
+        ColorPicker(
+            "Wall color",
+            design.wallColor,
+            { onAction(EditorAction.SetWallColor(it)) },
+            modifier,
+            contentPadding,
+        )
         return
     }
     Column(modifier, verticalArrangement = Arrangement.spacedBy(12.dp)) {
-        ColorPicker("Wall above rail", design.wallColor, { onAction(EditorAction.SetWallColor(it)) }, contentPadding = contentPadding)
+        ColorPicker("Wall above rail", design.wallColor, {
+            onAction(EditorAction.SetWallColor(it))
+        }, contentPadding = contentPadding)
         ColorPicker(
             "Wall below rail",
             design.lowerWallColor ?: design.wallColor,
@@ -91,7 +103,11 @@ fun ColorPicker(
 }
 
 @Composable
-private fun Swatch(paint: PaintColor, selected: Boolean, onClick: () -> Unit) {
+private fun Swatch(
+    paint: PaintColor,
+    selected: Boolean,
+    onClick: () -> Unit,
+) {
     val colors = MaterialTheme.colorScheme
     Box(
         Modifier
@@ -109,22 +125,26 @@ private val SwatchSize = 40.dp
 
 @Preview(widthDp = 400)
 @Composable
-private fun WallColorPickerPreview() = TrimLabPreview {
-    WallColorPicker(SampleDesigns.state(SampleDesigns.emptyWall), onAction = {}, contentPadding = PaddingValues(horizontal = 16.dp))
-}
+private fun WallColorPickerPreview() =
+    TrimLabPreview {
+        WallColorPicker(SampleDesigns.state(SampleDesigns.emptyWall), onAction = {
+        }, contentPadding = PaddingValues(horizontal = 16.dp))
+    }
 
 @Preview(widthDp = 400)
 @Composable
-private fun TwoToneWallColorPickerPreview() = TrimLabPreview {
-    WallColorPicker(
-        SampleDesigns.state(SampleDesigns.chairRailWall.copy(lowerWallColor = Rgb(0x2C3A4F))),
-        onAction = {},
-        contentPadding = PaddingValues(horizontal = 16.dp),
-    )
-}
+private fun TwoToneWallColorPickerPreview() =
+    TrimLabPreview {
+        WallColorPicker(
+            SampleDesigns.state(SampleDesigns.chairRailWall.copy(lowerWallColor = Rgb(0x2C3A4F))),
+            onAction = {},
+            contentPadding = PaddingValues(horizontal = 16.dp),
+        )
+    }
 
 @Preview(widthDp = 400)
 @Composable
-private fun ColorPickerPreview() = TrimLabPreview {
-    ColorPicker("Color", BasicColors[7].rgb, onPick = {}, contentPadding = PaddingValues(horizontal = 16.dp))
-}
+private fun ColorPickerPreview() =
+    TrimLabPreview {
+        ColorPicker("Color", BasicColors[7].rgb, onPick = {}, contentPadding = PaddingValues(horizontal = 16.dp))
+    }

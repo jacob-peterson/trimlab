@@ -12,7 +12,10 @@ import kotlin.test.assertNull
 class TweenTest {
     private val wall = Rect(Length.Zero, Length.Zero, Length.inches(100), Length.inches(100))
 
-    private fun fill(top: Long, color: Int) = SceneElement.Fill(Rect(Length.Zero, Length.Zero, Length.inches(100), Length.inches(top)), Rgb(color))
+    private fun fill(
+        top: Long,
+        color: Int,
+    ) = SceneElement.Fill(Rect(Length.Zero, Length.Zero, Length.inches(100), Length.inches(top)), Rgb(color))
 
     @Test
     fun halfwayMovesEdgesAndColoursHalfway() {
@@ -43,19 +46,35 @@ class TweenTest {
     @Test
     fun handlesSlideAlongWithTheTrimTheyBelongTo() {
         val layer = LayerId("rail")
-        fun rail(at: Long) = Handle(
-            HandleId.ChairRailHeight(layer),
-            Axis.VERTICAL,
-            Point(Length.inches(50), Length.inches(at)),
-            Length.inches(at),
-            Length.Zero..Length.inches(100),
-            SnapRules(Precision.Sixteenth),
-        )
+
+        fun rail(at: Long) =
+            Handle(
+                HandleId.ChairRailHeight(layer),
+                Axis.VERTICAL,
+                Point(Length.inches(50), Length.inches(at)),
+                Length.inches(at),
+                Length.Zero..Length.inches(100),
+                SnapRules(Precision.Sixteenth),
+            )
         val from = Scene(wall, emptyList(), handles = listOf(rail(30)))
         val to = Scene(wall, emptyList(), handles = listOf(rail(40)))
 
-        assertEquals(Point(Length.inches(50), Length.inches(35)), from.between(to, 0.5f)?.handles?.single()?.at)
-        assertEquals(Length.inches(40), from.between(to, 0.5f)?.handles?.single()?.value)
+        assertEquals(
+            Point(Length.inches(50), Length.inches(35)),
+            from
+                .between(to, 0.5f)
+                ?.handles
+                ?.single()
+                ?.at,
+        )
+        assertEquals(
+            Length.inches(40),
+            from
+                .between(to, 0.5f)
+                ?.handles
+                ?.single()
+                ?.value,
+        )
     }
 
     @Test
@@ -65,7 +84,10 @@ class TweenTest {
         val to = Scene(wall, listOf(SceneElement.Light(wall, 0f, 0.2f), SceneElement.Shadow(half, 0.4f)))
 
         assertEquals(
-            listOf(SceneElement.Light(wall, 0.1f, 0.1f), SceneElement.Shadow(Rect(Length.Zero, Length.Zero, Length.inches(100), Length.inches(75)), 0.2f)),
+            listOf(
+                SceneElement.Light(wall, 0.1f, 0.1f),
+                SceneElement.Shadow(Rect(Length.Zero, Length.Zero, Length.inches(100), Length.inches(75)), 0.2f),
+            ),
             from.between(to, 0.5f)?.elements,
         )
     }
@@ -74,6 +96,9 @@ class TweenTest {
     fun framesMoveEachEdgeInStep() {
         val zoomed = Rect(Length.inches(10), Length.inches(20), Length.inches(30), Length.inches(40))
 
-        assertEquals(Rect(Length.inches(5), Length.inches(10), Length.inches(65), Length.inches(70)), wall.between(zoomed, 0.5f))
+        assertEquals(
+            Rect(Length.inches(5), Length.inches(10), Length.inches(65), Length.inches(70)),
+            wall.between(zoomed, 0.5f),
+        )
     }
 }

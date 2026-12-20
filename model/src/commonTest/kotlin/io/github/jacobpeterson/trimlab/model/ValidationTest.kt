@@ -17,17 +17,23 @@ class ValidationTest {
     private val wall = Wall(width = Length.feetAndInches(12), height = Length.feetAndInches(8))
     private val white = Rgb(0xFFFFFF)
 
-    private fun layer(id: String, spec: TrimSpec) = TrimLayer(LayerId(id), spec, white)
+    private fun layer(
+        id: String,
+        spec: TrimSpec,
+    ) = TrimLayer(LayerId(id), spec, white)
 
-    private fun design(vararg layers: TrimLayer, wall: Wall = this.wall) =
-        WallDesign(wall, layers.toList(), UnitSystem.IMPERIAL)
+    private fun design(
+        vararg layers: TrimLayer,
+        wall: Wall = this.wall,
+    ) = WallDesign(wall, layers.toList(), UnitSystem.IMPERIAL)
 
     @Test
     fun aSoundDesignHasNoProblems() {
-        val design = design(
-            layer("base", Baseboard(Length.inches(5, 1, 4))),
-            layer("rail", ChairRail.forWall(wall, Length.inches(3))),
-        )
+        val design =
+            design(
+                layer("base", Baseboard(Length.inches(5, 1, 4))),
+                layer("rail", ChairRail.forWall(wall, Length.inches(3))),
+            )
 
         assertEquals(emptyList(), design.validate())
     }
@@ -111,22 +117,24 @@ class ValidationTest {
 
     @Test
     fun duplicateIdsAreReportedOncePerId() {
-        val design = design(
-            layer("a", Baseboard(Length.inches(5))),
-            layer("a", Baseboard(Length.inches(6))),
-            layer("a", Baseboard(Length.inches(7))),
-            layer("b", Baseboard(Length.inches(5))),
-        )
+        val design =
+            design(
+                layer("a", Baseboard(Length.inches(5))),
+                layer("a", Baseboard(Length.inches(6))),
+                layer("a", Baseboard(Length.inches(7))),
+                layer("b", Baseboard(Length.inches(5))),
+            )
 
         assertEquals(listOf(DesignProblem.DuplicateLayerId(LayerId("a"))), design.validate())
     }
 
     @Test
     fun everyProblemIsReportedNotJustTheFirst() {
-        val design = design(
-            layer("base", Baseboard(Length.feetAndInches(9))),
-            layer("rail", ChairRail(centerHeight = Length.feetAndInches(10), railHeight = Length.inches(3))),
-        )
+        val design =
+            design(
+                layer("base", Baseboard(Length.feetAndInches(9))),
+                layer("rail", ChairRail(centerHeight = Length.feetAndInches(10), railHeight = Length.inches(3))),
+            )
 
         val problems = design.validate()
 
@@ -170,45 +178,55 @@ class ValidationTest {
     @Test
     fun overlapIsReportedForEachBaseboardTheRailDipsInto() {
         val rail = ChairRail(centerHeight = Length.inches(6), railHeight = Length.inches(4))
-        val design = design(
-            layer("base1", Baseboard(Length.inches(5))),
-            layer("base2", Baseboard(Length.inches(6))),
-            layer("rail", rail),
-        )
+        val design =
+            design(
+                layer("base1", Baseboard(Length.inches(5))),
+                layer("base2", Baseboard(Length.inches(6))),
+                layer("rail", rail),
+            )
 
-        assertEquals(listOf(LayerId("base1"), LayerId("base2")), design.validate().map {
-            (it as DesignProblem.RailOverlapsBaseboard).baseboardId
-        })
+        assertEquals(
+            listOf(LayerId("base1"), LayerId("base2")),
+            design.validate().map {
+                (it as DesignProblem.RailOverlapsBaseboard).baseboardId
+            },
+        )
     }
 
     @Test
     fun overlapIsNotReportedForUnusableMeasurements() {
-        val design = design(
-            layer("base", Baseboard(Length.Zero)),
-            layer("rail", ChairRail(centerHeight = Length.inches(2), railHeight = Length.Zero)),
-        )
+        val design =
+            design(
+                layer("base", Baseboard(Length.Zero)),
+                layer("rail", ChairRail(centerHeight = Length.inches(2), railHeight = Length.Zero)),
+            )
 
         assertTrue(design.validate().none { it is DesignProblem.RailOverlapsBaseboard })
     }
 
     @Test
     fun aCrownOverARailOnAShortWallIsReported() {
-        val design = design(
-            layer("rail", ChairRail(Length.inches(32), Length.inches(3))),
-            layer("crown", Crown(Length.inches(3, 5, 8))),
-            wall = wall.copy(height = Length.inches(36)),
-        )
+        val design =
+            design(
+                layer("rail", ChairRail(Length.inches(32), Length.inches(3))),
+                layer("crown", Crown(Length.inches(3, 5, 8))),
+                wall = wall.copy(height = Length.inches(36)),
+            )
 
-        assertEquals(listOf<DesignProblem>(DesignProblem.CrownOverlaps(LayerId("crown"), LayerId("rail"))), design.validate())
+        assertEquals(
+            listOf<DesignProblem>(DesignProblem.CrownOverlaps(LayerId("crown"), LayerId("rail"))),
+            design.validate(),
+        )
     }
 
     @Test
     fun aCrownClearOfTheTrimBelowIsAllowed() {
-        val design = design(
-            layer("base", Baseboard(Length.inches(5, 1, 4))),
-            layer("rail", ChairRail.forWall(wall, Length.inches(3))),
-            layer("crown", Crown(Length.inches(7, 1, 4))),
-        )
+        val design =
+            design(
+                layer("base", Baseboard(Length.inches(5, 1, 4))),
+                layer("rail", ChairRail.forWall(wall, Length.inches(3))),
+                layer("crown", Crown(Length.inches(7, 1, 4))),
+            )
 
         assertEquals(emptyList(), design.validate())
     }
@@ -234,16 +252,23 @@ class ValidationTest {
     fun anUpperRowTooShortForItsMoldingIsReported() {
         val stacked = PictureFrame.forWall(wall).copy(upperRowHeights = listOf(Length.inches(2)))
 
-        assertEquals(listOf(DesignProblem.BoxTooSmall(LayerId("frames"), stacked.moldingWidth)), design(layer("frames", stacked)).validate())
-        assertEquals(emptyList(), design(layer("frames", stacked.copy(upperRowHeights = listOf(Length.inches(6))))).validate())
+        assertEquals(
+            listOf(DesignProblem.BoxTooSmall(LayerId("frames"), stacked.moldingWidth)),
+            design(layer("frames", stacked)).validate(),
+        )
+        assertEquals(
+            emptyList(),
+            design(layer("frames", stacked.copy(upperRowHeights = listOf(Length.inches(6))))).validate(),
+        )
     }
 
     @Test
     fun pictureFramesAreNeverOutOfBoundsOrUnderTheCrown() {
-        val design = design(
-            layer("frames", PictureFrame.forWall(wall).copy(region = Region.FULL_HEIGHT)),
-            layer("crown", Crown(Length.inches(4))),
-        )
+        val design =
+            design(
+                layer("frames", PictureFrame.forWall(wall).copy(region = Region.FULL_HEIGHT)),
+                layer("crown", Crown(Length.inches(4))),
+            )
 
         assertEquals(emptyList(), design.validate())
     }

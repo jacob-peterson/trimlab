@@ -23,12 +23,28 @@ import kotlin.test.assertTrue
 class ShadowSceneTest {
     private val wall = Wall(width = Length.inches(100), height = Length.inches(96))
 
-    private fun shadows(vararg specs: TrimSpec): List<Shadow> = SceneBuilder()
-        .build(WallDesign(wall, specs.mapIndexed { i, spec -> TrimLayer(LayerId("$i"), spec, Rgb(0xFFFFFF)) }, UnitSystem.IMPERIAL))
-        .elements
-        .filterIsInstance<Shadow>()
+    private fun shadows(vararg specs: TrimSpec): List<Shadow> =
+        SceneBuilder()
+            .build(
+                WallDesign(
+                    wall,
+                    specs.mapIndexed {
+                        i,
+                        spec,
+                        ->
+                        TrimLayer(LayerId("$i"), spec, Rgb(0xFFFFFF))
+                    },
+                    UnitSystem.IMPERIAL,
+                ),
+            ).elements
+            .filterIsInstance<Shadow>()
 
-    private fun band(bottom: Length, top: Length, left: Length = Length.Zero, right: Length = wall.width) = Rect(left, bottom, right, top)
+    private fun band(
+        bottom: Length,
+        top: Length,
+        left: Length = Length.Zero,
+        right: Length = wall.width,
+    ) = Rect(left, bottom, right, top)
 
     @Test
     fun aBaseboardOnTheFloorHasNoWallBelowToShade() {
@@ -37,7 +53,8 @@ class ShadowSceneTest {
 
     @Test
     fun aChairRailAndACrownEachCastASoftBandBelowThem() {
-        val shadows = shadows(ChairRail(centerHeight = Length.inches(32), railHeight = Length.inches(3)), Crown(Length.inches(4)))
+        val shadows =
+            shadows(ChairRail(centerHeight = Length.inches(32), railHeight = Length.inches(3)), Crown(Length.inches(4)))
 
         assertEquals(
             listOf(
@@ -52,19 +69,23 @@ class ShadowSceneTest {
     fun aRunJustAboveTheFloorShadesOnlyTheWallLeft() {
         val shadows = shadows(ChairRail(centerHeight = Length.inches(2), railHeight = Length.inches(3)))
 
-        assertEquals(listOf(Shadow(band(Length.Zero, Length.inches(0, 1, 2)), SceneBuilder.RUN_SHADOW_OPACITY)), shadows)
+        assertEquals(
+            listOf(Shadow(band(Length.Zero, Length.inches(0, 1, 2)), SceneBuilder.RUN_SHADOW_OPACITY)),
+            shadows,
+        )
     }
 
     @Test
     fun eachBoxIsShadedInsideBelowItsTopMolding() {
-        val frames = PictureFrame(
-            boxCount = 2,
-            sideMargin = Length.inches(10),
-            gap = Length.inches(10),
-            topMargin = Length.inches(10),
-            bottomMargin = Length.inches(10),
-            moldingWidth = Length.inches(2),
-        )
+        val frames =
+            PictureFrame(
+                boxCount = 2,
+                sideMargin = Length.inches(10),
+                gap = Length.inches(10),
+                topMargin = Length.inches(10),
+                bottomMargin = Length.inches(10),
+                moldingWidth = Length.inches(2),
+            )
 
         assertEquals(
             listOf(
@@ -78,7 +99,15 @@ class ShadowSceneTest {
 
     @Test
     fun aBoxWithNoRoomInsideCastsNoShadow() {
-        val solid = PictureFrame(1, Length.inches(10), Length.inches(10), Length.inches(10), Length.inches(10), moldingWidth = Length.inches(50))
+        val solid =
+            PictureFrame(
+                1,
+                Length.inches(10),
+                Length.inches(10),
+                Length.inches(10),
+                Length.inches(10),
+                moldingWidth = Length.inches(50),
+            )
 
         assertEquals(emptyList(), shadows(solid))
     }

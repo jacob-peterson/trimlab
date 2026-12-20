@@ -4,8 +4,8 @@ import androidx.compose.foundation.layout.BoxWithConstraints
 import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.WindowInsets
 import androidx.compose.foundation.layout.WindowInsetsSides
-import androidx.compose.foundation.layout.only
 import androidx.compose.foundation.layout.fillMaxSize
+import androidx.compose.foundation.layout.only
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.safeDrawing
 import androidx.compose.foundation.layout.windowInsetsPadding
@@ -39,11 +39,21 @@ fun App(hints: HintStore = rememberSavedHints()) {
 }
 
 @Composable
-fun TrimLabApp(state: EditorState, onAction: (EditorAction) -> Unit, hints: HintStore = remember { InMemoryHints() }) {
+fun TrimLabApp(
+    state: EditorState,
+    onAction: (EditorAction) -> Unit,
+    hints: HintStore = remember { InMemoryHints() },
+) {
     var screen by rememberSaveable { mutableStateOf(Screen.DESIGN) }
     var measurement by rememberSaveable { mutableStateOf<Measurement?>(null) }
     var wallFocus by remember { mutableStateOf<Dimension?>(null) }
-    val editing = measurement?.takeIf { state.selectedLayer?.spec?.measurements?.containsKey(it) == true }
+    val editing =
+        measurement?.takeIf {
+            state.selectedLayer
+                ?.spec
+                ?.measurements
+                ?.containsKey(it) == true
+        }
     LaunchedEffect(editing) { if (editing == null) measurement = null }
     val openWallSize = { focus: Dimension? ->
         wallFocus = focus
@@ -68,46 +78,69 @@ fun TrimLabApp(state: EditorState, onAction: (EditorAction) -> Unit, hints: Hint
 
     TrimLabTheme {
         Surface(modifier = Modifier.fillMaxSize()) {
-            BoxWithConstraints(Modifier.windowInsetsPadding(if (screen == Screen.DESIGN) WindowInsets.safeDrawing.only(TopAndSides) else WindowInsets.safeDrawing).padding(top = 8.dp)) {
-                val wallHeight = minOf(maxOf(maxHeight - EditingControlsHeight, MinWallHeight), maxHeight * MaxWallShare)
+            BoxWithConstraints(
+                Modifier
+                    .windowInsetsPadding(
+                        if (screen ==
+                            Screen.DESIGN
+                        ) {
+                            WindowInsets.safeDrawing.only(TopAndSides)
+                        } else {
+                            WindowInsets.safeDrawing
+                        },
+                    ).padding(top = 8.dp),
+            ) {
+                val wallHeight =
+                    minOf(
+                        maxOf(maxHeight - EditingControlsHeight, MinWallHeight),
+                        maxHeight * MAX_WALL_SHARE,
+                    )
                 val close = { screen = Screen.DESIGN }
                 val sides = PaddingValues(horizontal = ScreenPadding)
                 when (screen) {
-                    Screen.WALL_SIZE -> WallSetupScreen(
-                        state = state,
-                        onAction = onAction,
-                        onClose = close,
-                        wallHeight = wallHeight,
-                        modifier = Modifier.fillMaxSize(),
-                        contentPadding = sides,
-                        initialFocus = wallFocus,
-                    )
-                    Screen.CUT_LIST -> CutListScreen(
-                        state = state,
-                        onClose = close,
-                        wallHeight = wallHeight,
-                        modifier = Modifier.fillMaxSize(),
-                        contentPadding = sides,
-                    )
-                    Screen.DESIGN -> DesignScreen(
-                        state = state,
-                        onAction = onAction,
-                        wallHeight = maxHeight * DesignWallShare,
-                        onWallSize = { openWallSize(null) },
-                        onCutList = { screen = Screen.CUT_LIST },
-                        onDimension = { dimension ->
-                            when (dimension) {
-                                Dimension.WallWidth, Dimension.WallHeight -> openWallSize(dimension)
-                                is Dimension.Of -> openMeasurement(dimension.layer, dimension.measurement)
-                            }
-                        },
-                        onCustom = { layer, edited -> openMeasurement(layer, edited) },
-                        modifier = Modifier.fillMaxSize(),
-                        contentPadding = sides,
-                        keypad = editing,
-                        onCloseKeypad = { measurement = null },
-                        hints = hints,
-                    )
+                    Screen.WALL_SIZE -> {
+                        WallSetupScreen(
+                            state = state,
+                            onAction = onAction,
+                            onClose = close,
+                            wallHeight = wallHeight,
+                            modifier = Modifier.fillMaxSize(),
+                            contentPadding = sides,
+                            initialFocus = wallFocus,
+                        )
+                    }
+
+                    Screen.CUT_LIST -> {
+                        CutListScreen(
+                            state = state,
+                            onClose = close,
+                            wallHeight = wallHeight,
+                            modifier = Modifier.fillMaxSize(),
+                            contentPadding = sides,
+                        )
+                    }
+
+                    Screen.DESIGN -> {
+                        DesignScreen(
+                            state = state,
+                            onAction = onAction,
+                            wallHeight = maxHeight * DESIGN_WALL_SHARE,
+                            onWallSize = { openWallSize(null) },
+                            onCutList = { screen = Screen.CUT_LIST },
+                            onDimension = { dimension ->
+                                when (dimension) {
+                                    Dimension.WallWidth, Dimension.WallHeight -> openWallSize(dimension)
+                                    is Dimension.Of -> openMeasurement(dimension.layer, dimension.measurement)
+                                }
+                            },
+                            onCustom = { layer, edited -> openMeasurement(layer, edited) },
+                            modifier = Modifier.fillMaxSize(),
+                            contentPadding = sides,
+                            keypad = editing,
+                            onCloseKeypad = { measurement = null },
+                            hints = hints,
+                        )
+                    }
                 }
             }
         }
@@ -131,5 +164,5 @@ private val TopAndSides = WindowInsetsSides.Top + WindowInsetsSides.Horizontal
 
 private val EditingControlsHeight = 440.dp
 private val MinWallHeight = 160.dp
-private const val MaxWallShare = 0.45f
-private const val DesignWallShare = 0.6f
+private const val MAX_WALL_SHARE = 0.45f
+private const val DESIGN_WALL_SHARE = 0.6f

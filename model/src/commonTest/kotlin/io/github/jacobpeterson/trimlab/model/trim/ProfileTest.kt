@@ -10,14 +10,25 @@ class ProfileTest {
         Profile.entries.forEach { profile ->
             assertEquals(0.0, profile.crossSection.first().across, "$profile")
             assertEquals(1.0, profile.crossSection.last().across, "$profile")
-            assertTrue(profile.crossSection.zipWithNext().all { (a, b) -> b.across > a.across }, "$profile runs edge to edge")
+            assertTrue(
+                profile.crossSection.zipWithNext().all { (a, b) ->
+                    b.across > a.across
+                },
+                "$profile runs edge to edge",
+            )
             assertTrue(profile.crossSection.all { it.depth >= 0.0 }, "$profile stands off the wall")
         }
     }
 
     @Test
     fun aFlatBoardIsOneFace() {
-        assertEquals(1, Profile.FLAT.crossSection.map { it.depth }.distinct().size)
+        assertEquals(
+            1,
+            Profile.FLAT.crossSection
+                .map { it.depth }
+                .distinct()
+                .size,
+        )
     }
 
     @Test

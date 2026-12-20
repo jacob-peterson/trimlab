@@ -13,12 +13,13 @@ import io.github.jacobpeterson.trimlab.model.trim.Shiplap
 fun WallDesign.layout(): Layout {
     val wallBounds = wall.bounds
     val panels = layers.flatMap { layer -> (layer.spec as? PanelSpec)?.let { panelPieces(layer, it) }.orEmpty() }
-    val runs = layers.mapNotNull { layer ->
-        val spec = layer.spec as? RunSpec ?: return@mapNotNull null
-        Rect(wallBounds.left, spec.bottomOn(wall), wallBounds.right, spec.topOn(wall))
-            .intersect(wallBounds)
-            ?.let { Piece(layer, it) }
-    }
+    val runs =
+        layers.mapNotNull { layer ->
+            val spec = layer.spec as? RunSpec ?: return@mapNotNull null
+            Rect(wallBounds.left, spec.bottomOn(wall), wallBounds.right, spec.topOn(wall))
+                .intersect(wallBounds)
+                ?.let { Piece(layer, it) }
+        }
     return Layout(wall, panels + runs)
 }
 
@@ -28,7 +29,10 @@ private fun WallDesign.regionOf(spec: PanelSpec): Rect? {
     return Rect(wall.bounds.left, span.start, wall.bounds.right, span.endInclusive)
 }
 
-private fun WallDesign.panelPieces(layer: TrimLayer, spec: PanelSpec): List<Piece> {
+private fun WallDesign.panelPieces(
+    layer: TrimLayer,
+    spec: PanelSpec,
+): List<Piece> {
     val region = regionOf(spec) ?: return emptyList()
     return when (spec) {
         is PictureFrame -> spec.boxesIn(region).map { Piece(layer, it, Part.BOX) }

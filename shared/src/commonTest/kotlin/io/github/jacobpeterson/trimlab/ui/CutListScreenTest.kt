@@ -20,43 +20,45 @@ import androidx.compose.ui.test.ComposeUiTest as Ui
 @OptIn(ExperimentalTestApi::class)
 class CutListScreenTest : ComposeUiTest() {
     @Test
-    fun theCutListMatchesTheDesign() = runComposeUiTest {
-        show(SampleDesigns.state(SampleDesigns.pictureFrameWall))
+    fun theCutListMatchesTheDesign() =
+        runComposeUiTest {
+            show(SampleDesigns.state(SampleDesigns.pictureFrameWall))
 
-        assertEquals(
-            listOf("Picture frames", "Baseboard", "Chair rail", "Buy", "Offcuts"),
-            onAllNodes(isHeading()).fetchSemanticsNodes().map { it.config[SemanticsProperties.Text].single().text },
-        )
-        assertEquals(
-            listOf(
-                "8 × 2' 7\" | 1 1/4\" molding | 45° miters",
-                "8 × 1' 6 1/4\" | 1 1/4\" molding | 45° miters",
-                "1 × 12' | 4 1/4\" baseboard | Square",
-                "1 × 12' | 3\" chair rail | Square",
-            ),
-            onAllNodesWithTag(CUT).lines(),
-        )
-        assertEquals(
-            listOf(
-                "1 × 8 ft | 1 1/4\" molding",
-                "2 × 16 ft | 1 1/4\" molding",
-                "1 × 8 ft | 4 1/4\" baseboard | 1 spare",
-                "1 × 12 ft | 4 1/4\" baseboard",
-                "1 × 8 ft | 3\" chair rail | 1 spare",
-                "1 × 12 ft | 3\" chair rail",
-            ),
-            onAllNodesWithTag(PURCHASE).lines(),
-        )
-        assertEquals(listOf("6' 5 5/8\", 5 1/4\", 1 1/8\" | 1 1/4\" molding"), onAllNodesWithTag(OFFCUT).lines())
-    }
+            assertEquals(
+                listOf("Picture frames", "Baseboard", "Chair rail", "Buy", "Offcuts"),
+                onAllNodes(isHeading()).fetchSemanticsNodes().map { it.config[SemanticsProperties.Text].single().text },
+            )
+            assertEquals(
+                listOf(
+                    "8 × 2' 7\" | 1 1/4\" molding | 45° miters",
+                    "8 × 1' 6 1/4\" | 1 1/4\" molding | 45° miters",
+                    "1 × 12' | 4 1/4\" baseboard | Square",
+                    "1 × 12' | 3\" chair rail | Square",
+                ),
+                onAllNodesWithTag(CUT).lines(),
+            )
+            assertEquals(
+                listOf(
+                    "1 × 8 ft | 1 1/4\" molding",
+                    "2 × 16 ft | 1 1/4\" molding",
+                    "1 × 8 ft | 4 1/4\" baseboard | 1 spare",
+                    "1 × 12 ft | 4 1/4\" baseboard",
+                    "1 × 8 ft | 3\" chair rail | 1 spare",
+                    "1 × 12 ft | 3\" chair rail",
+                ),
+                onAllNodesWithTag(PURCHASE).lines(),
+            )
+            assertEquals(listOf("6' 5 5/8\", 5 1/4\", 1 1/8\" | 1 1/4\" molding"), onAllNodesWithTag(OFFCUT).lines())
+        }
 
     @Test
-    fun anEmptyWallHasNothingToCut() = runComposeUiTest {
-        show(SampleDesigns.state(SampleDesigns.emptyWall))
+    fun anEmptyWallHasNothingToCut() =
+        runComposeUiTest {
+            show(SampleDesigns.state(SampleDesigns.emptyWall))
 
-        onNodeWithText("Add trim to see what to cut").assertExists()
-        onAllNodesWithTag(PURCHASE).assertCountEquals(0)
-    }
+            onNodeWithText("Add trim to see what to cut").assertExists()
+            onAllNodesWithTag(PURCHASE).assertCountEquals(0)
+        }
 
     private fun Ui.show(state: EditorState) {
         setContent {
@@ -71,7 +73,11 @@ class CutListScreenTest : ComposeUiTest() {
         waitForIdle()
     }
 
-    private fun SemanticsNodeInteractionCollection.lines(): List<String> = fetchSemanticsNodes().map { node ->
-        node.config[SemanticsProperties.Text].map { it.text }.filter { it.isNotEmpty() }.joinToString(" | ")
-    }
+    private fun SemanticsNodeInteractionCollection.lines(): List<String> =
+        fetchSemanticsNodes().map { node ->
+            node.config[SemanticsProperties.Text]
+                .map { it.text }
+                .filter { it.isNotEmpty() }
+                .joinToString(" | ")
+        }
 }

@@ -49,7 +49,7 @@ fun TrimPicker(
     Column(modifier.padding(contentPadding).fillMaxWidth(), verticalArrangement = Arrangement.spacedBy(8.dp)) {
         for ((title, kinds) in Groups) {
             Text(title, style = MaterialTheme.typography.labelLarge, modifier = Modifier.padding(top = 8.dp))
-            kinds.chunked(CardsPerRow).forEach { row ->
+            kinds.chunked(CARDS_PER_ROW).forEach { row ->
                 Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
                     row.forEach { kind ->
                         TrimCard(
@@ -63,7 +63,7 @@ fun TrimPicker(
                             modifier = Modifier.weight(1f),
                         )
                     }
-                    repeat(CardsPerRow - row.size) { Spacer(Modifier.weight(1f)) }
+                    repeat(CARDS_PER_ROW - row.size) { Spacer(Modifier.weight(1f)) }
                 }
             }
         }
@@ -71,14 +71,28 @@ fun TrimPicker(
 }
 
 @Composable
-private fun TrimCard(design: WallDesign, kind: TrimKind, enabled: Boolean, onClick: () -> Unit, modifier: Modifier) {
-    val preview = remember(design, kind) {
-        val layer = TrimLayer(PreviewLayer, kind.forWall(design.wall), TrimLayer.DefaultColor)
-        SceneBuilder().build(design.copy(layers = design.layers + layer))
-    }
-    val ratio = remember(design.wall) {
-        (design.wall.width.ticks.toFloat() / design.wall.height.ticks.coerceAtLeast(1)).coerceIn(MinPreviewRatio, MaxPreviewRatio)
-    }
+private fun TrimCard(
+    design: WallDesign,
+    kind: TrimKind,
+    enabled: Boolean,
+    onClick: () -> Unit,
+    modifier: Modifier,
+) {
+    val preview =
+        remember(design, kind) {
+            val layer = TrimLayer(PreviewLayer, kind.forWall(design.wall), TrimLayer.DefaultColor)
+            SceneBuilder().build(design.copy(layers = design.layers + layer))
+        }
+    val ratio =
+        remember(design.wall) {
+            (
+                design.wall.width.ticks
+                    .toFloat() /
+                    design.wall.height.ticks.coerceAtLeast(
+                        1,
+                    )
+            ).coerceIn(MIN_PREVIEW_RATIO, MAX_PREVIEW_RATIO)
+        }
     OutlinedCard(
         onClick = onClick,
         enabled = enabled,
@@ -87,10 +101,21 @@ private fun TrimCard(design: WallDesign, kind: TrimKind, enabled: Boolean, onCli
         WallCanvas(
             scene = preview,
             units = design.units,
-            modifier = Modifier.fillMaxWidth().aspectRatio(ratio).alpha(if (enabled) 1f else DisabledAlpha).clearAndSetSemantics {},
+            modifier =
+                Modifier
+                    .fillMaxWidth()
+                    .aspectRatio(
+                        ratio,
+                    ).alpha(if (enabled) 1f else DISABLED_ALPHA)
+                    .clearAndSetSemantics {
+                    },
             selection = PreviewLayer.takeIf { enabled },
         )
-        Text(kind.displayName, style = MaterialTheme.typography.labelLarge, modifier = Modifier.padding(horizontal = 12.dp, vertical = 8.dp))
+        Text(
+            kind.displayName,
+            style = MaterialTheme.typography.labelLarge,
+            modifier = Modifier.padding(horizontal = 12.dp, vertical = 8.dp),
+        )
     }
 }
 
@@ -112,7 +137,10 @@ internal fun AddTrimSheet(
 }
 
 @Composable
-internal fun AddTrimButton(onClick: () -> Unit, modifier: Modifier = Modifier) {
+internal fun AddTrimButton(
+    onClick: () -> Unit,
+    modifier: Modifier = Modifier,
+) {
     FilledTonalButton(onClick = onClick, modifier = modifier.fillMaxWidth().testTag(ADD_TRIM)) {
         AppIcon(AppIcon.ADD, contentDescription = null, modifier = Modifier.size(18.dp))
         Spacer(Modifier.width(8.dp))
@@ -123,31 +151,36 @@ internal fun AddTrimButton(onClick: () -> Unit, modifier: Modifier = Modifier) {
 internal const val ADD_TRIM = "add-trim"
 internal const val ADD_TRIM_SHEET = "add-trim-sheet"
 
-private val Groups = listOf(
-    "Runs" to listOf(TrimKind.BASEBOARD, TrimKind.CHAIR_RAIL, TrimKind.CROWN),
-    "Panels" to listOf(TrimKind.PICTURE_FRAME, TrimKind.BOARD_AND_BATTEN, TrimKind.SHIPLAP, TrimKind.BEAD_BOARD),
-)
+private val Groups =
+    listOf(
+        "Runs" to listOf(TrimKind.BASEBOARD, TrimKind.CHAIR_RAIL, TrimKind.CROWN),
+        "Panels" to listOf(TrimKind.PICTURE_FRAME, TrimKind.BOARD_AND_BATTEN, TrimKind.SHIPLAP, TrimKind.BEAD_BOARD),
+    )
 
 private val PreviewLayer = LayerId("preview")
-private const val CardsPerRow = 2
-private const val MinPreviewRatio = 1f
-private const val MaxPreviewRatio = 2.5f
-private const val DisabledAlpha = 0.4f
+private const val CARDS_PER_ROW = 2
+private const val MIN_PREVIEW_RATIO = 1f
+private const val MAX_PREVIEW_RATIO = 2.5f
+private const val DISABLED_ALPHA = 0.4f
 
 @Preview(widthDp = 360, heightDp = 900)
 @Composable
-private fun TrimPickerPreview() = TrimLabPreview {
-    TrimPicker(SampleDesigns.state(), onAction = {}, contentPadding = PaddingValues(16.dp))
-}
+private fun TrimPickerPreview() =
+    TrimLabPreview {
+        TrimPicker(SampleDesigns.state(), onAction = {}, contentPadding = PaddingValues(16.dp))
+    }
 
 @Preview(widthDp = 360, heightDp = 900)
 @Composable
-private fun AddTrimSheetPreview() = TrimLabPreview {
-    AddTrimSheet(SampleDesigns.state(SampleDesigns.emptyWall), onAction = {}, onClose = {}, modifier = Modifier.fillMaxSize(), contentPadding = PaddingValues(horizontal = 16.dp))
-}
+private fun AddTrimSheetPreview() =
+    TrimLabPreview {
+        AddTrimSheet(SampleDesigns.state(SampleDesigns.emptyWall), onAction = {
+        }, onClose = {}, modifier = Modifier.fillMaxSize(), contentPadding = PaddingValues(horizontal = 16.dp))
+    }
 
 @Preview(widthDp = 360)
 @Composable
-private fun AddTrimButtonPreview() = TrimLabPreview {
-    AddTrimButton(onClick = {}, modifier = Modifier.padding(16.dp))
-}
+private fun AddTrimButtonPreview() =
+    TrimLabPreview {
+        AddTrimButton(onClick = {}, modifier = Modifier.padding(16.dp))
+    }

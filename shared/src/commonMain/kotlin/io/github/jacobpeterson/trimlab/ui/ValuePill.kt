@@ -24,15 +24,22 @@ import androidx.compose.ui.unit.dp
 import io.github.jacobpeterson.trimlab.ui.theme.TrimLabPreview
 
 @Composable
-internal fun ValuePill(text: String, description: String, onClick: (() -> Unit)?, modifier: Modifier = Modifier) {
+internal fun ValuePill(
+    text: String,
+    description: String,
+    onClick: (() -> Unit)?,
+    modifier: Modifier = Modifier,
+) {
     val colors = MaterialTheme.colorScheme
     val shape = RoundedCornerShape(10.dp)
-    val tappable = if (onClick == null) {
-        Modifier.semantics { contentDescription = "$description $text" }
-    } else {
-        Modifier.clickable(role = Role.Button, onClickLabel = "Type ${description.lowercase()}", onClick = onClick)
-            .semantics { contentDescription = "$description $text" }
-    }
+    val tappable =
+        if (onClick == null) {
+            Modifier.semantics { contentDescription = "$description $text" }
+        } else {
+            Modifier
+                .clickable(role = Role.Button, onClickLabel = "Type ${description.lowercase()}", onClick = onClick)
+                .semantics { contentDescription = "$description $text" }
+        }
     val viewConfiguration = LocalViewConfiguration.current
     CompositionLocalProvider(LocalViewConfiguration provides viewConfiguration.withoutTouchTargetGrowth()) {
         Text(
@@ -40,27 +47,30 @@ internal fun ValuePill(text: String, description: String, onClick: (() -> Unit)?
             style = MaterialTheme.typography.labelMedium,
             color = colors.onSurface,
             maxLines = 1,
-            modifier = modifier
-                .testTag(VALUE_PILL)
-                .background(colors.surface, shape)
-                .border(1.dp, colors.outline, shape)
-                .then(tappable)
-                .padding(horizontal = 8.dp, vertical = 3.dp),
+            modifier =
+                modifier
+                    .testTag(VALUE_PILL)
+                    .background(colors.surface, shape)
+                    .border(1.dp, colors.outline, shape)
+                    .then(tappable)
+                    .padding(horizontal = 8.dp, vertical = 3.dp),
         )
     }
 }
 
-private fun ViewConfiguration.withoutTouchTargetGrowth(): ViewConfiguration = object : ViewConfiguration by this {
-    override val minimumTouchTargetSize: DpSize get() = DpSize.Zero
-}
+private fun ViewConfiguration.withoutTouchTargetGrowth(): ViewConfiguration =
+    object : ViewConfiguration by this {
+        override val minimumTouchTargetSize: DpSize get() = DpSize.Zero
+    }
 
 internal const val VALUE_PILL = "value-pill"
 
 @Preview
 @Composable
-private fun ValuePillPreview() = TrimLabPreview {
-    Row(Modifier.padding(16.dp), horizontalArrangement = Arrangement.spacedBy(12.dp)) {
-        ValuePill("4\"", "Side margin", onClick = {})
-        ValuePill("4 boxes", "Box count", onClick = null)
+private fun ValuePillPreview() =
+    TrimLabPreview {
+        Row(Modifier.padding(16.dp), horizontalArrangement = Arrangement.spacedBy(12.dp)) {
+            ValuePill("4\"", "Side margin", onClick = {})
+            ValuePill("4 boxes", "Box count", onClick = null)
+        }
     }
-}

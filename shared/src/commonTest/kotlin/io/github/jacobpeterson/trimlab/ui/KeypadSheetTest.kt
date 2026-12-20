@@ -30,74 +30,86 @@ class KeypadSheetTest : ComposeUiTest() {
     private var closed = false
 
     @Test
-    fun theKeypadTypesAnyHeightThatFits() = runComposeUiTest {
-        val viewModel = showScreen()
+    fun theKeypadTypesAnyHeightThatFits() =
+        runComposeUiTest {
+            val viewModel = showScreen()
 
-        onNodeWithTag(MEASUREMENT_FIELD).performTextClearance()
-        tap("6", "1/2", "Done")
+            onNodeWithTag(MEASUREMENT_FIELD).performTextClearance()
+            tap("6", "1/2", "Done")
 
-        assertEquals(Length.inches(6, 1, 2), viewModel.baseboardHeight())
-        assertTrue(viewModel.state.value.canUndo)
-        assertTrue(closed)
-        viewModel.onAction(EditorAction.Undo)
-        assertEquals(Baseboard.StockHeights.default, viewModel.baseboardHeight())
-    }
-
-    @Test
-    fun theWallFollowsEachValidLengthAsItIsTyped() = runComposeUiTest {
-        val viewModel = showScreen()
-
-        onNodeWithTag(MEASUREMENT_FIELD).performTextClearance()
-        tap("5")
-
-        assertEquals(Length.inches(5), viewModel.baseboardHeight())
-        assertEquals(Measurement.BASEBOARD_HEIGHT, viewModel.state.value.scrubbing)
-        assertFalse(viewModel.state.value.canUndo)
-        assertFalse(closed)
-    }
+            assertEquals(Length.inches(6, 1, 2), viewModel.baseboardHeight())
+            assertTrue(viewModel.state.value.canUndo)
+            assertTrue(closed)
+            viewModel.onAction(EditorAction.Undo)
+            assertEquals(Baseboard.StockHeights.default, viewModel.baseboardHeight())
+        }
 
     @Test
-    fun cancelPutsTheTypedValueBack() = runComposeUiTest {
-        val viewModel = showScreen()
-        onNodeWithTag(MEASUREMENT_FIELD).performTextClearance()
-        tap("6")
+    fun theWallFollowsEachValidLengthAsItIsTyped() =
+        runComposeUiTest {
+            val viewModel = showScreen()
 
-        onNodeWithText("Cancel").performClick()
-        waitForIdle()
+            onNodeWithTag(MEASUREMENT_FIELD).performTextClearance()
+            tap("5")
 
-        assertEquals(Baseboard.StockHeights.default, viewModel.baseboardHeight())
-        assertFalse(viewModel.state.value.canUndo)
-        assertTrue(closed)
-    }
-
-    @Test
-    fun aBaseboardTallerThanTheRailAllowsIsRefused() = runComposeUiTest {
-        val viewModel = showScreen()
-        onNodeWithText("Up to 2' 6 1/2\"").assertExists()
-
-        onNodeWithTag(MEASUREMENT_FIELD).performTextClearance()
-        tap("4", "0", "Done")
-
-        assertEquals(Baseboard.StockHeights.default, viewModel.baseboardHeight())
-        onNodeWithTag(MEASUREMENT_FIELD).assert(hasText("4 1/4\""))
-    }
+            assertEquals(Length.inches(5), viewModel.baseboardHeight())
+            assertEquals(Measurement.BASEBOARD_HEIGHT, viewModel.state.value.scrubbing)
+            assertFalse(viewModel.state.value.canUndo)
+            assertFalse(closed)
+        }
 
     @Test
-    fun namesTheMeasurementAndGoesBackToTheDesign() = runComposeUiTest {
-        showScreen()
-        onNodeWithText("Baseboard height").assertExists()
+    fun cancelPutsTheTypedValueBack() =
+        runComposeUiTest {
+            val viewModel = showScreen()
+            onNodeWithTag(MEASUREMENT_FIELD).performTextClearance()
+            tap("6")
 
-        onNodeWithText("Cancel").performClick()
+            onNodeWithText("Cancel").performClick()
+            waitForIdle()
 
-        assertTrue(closed)
-    }
+            assertEquals(Baseboard.StockHeights.default, viewModel.baseboardHeight())
+            assertFalse(viewModel.state.value.canUndo)
+            assertTrue(closed)
+        }
+
+    @Test
+    fun aBaseboardTallerThanTheRailAllowsIsRefused() =
+        runComposeUiTest {
+            val viewModel = showScreen()
+            onNodeWithText("Up to 2' 6 1/2\"").assertExists()
+
+            onNodeWithTag(MEASUREMENT_FIELD).performTextClearance()
+            tap("4", "0", "Done")
+
+            assertEquals(Baseboard.StockHeights.default, viewModel.baseboardHeight())
+            onNodeWithTag(MEASUREMENT_FIELD).assert(hasText("4 1/4\""))
+        }
+
+    @Test
+    fun namesTheMeasurementAndGoesBackToTheDesign() =
+        runComposeUiTest {
+            showScreen()
+            onNodeWithText("Baseboard height").assertExists()
+
+            onNodeWithText("Cancel").performClick()
+
+            assertTrue(closed)
+        }
 
     private fun Ui.showScreen(): WallEditorViewModel {
         val viewModel = WallEditorViewModel(SampleDesigns.chairRailWall)
         viewModel.onAction(EditorAction.Select(LayerId("baseboard")))
         setContent {
             val state by viewModel.state.collectAsStateWithLifecycle()
-            if (!closed) KeypadSheet(state, Measurement.BASEBOARD_HEIGHT, viewModel::onAction, onClose = { closed = true })
+            if (!closed) {
+                KeypadSheet(
+                    state,
+                    Measurement.BASEBOARD_HEIGHT,
+                    viewModel::onAction,
+                    onClose = { closed = true },
+                )
+            }
         }
         waitForIdle()
         return viewModel
@@ -105,7 +117,9 @@ class KeypadSheetTest : ComposeUiTest() {
 
     private fun Ui.tap(vararg labels: String) {
         for (label in labels) {
-            onNode(hasText(label) and SemanticsMatcher.expectValue(SemanticsProperties.Role, Role.Button)).performScrollTo().performClick()
+            onNode(
+                hasText(label) and SemanticsMatcher.expectValue(SemanticsProperties.Role, Role.Button),
+            ).performScrollTo().performClick()
         }
         waitForIdle()
     }

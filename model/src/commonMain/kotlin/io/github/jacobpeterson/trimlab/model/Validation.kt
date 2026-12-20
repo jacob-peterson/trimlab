@@ -9,69 +9,77 @@ import io.github.jacobpeterson.trimlab.model.trim.Crown
 import io.github.jacobpeterson.trimlab.model.trim.PictureFrame
 import io.github.jacobpeterson.trimlab.model.trim.RunSpec
 
-fun WallDesign.validate(): List<DesignProblem> = buildList {
-    if (wall.width <= Length.Zero || wall.height <= Length.Zero) {
-        add(DesignProblem.WallSizeNotPositive(wall))
+fun WallDesign.validate(): List<DesignProblem> =
+    buildList {
+        if (wall.width <= Length.Zero || wall.height <= Length.Zero) {
+            add(DesignProblem.WallSizeNotPositive(wall))
+        }
+        layers
+            .groupBy { it.id }
+            .filterValues { it.size > 1 }
+            .keys
+            .forEach { add(DesignProblem.DuplicateLayerId(it)) }
+        layers.forEach { addAll(it.validateOn(wall)) }
+        addAll(railOverlaps())
+        addAll(crownOverlaps())
+        addAll(smallBoxes())
+        addAll(crampedBattens())
     }
-    layers.groupBy { it.id }
-        .filterValues { it.size > 1 }
-        .keys
-        .forEach { add(DesignProblem.DuplicateLayerId(it)) }
-    layers.forEach { addAll(it.validateOn(wall)) }
-    addAll(railOverlaps())
-    addAll(crownOverlaps())
-    addAll(smallBoxes())
-    addAll(crampedBattens())
-}
 
-private fun WallDesign.smallBoxes(): List<DesignProblem> = layers.mapNotNull { layer ->
-    val frame = layer.spec as? PictureFrame ?: return@mapNotNull null
-    val span = spanOf(frame.region) ?: return@mapNotNull null
-    val smallest = (frame.boxHeightsIn(span.endInclusive - span.start) + frame.boxWidthIn(wall.width)).min()
-    DesignProblem.BoxTooSmall(layer.id, frame.moldingWidth).takeIf { smallest <= frame.moldingWidth * 2 }
-}
-
-private fun WallDesign.crampedBattens(): List<DesignProblem> = layers.mapNotNull { layer ->
-    val spec = layer.spec as? BoardAndBatten ?: return@mapNotNull null
-    DesignProblem.BattensDoNotFit(layer.id).takeIf { spec.battenCountIn(wall.width) < 2 }
-}
-
-private fun WallDesign.crownOverlaps(): List<DesignProblem> = layers.flatMap { crown ->
-    val spec = crown.spec as? Crown
-    if (spec == null || spec.drop <= Length.Zero) return@flatMap emptyList()
-    layers.filter {
-        val other = it.spec as? RunSpec ?: return@filter false
-        other !is Crown && other.topOn(wall) > spec.bottomOn(wall) && other.topOn(wall) > other.bottomOn(wall)
+private fun WallDesign.smallBoxes(): List<DesignProblem> =
+    layers.mapNotNull { layer ->
+        val frame = layer.spec as? PictureFrame ?: return@mapNotNull null
+        val span = spanOf(frame.region) ?: return@mapNotNull null
+        val smallest = (frame.boxHeightsIn(span.endInclusive - span.start) + frame.boxWidthIn(wall.width)).min()
+        DesignProblem.BoxTooSmall(layer.id, frame.moldingWidth).takeIf { smallest <= frame.moldingWidth * 2 }
     }
-        .map { DesignProblem.CrownOverlaps(crown.id, it.id) }
-}
+
+private fun WallDesign.crampedBattens(): List<DesignProblem> =
+    layers.mapNotNull { layer ->
+        val spec = layer.spec as? BoardAndBatten ?: return@mapNotNull null
+        DesignProblem.BattensDoNotFit(layer.id).takeIf { spec.battenCountIn(wall.width) < 2 }
+    }
+
+private fun WallDesign.crownOverlaps(): List<DesignProblem> =
+    layers.flatMap { crown ->
+        val spec = crown.spec as? Crown
+        if (spec == null || spec.drop <= Length.Zero) return@flatMap emptyList()
+        layers
+            .filter {
+                val other = it.spec as? RunSpec ?: return@filter false
+                other !is Crown && other.topOn(wall) > spec.bottomOn(wall) && other.topOn(wall) > other.bottomOn(wall)
+            }.map { DesignProblem.CrownOverlaps(crown.id, it.id) }
+    }
 
 private fun WallDesign.railOverlaps(): List<DesignProblem> {
-    val boards = layers.mapNotNull { layer ->
-        (layer.spec as? Baseboard)?.takeIf { it.height > Length.Zero }?.let { layer.id to it }
-    }
+    val boards =
+        layers.mapNotNull { layer ->
+            (layer.spec as? Baseboard)?.takeIf { it.height > Length.Zero }?.let { layer.id to it }
+        }
     return layers.flatMap { layer ->
         val rail = layer.spec as? ChairRail
         if (rail == null || rail.railHeight <= Length.Zero) return@flatMap emptyList()
-        boards.filter { (_, board) -> rail.bottom < board.height && rail.top > Length.Zero }
+        boards
+            .filter { (_, board) -> rail.bottom < board.height && rail.top > Length.Zero }
             .map { (boardId, board) ->
                 DesignProblem.RailOverlapsBaseboard(layer.id, boardId, rail.bottom, board.height)
             }
     }
 }
 
-private fun TrimLayer.validateOn(wall: Wall): List<DesignProblem> = buildList {
-    spec.measurements.forEach { (measurement, value) ->
-        if (value <= Length.Zero) add(DesignProblem.MeasurementNotPositive(id, measurement))
+private fun TrimLayer.validateOn(wall: Wall): List<DesignProblem> =
+    buildList {
+        spec.measurements.forEach { (measurement, value) ->
+            if (value <= Length.Zero) add(DesignProblem.MeasurementNotPositive(id, measurement))
+        }
+        val run = spec as? RunSpec ?: return@buildList
+        val top = run.topOn(wall)
+        val bottom = run.bottomOn(wall)
+        if (top <= bottom) return@buildList
+        if (top > wall.height) {
+            add(DesignProblem.LayerOutOfBounds(id, Side.TOP, top - wall.height))
+        }
+        if (bottom < Length.Zero) {
+            add(DesignProblem.LayerOutOfBounds(id, Side.BOTTOM, -bottom))
+        }
     }
-    val run = spec as? RunSpec ?: return@buildList
-    val top = run.topOn(wall)
-    val bottom = run.bottomOn(wall)
-    if (top <= bottom) return@buildList
-    if (top > wall.height) {
-        add(DesignProblem.LayerOutOfBounds(id, Side.TOP, top - wall.height))
-    }
-    if (bottom < Length.Zero) {
-        add(DesignProblem.LayerOutOfBounds(id, Side.BOTTOM, -bottom))
-    }
-}

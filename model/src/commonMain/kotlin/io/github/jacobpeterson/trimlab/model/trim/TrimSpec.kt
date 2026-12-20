@@ -13,7 +13,10 @@ sealed interface TrimSpec {
 
     val measurements: Map<Measurement, Length>
 
-    fun withMeasurement(measurement: Measurement, value: Length): TrimSpec?
+    fun withMeasurement(
+        measurement: Measurement,
+        value: Length,
+    ): TrimSpec?
 }
 
 sealed interface RunSpec : TrimSpec {

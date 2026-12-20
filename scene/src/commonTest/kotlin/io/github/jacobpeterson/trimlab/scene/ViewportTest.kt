@@ -13,20 +13,25 @@ import kotlin.test.assertTrue
 class ViewportTest {
     private val wall = Rect(Length.Zero, Length.Zero, Length.inches(144), Length.inches(96))
 
-    private fun assertNear(expected: Float, actual: Float, tolerance: Float = 0.01f) {
+    private fun assertNear(
+        expected: Float,
+        actual: Float,
+        tolerance: Float = 0.01f,
+    ) {
         assertTrue(abs(expected - actual) <= tolerance, "expected $expected but was $actual")
     }
 
     @Test
     fun wallPointsSurviveARoundTripExactly() {
         val viewport = Viewport(wall, width = 1170f, height = 2532f, padding = 48f)
-        val points = listOf(
-            Point(Length.Zero, Length.Zero),
-            Point(Length.inches(144), Length.inches(96)),
-            Point(Length.inches(36, 3, 8), Length.inches(34, 1, 2)),
-            Point(Length.inches(143, 63, 64), Length.inches(1, 1, 64)),
-            Point(Length.millimetres(1234), Length.millimetres(917)),
-        )
+        val points =
+            listOf(
+                Point(Length.Zero, Length.Zero),
+                Point(Length.inches(144), Length.inches(96)),
+                Point(Length.inches(36, 3, 8), Length.inches(34, 1, 2)),
+                Point(Length.inches(143, 63, 64), Length.inches(1, 1, 64)),
+                Point(Length.millimetres(1234), Length.millimetres(917)),
+            )
 
         for (point in points) {
             assertEquals(point, viewport.toWall(viewport.toScreen(point)))

@@ -7,8 +7,8 @@ import io.github.jacobpeterson.trimlab.model.trim.BoardAndBatten
 import io.github.jacobpeterson.trimlab.model.trim.ChairRail
 import io.github.jacobpeterson.trimlab.model.trim.Crown
 import io.github.jacobpeterson.trimlab.model.trim.PictureFrame
-import io.github.jacobpeterson.trimlab.model.trim.Shiplap
 import io.github.jacobpeterson.trimlab.model.trim.Profile
+import io.github.jacobpeterson.trimlab.model.trim.Shiplap
 import io.github.jacobpeterson.trimlab.model.trim.TrimSpec
 import kotlin.test.Test
 import kotlin.test.assertEquals
@@ -39,29 +39,34 @@ class TrimLayerTest {
 
     @Test
     fun specsAreMatchedExhaustively() {
-        val specs: List<TrimSpec> = listOf(
-            Baseboard(Length.inches(5)),
-            ChairRail.forWall(wall, Length.inches(3)),
-            Crown.forWall(wall),
-            PictureFrame.forWall(wall),
-            BoardAndBatten.forWall(wall),
-            Shiplap.forWall(wall),
-            BeadBoard.forWall(wall),
-        )
+        val specs: List<TrimSpec> =
+            listOf(
+                Baseboard(Length.inches(5)),
+                ChairRail.forWall(wall, Length.inches(3)),
+                Crown.forWall(wall),
+                PictureFrame.forWall(wall),
+                BoardAndBatten.forWall(wall),
+                Shiplap.forWall(wall),
+                BeadBoard.forWall(wall),
+            )
 
-        val names = specs.map {
-            when (it) {
-                is Baseboard -> "baseboard"
-                is ChairRail -> "chair rail"
-                is Crown -> "crown"
-                is PictureFrame -> "picture frames"
-                is BoardAndBatten -> "board and batten"
-                is Shiplap -> "shiplap"
-                is BeadBoard -> "bead board"
+        val names =
+            specs.map {
+                when (it) {
+                    is Baseboard -> "baseboard"
+                    is ChairRail -> "chair rail"
+                    is Crown -> "crown"
+                    is PictureFrame -> "picture frames"
+                    is BoardAndBatten -> "board and batten"
+                    is Shiplap -> "shiplap"
+                    is BeadBoard -> "bead board"
+                }
             }
-        }
 
-        assertEquals(listOf("baseboard", "chair rail", "crown", "picture frames", "board and batten", "shiplap", "bead board"), names)
+        assertEquals(
+            listOf("baseboard", "chair rail", "crown", "picture frames", "board and batten", "shiplap", "bead board"),
+            names,
+        )
     }
 
     @Test

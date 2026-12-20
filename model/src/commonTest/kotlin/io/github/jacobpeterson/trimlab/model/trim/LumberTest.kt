@@ -26,9 +26,14 @@ class LumberTest {
                 Measurement.BATTEN_WIDTH to listOf("1×2", "1×3", "1×4"),
                 Measurement.TOP_RAIL_HEIGHT to listOf("1×3", "1×4", "1×6"),
             ),
-            spec.stockSizes.filterKeys { it != Measurement.CAP_HEIGHT }.mapValues { (_, sizes) -> sizes.map { Lumber.withFace(it)?.nominal } },
+            spec.stockSizes.filterKeys { it != Measurement.CAP_HEIGHT }.mapValues { (_, sizes) ->
+                sizes.map { Lumber.withFace(it)?.nominal }
+            },
         )
-        assertEquals(listOf(Length.inches(0, 3, 4), Length.inches(1, 1, 2), Length.inches(2, 1, 2)), spec.stockSizes[Measurement.CAP_HEIGHT])
+        assertEquals(
+            listOf(Length.inches(0, 3, 4), Length.inches(1, 1, 2), Length.inches(2, 1, 2)),
+            spec.stockSizes[Measurement.CAP_HEIGHT],
+        )
         assertEquals(Lumber.ONE_BY_THREE.face, spec.battenWidth)
         assertEquals(Lumber.ONE_BY_FOUR.face, spec.topRailHeight)
         assertEquals(Length.inches(0, 3, 4), spec.capHeight)
@@ -55,7 +60,13 @@ class LumberTest {
     @Test
     fun beadBoardsCapIsAnEdgeOnOneByTwoByDefault() {
         assertEquals(Lumber.ONE_BY_TWO.face, BeadBoard.forWall(wall).capHeight)
-        assertEquals(listOf(Measurement.CAP_HEIGHT), BeadBoard.forWall(wall).stockSizes.keys.toList())
+        assertEquals(
+            listOf(Measurement.CAP_HEIGHT),
+            BeadBoard
+                .forWall(wall)
+                .stockSizes.keys
+                .toList(),
+        )
     }
 
     private val TrimSpec.stockSizes: Map<Measurement, List<Length>>

@@ -26,11 +26,12 @@ class StandardTest {
 
     @Test
     fun stockSizesGiveTheirDefaultOnAnyWall() {
-        val sizes = Standard.StockSizes(
-            Measurement.BASEBOARD_HEIGHT,
-            listOf(Length.inches(3), Length.inches(5)),
-            default = Length.inches(5),
-        )
+        val sizes =
+            Standard.StockSizes(
+                Measurement.BASEBOARD_HEIGHT,
+                listOf(Length.inches(3), Length.inches(5)),
+                default = Length.inches(5),
+            )
 
         assertEquals(Length.inches(5), sizes.valueOn(wall))
         assertEquals(Length.inches(5), sizes.valueOn(Wall(Length.feetAndInches(20), Length.feetAndInches(12))))
@@ -59,7 +60,12 @@ class StandardTest {
             listOf(
                 Standard.StockSizes(
                     Measurement.BASEBOARD_HEIGHT,
-                    listOf(Length.inches(3, 1, 4), Length.inches(4, 1, 4), Length.inches(5, 1, 4), Length.inches(7, 1, 4)),
+                    listOf(
+                        Length.inches(3, 1, 4),
+                        Length.inches(4, 1, 4),
+                        Length.inches(5, 1, 4),
+                        Length.inches(7, 1, 4),
+                    ),
                     default = Length.inches(4, 1, 4),
                 ),
             ),
@@ -77,6 +83,9 @@ class StandardTest {
         val rail = ChairRail(centerHeight = Length.inches(36), railHeight = Length.inches(3))
 
         assertEquals(rail, rail.copy())
-        assertEquals("ChairRail(centerHeight=${rail.centerHeight}, railHeight=${rail.railHeight}, profile=FLAT)", rail.toString())
+        assertEquals(
+            "ChairRail(centerHeight=${rail.centerHeight}, railHeight=${rail.railHeight}, profile=FLAT)",
+            rail.toString(),
+        )
     }
 }

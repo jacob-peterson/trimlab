@@ -88,7 +88,11 @@ fun CutListScreen(
 }
 
 @Composable
-private fun Section(title: String, modifier: Modifier, rows: @Composable () -> Unit) {
+private fun Section(
+    title: String,
+    modifier: Modifier,
+    rows: @Composable () -> Unit,
+) {
     Column(modifier.fillMaxWidth(), verticalArrangement = Arrangement.spacedBy(4.dp)) {
         Text(title, style = MaterialTheme.typography.titleMedium, modifier = Modifier.semantics { heading() })
         rows()
@@ -96,7 +100,11 @@ private fun Section(title: String, modifier: Modifier, rows: @Composable () -> U
 }
 
 @Composable
-private fun CutRow(cut: Cut, design: WallDesign, format: MeasurementFormat) {
+private fun CutRow(
+    cut: Cut,
+    design: WallDesign,
+    format: MeasurementFormat,
+) {
     Line(
         "${cut.quantity} × ${cut.length.format(format)}",
         design.nameOf(cut.material, format),
@@ -106,7 +114,11 @@ private fun CutRow(cut: Cut, design: WallDesign, format: MeasurementFormat) {
 }
 
 @Composable
-private fun PurchaseRow(purchase: Purchase, design: WallDesign, format: MeasurementFormat) {
+private fun PurchaseRow(
+    purchase: Purchase,
+    design: WallDesign,
+    format: MeasurementFormat,
+) {
     Line(
         "${purchase.count} × ${purchase.stock.stockName(design.units, format)}",
         design.nameOf(purchase.material, format),
@@ -116,7 +128,12 @@ private fun PurchaseRow(purchase: Purchase, design: WallDesign, format: Measurem
 }
 
 @Composable
-private fun Line(amount: String, material: String, detail: String = "", tag: String) {
+private fun Line(
+    amount: String,
+    material: String,
+    detail: String = "",
+    tag: String,
+) {
     Row(
         Modifier.fillMaxWidth().testTag(tag).semantics(mergeDescendants = true) {},
         horizontalArrangement = Arrangement.spacedBy(12.dp),
@@ -134,30 +151,69 @@ private fun Line(amount: String, material: String, detail: String = "", tag: Str
 }
 
 internal val EndCut.displayName: String
-    get() = when (this) {
-        EndCut.SQUARE -> "Square"
-        EndCut.MITER -> "$degrees° miters"
-    }
+    get() =
+        when (this) {
+            EndCut.SQUARE -> "Square"
+            EndCut.MITER -> "$degrees° miters"
+        }
 
-internal fun WallDesign.nameOf(material: Material, format: MeasurementFormat): String {
-    val piece = when (material.part) {
-        Part.RUN -> layer(material.layer)?.spec?.kind?.displayName?.lowercase() ?: "trim"
-        Part.BOX -> "molding"
-        Part.BATTEN -> "batten"
-        Part.RAIL -> "rail"
-        Part.BOARD -> "board"
-        Part.BEADED_BOARD -> "bead board"
-        Part.BEAD -> "bead"
-        Part.CAP -> "cap"
-        Part.BACKING -> "backing"
-    }
+internal fun WallDesign.nameOf(
+    material: Material,
+    format: MeasurementFormat,
+): String {
+    val piece =
+        when (material.part) {
+            Part.RUN -> {
+                layer(material.layer)
+                    ?.spec
+                    ?.kind
+                    ?.displayName
+                    ?.lowercase() ?: "trim"
+            }
+
+            Part.BOX -> {
+                "molding"
+            }
+
+            Part.BATTEN -> {
+                "batten"
+            }
+
+            Part.RAIL -> {
+                "rail"
+            }
+
+            Part.BOARD -> {
+                "board"
+            }
+
+            Part.BEADED_BOARD -> {
+                "bead board"
+            }
+
+            Part.BEAD -> {
+                "bead"
+            }
+
+            Part.CAP -> {
+                "cap"
+            }
+
+            Part.BACKING -> {
+                "backing"
+            }
+        }
     return "${material.face.format(format)} $piece"
 }
 
-private fun Length.stockName(units: UnitSystem, format: MeasurementFormat): String = when (units) {
-    UnitSystem.IMPERIAL -> "${ticks / Length.feetAndInches(1).ticks} ft"
-    UnitSystem.METRIC -> format(format)
-}
+private fun Length.stockName(
+    units: UnitSystem,
+    format: MeasurementFormat,
+): String =
+    when (units) {
+        UnitSystem.IMPERIAL -> "${ticks / Length.feetAndInches(1).ticks} ft"
+        UnitSystem.METRIC -> format(format)
+    }
 
 internal const val CUT = "cut"
 internal const val PURCHASE = "purchase"
@@ -165,24 +221,26 @@ internal const val OFFCUT = "offcut"
 
 @Preview(widthDp = 400, heightDp = 900)
 @Composable
-private fun CutListScreenPreview() = TrimLabPreview {
-    CutListScreen(
-        SampleDesigns.state(SampleDesigns.pictureFrameWall),
-        onClose = {},
-        wallHeight = 200.dp,
-        modifier = Modifier.fillMaxSize(),
-        contentPadding = PaddingValues(horizontal = 16.dp),
-    )
-}
+private fun CutListScreenPreview() =
+    TrimLabPreview {
+        CutListScreen(
+            SampleDesigns.state(SampleDesigns.pictureFrameWall),
+            onClose = {},
+            wallHeight = 200.dp,
+            modifier = Modifier.fillMaxSize(),
+            contentPadding = PaddingValues(horizontal = 16.dp),
+        )
+    }
 
 @Preview(widthDp = 400, heightDp = 600)
 @Composable
-private fun EmptyCutListScreenPreview() = TrimLabPreview {
-    CutListScreen(
-        SampleDesigns.state(SampleDesigns.emptyWall),
-        onClose = {},
-        wallHeight = 200.dp,
-        modifier = Modifier.fillMaxSize(),
-        contentPadding = PaddingValues(horizontal = 16.dp),
-    )
-}
+private fun EmptyCutListScreenPreview() =
+    TrimLabPreview {
+        CutListScreen(
+            SampleDesigns.state(SampleDesigns.emptyWall),
+            onClose = {},
+            wallHeight = 200.dp,
+            modifier = Modifier.fillMaxSize(),
+            contentPadding = PaddingValues(horizontal = 16.dp),
+        )
+    }

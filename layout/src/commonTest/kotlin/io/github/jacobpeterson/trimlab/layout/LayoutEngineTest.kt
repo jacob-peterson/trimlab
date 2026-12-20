@@ -18,12 +18,20 @@ class LayoutEngineTest {
     private val wall = Wall(width = Length.feetAndInches(12), height = Length.feetAndInches(8))
     private val white = Rgb(0xFFFFFF)
 
-    private fun layer(id: String, spec: TrimSpec) = TrimLayer(LayerId(id), spec, white)
+    private fun layer(
+        id: String,
+        spec: TrimSpec,
+    ) = TrimLayer(LayerId(id), spec, white)
 
-    private fun design(vararg layers: TrimLayer, wall: Wall = this.wall) =
-        WallDesign(wall, layers.toList(), UnitSystem.IMPERIAL)
+    private fun design(
+        vararg layers: TrimLayer,
+        wall: Wall = this.wall,
+    ) = WallDesign(wall, layers.toList(), UnitSystem.IMPERIAL)
 
-    private fun run(bottom: Length, top: Length) = Rect(Length.Zero, bottom, wall.width, top)
+    private fun run(
+        bottom: Length,
+        top: Length,
+    ) = Rect(Length.Zero, bottom, wall.width, top)
 
     @Test
     fun anEmptyWallHasNoPieces() {
@@ -64,11 +72,12 @@ class LayoutEngineTest {
     @Test
     fun everyRunSpansTheWallWidthExactly() {
         val oddWall = Wall(width = Length(1_000_003), height = Length.feetAndInches(8))
-        val design = design(
-            layer("base", Baseboard(Length.inches(5))),
-            layer("rail", ChairRail.forWall(oddWall, Length.inches(3))),
-            wall = oddWall,
-        )
+        val design =
+            design(
+                layer("base", Baseboard(Length.inches(5))),
+                layer("rail", ChairRail.forWall(oddWall, Length.inches(3))),
+                wall = oddWall,
+            )
 
         design.layout().pieces.forEach {
             assertEquals(Length.Zero, it.bounds.left)
@@ -99,12 +108,13 @@ class LayoutEngineTest {
 
     @Test
     fun trimWithNoAreaOnTheWallIsDropped() {
-        val design = design(
-            layer("flat", Baseboard(Length.Zero)),
-            layer("thin", ChairRail(centerHeight = Length.inches(30), railHeight = Length.Zero)),
-            layer("above", ChairRail(centerHeight = Length.feetAndInches(10), railHeight = Length.inches(3))),
-            layer("below", ChairRail(centerHeight = -Length.inches(5), railHeight = Length.inches(3))),
-        )
+        val design =
+            design(
+                layer("flat", Baseboard(Length.Zero)),
+                layer("thin", ChairRail(centerHeight = Length.inches(30), railHeight = Length.Zero)),
+                layer("above", ChairRail(centerHeight = Length.feetAndInches(10), railHeight = Length.inches(3))),
+                layer("below", ChairRail(centerHeight = -Length.inches(5), railHeight = Length.inches(3))),
+            )
 
         assertEquals(emptyList(), design.layout().pieces)
     }
@@ -133,7 +143,11 @@ class LayoutEngineTest {
 
         assertEquals(
             Rect(Length.Zero, Length.inches(116, 3, 8), wall.width, tall.height),
-            design(crown, wall = tall).layout().pieces.single().bounds,
+            design(crown, wall = tall)
+                .layout()
+                .pieces
+                .single()
+                .bounds,
         )
     }
 }
