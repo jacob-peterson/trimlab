@@ -19,6 +19,7 @@ import io.github.jacobpeterson.trimlab.model.trim.Profile
 import io.github.jacobpeterson.trimlab.model.trim.TrimSpec
 import io.github.jacobpeterson.trimlab.scene.SceneElement.Bevel
 import io.github.jacobpeterson.trimlab.scene.SceneElement.Fill
+import io.github.jacobpeterson.trimlab.scene.SceneElement.Shadow
 import kotlin.test.Test
 import kotlin.test.assertEquals
 import kotlin.test.assertIs
@@ -107,7 +108,7 @@ class SceneBuilderTest {
     }
 
     @Test
-    fun wallThenTrimInLayerOrder() {
+    fun wallThenTrimInLayerOrderThenTheirShadows() {
         val scene = scene(
             layer("base", Baseboard(Length.inches(5))),
             layer("rail", ChairRail(centerHeight = Length.inches(32), railHeight = Length.inches(3))),
@@ -118,6 +119,7 @@ class SceneBuilderTest {
                 Fill(wallBounds, paint),
                 Fill(run(Length.Zero, Length.inches(5)), trim),
                 Fill(run(Length.inches(30, 1, 2), Length.inches(33, 1, 2)), trim),
+                Shadow(run(Length.inches(29, 3, 4), Length.inches(30, 1, 2)), SceneBuilder.RUN_SHADOW_OPACITY),
             ),
             scene.elements,
         )

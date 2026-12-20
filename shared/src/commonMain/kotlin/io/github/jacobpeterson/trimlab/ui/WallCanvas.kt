@@ -9,6 +9,7 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clipToBounds
 import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.geometry.Size
+import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.PathEffect
 import androidx.compose.ui.graphics.drawscope.DrawScope
@@ -32,6 +33,7 @@ import io.github.jacobpeterson.trimlab.scene.SceneBuilder
 import io.github.jacobpeterson.trimlab.scene.SceneElement.Bevel
 import io.github.jacobpeterson.trimlab.scene.SceneElement.Fill
 import io.github.jacobpeterson.trimlab.scene.SceneElement.Line
+import io.github.jacobpeterson.trimlab.scene.SceneElement.Shadow
 import io.github.jacobpeterson.trimlab.scene.ScreenPoint
 import io.github.jacobpeterson.trimlab.scene.Viewport
 import io.github.jacobpeterson.trimlab.ui.theme.TrimLabPreview
@@ -68,6 +70,7 @@ fun WallCanvas(
                     drawWallRect(viewport, element.midBand, element.mid)
                     drawWallRect(viewport, element.darkBand, element.dark)
                 }
+                is Shadow -> drawFade(viewport, element.rect, listOf(Color.Black.copy(alpha = element.opacity), Color.Transparent))
                 is Line -> drawLine(
                     element.color.toColor(),
                     viewport.toScreen(element.start).toOffset(),
@@ -91,6 +94,11 @@ internal fun Density.wallViewport(bounds: Rect, width: Float, height: Float): Vi
 private fun DrawScope.drawWallRect(viewport: Viewport, rect: Rect, color: Rgb) {
     val screen = viewport.toScreen(rect)
     drawRect(color.toColor(), Offset(screen.left, screen.top), Size(screen.width, screen.height))
+}
+
+private fun DrawScope.drawFade(viewport: Viewport, rect: Rect, colors: List<Color>) {
+    val screen = viewport.toScreen(rect)
+    drawRect(Brush.verticalGradient(colors, startY = screen.top, endY = screen.bottom), Offset(screen.left, screen.top), Size(screen.width, screen.height))
 }
 
 private fun DrawScope.drawOutline(viewport: Viewport, rect: Rect, color: Color, dashed: Boolean = false) {

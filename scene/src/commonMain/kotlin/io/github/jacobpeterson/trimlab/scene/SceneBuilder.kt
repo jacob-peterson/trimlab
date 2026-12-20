@@ -22,6 +22,7 @@ import io.github.jacobpeterson.trimlab.model.trim.TrimSpec
 import io.github.jacobpeterson.trimlab.scene.SceneElement.Bevel
 import io.github.jacobpeterson.trimlab.scene.SceneElement.Fill
 import io.github.jacobpeterson.trimlab.scene.SceneElement.Line
+import io.github.jacobpeterson.trimlab.scene.SceneElement.Shadow
 
 class SceneBuilder {
     fun build(design: WallDesign): Scene = build(design.layout(), design.units.snapGrid, design.wallColor, design.lowerWall())
@@ -39,6 +40,7 @@ class SceneBuilder {
             add(Fill(bounds, wallColor))
             lowerWall?.let { add(Fill(bounds.copy(top = it.top), it.color)) }
             layout.pieces.forEach { addAll(it.shapes()) }
+            layout.pieces.forEach { piece -> piece.shadow(bounds)?.let(::add) }
         }
         val railFloor = layout.pieces
             .filter { it.layer.spec is Baseboard }
@@ -93,12 +95,21 @@ class SceneBuilder {
         Part.BOARD -> bounds.outline(shade).let { (bottom, _, top) -> listOf(shape(), bottom, top) }
     }
 
+    private fun Piece.shadow(wall: Rect): Shadow? = when (part) {
+        Part.RUN, Part.RAIL, Part.CAP -> bounds.copy(top = bounds.bottom, bottom = maxOf(wall.bottom, bounds.bottom - RunShadow))
+            .takeUnless { it.isEmpty }
+            ?.let { Shadow(it, RUN_SHADOW_OPACITY) }
+        Part.BOX -> bounds.opening((layer.spec as? PictureFrame)?.moldingWidth ?: Length.Zero)
+            ?.let { it.copy(bottom = maxOf(it.bottom, it.top - BoxShadow)) }
+            ?.let { Shadow(it, BOX_SHADOW_OPACITY) }
+        else -> null
+    }
+
     private val Piece.shade: Rgb get() = layer.color.toward(Black, DARK_PERCENT)
 
     private fun Piece.frame(molding: Length): List<SceneElement> {
         val color = layer.color
-        val opening = Rect(bounds.left + molding, bounds.bottom + molding, bounds.right - molding, bounds.top - molding)
-        if (molding <= Length.Zero || opening.isEmpty) return listOf(Fill(bounds, color)) + bounds.outline(shade)
+        val opening = bounds.opening(molding) ?: return listOf(Fill(bounds, color)) + bounds.outline(shade)
         val strips = listOf(
             bounds.copy(bottom = opening.top),
             bounds.copy(top = opening.bottom),
@@ -127,8 +138,15 @@ class SceneBuilder {
     companion object {
         internal const val LIGHT_PERCENT = 40
         internal const val DARK_PERCENT = 30
+        internal const val RUN_SHADOW_OPACITY = 0.28f
+        internal const val BOX_SHADOW_OPACITY = 0.2f
+        internal val RunShadow = Length.inches(0, 3, 4)
+        internal val BoxShadow = Length.inches(0, 1, 2)
     }
 }
+
+private fun Rect.opening(molding: Length): Rect? =
+    Rect(left + molding, bottom + molding, right - molding, top - molding).takeUnless { molding <= Length.Zero || it.isEmpty }
 
 private fun Rect.outline(color: Rgb): List<Line> {
     val corners = listOf(Point(left, bottom), Point(right, bottom), Point(right, top), Point(left, top))

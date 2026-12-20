@@ -13,6 +13,7 @@ import io.github.jacobpeterson.trimlab.model.trim.PictureFrame
 import io.github.jacobpeterson.trimlab.model.trim.TrimSpec
 import io.github.jacobpeterson.trimlab.scene.SceneElement.Fill
 import io.github.jacobpeterson.trimlab.scene.SceneElement.Line
+import io.github.jacobpeterson.trimlab.scene.SceneElement.Shadow
 import kotlin.test.Test
 import kotlin.test.assertEquals
 
@@ -53,7 +54,8 @@ class PictureFrameSceneTest {
                 Fill(rect(4, 5, 36, 7), trim),
                 Fill(rect(4, 7, 6, 23), trim),
                 Fill(rect(34, 7, 36, 23), trim),
-            ) + outline(4, 5, 36, 25) + outline(6, 7, 34, 23),
+            ) + outline(4, 5, 36, 25) + outline(6, 7, 34, 23) +
+                Shadow(Rect(Length.inches(6), Length.inches(22, 1, 2), Length.inches(34), Length.inches(23)), SceneBuilder.BOX_SHADOW_OPACITY),
             scene(frame).elements.drop(1),
         )
     }
