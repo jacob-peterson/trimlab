@@ -19,7 +19,7 @@ Defaults chosen in this plan (each can be changed later):
 
 ## Product scope
 
-Version 0.1 shows a single wall with trim on it, lets you drag the trim into the proportions you like, and hands you a cut list. Version 0.2 adds measuring the wall with your phone's camera, openings, and brand paint colours. Version 0.3 shows the design on a photo of your own wall.
+Version 0.1 shows a single wall with trim on it, lets you drag the trim into the proportions you like, and hands you a cut list. Version 0.2 adds measuring the wall with your phone's camera, openings, and a full colour picker with colours you name and save. Version 0.3 shows the design on a photo of your own wall.
 
 **In 0.1**
 
@@ -42,11 +42,9 @@ Version 0.1 shows a single wall with trim on it, lets you drag the trim into the
 
 **In 0.2: paint colours**
 
-- A colour picker with brand paint colours from Behr, Sherwin-Williams and Benjamin Moore. Search by name or by code (for example "Creamy" or "SW 7012") across all three brands. No onboarding screen: the picker opens straight to search.
-- Favourite colours with a tap. Favourites are saved on the device and shown first in the picker.
+- A full colour picker in a dialog, opened from Custom beside the swatches: a saturation and value square, a hue strip and a hex field, so any colour can be matched to a paint chip or a can.
+- Name a colour in the picker to save it. Saved colours stay on the device and show by name beside the swatches everywhere a colour is picked, ahead of the basic palette. Saving under a name that is already taken replaces it, and a long press on a saved colour opens it to rename or delete.
 - Paint the wall and each trim layer separately, so baseboard, chair rail and boxes can each take their own colour.
-- Paint data ships with the app as a prebuilt SQLDelight database, built by a Gradle task from brand data that lives in its own folder, one CSV per brand. Swapping or removing a brand is one change to that folder. SQLDelight was chosen over Room KMP because its schema is plain SQL, so full-text search is an FTS5 table, and the build task can write the database on the JVM with the same generated code the app reads it with. The catalogue database is read-only and replaced on each app update; favourites and recent colours live in a second, small database of the user's own, keyed by brand and code, so an update never touches them.
-- Colours are named in plain text, no logos, as a match: "Close to Sherwin-Williams Creamy (SW 7012)". A disclaimer line in the picker says the names are trademarks of their owners, TrimLab isn't affiliated with any paint brand, and on-screen colours are approximate.
 
 **In 0.3: your wall in a photo**
 
@@ -672,7 +670,7 @@ Every day lands at least one commit that builds and passes CI. That's a floor, n
 - [x] Day 46, stacked boxes: `feat(model): picture frames in one or two rows` (an upper box height, with the box gap between the rows too), `feat(layout): a short upper row over the tall boxes`, `feat(scene): row split handle` (snapping to equal rows and to an upper box a third of the height), `feat(ui): one or two rows for picture frames`, `test(ui): dragging the split between rows`.
 - [x] Day 47, any number of rows: `feat(model): picture-frame rows up to the most that fit` (a list of row heights in place of the one upper box height, each row at least three molding widths tall), `feat(scene): a split handle between each pair of rows`, `feat(ui): a rows stepper for picture frames` (in place of the one or two rows chips), `test(ui): adding rows up to the most that fit and dragging a middle split`.
 - [x] Day 48, bead board: `feat(model): BeadBoard spec` (a bead spacing, a board width and a cap height, below the chair rail by default), `feat(layout): bead board boards with a bead line every few inches and a cap on top`, `feat(scene): bead spacing handle`, `feat(ui): bead board in the picker`, with the boards and cap in the cut list.
-- [x] Day 49, colours: `feat(ui): wall and trim colour picker` (a small fixed palette; brand paint colours come in 0.2).
+- [x] Day 49, colours: `feat(ui): wall and trim colour picker` (a small fixed palette; a full colour picker comes in 0.2).
 - [x] Day 50, design screen shell: `feat(ui): top app bar with undo, redo and a menu` (wall size, cut list and units move into the menu), `feat(ui): layers in a bottom sheet over the canvas`, `feat(ui): icons as vector resources` (undo, redo, add, delete, more and expand; `material-icons-core` is deprecated in Compose Multiplatform), `feat(ui): an empty wall invites the first trim`.
 - [x] Day 51, layer rows: `feat(ui): layer rows with a colour swatch and a one-line summary`, `feat(ui): the selected layer expands into its settings` (Size chips, Layout values, and segmented buttons for region and shiplap balance), `feat(ui): swipe to delete a layer with an undo snackbar`.
 - [x] Day 52, drag the wall: `feat(scene): wall width and height handles` (drag the wall's right and top edges to a custom size, snapping to whole inches and to 8', 9' and 10' heights, with the canvas zooming out to make room), `feat(scene): top and bottom margin handles for picture frames`, `feat(ui): a value pill beside each grip` (tapping it opens the keypad).
@@ -709,12 +707,9 @@ Every day lands at least one commit that builds and passes CI. That's a floor, n
 
 **Week 11: paint colours, all in trimlab**
 
-- [x] Day 73, paint data: `docs: paint data sources and terms` (where each brand's names, codes and colour values can be taken from, and what their terms allow, researched and recorded here first; a brand whose terms rule it out is left out), `chore(paint): brand data folder` (one CSV per brand with name, code and sRGB hex), `test(paint): every brand file parses and has no duplicate codes`. No brand's terms allow its colours to ship with the app, so the folder holds no brand files yet; see Paint data sources and terms.
-- [ ] Day 74, catalogue database: `build: add SQLDelight` (Android and native drivers, with the JVM driver for tests and the build task), `feat(paint): catalogue schema with an FTS5 table for names and codes`, `build(paint): generate the catalogue database from the brand folder`, `feat(paint): open the prebuilt catalogue on Android and iOS` (copied out of the app's resources on first launch and after each update).
-- [ ] Day 75, search: `feat(paint): search by name or code across brands` ("SW 7012", "sw7012", "7012" and "creamy" all find Sherwin-Williams Creamy; exact codes first, then names that start with the query, then words inside names), `test(paint): search finds codes in every format`, `test(paint): a search over the whole catalogue fits in a frame`, all as FTS5 queries in the catalogue's `.sq` file.
-- [ ] Day 76, picker: `feat(ui): paint picker in a bottom sheet that opens straight to search` (swatches named as a match, like "Close to Sherwin-Williams Creamy (SW 7012)", brand filter chips, and the disclaimer line; Day 49's small palette stays as Basics), `test(ui): searching and picking a colour`.
-- [ ] Day 77, favourites: `feat(paint): a user database for favourites and recent colours` (a second SQLDelight database, keyed by brand and code, with a schema version and migrations from the start), `feat(ui): favourites and recents first in the picker`, `test(paint): favourites survive replacing the catalogue`.
-- [ ] Day 78, painting: `feat(model): a paint colour on the wall and on each layer` (kept with its brand and code, so the cut list can name it), `feat(ui): paint the wall and each layer from its settings`, `feat(cutlist): paint colours listed with the buy list`.
+- [ ] Day 73, colour picker: `feat(ui): hue, saturation and value colours`, `feat(ui): a full colour picker dialog` (a saturation and value square, a hue strip, a hex field and the old and new colour side by side, opened from Custom beside the swatches).
+- [ ] Day 74, saved colours: `feat(ui): name and save colours on the device` (in the platform's own key-value storage, the same as hints), `feat(ui): saved colours by name beside the swatches` (tap to paint, long press to rename or delete; the colour in use is named under the label).
+- [ ] Day 75, paint in the cut list: `feat(cutlist): paint colours listed with the buy list` (by saved name, or by hex for a colour that isn't saved).
 
 **Two repos for the daily build.** From day 6 the daily build works with jacob-peterson/trimlab and jacob-peterson/tapeline cloned side by side, and pushes each day's commits to the main branch of the repo named above. On a day that touches both, it pushes tapeline first, so TrimLab's CI checkout already has the new code. Days 1 to 5 touch trimlab only.
 
@@ -723,20 +718,6 @@ Every day lands at least one commit that builds and passes CI. That's a floor, n
 - Week 12, Android: `WallGeometry` math and tests, `expect` scanner and AR support check, SceneView scanner with taps and dots, camera permission, confirm screen, `applyMeasurement`, then picking out doors and windows by tapping their corners.
 - Week 13, iOS: `WallScannerFactory` interface, Swift `ARSCNView` scanner with coaching overlay and raycasts, `UIKitViewController` host, `Info.plist` camera text, picking out doors and windows, real-device checklist, AR GIF, tag `v0.2.0`.
 - Week 14, your wall in a photo: capture a photo with the four corners during the AR scan, a perspective warp (homography) of the scene onto the photo, a "See it in my room" toggle on the design screen, dragging four corners onto a plain photo on phones without AR, matching the drawing's brightness to the photo, sharing the image, and tag `v0.3.0`.
-
-## Paint data sources and terms
-
-Researched Dec 20, 2026 for Day 73. TrimLab would ship each brand's colour names, codes and colour values inside the app, which is copying and redistributing them, so what matters is whether a brand's terms allow that.
-
-| Brand | Where the data is | What the terms allow | In the brand folder |
-| --- | --- | --- | --- |
-| Sherwin-Williams | The Downloadable Color Palettes page offers Excel and PDF sheets (colour name, number, locator number, RGB and hex) plus Adobe `.ase`/`.aco` and AutoCAD palettes, aimed at architects and designers. The page states no terms of its own. | The site-wide Digital Terms of Use (effective Apr 15, 2025) license content for personal and noncommercial use only, name data compilations as Sherwin-Williams' property, and forbid copying, distributing or republishing content, scraping it, or showing it in another app without prior written consent. A separate licence agreement is the only route offered for other use. | Left out |
-| Benjamin Moore | No downloadable colour file on the website; colour data is only shown on the site and in its own apps. | The Website Terms and Conditions (effective Sep 24, 2024) allow content, which expressly includes data and databases, for personal use only, defined as nothing commercial or even charitable, and forbid reproducing or distributing it without express prior written consent. | Left out |
-| Behr | No downloadable colour file found; colour data is only shown on behr.com. | The consumer Website Terms of Use limit the site to personal, household use and forbid using its content for any commercial purpose; Behr's other terms pages forbid reproducing or redistributing content commercially without written consent and data-mining the site. The terms page refused automated reading (HTTP 403), so this is from search excerpts of Behr's pages, not a full read. | Left out |
-
-None of the three allows the data to go out with the app, so all three are left out of the brand folder for now. A colour value on its own is a fact, but each set is a compilation taken from the brand's own site under those terms, and the names are trademarks, so a brand comes back only with written permission or a licence from it; Sherwin-Williams points to a separate licence agreement. Until then the folder holds no brand files, and Days 74 to 78 build the catalogue, search and picker against it; the picker keeps Day 49's Basics. This needs your call before Day 74: ask the brands for permission, or pick a colour set whose licence allows shipping it.
-
-Sources: [Sherwin-Williams Digital Terms of Use](https://www.sherwin-williams.com/terms-of-use), [Sherwin-Williams Downloadable Color Palettes](https://www.sherwin-williams.com/architects-specifiers-designers/color/color-tools/downloadable-color-palettes), [Benjamin Moore Website Terms and Conditions](https://www.benjaminmoore.com/en-us/legal-benjamin-moore-co-website-terms-and-conditions), [Behr Consumer Website Terms of Use](https://www.behr.com/consumer/website-terms-of-use), [Behr Terms of Use (Colorfully Behr)](https://www.behr.com/colorfullybehr/terms-of-use/).
 
 ## Decided choices
 
