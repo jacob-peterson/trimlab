@@ -12,6 +12,9 @@ import androidx.compose.foundation.layout.RowScope
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.heightIn
+import androidx.compose.foundation.layout.PaddingValues
+import androidx.compose.foundation.layout.calculateEndPadding
+import androidx.compose.foundation.layout.calculateStartPadding
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.selection.selectable
@@ -28,12 +31,14 @@ import androidx.compose.runtime.remember
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.rotate
+import androidx.compose.ui.platform.LocalLayoutDirection
 import androidx.compose.ui.semantics.CustomAccessibilityAction
 import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.semantics.customActions
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.tooling.preview.Preview
+import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 import io.github.jacobpeterson.trimlab.editor.EditorState
 import io.github.jacobpeterson.tapeline.MeasurementFormat
@@ -59,8 +64,10 @@ fun LayerPanel(
     modifier: Modifier = Modifier,
     onEditMeasurement: (LayerId, Measurement) -> Unit = { _, _ -> },
     onDeleted: (String) -> Unit = {},
+    contentPadding: PaddingValues = PaddingValues(),
 ) {
     val layers = state.design.layers
+    val inset = contentPadding.plusHorizontal(RowInset)
     val format = remember(state.design.units) { MeasurementFormat(system = state.design.units.toTapeline()) }
     Column(modifier.selectableGroup()) {
         if (layers.isEmpty()) {
@@ -68,7 +75,7 @@ fun LayerPanel(
                 "No trim yet",
                 style = MaterialTheme.typography.bodyMedium,
                 color = MaterialTheme.colorScheme.onSurfaceVariant,
-                modifier = Modifier.padding(12.dp),
+                modifier = Modifier.padding(inset).padding(vertical = 12.dp),
             )
         }
         layers.asReversed().forEach { layer ->
@@ -81,7 +88,7 @@ fun LayerPanel(
                 }
                 SwipeToDismissBox(
                     state = rememberSwipeToDismissBoxState(),
-                    backgroundContent = { DeleteBackground() },
+                    backgroundContent = { DeleteBackground(contentPadding) },
                     modifier = Modifier.padding(vertical = 2.dp).semantics {
                         customActions = listOf(CustomAccessibilityAction("Delete ${name.lowercase()}") { delete(); true })
                     },
@@ -98,10 +105,11 @@ fun LayerPanel(
                             name = name,
                             summary = layer.summary(state, format),
                             selected = selected,
+                            inset = inset,
                             onClick = { onAction(EditorAction.Select(if (selected) null else layer.id)) },
                         )
                         AnimatedVisibility(visible = selected) {
-                            LayerSettings(state, layer, onAction, onEditMeasurement, delete, Modifier.padding(start = 12.dp, end = 12.dp, bottom = 12.dp))
+                            LayerSettings(state, layer, onAction, onEditMeasurement, delete, Modifier.padding(bottom = 12.dp), inset)
                         }
                     }
                 }
@@ -111,10 +119,19 @@ fun LayerPanel(
 }
 
 @Composable
-private fun RowScope.DeleteBackground() {
+internal fun PaddingValues.plusHorizontal(extra: Dp): PaddingValues {
+    val direction = LocalLayoutDirection.current
+    return PaddingValues(start = calculateStartPadding(direction) + extra, end = calculateEndPadding(direction) + extra)
+}
+
+private val RowInset = 12.dp
+
+@Composable
+private fun RowScope.DeleteBackground(contentPadding: PaddingValues) {
     Row(
         Modifier
             .fillMaxSize()
+            .padding(contentPadding)
             .background(MaterialTheme.colorScheme.errorContainer, RoundedCornerShape(12.dp))
             .padding(horizontal = 20.dp),
         horizontalArrangement = Arrangement.End,
@@ -125,7 +142,7 @@ private fun RowScope.DeleteBackground() {
 }
 
 @Composable
-private fun LayerRow(layer: TrimLayer, name: String, summary: String, selected: Boolean, onClick: () -> Unit) {
+private fun LayerRow(layer: TrimLayer, name: String, summary: String, selected: Boolean, inset: PaddingValues, onClick: () -> Unit) {
     val colors = MaterialTheme.colorScheme
     val turn by animateFloatAsState(if (selected) 180f else 0f)
     Row(
@@ -133,7 +150,7 @@ private fun LayerRow(layer: TrimLayer, name: String, summary: String, selected: 
             .fillMaxWidth()
             .heightIn(min = 56.dp)
             .selectable(selected = selected, role = Role.RadioButton, onClick = onClick)
-            .padding(horizontal = 12.dp),
+            .padding(inset),
         verticalAlignment = Alignment.CenterVertically,
         horizontalArrangement = Arrangement.spacedBy(12.dp),
     ) {

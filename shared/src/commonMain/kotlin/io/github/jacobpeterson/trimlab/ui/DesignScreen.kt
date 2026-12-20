@@ -128,9 +128,10 @@ private fun LayerSheet(
         LayerPanel(
             state = state,
             onAction = onAction,
-            modifier = Modifier.fillMaxWidth().padding(contentPadding).padding(bottom = 8.dp),
+            modifier = Modifier.fillMaxWidth().padding(bottom = 8.dp),
             onEditMeasurement = onCustom,
             onDeleted = onDeleted,
+            contentPadding = contentPadding,
         )
         if (state.selection == null) WallColorPicker(state, onAction, Modifier.padding(bottom = 8.dp), contentPadding)
         TrimPicker(state, onAction, Modifier.padding(bottom = 8.dp), contentPadding)

@@ -7,6 +7,7 @@ import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.heightIn
+import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
@@ -46,35 +47,38 @@ internal fun LayerSettings(
     onEditMeasurement: (LayerId, Measurement) -> Unit,
     onDelete: () -> Unit,
     modifier: Modifier = Modifier,
+    contentPadding: PaddingValues = PaddingValues(),
 ) {
     val format = remember(state.design.units) { MeasurementFormat(system = state.design.units.toTapeline()) }
     val spec = layer.spec
     val stock = layer.stockSizes?.measurement
     Column(modifier.fillMaxWidth().testTag(LAYER_SETTINGS), verticalArrangement = Arrangement.spacedBy(12.dp)) {
-        if (stock != null) {
-            Section("Size") { StockSizeSelector(state, onAction, onEditMeasurement) }
-        }
-        BoxRowsStepper(state, onAction)
-        if (spec is PanelSpec && state.design.hasRail()) {
-            Section("Covers") {
-                Segmented(Region.entries, spec.region, { it.label }) { onAction(EditorAction.SetRegion(layer.id, it)) }
+        Column(Modifier.padding(contentPadding), verticalArrangement = Arrangement.spacedBy(12.dp)) {
+            if (stock != null) {
+                Section("Size") { StockSizeSelector(state, onAction, onEditMeasurement) }
             }
-        }
-        if (spec is Shiplap) {
-            Section("Ripped board") {
-                Segmented(Balance.entries, spec.balance, { it.label }) { onAction(EditorAction.SetBalance(layer.id, it)) }
+            BoxRowsStepper(state, onAction)
+            if (spec is PanelSpec && state.design.hasRail()) {
+                Section("Covers") {
+                    Segmented(Region.entries, spec.region, { it.label }) { onAction(EditorAction.SetRegion(layer.id, it)) }
+                }
             }
-        }
-        val values = spec.measurements.filterKeys { it != stock }
-        if (values.isNotEmpty()) {
-            Section("Layout") {
-                values.forEach { (measurement, value) ->
-                    ValueRow(measurement.displayName, value.format(format)) { onEditMeasurement(layer.id, measurement) }
+            if (spec is Shiplap) {
+                Section("Ripped board") {
+                    Segmented(Balance.entries, spec.balance, { it.label }) { onAction(EditorAction.SetBalance(layer.id, it)) }
+                }
+            }
+            val values = spec.measurements.filterKeys { it != stock }
+            if (values.isNotEmpty()) {
+                Section("Layout") {
+                    values.forEach { (measurement, value) ->
+                        ValueRow(measurement.displayName, value.format(format)) { onEditMeasurement(layer.id, measurement) }
+                    }
                 }
             }
         }
-        ColorPicker("Colour", layer.color, { onAction(EditorAction.SetLayerColor(layer.id, it)) })
-        TextButton(onClick = onDelete, modifier = Modifier.align(Alignment.End)) {
+        ColorPicker("Colour", layer.color, { onAction(EditorAction.SetLayerColor(layer.id, it)) }, contentPadding = contentPadding)
+        TextButton(onClick = onDelete, modifier = Modifier.align(Alignment.End).padding(contentPadding)) {
             AppIcon(AppIcon.DELETE, contentDescription = null, modifier = Modifier.size(18.dp))
             Spacer(Modifier.width(8.dp))
             Text("Delete")
@@ -139,19 +143,19 @@ internal const val LAYER_SETTINGS = "layer-settings"
 @Composable
 private fun PictureFrameSettingsPreview() = TrimLabPreview {
     val state = SampleDesigns.state(SampleDesigns.pictureFrameWall, selection = SampleDesigns.pictureFrames)
-    LayerSettings(state, state.selectedLayer!!, {}, { _, _ -> }, {}, Modifier.padding(16.dp))
+    LayerSettings(state, state.selectedLayer!!, {}, { _, _ -> }, {}, Modifier.padding(vertical = 16.dp), PaddingValues(horizontal = 16.dp))
 }
 
 @Preview(widthDp = 360, heightDp = 640)
 @Composable
 private fun ShiplapSettingsPreview() = TrimLabPreview {
     val state = SampleDesigns.state(SampleDesigns.shiplapWall, selection = SampleDesigns.shiplap)
-    LayerSettings(state, state.selectedLayer!!, {}, { _, _ -> }, {}, Modifier.padding(16.dp))
+    LayerSettings(state, state.selectedLayer!!, {}, { _, _ -> }, {}, Modifier.padding(vertical = 16.dp), PaddingValues(horizontal = 16.dp))
 }
 
 @Preview(widthDp = 360, heightDp = 480)
 @Composable
 private fun BaseboardSettingsPreview() = TrimLabPreview {
     val state = SampleDesigns.state(selection = SampleDesigns.baseboard)
-    LayerSettings(state, state.selectedLayer!!, {}, { _, _ -> }, {}, Modifier.padding(16.dp))
+    LayerSettings(state, state.selectedLayer!!, {}, { _, _ -> }, {}, Modifier.padding(vertical = 16.dp), PaddingValues(horizontal = 16.dp))
 }
