@@ -1,0 +1,108 @@
+package io.github.jacobpeterson.trimlab.ui
+
+import androidx.compose.foundation.layout.PaddingValues
+import androidx.compose.foundation.layout.size
+import androidx.compose.runtime.Composable
+import androidx.compose.runtime.CompositionLocalProvider
+import androidx.compose.ui.Modifier
+import androidx.compose.ui.platform.LocalDensity
+import androidx.compose.ui.platform.testTag
+import androidx.compose.ui.test.ExperimentalTestApi
+import androidx.compose.ui.test.onNodeWithTag
+import androidx.compose.ui.test.v2.runDesktopComposeUiTest
+import androidx.compose.ui.tooling.preview.Preview
+import androidx.compose.ui.unit.Density
+import androidx.compose.ui.unit.Dp
+import androidx.compose.ui.unit.DpSize
+import androidx.compose.ui.unit.dp
+import io.github.jacobpeterson.trimlab.editor.EditorState
+import io.github.jacobpeterson.trimlab.model.LayerId
+import io.github.jacobpeterson.trimlab.model.TrimLayer
+import io.github.jacobpeterson.trimlab.model.WallDesign
+import io.github.jacobpeterson.trimlab.model.trim.Crown
+import io.github.jacobpeterson.trimlab.model.trim.TrimKind
+import io.github.jacobpeterson.trimlab.ui.theme.TrimLabTheme
+import io.github.takahirom.roborazzi.captureRoboImage
+import kotlin.test.Test
+
+@OptIn(ExperimentalTestApi::class)
+class ScreenshotTest {
+    @Test
+    fun everyTrimTypeInLightAndDark() {
+        for (kind in TrimKind.entries) {
+            for (dark in listOf(false, true)) {
+                capture("${kind.slug}-${if (dark) "dark" else "light"}", Phone, dark) { Design(selecting(kind), it) }
+            }
+        }
+    }
+
+    @Test
+    fun landscapeInLightAndDark() {
+        val state = selecting(TrimKind.PICTURE_FRAME)
+        capture("landscape-light", Landscape, dark = false) { Design(state, it) }
+        capture("landscape-dark", Landscape, dark = true) { Design(state, it) }
+    }
+
+    private fun capture(
+        name: String,
+        size: DpSize,
+        dark: Boolean,
+        content: @Composable (Modifier) -> Unit,
+    ) = runDesktopComposeUiTest(size.width.pixels, size.height.pixels) {
+        setContent {
+            CompositionLocalProvider(LocalDensity provides Density(SCALE)) {
+                TrimLabTheme(darkTheme = dark) { content(Modifier.size(size).testTag(SHOT)) }
+            }
+        }
+        waitForIdle()
+        onNodeWithTag(SHOT).captureRoboImage("screenshots/$name.png")
+    }
+
+    private val Dp.pixels: Int get() = (SCALE * value).toInt()
+
+    private companion object {
+        const val SHOT = "shot"
+        const val SCALE = 2f
+        val Phone = DpSize(400.dp, 820.dp)
+        val Landscape = DpSize(860.dp, 400.dp)
+    }
+}
+
+@Composable
+private fun Design(
+    state: EditorState,
+    modifier: Modifier,
+) = DesignScreen(
+    state = state,
+    onAction = {},
+    wallHeight = 360.dp,
+    onWallSize = {},
+    onCutList = {},
+    onDimension = {},
+    onCustom = { _, _ -> },
+    modifier = modifier,
+    contentPadding = PaddingValues(horizontal = 16.dp),
+    hints = InMemoryHints(Hint.DRAG),
+)
+
+private fun selecting(kind: TrimKind): EditorState {
+    val design = designWith(kind)
+    return SampleDesigns.state(design, design.layers.first { it.spec.kind == kind }.id)
+}
+
+private fun designWith(kind: TrimKind): WallDesign =
+    when (kind) {
+        TrimKind.BASEBOARD, TrimKind.CHAIR_RAIL -> SampleDesigns.chairRailWall
+        TrimKind.CROWN -> SampleDesigns.chairRailWall.withCrown()
+        TrimKind.PICTURE_FRAME -> SampleDesigns.pictureFrameWall
+        TrimKind.BOARD_AND_BATTEN -> SampleDesigns.boardAndBattenWall
+        TrimKind.SHIPLAP -> SampleDesigns.shiplapWall
+        TrimKind.BEAD_BOARD -> SampleDesigns.beadBoardWall
+    }
+
+private fun WallDesign.withCrown(): WallDesign =
+    copy(layers = layers + TrimLayer(LayerId("crown"), Crown.forWall(wall), TrimLayer.DefaultColor))
+
+@Preview(widthDp = 400, heightDp = 820)
+@Composable
+private fun CrownDesignPreview() = Design(selecting(TrimKind.CROWN), Modifier)
