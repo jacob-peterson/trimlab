@@ -41,6 +41,11 @@ jobs:
       - name: Check formatting with Spotless and ktlint, and run detekt
         run: ./gradlew spotlessCheck detekt
 
+      - name: Check the licences screen lists the current dependencies
+        run: |
+          ./gradlew :shared:exportLibraryDefinitions
+          git diff --exit-code -- shared/src/commonMain/composeResources/files/aboutlibraries.json
+
       - name: Test every module on the JVM and the Android host
         run: ./gradlew jvmTest testAndroidHostTest
 

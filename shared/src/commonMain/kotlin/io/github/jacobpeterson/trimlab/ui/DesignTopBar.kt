@@ -27,6 +27,7 @@ fun DesignTopBar(
     onAction: (EditorAction) -> Unit,
     onWallSize: () -> Unit,
     onCutList: () -> Unit,
+    onLicences: () -> Unit,
     modifier: Modifier = Modifier,
     menuOpen: Boolean = false,
 ) {
@@ -66,6 +67,11 @@ fun DesignTopBar(
                             },
                         )
                     }
+                    HorizontalDivider()
+                    DropdownMenuItem(text = { Text("Open-source licences") }, onClick = {
+                        menu = false
+                        onLicences()
+                    })
                 }
             }
         },
@@ -87,12 +93,19 @@ private fun DesignTopBarPreview() =
             WallEditorViewModel(SampleDesigns.chairRailWall).apply {
                 onAction(EditorAction.DeleteLayer(SampleDesigns.baseboard))
             }
-        DesignTopBar(edited.state.value, onAction = {}, onWallSize = {}, onCutList = {})
+        DesignTopBar(edited.state.value, onAction = {}, onWallSize = {}, onCutList = {}, onLicences = {})
     }
 
 @Preview(widthDp = 400, heightDp = 320)
 @Composable
 private fun DesignTopBarMenuPreview() =
     TrimLabPreview {
-        DesignTopBar(SampleDesigns.state(), onAction = {}, onWallSize = {}, onCutList = {}, menuOpen = true)
+        DesignTopBar(
+            SampleDesigns.state(),
+            onAction = {},
+            onWallSize = {},
+            onCutList = {},
+            onLicences = {},
+            menuOpen = true,
+        )
     }

@@ -69,6 +69,7 @@ fun DesignScreen(
     contentPadding: PaddingValues = PaddingValues(),
     keypad: Measurement? = null,
     onCloseKeypad: () -> Unit = {},
+    onLicences: () -> Unit = {},
     hints: HintStore = remember { InMemoryHints() },
 ) {
     val snackbar = remember { SnackbarHostState() }
@@ -94,7 +95,7 @@ fun DesignScreen(
     val showWall = wallOpen && state.selection == null
     Scaffold(
         modifier = modifier,
-        topBar = { DesignTopBar(state, onAction, onWallSize, onCutList) },
+        topBar = { DesignTopBar(state, onAction, onWallSize, onCutList, onLicences) },
         snackbarHost = { SnackbarHost(snackbar) },
         contentWindowInsets = WindowInsets(0),
     ) { padding ->

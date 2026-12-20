@@ -120,6 +120,14 @@ fun TrimLabApp(
                         )
                     }
 
+                    Screen.LICENCES -> {
+                        LicencesScreen(
+                            onClose = close,
+                            modifier = Modifier.fillMaxSize(),
+                            contentPadding = sides,
+                        )
+                    }
+
                     Screen.DESIGN -> {
                         DesignScreen(
                             state = state,
@@ -138,6 +146,7 @@ fun TrimLabApp(
                             contentPadding = sides,
                             keypad = editing,
                             onCloseKeypad = { measurement = null },
+                            onLicences = { screen = Screen.LICENCES },
                             hints = hints,
                         )
                     }
@@ -155,6 +164,7 @@ private enum class Screen {
     DESIGN,
     WALL_SIZE,
     CUT_LIST,
+    LICENCES,
 }
 
 internal const val WALL = "wall"
