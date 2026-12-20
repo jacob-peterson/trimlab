@@ -103,16 +103,40 @@ class WallEditor(initial: WallDesign, private val sceneBuilder: SceneBuilder = S
     fun beginDrag(handle: HandleId) {
         settleDrag()
         val grabbed = _state.value.scene.handles.firstOrNull { it.id == handle } ?: return
-        drag = Drag(handle, start = design, from = grabbed.value, design = design, guide = null)
+        drag = Drag(handle, start = design, from = grabbed.value, design = design, guide = null, scrub = null)
         if (design.wall.bounds.withRoomFor(handle) != design.wall.bounds) publish()
     }
 
     fun dragTo(handle: HandleId, value: Length, pull: Length) {
-        val current = drag?.takeIf { it.handle == handle } ?: return
+        val current = drag?.takeIf { it.handle != null && it.handle == handle } ?: return
         val snapped = _state.value.scene.handles.firstOrNull { it.id == handle }?.snap(value, pull) ?: return
         val moved = current.start.moved(handle, current.from, snapped.value).withRowsRefittedFrom(current.start)
         drag = current.copy(design = moved, guide = snapped.guide)
         publish()
+    }
+
+    fun beginScrub(layer: LayerId, measurement: Measurement) {
+        settleDrag()
+        if (design.layer(layer)?.spec?.measurements?.containsKey(measurement) != true) return
+        drag = Drag(handle = null, start = design, from = Length.Zero, design = design, guide = null, scrub = Scrub(layer, measurement))
+        publish()
+    }
+
+    fun scrubTo(value: Length) {
+        val current = drag ?: return
+        val scrub = current.scrub ?: return
+        if (!current.start.allows(scrub.layer, scrub.measurement, value)) return
+        val moved = current.start.withMeasurement(scrub.layer, scrub.measurement, value) ?: return
+        drag = current.copy(design = moved.withRowsRefittedFrom(current.start))
+        publish()
+    }
+
+    fun endScrub() {
+        if (drag?.scrub != null) endDrag()
+    }
+
+    fun cancelScrub() {
+        if (drag?.scrub != null) cancelDrag()
     }
 
     fun endDrag() {
@@ -170,18 +194,22 @@ class WallEditor(initial: WallDesign, private val sceneBuilder: SceneBuilder = S
         selection = selection,
         activeGuide = drag?.guide,
         dragging = drag?.handle,
+        scrubbing = drag?.scrub?.measurement,
         frame = drag?.let { it.start.wall.bounds.withRoomFor(it.handle) } ?: design.wall.bounds,
         canUndo = history.canUndo,
         canRedo = history.canRedo,
     )
 
     private data class Drag(
-        val handle: HandleId,
+        val handle: HandleId?,
         val start: WallDesign,
         val from: Length,
         val design: WallDesign,
         val guide: Guide?,
+        val scrub: Scrub?,
     )
+
+    private data class Scrub(val layer: LayerId, val measurement: Measurement)
 }
 
 private fun WallDesign.moved(handle: HandleId, from: Length, to: Length): WallDesign = when (handle) {

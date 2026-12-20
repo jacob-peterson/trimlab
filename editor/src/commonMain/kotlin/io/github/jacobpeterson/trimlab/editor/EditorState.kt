@@ -4,6 +4,7 @@ import io.github.jacobpeterson.trimlab.cutlist.CutList
 import io.github.jacobpeterson.trimlab.layout.Rect
 import io.github.jacobpeterson.trimlab.model.DesignProblem
 import io.github.jacobpeterson.trimlab.model.LayerId
+import io.github.jacobpeterson.trimlab.model.Measurement
 import io.github.jacobpeterson.trimlab.model.WallDesign
 import io.github.jacobpeterson.trimlab.scene.Guide
 import io.github.jacobpeterson.trimlab.scene.HandleId
@@ -17,6 +18,7 @@ data class EditorState(
     val selection: LayerId?,
     val activeGuide: Guide?,
     val dragging: HandleId?,
+    val scrubbing: Measurement?,
     val frame: Rect,
     val canUndo: Boolean,
     val canRedo: Boolean,

@@ -43,6 +43,14 @@ sealed interface EditorAction {
 
     data object CancelDrag : EditorAction
 
+    data class BeginScrub(val layer: LayerId, val measurement: Measurement) : EditorAction
+
+    data class ScrubTo(val value: Length) : EditorAction
+
+    data object EndScrub : EditorAction
+
+    data object CancelScrub : EditorAction
+
     data object Undo : EditorAction
 
     data object Redo : EditorAction

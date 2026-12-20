@@ -1,12 +1,9 @@
 package io.github.jacobpeterson.trimlab.ui
 
-import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
-import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxWidth
-import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
@@ -22,8 +19,6 @@ import androidx.compose.runtime.remember
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.testTag
-import androidx.compose.ui.semantics.Role
-import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
 import io.github.jacobpeterson.tapeline.MeasurementFormat
@@ -33,6 +28,7 @@ import io.github.jacobpeterson.trimlab.model.LayerId
 import io.github.jacobpeterson.trimlab.model.Measurement
 import io.github.jacobpeterson.trimlab.model.TrimLayer
 import io.github.jacobpeterson.trimlab.model.hasRail
+import io.github.jacobpeterson.trimlab.model.rangeOf
 import io.github.jacobpeterson.trimlab.model.trim.Balance
 import io.github.jacobpeterson.trimlab.model.trim.PanelSpec
 import io.github.jacobpeterson.trimlab.model.trim.Region
@@ -78,8 +74,20 @@ internal fun LayerSettings(
             val values = spec.measurements.filterKeys { measurement -> stocks.none { it.measurement == measurement } }
             if (values.isNotEmpty()) {
                 Section("Layout") {
+                    val step = state.design.units.nudge
                     values.forEach { (measurement, value) ->
-                        ValueRow(measurement.displayName, value.format(format)) { onEditMeasurement(layer.id, measurement) }
+                        ValueRow(
+                            name = measurement.displayName,
+                            value = value,
+                            format = format,
+                            step = step,
+                            range = state.design.rangeOf(layer.id, measurement)?.let { maxOf(step, it.start)..it.endInclusive }?.takeUnless { it.isEmpty() },
+                            onEdit = { onEditMeasurement(layer.id, measurement) },
+                            onChange = { onAction(EditorAction.SetMeasurement(layer.id, measurement, it)) },
+                            onScrubStart = { onAction(EditorAction.BeginScrub(layer.id, measurement)) },
+                            onScrub = { onAction(EditorAction.ScrubTo(it)) },
+                            onScrubEnd = { onAction(EditorAction.EndScrub) },
+                        )
                     }
                 }
             }
@@ -112,21 +120,6 @@ private fun <T> Segmented(options: List<T>, selected: T, label: (T) -> String, o
                 label = { Text(label(option), maxLines = 1) },
             )
         }
-    }
-}
-
-@Composable
-private fun ValueRow(name: String, value: String, onClick: () -> Unit) {
-    Row(
-        Modifier
-            .fillMaxWidth()
-            .heightIn(min = 40.dp)
-            .clickable(role = Role.Button, onClickLabel = "Edit ${name.lowercase()}", onClick = onClick)
-            .semantics(mergeDescendants = true) {},
-        verticalAlignment = Alignment.CenterVertically,
-    ) {
-        Text(name, style = MaterialTheme.typography.bodyMedium, modifier = Modifier.weight(1f))
-        Text(value, style = MaterialTheme.typography.bodyLarge, color = MaterialTheme.colorScheme.primary, modifier = Modifier.padding(start = 12.dp))
     }
 }
 

@@ -1,0 +1,99 @@
+package io.github.jacobpeterson.trimlab.ui
+
+import androidx.compose.foundation.rememberScrollState
+import androidx.compose.foundation.verticalScroll
+import androidx.compose.runtime.getValue
+import androidx.compose.ui.Modifier
+import androidx.compose.ui.geometry.Offset
+import androidx.compose.ui.test.ExperimentalTestApi
+import androidx.compose.ui.test.assertIsNotEnabled
+import androidx.compose.ui.test.onNodeWithContentDescription
+import androidx.compose.ui.test.onNodeWithText
+import androidx.compose.ui.test.performClick
+import androidx.compose.ui.test.performScrollTo
+import androidx.compose.ui.test.performTouchInput
+import androidx.compose.ui.test.v2.runComposeUiTest
+import androidx.compose.ui.unit.dp
+import androidx.lifecycle.compose.collectAsStateWithLifecycle
+import io.github.jacobpeterson.tapeline.Length
+import io.github.jacobpeterson.trimlab.model.Measurement
+import io.github.jacobpeterson.trimlab.model.trim.PictureFrame
+import kotlin.test.Test
+import kotlin.test.assertEquals
+import kotlin.test.assertFalse
+import kotlin.test.assertTrue
+import androidx.compose.ui.test.ComposeUiTest as Ui
+
+@OptIn(ExperimentalTestApi::class)
+class ValueRowTest : ComposeUiTest() {
+    @Test
+    fun theSteppersNudgeAValueAnEighthAtATime() = runComposeUiTest {
+        val viewModel = showFrames()
+
+        onNodeWithContentDescription("Increase side margin").performScrollTo().performClick()
+        onNodeWithContentDescription("Increase side margin").performClick()
+        onNodeWithContentDescription("Decrease top margin").performScrollTo().performClick()
+        waitForIdle()
+
+        assertEquals(Length.inches(4, 1, 4), viewModel.frames().sideMargin)
+        assertEquals(Length.inches(3, 7, 8), viewModel.frames().topMargin)
+        onNodeWithText("4 1/4\"").assertExists()
+    }
+
+    @Test
+    fun aStepperStopsWhereTheValueCanGoNoFurther() = runComposeUiTest {
+        val viewModel = showFrames()
+        viewModel.onAction(EditorAction.SetMeasurement(SampleDesigns.pictureFrames, Measurement.SIDE_MARGIN, Length.inches(0, 1, 8)))
+        waitForIdle()
+
+        onNodeWithContentDescription("Decrease side margin").performScrollTo().assertIsNotEnabled().performClick()
+
+        assertEquals(Length.inches(0, 1, 8), viewModel.frames().sideMargin)
+    }
+
+    @Test
+    fun draggingARowSidewaysScrubsItsValueAsOneUndoEntry() = runComposeUiTest {
+        val viewModel = showFrames()
+        val row = onNodeWithText("Gap between boxes").performScrollTo()
+
+        row.performTouchInput {
+            down(centerLeft + Offset(8f, 0f))
+            moveBy(Offset(40.dp.toPx(), 0f))
+            moveBy(Offset(60.dp.toPx(), 0f))
+        }
+        waitForIdle()
+        assertEquals(Measurement.BOX_GAP, viewModel.state.value.scrubbing)
+        assertFalse(viewModel.state.value.canUndo)
+
+        row.performTouchInput { up() }
+        waitForIdle()
+
+        assertTrue(viewModel.frames().gap > PictureFrame.DefaultMargin, "the gap is ${viewModel.frames().gap}")
+        viewModel.onAction(EditorAction.Undo)
+        assertEquals(PictureFrame.DefaultMargin, viewModel.frames().gap)
+        assertFalse(viewModel.state.value.canUndo)
+    }
+
+    @Test
+    fun aNudgeLandsOnTheStepGridFirst() {
+        val eighth = Length.inches(0, 1, 8)
+
+        assertEquals(Length.inches(2, 1, 8), Length.inches(2, 1, 16).nudged(eighth, 1))
+        assertEquals(Length.inches(2), Length.inches(2, 1, 16).nudged(eighth, -1))
+        assertEquals(Length.inches(2, 3, 8), Length.inches(2).nudged(eighth, 3))
+        assertEquals(Length.inches(2, 1, 16), Length.inches(2, 1, 16).nudged(eighth, 0))
+    }
+
+    private fun Ui.showFrames(): WallEditorViewModel {
+        val viewModel = WallEditorViewModel(SampleDesigns.pictureFrameWall)
+        viewModel.onAction(EditorAction.Select(SampleDesigns.pictureFrames))
+        setContent {
+            val state by viewModel.state.collectAsStateWithLifecycle()
+            LayerPanel(state, viewModel::onAction, Modifier.verticalScroll(rememberScrollState()))
+        }
+        waitForIdle()
+        return viewModel
+    }
+
+    private fun WallEditorViewModel.frames(): PictureFrame = state.value.design.layer(SampleDesigns.pictureFrames)?.spec as PictureFrame
+}
