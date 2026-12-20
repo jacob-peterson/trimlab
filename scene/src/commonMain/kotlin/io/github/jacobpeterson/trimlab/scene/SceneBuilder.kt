@@ -20,6 +20,7 @@ import io.github.jacobpeterson.trimlab.model.trim.Crown
 import io.github.jacobpeterson.trimlab.model.trim.PictureFrame
 import io.github.jacobpeterson.trimlab.model.trim.TrimSpec
 import io.github.jacobpeterson.trimlab.scene.SceneElement.Fill
+import io.github.jacobpeterson.trimlab.scene.SceneElement.Floor
 import io.github.jacobpeterson.trimlab.scene.SceneElement.Light
 import io.github.jacobpeterson.trimlab.scene.SceneElement.Line
 import io.github.jacobpeterson.trimlab.scene.SceneElement.Shadow
@@ -45,7 +46,7 @@ class SceneBuilder {
                 add(Light(bounds, WALL_BRIGHTEN * wallSheen.shine.toFloat(), WALL_DARKEN))
                 layout.pieces.forEach { addAll(it.shapes()) }
                 layout.pieces.forEach { piece -> piece.shadow(bounds)?.let(::add) }
-                add(Fill(bounds.copy(top = bounds.bottom, bottom = bounds.bottom - FloorDepth), FloorColor))
+                add(bounds.floor())
                 add(
                     Line(
                         Point(bounds.left, bounds.top),
@@ -178,10 +179,26 @@ class SceneBuilder {
         internal const val BOX_SHADOW_OPACITY = 0.2f
         internal val RunShadow = Length.inches(0, 3, 4)
         internal val BoxShadow = Length.inches(0, 1, 2)
-        internal val FloorDepth = Length.inches(3)
-        internal val FloorColor = Rgb(0xA67C52)
+        internal const val FLOOR_BACK_SHADE = 15
+        internal const val FLOOR_SEAM_SHADE = 22
+        internal val FloorBoard = Length.inches(5)
+        internal val FloorColor = Rgb(0xC9BBA8)
     }
 }
+
+private fun Rect.floor(): Floor =
+    Floor(
+        left = left,
+        right = right,
+        level = bottom,
+        seams =
+            generateSequence(left + SceneBuilder.FloorBoard) {
+                it + SceneBuilder.FloorBoard
+            }.takeWhile { it < right }.toList(),
+        back = SceneBuilder.FloorColor.toward(Black, SceneBuilder.FLOOR_BACK_SHADE),
+        front = SceneBuilder.FloorColor,
+        seam = SceneBuilder.FloorColor.toward(Black, SceneBuilder.FLOOR_SEAM_SHADE),
+    )
 
 private fun Rect.opening(molding: Length): Rect? =
     Rect(left + molding, bottom + molding, right - molding, top - molding).takeUnless {

@@ -68,6 +68,16 @@ sealed interface SceneElement {
         val brighten: Float,
         val darken: Float,
     ) : SceneElement
+
+    data class Floor(
+        val left: Length,
+        val right: Length,
+        val level: Length,
+        val seams: List<Length>,
+        val back: Rgb,
+        val front: Rgb,
+        val seam: Rgb,
+    ) : SceneElement
 }
 
 sealed interface Dimension {

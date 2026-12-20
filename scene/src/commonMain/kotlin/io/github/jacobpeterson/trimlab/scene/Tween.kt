@@ -58,6 +58,14 @@ private fun SceneElement.between(
             )
         }
 
+        this is SceneElement.Floor && to is SceneElement.Floor -> {
+            to.copy(
+                left = left.between(to.left, t),
+                right = right.between(to.right, t),
+                level = level.between(to.level, t),
+            )
+        }
+
         else -> {
             null
         }

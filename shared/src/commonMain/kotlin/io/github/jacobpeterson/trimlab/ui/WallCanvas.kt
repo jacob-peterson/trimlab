@@ -31,6 +31,7 @@ import io.github.jacobpeterson.trimlab.scene.Point
 import io.github.jacobpeterson.trimlab.scene.Scene
 import io.github.jacobpeterson.trimlab.scene.SceneBuilder
 import io.github.jacobpeterson.trimlab.scene.SceneElement.Fill
+import io.github.jacobpeterson.trimlab.scene.SceneElement.Floor
 import io.github.jacobpeterson.trimlab.scene.SceneElement.Light
 import io.github.jacobpeterson.trimlab.scene.SceneElement.Line
 import io.github.jacobpeterson.trimlab.scene.SceneElement.Shadow
@@ -89,6 +90,10 @@ fun WallCanvas(
                             Color.Black.copy(alpha = element.darken),
                         ),
                     )
+                }
+
+                is Floor -> {
+                    drawFloor(viewport, element)
                 }
 
                 is Line -> {

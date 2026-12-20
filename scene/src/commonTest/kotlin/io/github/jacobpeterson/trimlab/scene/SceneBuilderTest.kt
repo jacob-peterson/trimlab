@@ -18,12 +18,14 @@ import io.github.jacobpeterson.trimlab.model.trim.Crown
 import io.github.jacobpeterson.trimlab.model.trim.Profile
 import io.github.jacobpeterson.trimlab.model.trim.TrimSpec
 import io.github.jacobpeterson.trimlab.scene.SceneElement.Fill
+import io.github.jacobpeterson.trimlab.scene.SceneElement.Floor
 import io.github.jacobpeterson.trimlab.scene.SceneElement.Light
 import io.github.jacobpeterson.trimlab.scene.SceneElement.Line
 import io.github.jacobpeterson.trimlab.scene.SceneElement.Shadow
 import kotlin.test.Test
 import kotlin.test.assertEquals
 import kotlin.test.assertIs
+import kotlin.test.assertTrue
 
 class SceneBuilderTest {
     private val wall = Wall(width = Length.feetAndInches(12), height = Length.feetAndInches(8))
@@ -47,9 +49,20 @@ class SceneBuilderTest {
         top: Length,
     ) = Rect(Length.Zero, bottom, wall.width, top)
 
+    private fun floorUnder(width: Length) =
+        Floor(
+            left = Length.Zero,
+            right = width,
+            level = Length.Zero,
+            seams = (1..(width.ticks - 1) / SceneBuilder.FloorBoard.ticks).map { SceneBuilder.FloorBoard * it.toInt() },
+            back = SceneBuilder.FloorColor.toward(Black, SceneBuilder.FLOOR_BACK_SHADE),
+            front = SceneBuilder.FloorColor,
+            seam = SceneBuilder.FloorColor.toward(Black, SceneBuilder.FLOOR_SEAM_SHADE),
+        )
+
     private val room =
         listOf(
-            Fill(Rect(Length.Zero, -SceneBuilder.FloorDepth, wall.width, Length.Zero), SceneBuilder.FloorColor),
+            floorUnder(wall.width),
             Line(
                 Point(Length.Zero, wall.height),
                 Point(wall.width, wall.height),
@@ -70,14 +83,11 @@ class SceneBuilderTest {
     }
 
     @Test
-    fun aStripOfFloorRunsUnderTheWallAndTheCeilingMeetsItAlongItsTopOverTheCrown() {
+    fun aFloorRunsUnderTheWallAndTheCeilingMeetsItAlongItsTopOverTheCrown() {
         val scene = scene(layer("crown", Crown(Length.inches(4))))
         val (floor, ceiling) = scene.elements.takeLast(2)
 
-        assertEquals(
-            Fill(Rect(Length.Zero, -SceneBuilder.FloorDepth, wall.width, Length.Zero), SceneBuilder.FloorColor),
-            floor,
-        )
+        assertEquals(floorUnder(wall.width), floor)
         assertIs<Line>(ceiling)
         assertEquals(wall.height, ceiling.start.y)
         assertEquals(wall.height, ceiling.end.y)
@@ -347,4 +357,21 @@ class SceneBuilderTest {
     }
 
     private val Scene.railHandles: List<Handle> get() = handles.filter { it.id is HandleId.ChairRailHeight }
+
+    @Test
+    fun floorBoardsAreFiveInchesWideWithSeamsOnlyBetweenThem() {
+        val floor = scene(wall = Wall(Length.inches(20), wall.height)).elements.filterIsInstance<Floor>().single()
+
+        assertEquals(listOf(Length.inches(5), Length.inches(10), Length.inches(15)), floor.seams)
+    }
+
+    @Test
+    fun theFloorIsShadedDarkerAtTheWallWithDarkerSeams() {
+        val floor = scene().elements.filterIsInstance<Floor>().single()
+
+        assertTrue(floor.back.level < floor.front.level)
+        assertTrue(floor.seam.level < floor.back.level)
+    }
+
+    private val Rgb.level: Int get() = ((hex shr 16) and 0xFF) + ((hex shr 8) and 0xFF) + (hex and 0xFF)
 }
