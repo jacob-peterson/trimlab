@@ -1,0 +1,99 @@
+package io.github.jacobpeterson.trimlab.cutlist
+
+import io.github.jacobpeterson.tapeline.Length
+import io.github.jacobpeterson.trimlab.layout.Part
+import io.github.jacobpeterson.trimlab.model.LayerId
+import io.github.jacobpeterson.trimlab.model.Opening
+import io.github.jacobpeterson.trimlab.model.OpeningId
+import io.github.jacobpeterson.trimlab.model.OpeningKind
+import io.github.jacobpeterson.trimlab.model.TrimLayer
+import io.github.jacobpeterson.trimlab.model.UnitSystem
+import io.github.jacobpeterson.trimlab.model.Wall
+import io.github.jacobpeterson.trimlab.model.WallDesign
+import io.github.jacobpeterson.trimlab.model.trim.Casing
+import io.github.jacobpeterson.trimlab.model.trim.TrimKind
+import kotlin.test.Test
+import kotlin.test.assertEquals
+import kotlin.test.assertTrue
+
+class EveryTrimAroundOpeningsTest {
+    private val wall = Wall(Length.feetAndInches(12), Length.feetAndInches(8))
+    private val door = Opening(OpeningId("door"), OpeningKind.DOOR, Length.inches(12))
+    private val window = Opening(OpeningId("window"), OpeningKind.WINDOW, Length.inches(84))
+    private val outlet = Opening(OpeningId("outlet"), OpeningKind.OUTLET, Length.inches(60))
+    private val trim = LayerId("trim")
+
+    private fun cuts(
+        kind: TrimKind,
+        openings: List<Opening>,
+    ): List<Cut> {
+        val casing =
+            TrimLayer(LayerId("casing"), Casing(Length.inches(2)), TrimLayer.DefaultColor)
+                .takeUnless { kind == TrimKind.CASING }
+        val layers = listOf(TrimLayer(trim, kind.forWall(wall), TrimLayer.DefaultColor)) + listOfNotNull(casing)
+        return WallDesign(wall, layers, UnitSystem.IMPERIAL, openings = openings)
+            .cutList()
+            .cuts
+            .filter { it.material.layer == trim }
+    }
+
+    private fun List<Cut>.of(part: Part) = filter { it.material.part == part }
+
+    private val List<Cut>.count: Int get() = sumOf { it.quantity }
+
+    private val List<Cut>.total: Length get() = fold(Length.Zero) { sum, cut -> sum + cut.length * cut.quantity }
+
+    @Test
+    fun outletsNeverChangeTheCutList() {
+        for (kind in TrimKind.entries) {
+            assertEquals(cuts(kind, listOf(door, window)), cuts(kind, listOf(door, window, outlet)), "$kind")
+        }
+    }
+
+    @Test
+    fun everyTrimTypeIsCutAroundADoorAndAWindow() {
+        for (kind in TrimKind.entries) {
+            val cuts = cuts(kind, listOf(door, window, outlet))
+            when (kind) {
+                TrimKind.BASEBOARD -> {
+                    assertEquals(listOf(Length.inches(10), Length.inches(94)), cuts.map { it.length })
+                }
+
+                TrimKind.CHAIR_RAIL -> {
+                    assertEquals(listOf(Length.inches(10), Length.inches(94)), cuts.map { it.length })
+                }
+
+                TrimKind.CROWN -> {
+                    assertEquals(listOf(wall.width), cuts.map { it.length })
+                }
+
+                TrimKind.PICTURE_FRAME -> {
+                    assertEquals(2 * 4, cuts.of(Part.BOX).count)
+                    assertTrue(cuts.all { it.ends == EndCut.MITER })
+                }
+
+                TrimKind.BOARD_AND_BATTEN -> {
+                    assertEquals(6, cuts.of(Part.RAIL).count)
+                    assertEquals(Length.inches(128), cuts.of(Part.RAIL).total)
+                }
+
+                TrimKind.SHIPLAP -> {
+                    assertTrue(cuts.any { it.notches.isNotEmpty() })
+                    assertTrue(cuts.all { it.notches.all { notch -> notch.width == Length.inches(40) } })
+                }
+
+                TrimKind.BEAD_BOARD -> {
+                    assertEquals(3, cuts.of(Part.CAP).count)
+                    assertEquals(Length.inches(64), cuts.of(Part.CAP).total)
+                }
+
+                TrimKind.CASING -> {
+                    assertEquals(
+                        listOf(EndCut.MITER_AND_SQUARE to 2, EndCut.MITER to 5),
+                        cuts.groupBy { it.ends }.map { (ends, same) -> ends to same.count },
+                    )
+                }
+            }
+        }
+    }
+}
