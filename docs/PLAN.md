@@ -516,7 +516,7 @@ Tapeline 0.1.0 goes to Maven Central in week 9, alongside TrimLab v0.1.0, once y
 - **Versioning:** its own semantic versions, independent of TrimLab, starting at 0.1.0. Minor versions may break the API until 1.0. Tags in the tapeline repo look like `v0.1.0`. `CHANGELOG.md` follows Keep a Changelog.
 - **Release workflow:** `.github/workflows/release.yml` in the tapeline repo runs on `v*` tags on one macOS runner. It runs `check`, then `publishAndReleaseToMavenCentral`, then creates a GitHub release from the changelog section. One host builds every target, because Maven Central rejects a second upload of the same files and the iOS klibs are simplest to build on a Mac.
 - **Every push:** Tapeline's own `ci.yml` runs `check` on Linux (JVM, JS and Wasm tests, ABI check) and its iOS simulator tests on macOS.
-- **Dry run:** on day 62, a signed `publishToMavenLocal` confirms the POM, signatures and file list before anything reaches Maven Central.
+- **Dry run:** on day 63, a signed `publishToMavenLocal` confirms the POM, signatures and file list before anything reaches Maven Central.
 - **Docs site:** the release workflow also builds Dokka API docs and the web sample, and deploys both to GitHub Pages.
 
 A version published to Maven Central can't be changed or deleted, so the first tag waits for your word.
@@ -602,7 +602,7 @@ AR comes after the canvas on purpose: the scan only produces a width and a heigh
 
 ## Day by day
 
-Every day lands at least one commit that builds and passes CI. That's a floor, not a cap: where a day's work splits cleanly, it goes in as several small commits, and nothing is held back to keep the streak going. Day 14 still ends with a draggable chair rail on Android and iPhone, and day 65 tags v0.1.0.
+Every day lands at least one commit that builds and passes CI. That's a floor, not a cap: where a day's work splits cleanly, it goes in as several small commits, and nothing is held back to keep the streak going. Day 14 still ends with a draggable chair rail on Android and iPhone, and day 66 tags v0.1.0.
 
 **Week 1: skeleton and core types**
 
@@ -690,28 +690,29 @@ Every day lands at least one commit that builds and passes CI. That's a floor, n
 
 - [x] Day 60, checks: `ci: Spotless with ktlint, and detekt`, `test(ui): Roborazzi screenshots of each trim type in light and dark`.
 - [x] Day 61, README: `docs: screenshots and the 0.1 feature list in the README`, then `docs: new README GIF of the panel trims and the cut list` (picture frames, board and batten and shiplap being added and dragged, then the cut list; it replaces the day 14 chair rail drag GIF, which no longer shows the app).
-- [ ] Day 62, in **tapeline**: `build: Maven Central publishing` (`com.vanniktech.maven.publish`, POM values and in-memory signing), then a signed `publishToMavenLocal` dry run that checks the POM, signatures and file list. This needs the Central Portal steps under Your steps done. Then `ci: release workflow on v* tags` (check, publish to Maven Central, GitHub release from the changelog), `ci: deploy the docs and web sample to GitHub Pages`.
-- [ ] Day 63, in **tapeline**: the `v0.1.0` tag after your go-ahead, which publishes to Maven Central for good.
-- [ ] Day 64, in **trimlab**: `build: depend on Tapeline 0.1.0 from Maven Central`, `ci: drop the tapeline checkout`, with the `includeBuild` kept behind `tapeline.local=true`.
-- [ ] Day 65, in **trimlab**: `ci: release workflow builds a signed APK` (needs an upload key from you, kept in GitHub secrets), `docs: v0.1.0 release notes`, then the `v0.1.0` tag.
+- [ ] Day 62, profile picker: `feat(model): change a run's profile`, `feat(ui): profile picker for baseboard, chair rail and crown` (flat, beveled, rounded and colonial, each button showing the side profile drawn from its day 57 cross-section), `test(ui): picking a profile reshades the run`.
+- [ ] Day 63, in **tapeline**: `build: Maven Central publishing` (`com.vanniktech.maven.publish`, POM values and in-memory signing), then a signed `publishToMavenLocal` dry run that checks the POM, signatures and file list. This needs the Central Portal steps under Your steps done. Then `ci: release workflow on v* tags` (check, publish to Maven Central, GitHub release from the changelog), `ci: deploy the docs and web sample to GitHub Pages`.
+- [ ] Day 64, in **tapeline**: the `v0.1.0` tag after your go-ahead, which publishes to Maven Central for good.
+- [ ] Day 65, in **trimlab**: `build: depend on Tapeline 0.1.0 from Maven Central`, `ci: drop the tapeline checkout`, with the `includeBuild` kept behind `tapeline.local=true`.
+- [ ] Day 66, in **trimlab**: `ci: release workflow builds a signed APK` (needs an upload key from you, kept in GitHub secrets), `docs: v0.1.0 release notes`, then the `v0.1.0` tag.
 
 **Week 10: openings, all in trimlab**
 
-- [ ] Day 66, openings: `feat(model): Opening` (a door, window or outlet as a rectangle on the wall, with defaults of a 36" × 80" door at the floor, a 36" × 48" window with its sill at 36" and an outlet at 12"), `feat(model): openings inside the wall and apart from each other`.
-- [ ] Day 67, runs around openings: `feat(layout): baseboard stops at doors`, `feat(layout): chair rail stops at door and window casings`, with crown passing over.
-- [ ] Day 68, casing: `feat(model): Casing spec`, `feat(layout): casing around doors and windows with mitered head corners`.
-- [ ] Day 69, panels around openings: `feat(layout): a region splits into segments between openings` (each segment gets its own boxes), `feat(layout): battens stop at openings`, `feat(layout): shiplap notches around openings`. Whether a box shrinks to fit under a window or the window breaks the row is decided and recorded here first.
-- [ ] Day 70, dragging openings: `feat(scene): openings drawn on the wall`, `feat(scene): move and resize handles for openings` (snapping to the floor, to centred and into line with other openings), `feat(ui): openings in the Add sheet`.
-- [ ] Day 71, cut list: `feat(cutlist): split runs, casing cuts and shiplap notches`, `test(cutlist): openings in every trim type`.
+- [ ] Day 67, openings: `feat(model): Opening` (a door, window or outlet as a rectangle on the wall, with defaults of a 36" × 80" door at the floor, a 36" × 48" window with its sill at 36" and an outlet at 12"), `feat(model): openings inside the wall and apart from each other`.
+- [ ] Day 68, runs around openings: `feat(layout): baseboard stops at doors`, `feat(layout): chair rail stops at door and window casings`, with crown passing over.
+- [ ] Day 69, casing: `feat(model): Casing spec`, `feat(layout): casing around doors and windows with mitered head corners`.
+- [ ] Day 70, panels around openings: `feat(layout): a region splits into segments between openings` (each segment gets its own boxes), `feat(layout): battens stop at openings`, `feat(layout): shiplap notches around openings`. Whether a box shrinks to fit under a window or the window breaks the row is decided and recorded here first.
+- [ ] Day 71, dragging openings: `feat(scene): openings drawn on the wall`, `feat(scene): move and resize handles for openings` (snapping to the floor, to centred and into line with other openings), `feat(ui): openings in the Add sheet`.
+- [ ] Day 72, cut list: `feat(cutlist): split runs, casing cuts and shiplap notches`, `test(cutlist): openings in every trim type`.
 
 **Week 11: paint colours, all in trimlab**
 
-- [ ] Day 72, paint data: `docs: paint data sources and terms` (where each brand's names, codes and colour values can be taken from, and what their terms allow, researched and recorded here first; a brand whose terms rule it out is left out), `chore(paint): brand data folder` (one CSV per brand with name, code and sRGB hex), `test(paint): every brand file parses and has no duplicate codes`.
-- [ ] Day 73, catalogue database: `build: add SQLDelight` (Android and native drivers, with the JVM driver for tests and the build task), `feat(paint): catalogue schema with an FTS5 table for names and codes`, `build(paint): generate the catalogue database from the brand folder`, `feat(paint): open the prebuilt catalogue on Android and iOS` (copied out of the app's resources on first launch and after each update).
-- [ ] Day 74, search: `feat(paint): search by name or code across brands` ("SW 7012", "sw7012", "7012" and "creamy" all find Sherwin-Williams Creamy; exact codes first, then names that start with the query, then words inside names), `test(paint): search finds codes in every format`, `test(paint): a search over the whole catalogue fits in a frame`, all as FTS5 queries in the catalogue's `.sq` file.
-- [ ] Day 75, picker: `feat(ui): paint picker in a bottom sheet that opens straight to search` (swatches named as a match, like "Close to Sherwin-Williams Creamy (SW 7012)", brand filter chips, and the disclaimer line; Day 49's small palette stays as Basics), `test(ui): searching and picking a colour`.
-- [ ] Day 76, favourites: `feat(paint): a user database for favourites and recent colours` (a second SQLDelight database, keyed by brand and code, with a schema version and migrations from the start), `feat(ui): favourites and recents first in the picker`, `test(paint): favourites survive replacing the catalogue`.
-- [ ] Day 77, painting: `feat(model): a paint colour on the wall and on each layer` (kept with its brand and code, so the cut list can name it), `feat(ui): paint the wall and each layer from its settings`, `feat(cutlist): paint colours listed with the buy list`.
+- [ ] Day 73, paint data: `docs: paint data sources and terms` (where each brand's names, codes and colour values can be taken from, and what their terms allow, researched and recorded here first; a brand whose terms rule it out is left out), `chore(paint): brand data folder` (one CSV per brand with name, code and sRGB hex), `test(paint): every brand file parses and has no duplicate codes`.
+- [ ] Day 74, catalogue database: `build: add SQLDelight` (Android and native drivers, with the JVM driver for tests and the build task), `feat(paint): catalogue schema with an FTS5 table for names and codes`, `build(paint): generate the catalogue database from the brand folder`, `feat(paint): open the prebuilt catalogue on Android and iOS` (copied out of the app's resources on first launch and after each update).
+- [ ] Day 75, search: `feat(paint): search by name or code across brands` ("SW 7012", "sw7012", "7012" and "creamy" all find Sherwin-Williams Creamy; exact codes first, then names that start with the query, then words inside names), `test(paint): search finds codes in every format`, `test(paint): a search over the whole catalogue fits in a frame`, all as FTS5 queries in the catalogue's `.sq` file.
+- [ ] Day 76, picker: `feat(ui): paint picker in a bottom sheet that opens straight to search` (swatches named as a match, like "Close to Sherwin-Williams Creamy (SW 7012)", brand filter chips, and the disclaimer line; Day 49's small palette stays as Basics), `test(ui): searching and picking a colour`.
+- [ ] Day 77, favourites: `feat(paint): a user database for favourites and recent colours` (a second SQLDelight database, keyed by brand and code, with a schema version and migrations from the start), `feat(ui): favourites and recents first in the picker`, `test(paint): favourites survive replacing the catalogue`.
+- [ ] Day 78, painting: `feat(model): a paint colour on the wall and on each layer` (kept with its brand and code, so the cut list can name it), `feat(ui): paint the wall and each layer from its settings`, `feat(cutlist): paint colours listed with the buy list`.
 
 **Two repos for the daily build.** From day 6 the daily build works with jacob-peterson/trimlab and jacob-peterson/tapeline cloned side by side, and pushes each day's commits to the main branch of the repo named above. On a day that touches both, it pushes tapeline first, so TrimLab's CI checkout already has the new code. Days 1 to 5 touch trimlab only.
 
