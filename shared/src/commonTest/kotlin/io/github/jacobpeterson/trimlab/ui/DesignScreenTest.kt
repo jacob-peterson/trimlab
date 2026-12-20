@@ -2,6 +2,12 @@ package io.github.jacobpeterson.trimlab.ui
 
 import androidx.compose.foundation.layout.size
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.setValue
+import androidx.compose.ui.unit.DpSize
+import androidx.compose.runtime.Composable
+import androidx.compose.foundation.layout.fillMaxSize
+import io.github.jacobpeterson.trimlab.model.Measurement
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.semantics.SemanticsActions
 import androidx.compose.ui.test.ExperimentalTestApi
@@ -131,22 +137,72 @@ class DesignScreenTest : ComposeUiTest() {
         node.config.getOrElseNullable(SemanticsActions.CustomActions) { null }.orEmpty().any { it.label == label }
     }
 
-    private fun Ui.showDesign(design: WallDesign): WallEditorViewModel {
+    @Test
+    fun landscapePutsThePanelBesideTheWall() = runComposeUiTest {
+        var keypad by mutableStateOf<Measurement?>(null)
+        val viewModel = showDesign(SampleDesigns.chairRailWall, screen = DpSize(860.dp, 400.dp)) { keypad }
+        runOnIdle { viewModel.onAction(EditorAction.Select(SampleDesigns.chairRail)) }
+        waitForIdle()
+
+        fun assertBeside(tag: String) {
+            val wall = onNodeWithTag(WALL).fetchSemanticsNode().boundsInRoot
+            val panel = onNodeWithTag(tag).fetchSemanticsNode().boundsInRoot
+            assertTrue(panel.left >= wall.right, "$tag starts right of the wall: $panel, $wall")
+            assertTrue(panel.top <= wall.bottom && panel.bottom >= wall.top, "$tag sits alongside the wall: $panel, $wall")
+            assertTrue(wall.width > panel.width, "the wall keeps most of the width: $panel, $wall")
+        }
+
+        assertBeside(LAYER_SHEET)
+
+        keypad = Measurement.RAIL_CENTER_HEIGHT
+        waitForIdle()
+        assertBeside(KEYPAD_SHEET)
+
+        keypad = null
+        waitForIdle()
+        onNodeWithTag(ADD_TRIM).performScrollTo().performClick()
+        waitForIdle()
+        assertBeside(ADD_TRIM_SHEET)
+    }
+
+    @Test
+    fun portraitKeepsThePanelUnderTheWall() = runComposeUiTest {
+        showDesign(SampleDesigns.chairRailWall, screen = DpSize(400.dp, 640.dp))
+
+        val wall = onNodeWithTag(WALL).fetchSemanticsNode().boundsInRoot
+        val sheet = onNodeWithTag(LAYER_SHEET).fetchSemanticsNode().boundsInRoot
+        assertTrue(sheet.top >= wall.bottom)
+        assertEquals(wall.width, sheet.width)
+    }
+
+    private fun Ui.showDesign(
+        design: WallDesign,
+        screen: DpSize? = null,
+        keypad: () -> Measurement? = { null },
+    ): WallEditorViewModel {
         val viewModel = WallEditorViewModel(design)
         if (design.layer(SampleDesigns.pictureFrames) != null) viewModel.onAction(EditorAction.Select(SampleDesigns.pictureFrames))
         setContent {
             val state by viewModel.state.collectAsStateWithLifecycle()
             back.Provide {
-                DesignScreen(
-                    state = state,
-                    onAction = viewModel::onAction,
-                    wallHeight = 360.dp,
-                    onWallSize = {},
-                    onCutList = {},
-                    onDimension = {},
-                    onCustom = { _, _ -> },
-                    modifier = Modifier.size(400.dp, 640.dp),
-                )
+                val screenContent = @Composable { size: Modifier ->
+                    DesignScreen(
+                        state = state,
+                        onAction = viewModel::onAction,
+                        wallHeight = 360.dp,
+                        onWallSize = {},
+                        onCutList = {},
+                        onDimension = {},
+                        onCustom = { _, _ -> },
+                        modifier = size,
+                        keypad = keypad(),
+                    )
+                }
+                if (screen == null) {
+                    screenContent(Modifier.size(400.dp, 640.dp))
+                } else {
+                    ScreenOfSize(screen) { screenContent(Modifier.fillMaxSize()) }
+                }
             }
         }
         waitForIdle()
