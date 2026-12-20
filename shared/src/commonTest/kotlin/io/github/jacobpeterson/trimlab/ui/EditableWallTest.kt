@@ -17,6 +17,14 @@ import androidx.compose.ui.test.onAllNodesWithTag
 import androidx.compose.ui.test.assertIsSelected
 import androidx.compose.ui.test.assertIsNotSelected
 import androidx.compose.ui.semantics.SemanticsProperties
+import androidx.compose.ui.semantics.SemanticsActions
+import androidx.compose.ui.test.SemanticsMatcher
+import androidx.compose.ui.test.assert
+import androidx.compose.ui.test.performCustomAccessibilityActionWithLabel
+import androidx.compose.ui.test.performSemanticsAction
+import io.github.jacobpeterson.tapeline.MeasurementFormat
+import io.github.jacobpeterson.tapeline.UnitSystem
+import io.github.jacobpeterson.tapeline.spoken
 import androidx.compose.ui.test.ExperimentalTestApi
 import androidx.compose.ui.test.hasContentDescription
 import androidx.compose.ui.test.hasTestTag
@@ -299,6 +307,39 @@ class EditableWallTest : ComposeUiTest() {
 
         assertEquals(listOf<Dimension>(Dimension.Of(SampleDesigns.pictureFrames, Measurement.SIDE_MARGIN)), tappedDimensions)
         assertEquals(SampleDesigns.pictureFrames, viewModel.state.value.selection)
+    }
+
+    @Test
+    fun semanticsActionsMoveTheChairRail() = runComposeUiTest {
+        val viewModel = WallEditorViewModel(SampleDesigns.chairRailWall)
+        showWall(viewModel)
+        runOnIdle { viewModel.onAction(EditorAction.Select(SampleDesigns.chairRail)) }
+        waitForIdle()
+        val start = viewModel.railHeight()
+        val sixteenth = Length(Precision.Sixteenth.stepTicks)
+        val spoken = MeasurementFormat(system = UnitSystem.Imperial)
+        val grip = onNode(hasTestTag(GRIP) and hasContentDescription(HandleId.ChairRailHeight(SampleDesigns.chairRail).displayName))
+
+        grip.assert(SemanticsMatcher.expectValue(SemanticsProperties.StateDescription, start.spoken(spoken)))
+        grip.assert(SemanticsMatcher.keyIsDefined(SemanticsProperties.ProgressBarRangeInfo))
+
+        grip.performCustomAccessibilityActionWithLabel("Move up")
+        waitForIdle()
+        assertEquals(start + sixteenth, viewModel.railHeight())
+        grip.assert(SemanticsMatcher.expectValue(SemanticsProperties.StateDescription, (start + sixteenth).spoken(spoken)))
+
+        grip.performCustomAccessibilityActionWithLabel("Move down")
+        grip.performCustomAccessibilityActionWithLabel("Move down")
+        waitForIdle()
+        assertEquals(start - sixteenth, viewModel.railHeight())
+
+        runOnIdle { viewModel.onAction(EditorAction.Undo) }
+        assertEquals(start, viewModel.railHeight())
+
+        grip.performSemanticsAction(SemanticsActions.SetProgress) { setProgress -> assertTrue(setProgress(36.5f)) }
+        waitForIdle()
+        assertEquals(Length.inches(36, 1, 2), viewModel.railHeight())
+        assertEquals(36.5f, grip.fetchSemanticsNode().config[SemanticsProperties.ProgressBarRangeInfo].current)
     }
 
     @Test
