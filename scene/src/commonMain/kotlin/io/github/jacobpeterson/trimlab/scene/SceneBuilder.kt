@@ -10,6 +10,7 @@ import io.github.jacobpeterson.trimlab.layout.layout
 import io.github.jacobpeterson.trimlab.model.LowerWall
 import io.github.jacobpeterson.trimlab.model.Measurement
 import io.github.jacobpeterson.trimlab.model.Rgb
+import io.github.jacobpeterson.trimlab.model.Sheen
 import io.github.jacobpeterson.trimlab.model.Wall
 import io.github.jacobpeterson.trimlab.model.WallDesign
 import io.github.jacobpeterson.trimlab.model.lowerWall
@@ -24,13 +25,14 @@ import io.github.jacobpeterson.trimlab.scene.SceneElement.Line
 import io.github.jacobpeterson.trimlab.scene.SceneElement.Shadow
 
 class SceneBuilder {
-    fun build(design: WallDesign): Scene = build(design.layout(), design.units.snapGrid, design.wallColor, design.lowerWall())
+    fun build(design: WallDesign): Scene = build(design.layout(), design.units.snapGrid, design.wallColor, design.lowerWall(), design.wallSheen)
 
     fun build(
         layout: Layout,
         grid: Precision = Precision.Sixteenth,
         wallColor: Rgb = WallDesign.DefaultWallColor,
         lowerWall: LowerWall? = null,
+        wallSheen: Sheen = Sheen.EGGSHELL,
     ): Scene {
         val bounds = layout.bounds
         if (bounds.isEmpty) return Scene(bounds, emptyList())
@@ -38,7 +40,7 @@ class SceneBuilder {
         val elements = buildList {
             add(Fill(bounds, wallColor))
             lowerWall?.let { add(Fill(bounds.copy(top = it.top), it.color)) }
-            add(Light(bounds, WALL_BRIGHTEN, WALL_DARKEN))
+            add(Light(bounds, WALL_BRIGHTEN * wallSheen.shine.toFloat(), WALL_DARKEN))
             layout.pieces.forEach { addAll(it.shapes()) }
             layout.pieces.forEach { piece -> piece.shadow(bounds)?.let(::add) }
             add(Fill(bounds.copy(top = bounds.bottom, bottom = bounds.bottom - FloorDepth), FloorColor))
@@ -98,7 +100,7 @@ class SceneBuilder {
         Part.BOARD -> bounds.outline(shade).let { (bottom, _, top) -> bands(Edge.TOP) + bottom + top }
     }
 
-    private fun Piece.bands(from: Edge, rect: Rect = bounds): List<Fill> = layer.spec.profile.bands(rect, from, layer.color)
+    private fun Piece.bands(from: Edge, rect: Rect = bounds): List<Fill> = layer.spec.profile.bands(rect, from, layer.color, layer.sheen)
 
     private fun Piece.shadow(wall: Rect): Shadow? = when (part) {
         Part.RUN, Part.RAIL, Part.CAP -> bounds.copy(top = bounds.bottom, bottom = maxOf(wall.bottom, bounds.bottom - RunShadow))

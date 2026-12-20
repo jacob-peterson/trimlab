@@ -23,6 +23,11 @@ class WallDesignTest {
     }
 
     @Test
+    fun theWallIsPaintedEggshellUnlessToldOtherwise() {
+        assertEquals(Sheen.EGGSHELL, WallDesign(wall, emptyList(), UnitSystem.IMPERIAL).wallSheen)
+    }
+
+    @Test
     fun wallIsNotCheckedWhenBuilt() {
         val wall = Wall(width = Length.Zero, height = -Length.inches(1))
 

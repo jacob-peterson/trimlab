@@ -11,6 +11,7 @@ data class WallDesign(
     val units: UnitSystem,
     val wallColor: Rgb = DefaultWallColor,
     val lowerWallColor: Rgb? = null,
+    val wallSheen: Sheen = Sheen.EGGSHELL,
 ) {
     fun layer(id: LayerId): TrimLayer? = layers.firstOrNull { it.id == id }
 

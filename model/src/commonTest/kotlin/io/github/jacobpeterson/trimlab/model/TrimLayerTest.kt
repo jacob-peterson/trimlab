@@ -30,6 +30,14 @@ class TrimLayerTest {
     }
 
     @Test
+    fun trimIsPaintedSemiGlossUnlessToldOtherwise() {
+        val spec = Baseboard(height = Length.inches(5))
+
+        assertEquals(Sheen.SEMI_GLOSS, TrimLayer(LayerId("base"), spec, white).sheen)
+        assertEquals(Sheen.SATIN, TrimLayer(LayerId("base"), spec, white, Sheen.SATIN).sheen)
+    }
+
+    @Test
     fun specsAreMatchedExhaustively() {
         val specs: List<TrimSpec> = listOf(
             Baseboard(Length.inches(5)),
