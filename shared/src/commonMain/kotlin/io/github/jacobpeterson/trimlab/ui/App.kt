@@ -3,6 +3,8 @@ package io.github.jacobpeterson.trimlab.ui
 import androidx.compose.foundation.layout.BoxWithConstraints
 import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.WindowInsets
+import androidx.compose.foundation.layout.WindowInsetsSides
+import androidx.compose.foundation.layout.only
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.safeDrawing
@@ -62,7 +64,7 @@ fun TrimLabApp(state: EditorState, onAction: (EditorAction) -> Unit) {
 
     TrimLabTheme {
         Surface(modifier = Modifier.fillMaxSize()) {
-            BoxWithConstraints(Modifier.windowInsetsPadding(WindowInsets.safeDrawing).padding(top = 8.dp)) {
+            BoxWithConstraints(Modifier.windowInsetsPadding(if (showing == Screen.DESIGN) WindowInsets.safeDrawing.only(TopAndSides) else WindowInsets.safeDrawing).padding(top = 8.dp)) {
                 val wallHeight = minOf(maxOf(maxHeight - EditingControlsHeight, MinWallHeight), maxHeight * MaxWallShare)
                 val close = { screen = Screen.DESIGN }
                 val sides = PaddingValues(horizontal = ScreenPadding)
@@ -128,6 +130,8 @@ private enum class Screen {
 internal const val WALL = "wall"
 
 private val ScreenPadding = 16.dp
+private val TopAndSides = WindowInsetsSides.Top + WindowInsetsSides.Horizontal
+
 private val EditingControlsHeight = 440.dp
 private val MinWallHeight = 160.dp
 private const val MaxWallShare = 0.45f

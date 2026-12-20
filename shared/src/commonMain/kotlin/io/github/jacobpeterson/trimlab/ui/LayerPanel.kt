@@ -91,7 +91,7 @@ fun LayerPanel(
                     Column(
                         Modifier
                             .fillMaxWidth()
-                            .background(if (selected) MaterialTheme.colorScheme.secondaryContainer else MaterialTheme.colorScheme.surfaceContainerLow, RoundedCornerShape(12.dp)),
+                            .background(MaterialTheme.colorScheme.surfaceContainerLow),
                     ) {
                         LayerRow(
                             layer = layer,

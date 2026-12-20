@@ -5,10 +5,15 @@ import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.BoxWithConstraints
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.PaddingValues
+import androidx.compose.foundation.layout.WindowInsets
+import androidx.compose.foundation.layout.WindowInsetsSides
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.layout.only
 import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.safeDrawing
+import androidx.compose.foundation.layout.windowInsetsPadding
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material3.BottomSheetDefaults
@@ -57,6 +62,7 @@ fun DesignScreen(
         modifier = modifier,
         topBar = { DesignTopBar(state, onAction, onWallSize, onCutList) },
         snackbarHost = { SnackbarHost(snackbar) },
+        contentWindowInsets = WindowInsets(0),
     ) { padding ->
         BoxWithConstraints(Modifier.padding(padding).fillMaxSize()) {
             val wallArea = minOf(wallHeight, state.design.wall.heightToFill(maxWidth), maxHeight - MinSheetHeight)
@@ -111,7 +117,14 @@ private fun LayerSheet(
     scroll: ScrollState,
     contentPadding: PaddingValues,
 ) {
-    Column(Modifier.fillMaxSize().verticalScroll(scroll).padding(top = 16.dp, bottom = 16.dp).testTag(LAYER_SHEET)) {
+    Column(
+        Modifier
+            .fillMaxSize()
+            .verticalScroll(scroll)
+            .windowInsetsPadding(WindowInsets.safeDrawing.only(WindowInsetsSides.Bottom))
+            .padding(top = 16.dp, bottom = 16.dp)
+            .testTag(LAYER_SHEET),
+    ) {
         LayerPanel(
             state = state,
             onAction = onAction,
