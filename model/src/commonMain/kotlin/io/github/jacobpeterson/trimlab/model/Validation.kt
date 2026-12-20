@@ -52,12 +52,9 @@ private fun WallDesign.overlappingOpenings(): List<DesignProblem> =
     openings.flatMapIndexed { index, opening ->
         openings
             .drop(index + 1)
-            .filter { it overlaps opening }
+            .filter { it.overlaps(opening) }
             .map { DesignProblem.OpeningsOverlap(opening.id, it.id) }
     }
-
-private infix fun Opening.overlaps(other: Opening): Boolean =
-    left < other.right && other.left < right && bottom < other.top && other.bottom < top
 
 private fun WallDesign.smallBoxes(): List<DesignProblem> =
     layers.mapNotNull { layer ->

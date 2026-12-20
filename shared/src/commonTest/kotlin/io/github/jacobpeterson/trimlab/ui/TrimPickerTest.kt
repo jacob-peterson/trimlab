@@ -14,9 +14,13 @@ import androidx.compose.ui.test.v2.runComposeUiTest
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import io.github.jacobpeterson.tapeline.Length
 import io.github.jacobpeterson.trimlab.model.LayerId
+import io.github.jacobpeterson.trimlab.model.Opening
+import io.github.jacobpeterson.trimlab.model.OpeningId
+import io.github.jacobpeterson.trimlab.model.OpeningKind
 import io.github.jacobpeterson.trimlab.model.WallDesign
 import io.github.jacobpeterson.trimlab.model.trim.ChairRail
 import io.github.jacobpeterson.trimlab.model.trim.TrimKind
+import io.github.jacobpeterson.trimlab.scene.HandleId
 import kotlin.test.Test
 import kotlin.test.assertEquals
 import kotlin.test.assertTrue
@@ -149,6 +153,42 @@ class TrimPickerTest : ComposeUiTest() {
 
             onNodeWithContentDescription("Add baseboard").assertIsNotEnabled()
             onNodeWithContentDescription("Add chair rail").assertIsEnabled()
+        }
+
+    @Test
+    fun addingADoorPutsItOnTheFloorInTheMiddleAndCasingGoesAroundIt() =
+        runComposeUiTest {
+            val viewModel = showPicker(SampleDesigns.chairRailWall)
+
+            onNodeWithContentDescription("Add door").performScrollTo().performClick()
+            waitForIdle()
+            onNodeWithContentDescription("Add casing").performScrollTo().performClick()
+            waitForIdle()
+
+            val state = viewModel.state.value
+            assertEquals(
+                listOf(Opening(OpeningId("door"), OpeningKind.DOOR, Length.inches(54))),
+                state.design.openings,
+            )
+            assertEquals(3, state.scene.pieces.count { it.layer == LayerId("casing") })
+            assertTrue(state.scene.handles.any { it.id == HandleId.OpeningPosition(OpeningId("door")) })
+        }
+
+    @Test
+    fun aSecondWindowGoesWhereItMissesTheFirst() =
+        runComposeUiTest {
+            val viewModel = showPicker(SampleDesigns.emptyWall)
+
+            repeat(2) {
+                onNodeWithContentDescription("Add window").performScrollTo().performClick()
+                waitForIdle()
+            }
+
+            assertEquals(
+                listOf(Length.inches(54) to "window", Length.inches(12) to "window-2"),
+                viewModel.state.value.design.openings
+                    .map { it.left to it.id.value },
+            )
         }
 
     private fun Ui.showPicker(design: WallDesign): WallEditorViewModel {

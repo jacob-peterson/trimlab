@@ -7,12 +7,14 @@ import io.github.jacobpeterson.trimlab.model.LayerId
 import io.github.jacobpeterson.trimlab.model.Measurement
 import io.github.jacobpeterson.trimlab.model.Opening
 import io.github.jacobpeterson.trimlab.model.OpeningId
+import io.github.jacobpeterson.trimlab.model.OpeningKind
 import io.github.jacobpeterson.trimlab.model.Rgb
 import io.github.jacobpeterson.trimlab.model.TrimLayer
 import io.github.jacobpeterson.trimlab.model.UnitSystem
 import io.github.jacobpeterson.trimlab.model.Wall
 import io.github.jacobpeterson.trimlab.model.WallDesign
 import io.github.jacobpeterson.trimlab.model.allows
+import io.github.jacobpeterson.trimlab.model.newOpening
 import io.github.jacobpeterson.trimlab.model.spanOf
 import io.github.jacobpeterson.trimlab.model.trim.Balance
 import io.github.jacobpeterson.trimlab.model.trim.MoldingSpec
@@ -57,6 +59,11 @@ class WallEditor(
         val layer = TrimLayer(freshId(spec), spec, color)
         selection = layer.id
         edit(design.copy(layers = design.layers + layer))
+    }
+
+    fun addOpening(kind: OpeningKind) {
+        selection = null
+        edit(design.copy(openings = design.openings + design.newOpening(kind)))
     }
 
     fun deleteLayer(layer: LayerId) {

@@ -17,6 +17,7 @@ class WallEditorViewModel(
         when (action) {
             is EditorAction.Select -> editor.select(action.layer)
             is EditorAction.AddLayer -> editor.addLayer(action.spec, action.color)
+            is EditorAction.AddOpening -> editor.addOpening(action.kind)
             is EditorAction.DeleteLayer -> editor.deleteLayer(action.layer)
             is EditorAction.SetWall -> editor.setWall(action.width, action.height)
             is EditorAction.SetUnits -> editor.setUnits(action.units)

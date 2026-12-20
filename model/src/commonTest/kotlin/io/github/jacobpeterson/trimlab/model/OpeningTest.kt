@@ -49,4 +49,30 @@ class OpeningTest {
         assertEquals(door, design.opening(OpeningId("door")))
         assertEquals(null, design.opening(OpeningId("window")))
     }
+
+    @Test
+    fun aNewOpeningGoesInTheMiddleOrTheFirstFreeFootFromTheLeft() {
+        val design =
+            WallDesign(Wall(Length.feetAndInches(12), Length.feetAndInches(8)), emptyList(), UnitSystem.IMPERIAL)
+        val door = design.newOpening(OpeningKind.DOOR)
+        val withDoor = design.copy(openings = listOf(door))
+
+        assertEquals(Opening(OpeningId("door"), OpeningKind.DOOR, Length.inches(54)), door)
+        assertEquals(
+            Opening(OpeningId("door-2"), OpeningKind.DOOR, Length.inches(12)),
+            withDoor.newOpening(OpeningKind.DOOR),
+        )
+        assertEquals(
+            Opening(OpeningId("outlet"), OpeningKind.OUTLET, Length.inches(12)),
+            withDoor.newOpening(OpeningKind.OUTLET),
+        )
+    }
+
+    @Test
+    fun aNewOpeningWithNowhereFreeGoesInTheMiddle() {
+        val narrow = WallDesign(Wall(Length.inches(40), Length.feetAndInches(8)), emptyList(), UnitSystem.IMPERIAL)
+        val full = narrow.copy(openings = listOf(narrow.newOpening(OpeningKind.DOOR)))
+
+        assertEquals(Length.inches(2), full.newOpening(OpeningKind.DOOR).left)
+    }
 }

@@ -170,7 +170,10 @@ fun DesignScreen(
                     } else if (adding) {
                         AddTrimSheet(
                             state = state,
-                            onAction = onAction,
+                            onAction = { action ->
+                                if (action is EditorAction.AddOpening) wallOpen = true
+                                onAction(action)
+                            },
                             onClose = { adding = false },
                             modifier =
                                 Modifier.fillMaxSize().windowInsetsPadding(

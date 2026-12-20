@@ -3,6 +3,7 @@ package io.github.jacobpeterson.trimlab.ui
 import io.github.jacobpeterson.tapeline.Length
 import io.github.jacobpeterson.trimlab.model.LayerId
 import io.github.jacobpeterson.trimlab.model.Measurement
+import io.github.jacobpeterson.trimlab.model.OpeningKind
 import io.github.jacobpeterson.trimlab.model.Rgb
 import io.github.jacobpeterson.trimlab.model.UnitSystem
 import io.github.jacobpeterson.trimlab.model.trim.Balance
@@ -19,6 +20,10 @@ sealed interface EditorAction {
     data class AddLayer(
         val spec: TrimSpec,
         val color: Rgb,
+    ) : EditorAction
+
+    data class AddOpening(
+        val kind: OpeningKind,
     ) : EditorAction
 
     data class DeleteLayer(

@@ -31,9 +31,12 @@ import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
 import io.github.jacobpeterson.trimlab.editor.EditorState
 import io.github.jacobpeterson.trimlab.model.LayerId
+import io.github.jacobpeterson.trimlab.model.OpeningKind
 import io.github.jacobpeterson.trimlab.model.TrimLayer
 import io.github.jacobpeterson.trimlab.model.WallDesign
+import io.github.jacobpeterson.trimlab.model.newOpening
 import io.github.jacobpeterson.trimlab.model.trim.TrimKind
+import io.github.jacobpeterson.trimlab.scene.Scene
 import io.github.jacobpeterson.trimlab.scene.SceneBuilder
 import io.github.jacobpeterson.trimlab.ui.theme.TrimLabPreview
 
@@ -47,21 +50,42 @@ fun TrimPicker(
 ) {
     val present = state.design.layers.mapTo(mutableSetOf()) { it.spec.kind }
     Column(modifier.padding(contentPadding).fillMaxWidth(), verticalArrangement = Arrangement.spacedBy(8.dp)) {
-        for ((title, kinds) in Groups) {
+        for ((title, cards) in Groups) {
             Text(title, style = MaterialTheme.typography.labelLarge, modifier = Modifier.padding(top = 8.dp))
-            kinds.chunked(CARDS_PER_ROW).forEach { row ->
+            cards.chunked(CARDS_PER_ROW).forEach { row ->
                 Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-                    row.forEach { kind ->
-                        TrimCard(
-                            design = state.design,
-                            kind = kind,
-                            enabled = kind !in present,
-                            onClick = {
-                                onAction(EditorAction.AddLayer(kind.forWall(state.design.wall), TrimLayer.DefaultColor))
-                                onAdded()
-                            },
-                            modifier = Modifier.weight(1f),
-                        )
+                    row.forEach { card ->
+                        when (card) {
+                            is Card.Trim -> {
+                                TrimCard(
+                                    design = state.design,
+                                    kind = card.kind,
+                                    enabled = card.kind !in present,
+                                    onClick = {
+                                        onAction(
+                                            EditorAction.AddLayer(
+                                                card.kind.forWall(state.design.wall),
+                                                TrimLayer.DefaultColor,
+                                            ),
+                                        )
+                                        onAdded()
+                                    },
+                                    modifier = Modifier.weight(1f),
+                                )
+                            }
+
+                            is Card.Hole -> {
+                                OpeningCard(
+                                    design = state.design,
+                                    kind = card.kind,
+                                    onClick = {
+                                        onAction(EditorAction.AddOpening(card.kind))
+                                        onAdded()
+                                    },
+                                    modifier = Modifier.weight(1f),
+                                )
+                            }
+                        }
                     }
                     repeat(CARDS_PER_ROW - row.size) { Spacer(Modifier.weight(1f)) }
                 }
@@ -83,6 +107,34 @@ private fun TrimCard(
             val layer = TrimLayer(PreviewLayer, kind.forWall(design.wall), TrimLayer.DefaultColor)
             SceneBuilder().build(design.copy(layers = design.layers + layer))
         }
+    PreviewCard(design, kind.displayName, preview, enabled, onClick, modifier, selection = PreviewLayer)
+}
+
+@Composable
+private fun OpeningCard(
+    design: WallDesign,
+    kind: OpeningKind,
+    onClick: () -> Unit,
+    modifier: Modifier,
+) {
+    val preview =
+        remember(
+            design,
+            kind,
+        ) { SceneBuilder().build(design.copy(openings = design.openings + design.newOpening(kind))) }
+    PreviewCard(design, kind.displayName, preview, enabled = true, onClick, modifier, selection = null)
+}
+
+@Composable
+private fun PreviewCard(
+    design: WallDesign,
+    name: String,
+    preview: Scene,
+    enabled: Boolean,
+    onClick: () -> Unit,
+    modifier: Modifier,
+    selection: LayerId?,
+) {
     val ratio =
         remember(design.wall) {
             (
@@ -96,7 +148,7 @@ private fun TrimCard(
     OutlinedCard(
         onClick = onClick,
         enabled = enabled,
-        modifier = modifier.semantics { contentDescription = "Add ${kind.displayName.lowercase()}" },
+        modifier = modifier.semantics { contentDescription = "Add ${name.lowercase()}" },
     ) {
         WallCanvas(
             scene = preview,
@@ -109,10 +161,10 @@ private fun TrimCard(
                     ).alpha(if (enabled) 1f else DISABLED_ALPHA)
                     .clearAndSetSemantics {
                     },
-            selection = PreviewLayer.takeIf { enabled },
+            selection = selection.takeIf { enabled },
         )
         Text(
-            kind.displayName,
+            name,
             style = MaterialTheme.typography.labelLarge,
             modifier = Modifier.padding(horizontal = 12.dp, vertical = 8.dp),
         )
@@ -151,10 +203,23 @@ internal fun AddTrimButton(
 internal const val ADD_TRIM = "add-trim"
 internal const val ADD_TRIM_SHEET = "add-trim-sheet"
 
-private val Groups =
+private sealed interface Card {
+    data class Trim(
+        val kind: TrimKind,
+    ) : Card
+
+    data class Hole(
+        val kind: OpeningKind,
+    ) : Card
+}
+
+private val Groups: List<Pair<String, List<Card>>> =
     listOf(
-        "Runs" to listOf(TrimKind.BASEBOARD, TrimKind.CHAIR_RAIL, TrimKind.CROWN),
-        "Panels" to listOf(TrimKind.PICTURE_FRAME, TrimKind.BOARD_AND_BATTEN, TrimKind.SHIPLAP, TrimKind.BEAD_BOARD),
+        "Runs" to listOf(TrimKind.BASEBOARD, TrimKind.CHAIR_RAIL, TrimKind.CROWN).map(Card::Trim),
+        "Panels" to
+            listOf(TrimKind.PICTURE_FRAME, TrimKind.BOARD_AND_BATTEN, TrimKind.SHIPLAP, TrimKind.BEAD_BOARD)
+                .map(Card::Trim),
+        "Openings" to OpeningKind.entries.map(Card::Hole) + Card.Trim(TrimKind.CASING),
     )
 
 private val PreviewLayer = LayerId("preview")
