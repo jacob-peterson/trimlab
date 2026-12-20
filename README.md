@@ -16,6 +16,26 @@ and iOS.
   <img src="docs/media/chair-rail-drag-on-both-phones.gif" width="604" alt="The same chair rail dragged on Android, left, and iOS, right. Each rail snaps onto one third of the wall's height, where a dashed guide line appears.">
 </p>
 
+<p align="center">
+  <img src="shared/screenshots/picture-frame-light.png" width="200" alt="Four picture frames below a chair rail, with grips on the margins and gaps, and the picture frame settings under the wall.">
+  <img src="shared/screenshots/board-and-batten-light.png" width="200" alt="Board and batten below a chair rail, with a grip on the batten spacing.">
+  <img src="shared/screenshots/shiplap-dark.png" width="200" alt="Shiplap boards on a wall in the dark theme.">
+</p>
+
+## What 0.1 does
+
+- Draws a wall to scale with baseboard, chair rail, crown, picture frames,
+  board and batten, shiplap and bead board, each shaded by its profile.
+- Drag any grip to resize trim. Rails snap onto thirds of the wall, and boxes
+  and battens stay evenly spaced.
+- Type an exact measurement on the keypad, or pick a stock lumber size.
+- Paint each trim layer and the wall, with undo and redo for every change.
+- Warns about trim that overlaps or no longer fits the wall.
+- Builds a cut list: every piece with its length and end cuts, and the boards
+  to buy with the spares.
+- Light and dark themes, a side panel in landscape, and grips that screen
+  readers can adjust.
+
 ## Status
 
 Early development. The repo is being built in the open, one small step at a time.
