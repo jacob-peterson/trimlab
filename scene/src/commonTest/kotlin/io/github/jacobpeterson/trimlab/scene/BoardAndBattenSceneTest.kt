@@ -34,8 +34,8 @@ class BoardAndBattenSceneTest {
 
     @Test
     fun theBoardIsPlainAndEveryBattenAndRailHasRevealsAroundIt() {
-        val fills = scene().elements.filterIsInstance<Fill>().drop(1)
-        val lines = scene().elements.filterIsInstance<Line>()
+        val fills = scene().overTheWall.filterIsInstance<Fill>()
+        val lines = scene().overTheWall.filterIsInstance<Line>()
 
         assertEquals(
             listOf(rect(0, 0, 26, 25), rect(0, 0, 2, 25), rect(12, 0, 14, 25), rect(24, 0, 26, 25), rect(0, 25, 26, 29), rect(0, 29, 26, 30)),

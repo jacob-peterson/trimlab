@@ -19,6 +19,7 @@ import io.github.jacobpeterson.trimlab.model.trim.Profile
 import io.github.jacobpeterson.trimlab.model.trim.TrimSpec
 import io.github.jacobpeterson.trimlab.scene.SceneElement.Fill
 import io.github.jacobpeterson.trimlab.scene.SceneElement.Light
+import io.github.jacobpeterson.trimlab.scene.SceneElement.Line
 import io.github.jacobpeterson.trimlab.scene.SceneElement.Shadow
 import kotlin.test.Test
 import kotlin.test.assertEquals
@@ -38,12 +39,29 @@ class SceneBuilderTest {
 
     private fun run(bottom: Length, top: Length) = Rect(Length.Zero, bottom, wall.width, top)
 
+    private val room = listOf(
+        Fill(Rect(Length.Zero, -SceneBuilder.FloorDepth, wall.width, Length.Zero), SceneBuilder.FloorColor),
+        Line(Point(Length.Zero, wall.height), Point(wall.width, wall.height), paint.toward(Black, SceneBuilder.DARK_PERCENT)),
+    )
+
     @Test
     fun anEmptyWallIsPaintedAndLitFromAbove() {
         val scene = scene()
 
         assertEquals(wallBounds, scene.bounds)
-        assertEquals(listOf(Fill(wallBounds, paint), Light(wallBounds, SceneBuilder.WALL_BRIGHTEN, SceneBuilder.WALL_DARKEN)), scene.elements)
+        assertEquals(listOf(Fill(wallBounds, paint), Light(wallBounds, SceneBuilder.WALL_BRIGHTEN, SceneBuilder.WALL_DARKEN)) + room, scene.elements)
+    }
+
+    @Test
+    fun aStripOfFloorRunsUnderTheWallAndTheCeilingMeetsItAlongItsTopOverTheCrown() {
+        val scene = scene(layer("crown", Crown(Length.inches(4))))
+        val (floor, ceiling) = scene.elements.takeLast(2)
+
+        assertEquals(Fill(Rect(Length.Zero, -SceneBuilder.FloorDepth, wall.width, Length.Zero), SceneBuilder.FloorColor), floor)
+        assertIs<Line>(ceiling)
+        assertEquals(wall.height, ceiling.start.y)
+        assertEquals(wall.height, ceiling.end.y)
+        assertEquals(wallBounds, scene.bounds)
     }
 
     @Test
@@ -101,7 +119,7 @@ class SceneBuilderTest {
                 Fill(run(Length.Zero, Length.inches(5)), trim),
                 Fill(run(Length.inches(30, 1, 2), Length.inches(33, 1, 2)), trim),
                 Shadow(run(Length.inches(29, 3, 4), Length.inches(30, 1, 2)), SceneBuilder.RUN_SHADOW_OPACITY),
-            ),
+            ) + room,
             scene.elements,
         )
     }

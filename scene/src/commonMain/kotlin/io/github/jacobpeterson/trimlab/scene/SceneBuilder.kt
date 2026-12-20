@@ -41,6 +41,8 @@ class SceneBuilder {
             add(Light(bounds, WALL_BRIGHTEN, WALL_DARKEN))
             layout.pieces.forEach { addAll(it.shapes()) }
             layout.pieces.forEach { piece -> piece.shadow(bounds)?.let(::add) }
+            add(Fill(bounds.copy(top = bounds.bottom, bottom = bounds.bottom - FloorDepth), FloorColor))
+            add(Line(Point(bounds.left, bounds.top), Point(bounds.right, bounds.top), wallColor.toward(Black, DARK_PERCENT)))
         }
         val railFloor = layout.pieces
             .filter { it.layer.spec is Baseboard }
@@ -130,6 +132,8 @@ class SceneBuilder {
         internal const val BOX_SHADOW_OPACITY = 0.2f
         internal val RunShadow = Length.inches(0, 3, 4)
         internal val BoxShadow = Length.inches(0, 1, 2)
+        internal val FloorDepth = Length.inches(3)
+        internal val FloorColor = Rgb(0xA67C52)
     }
 }
 
