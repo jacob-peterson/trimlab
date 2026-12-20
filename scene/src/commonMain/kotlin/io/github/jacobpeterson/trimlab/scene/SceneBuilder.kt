@@ -7,10 +7,12 @@ import io.github.jacobpeterson.trimlab.layout.Part
 import io.github.jacobpeterson.trimlab.layout.Piece
 import io.github.jacobpeterson.trimlab.layout.Rect
 import io.github.jacobpeterson.trimlab.layout.layout
+import io.github.jacobpeterson.trimlab.model.LowerWall
 import io.github.jacobpeterson.trimlab.model.Measurement
 import io.github.jacobpeterson.trimlab.model.Rgb
 import io.github.jacobpeterson.trimlab.model.Wall
 import io.github.jacobpeterson.trimlab.model.WallDesign
+import io.github.jacobpeterson.trimlab.model.lowerWall
 import io.github.jacobpeterson.trimlab.model.trim.Baseboard
 import io.github.jacobpeterson.trimlab.model.trim.ChairRail
 import io.github.jacobpeterson.trimlab.model.trim.Crown
@@ -24,14 +26,20 @@ import io.github.jacobpeterson.trimlab.scene.SceneElement.Label
 import io.github.jacobpeterson.trimlab.scene.SceneElement.Line
 
 class SceneBuilder {
-    fun build(design: WallDesign): Scene = build(design.layout(), design.units.snapGrid, design.wallColor)
+    fun build(design: WallDesign): Scene = build(design.layout(), design.units.snapGrid, design.wallColor, design.lowerWall())
 
-    fun build(layout: Layout, grid: Precision = Precision.Sixteenth, wallColor: Rgb = WallDesign.DefaultWallColor): Scene {
+    fun build(
+        layout: Layout,
+        grid: Precision = Precision.Sixteenth,
+        wallColor: Rgb = WallDesign.DefaultWallColor,
+        lowerWall: LowerWall? = null,
+    ): Scene {
         val bounds = layout.bounds
         if (bounds.isEmpty) return Scene(bounds, emptyList())
 
         val elements = buildList {
             add(Fill(bounds, wallColor))
+            lowerWall?.let { add(Fill(bounds.copy(top = it.top), it.color)) }
             layout.pieces.forEach { addAll(it.shapes()) }
             add(Label(Point(bounds.left, bounds.bottom), Axis.HORIZONTAL, bounds.width, Dimension.WallWidth))
             add(Label(Point(bounds.right, bounds.bottom), Axis.VERTICAL, bounds.height, Dimension.WallHeight))

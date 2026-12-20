@@ -220,6 +220,21 @@ class WallEditorTest {
     }
 
     @Test
+    fun paintingBelowTheRailLeavesTheWallAboveIt() {
+        val editor = WallEditor(railed)
+        val navy = Rgb(0x2C3A4F)
+
+        editor.setLowerWallColor(navy)
+
+        val design = editor.state.value.design
+        assertEquals(navy, design.lowerWallColor)
+        assertEquals(WallDesign.DefaultWallColor, design.wallColor)
+        assertEquals(SceneBuilder().build(design), editor.state.value.scene)
+        editor.undo()
+        assertEquals(null, editor.state.value.design.lowerWallColor)
+    }
+
+    @Test
     fun paintingTheWallRepaintsTheSceneInOneUndoEntry() {
         val editor = WallEditor(railed)
         val sage = Rgb(0xB7C4A8)

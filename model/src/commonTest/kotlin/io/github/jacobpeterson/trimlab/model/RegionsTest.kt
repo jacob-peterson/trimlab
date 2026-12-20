@@ -35,6 +35,19 @@ class RegionsTest {
     }
 
     @Test
+    fun theLowerWallPaintRunsUpToTheBottomOfTheRail() {
+        val navy = Rgb(0x2C3A4F)
+
+        assertEquals(LowerWall(Length.inches(30, 1, 2), navy), design(base, rail).copy(lowerWallColor = navy).lowerWall())
+    }
+
+    @Test
+    fun withNoRailOrNoLowerColourTheWallIsOnePaint() {
+        assertNull(design(base).copy(lowerWallColor = Rgb(0x2C3A4F)).lowerWall())
+        assertNull(design(base, rail).lowerWall())
+    }
+
+    @Test
     fun withNoTrimARegionIsTheWholeWall() {
         for (region in Region.entries) assertEquals(Length.Zero..wall.height, design().spanOf(region))
     }

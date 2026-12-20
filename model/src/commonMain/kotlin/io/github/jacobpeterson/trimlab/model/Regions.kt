@@ -28,6 +28,14 @@ fun WallDesign.ceiling(): Length =
 internal fun WallDesign.tallestBaseboard(): Length =
     layers.mapNotNull { (it.spec as? Baseboard)?.height }.maxOrNull()?.coerceAtLeast(Length.Zero) ?: Length.Zero
 
+data class LowerWall(val top: Length, val color: Rgb)
+
+fun WallDesign.lowerWall(): LowerWall? {
+    val color = lowerWallColor ?: return null
+    val top = lowestRailBottom()?.coerceIn(Length.Zero, wall.height) ?: return null
+    return LowerWall(top, color)
+}
+
 fun WallDesign.hasRail(): Boolean = rails().isNotEmpty()
 
 private fun WallDesign.rails(): List<ChairRail> =

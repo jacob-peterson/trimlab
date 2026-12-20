@@ -67,6 +67,10 @@ class WallEditor(initial: WallDesign, private val sceneBuilder: SceneBuilder = S
         edit(design.copy(wallColor = color))
     }
 
+    fun setLowerWallColor(color: Rgb) {
+        edit(design.copy(lowerWallColor = color))
+    }
+
     fun setLayerColor(layer: LayerId, color: Rgb) {
         if (design.layer(layer) == null) return
         edit(design.copy(layers = design.layers.map { if (it.id == layer) it.copy(color = color) else it }))

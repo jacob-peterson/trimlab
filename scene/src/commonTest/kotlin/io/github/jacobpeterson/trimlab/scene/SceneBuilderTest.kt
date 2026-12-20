@@ -6,6 +6,7 @@ import io.github.jacobpeterson.trimlab.layout.Layout
 import io.github.jacobpeterson.trimlab.layout.Rect
 import io.github.jacobpeterson.trimlab.layout.layout
 import io.github.jacobpeterson.trimlab.model.LayerId
+import io.github.jacobpeterson.trimlab.model.LowerWall
 import io.github.jacobpeterson.trimlab.model.Measurement
 import io.github.jacobpeterson.trimlab.model.Rgb
 import io.github.jacobpeterson.trimlab.model.TrimLayer
@@ -49,6 +50,17 @@ class SceneBuilderTest {
 
         assertEquals(wallBounds, scene.bounds)
         assertEquals(listOf(Fill(wallBounds, paint)) + wallLabels, scene.elements)
+    }
+
+    @Test
+    fun aLowerWallIsPaintedOverTheWallUpToItsTop() {
+        val navy = Rgb(0x2C3A4F)
+        val scene = builder.build(Layout(wall, emptyList()), wallColor = paint, lowerWall = LowerWall(Length.inches(30), navy))
+
+        assertEquals(
+            listOf(Fill(wallBounds, paint), Fill(Rect(Length.Zero, Length.Zero, wall.width, Length.inches(30)), navy)),
+            scene.elements.take(2),
+        )
     }
 
     @Test

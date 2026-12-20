@@ -23,6 +23,8 @@ sealed interface EditorAction {
 
     data class SetWallColor(val color: Rgb) : EditorAction
 
+    data class SetLowerWallColor(val color: Rgb) : EditorAction
+
     data class SetLayerColor(val layer: LayerId, val color: Rgb) : EditorAction
 
     data class SetMeasurement(val layer: LayerId, val measurement: Measurement, val value: Length) : EditorAction

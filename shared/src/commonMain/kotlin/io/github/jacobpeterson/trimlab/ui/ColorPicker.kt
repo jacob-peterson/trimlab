@@ -28,6 +28,7 @@ import io.github.jacobpeterson.trimlab.editor.EditorState
 import io.github.jacobpeterson.trimlab.model.Rgb
 import io.github.jacobpeterson.trimlab.model.TrimLayer
 import io.github.jacobpeterson.trimlab.model.WallDesign
+import io.github.jacobpeterson.trimlab.model.hasRail
 import io.github.jacobpeterson.trimlab.ui.theme.TrimLabPreview
 
 data class PaintColor(val name: String, val rgb: Rgb)
@@ -52,7 +53,20 @@ fun WallColorPicker(
     modifier: Modifier = Modifier,
     contentPadding: PaddingValues = PaddingValues(),
 ) {
-    ColorPicker("Wall colour", state.design.wallColor, { onAction(EditorAction.SetWallColor(it)) }, modifier, contentPadding)
+    val design = state.design
+    if (!design.hasRail()) {
+        ColorPicker("Wall colour", design.wallColor, { onAction(EditorAction.SetWallColor(it)) }, modifier, contentPadding)
+        return
+    }
+    Column(modifier, verticalArrangement = Arrangement.spacedBy(12.dp)) {
+        ColorPicker("Wall above rail", design.wallColor, { onAction(EditorAction.SetWallColor(it)) }, contentPadding = contentPadding)
+        ColorPicker(
+            "Wall below rail",
+            design.lowerWallColor ?: design.wallColor,
+            { onAction(EditorAction.SetLowerWallColor(it)) },
+            contentPadding = contentPadding,
+        )
+    }
 }
 
 @Composable
@@ -96,7 +110,17 @@ private val SwatchSize = 40.dp
 @Preview(widthDp = 400)
 @Composable
 private fun WallColorPickerPreview() = TrimLabPreview {
-    WallColorPicker(SampleDesigns.state(), onAction = {}, contentPadding = PaddingValues(horizontal = 16.dp))
+    WallColorPicker(SampleDesigns.state(SampleDesigns.emptyWall), onAction = {}, contentPadding = PaddingValues(horizontal = 16.dp))
+}
+
+@Preview(widthDp = 400)
+@Composable
+private fun TwoToneWallColorPickerPreview() = TrimLabPreview {
+    WallColorPicker(
+        SampleDesigns.state(SampleDesigns.chairRailWall.copy(lowerWallColor = Rgb(0x2C3A4F))),
+        onAction = {},
+        contentPadding = PaddingValues(horizontal = 16.dp),
+    )
 }
 
 @Preview(widthDp = 400)

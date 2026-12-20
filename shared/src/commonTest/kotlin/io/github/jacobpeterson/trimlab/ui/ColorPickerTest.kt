@@ -2,7 +2,9 @@ package io.github.jacobpeterson.trimlab.ui
 
 import androidx.compose.runtime.getValue
 import androidx.compose.ui.test.ExperimentalTestApi
+import androidx.compose.ui.test.assertIsNotSelected
 import androidx.compose.ui.test.assertIsSelected
+import androidx.compose.ui.test.onAllNodesWithContentDescription
 import androidx.compose.ui.test.onNodeWithContentDescription
 import androidx.compose.ui.test.onNodeWithText
 import androidx.compose.ui.test.performClick
@@ -56,8 +58,25 @@ class ColorPickerTest : ComposeUiTest() {
         assertEquals(WallDesign.DefaultWallColor, viewModel.state.value.design.wallColor)
     }
 
-    private fun Ui.showPickers(): WallEditorViewModel {
-        val viewModel = WallEditorViewModel(SampleDesigns.chairRailWall)
+    @Test
+    fun withARailTheWallIsPaintedAboveAndBelowItApart() = runComposeUiTest {
+        val viewModel = showPickers(SampleDesigns.chairRailWall)
+
+        onNodeWithText("Wall colour").assertDoesNotExist()
+        onNodeWithText("Wall above rail").assertExists()
+        onNodeWithText("Wall below rail").assertExists()
+        onAllNodesWithContentDescription("Navy")[1].performScrollTo().performClick()
+        waitForIdle()
+
+        val design = viewModel.state.value.design
+        assertEquals(Rgb(0x2C3A4F), design.lowerWallColor)
+        assertEquals(WallDesign.DefaultWallColor, design.wallColor)
+        onAllNodesWithContentDescription("Navy")[1].assertIsSelected()
+        onAllNodesWithContentDescription("Navy")[0].assertIsNotSelected()
+    }
+
+    private fun Ui.showPickers(design: WallDesign = SampleDesigns.emptyWall): WallEditorViewModel {
+        val viewModel = WallEditorViewModel(design)
         setContent {
             val state by viewModel.state.collectAsStateWithLifecycle()
             WallColorPicker(state, viewModel::onAction)

@@ -19,6 +19,7 @@ class WallEditorViewModel(initial: WallDesign) : ViewModel() {
             is EditorAction.SetWall -> editor.setWall(action.width, action.height)
             is EditorAction.SetUnits -> editor.setUnits(action.units)
             is EditorAction.SetWallColor -> editor.setWallColor(action.color)
+            is EditorAction.SetLowerWallColor -> editor.setLowerWallColor(action.color)
             is EditorAction.SetLayerColor -> editor.setLayerColor(action.layer, action.color)
             is EditorAction.SetMeasurement -> editor.setMeasurement(action.layer, action.measurement, action.value)
             is EditorAction.SetRegion -> editor.setRegion(action.layer, action.region)
