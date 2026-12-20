@@ -65,7 +65,9 @@ internal val HandleId.displayName: String
     get() = when (this) {
         HandleId.WallWidth -> Dimension.WallWidth.displayName
         HandleId.WallHeight -> Dimension.WallHeight.displayName
+        is HandleId.BaseboardHeight -> Measurement.BASEBOARD_HEIGHT.displayName
         is HandleId.ChairRailHeight -> Measurement.RAIL_CENTER_HEIGHT.displayName
+        is HandleId.CrownDrop -> Measurement.CROWN_DROP.displayName
         is HandleId.TopMargin -> Measurement.TOP_MARGIN.displayName
         is HandleId.BottomMargin -> Measurement.BOTTOM_MARGIN.displayName
         is HandleId.BoxCount -> "Box count"

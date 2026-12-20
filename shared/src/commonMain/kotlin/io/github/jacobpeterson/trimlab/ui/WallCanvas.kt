@@ -6,6 +6,7 @@ import androidx.compose.material3.MaterialTheme
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.remember
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.draw.clipToBounds
 import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.geometry.Size
 import androidx.compose.ui.graphics.Color
@@ -57,7 +58,7 @@ fun WallCanvas(
     val error = MaterialTheme.colorScheme.error
     val description = remember(scene, format) { scene.spokenSize(format) }
 
-    Canvas(modifier, contentDescription = description) {
+    Canvas(modifier.clipToBounds(), contentDescription = description) {
         val viewport = wallViewport(frame, size.width, size.height) ?: return@Canvas
         scene.elements.forEach { element ->
             when (element) {

@@ -49,6 +49,7 @@ class SceneBuilder {
             .minOfOrNull { it.bounds.bottom }
             ?: bounds.top
         val handles = bounds.wallHandles(grid) + layout.pieces.mapNotNull { it.heightHandle(layout.wall, railFloor, railCeiling, grid) } +
+            layout.runEdgeHandles(railFloor, railCeiling, grid) +
             layout.pictureFrameHandles(grid) +
             layout.battenSpacingHandles(grid) +
             layout.boardFaceHandles(grid) +

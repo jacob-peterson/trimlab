@@ -140,12 +140,12 @@ class AppTest : ComposeUiTest() {
 
         onNodeWithText("Crown").assertIsSelected()
         onNodeWithContentDescription("Add crown").assertIsNotEnabled()
-        onNodeWithText("3 5/8\"").assertIsSelected()
+        chip("3 5/8\"").assertIsSelected()
 
-        onNodeWithText("5 1/4\"").performScrollTo().performClick()
+        chip("5 1/4\"").performScrollTo().performClick()
         waitForIdle()
 
-        onNodeWithText("5 1/4\"").assertIsSelected()
+        chip("5 1/4\"").assertIsSelected()
         onNodeWithText("5 1/4\" drop").assertExists()
     }
 
@@ -183,4 +183,6 @@ class AppTest : ComposeUiTest() {
         runOnIdle { systemBack.backCompleted() }
         waitForIdle()
     }
+
+    private fun Ui.chip(size: String) = onNode(hasText(size) and !hasTestTag(VALUE_PILL))
 }

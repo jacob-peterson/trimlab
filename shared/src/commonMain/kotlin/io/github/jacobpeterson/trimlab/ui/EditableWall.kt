@@ -35,6 +35,7 @@ import io.github.jacobpeterson.tapeline.MeasurementFormat
 import io.github.jacobpeterson.tapeline.format
 import io.github.jacobpeterson.trimlab.editor.EditorState
 import io.github.jacobpeterson.trimlab.model.Measurement
+import io.github.jacobpeterson.trimlab.model.trim.Crown
 import io.github.jacobpeterson.trimlab.model.trim.PictureFrame
 import io.github.jacobpeterson.trimlab.scene.Axis
 import io.github.jacobpeterson.trimlab.scene.Dimension
@@ -48,6 +49,26 @@ import io.github.jacobpeterson.trimlab.scene.withRoomFor
 import io.github.jacobpeterson.trimlab.ui.theme.TrimLabPreview
 import kotlin.math.abs
 import kotlin.math.roundToInt
+import androidx.compose.foundation.gestures.calculateCentroid
+import androidx.compose.foundation.gestures.calculatePan
+import androidx.compose.foundation.gestures.calculateZoom
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.setValue
+import androidx.compose.ui.draw.clipToBounds
+import androidx.compose.ui.input.pointer.PointerEventPass
+import androidx.compose.ui.layout.onSizeChanged
+import androidx.compose.ui.platform.LocalDensity
+import androidx.compose.ui.unit.Density
+import androidx.compose.ui.unit.IntSize
+import io.github.jacobpeterson.trimlab.layout.Rect
+import io.github.jacobpeterson.trimlab.model.LayerId
+import io.github.jacobpeterson.trimlab.model.trim.Baseboard
+import io.github.jacobpeterson.trimlab.scene.covers
+import io.github.jacobpeterson.trimlab.scene.focusedOn
+import io.github.jacobpeterson.trimlab.scene.keptInside
+import io.github.jacobpeterson.trimlab.scene.shiftedBy
+import io.github.jacobpeterson.trimlab.scene.zoomedBy
+import kotlin.math.roundToLong
 
 @Composable
 fun EditableWall(
@@ -61,11 +82,21 @@ fun EditableWall(
     val grabsWall by rememberUpdatedState(wallHandles)
     val send by rememberUpdatedState(onAction)
     val openDimension by rememberUpdatedState(onDimension)
+    val selection by rememberUpdatedState(state.selection)
     val haptics = LocalHapticFeedback.current
+    val density = LocalDensity.current
+    var size by remember { mutableStateOf(IntSize.Zero) }
+    var pinched by remember { mutableStateOf<Rect?>(null) }
 
     LaunchedEffect(state.activeGuide) {
         if (state.activeGuide != null) haptics.performHapticFeedback(HapticFeedbackType.SegmentTick)
     }
+    LaunchedEffect(state.selection) { pinched = null }
+
+    val bounds = state.scene.bounds
+    val focus = remember(state.selection, state.design.wall, size, density) { density.focusFrame(state, size) }
+    val frame = if (state.dragging != null && state.dragging?.layer == null) state.frame else pinched?.keptInside(bounds) ?: focus ?: state.frame
+    val shown by rememberUpdatedState(frame)
 
     val format = remember(state.design.units) { MeasurementFormat(system = state.design.units.toTapeline()) }
     val dragged = state.scene.handles.firstOrNull { it.id == state.dragging }
@@ -75,13 +106,16 @@ fun EditableWall(
 
     Layout(
         modifier = modifier
-            .pointerInput(Unit) { selectOrDrag({ scene }, { grabsWall }, { send(it) }) },
+            .clipToBounds()
+            .onSizeChanged { size = it }
+            .pointerInput(Unit) { pinchToZoom({ shown }, { scene.bounds }) { pinched = it } }
+            .pointerInput(Unit) { selectOrDrag({ scene }, { shown }, { selection }, { grabsWall }, { send(it) }) },
         content = {
             WallCanvas(
                 modifier = Modifier.fillMaxSize().layoutId(CanvasSlot),
                 scene = state.scene,
                 units = state.design.units,
-                frame = state.frame,
+                frame = frame,
                 guided = dragged?.takeIf { state.activeGuide != null },
                 selection = state.selection,
                 warnings = state.problems.mapNotNullTo(mutableSetOf()) { it.layerId },
@@ -106,13 +140,14 @@ fun EditableWall(
         val pills = valued.mapNotNull { handle -> measurables.firstOrNull { it.layoutId == PillSlot(handle.id) }?.measure(loose)?.let { handle to it } }
         layout(canvas.width, canvas.height) {
             canvas.place(0, 0)
-            val viewport = wallViewport(state.frame, canvas.width.toFloat(), canvas.height.toFloat())
+            val viewport = wallViewport(frame, canvas.width.toFloat(), canvas.height.toFloat())
             if (viewport != null) {
-                placedGrips.forEach { (handle, grip) ->
+                fun onCanvas(handle: Handle) = viewport.toScreen(handle.at).let { it.x in 0f..canvas.width.toFloat() && it.y in 0f..canvas.height.toFloat() }
+                placedGrips.filter { (handle, _) -> onCanvas(handle) }.forEach { (handle, grip) ->
                     val at = viewport.toScreen(handle.at)
                     grip.place((at.x - grip.width / 2f).roundToInt(), (at.y - grip.height / 2f).roundToInt())
                 }
-                pills.forEach { (handle, pill) ->
+                pills.filter { (handle, _) -> onCanvas(handle) }.forEach { (handle, pill) ->
                     val at = viewport.toScreen(handle.at)
                     val gap = PillGap.toPx()
                     val (x, y) = when (handle.axis) {
@@ -147,8 +182,10 @@ private fun Warnings(messages: List<String>, modifier: Modifier) {
 }
 
 private fun Handle.shownValue(state: EditorState, format: MeasurementFormat): String {
-    val frame = id.layer?.let { state.design.layer(it)?.spec } as? PictureFrame
+    val spec = id.layer?.let { state.design.layer(it)?.spec }
+    val frame = spec as? PictureFrame
     return when (val handle = id) {
+        is HandleId.CrownDrop -> (spec as? Crown)?.drop?.format(format)
         is HandleId.BoxCount -> frame?.let { boxes(it.boxCount) }
         is HandleId.TopMargin -> frame?.topMargin?.format(format)
         is HandleId.RowSplit -> frame?.upperRowHeights?.getOrNull(handle.split)?.format(format)
@@ -160,7 +197,9 @@ internal val HandleId.dimension: Dimension?
     get() = when (this) {
         HandleId.WallWidth -> Dimension.WallWidth
         HandleId.WallHeight -> Dimension.WallHeight
+        is HandleId.BaseboardHeight -> Dimension.Of(layer, Measurement.BASEBOARD_HEIGHT)
         is HandleId.ChairRailHeight -> Dimension.Of(layer, Measurement.RAIL_CENTER_HEIGHT)
+        is HandleId.CrownDrop -> Dimension.Of(layer, Measurement.CROWN_DROP)
         is HandleId.SideMargin -> Dimension.Of(layer, Measurement.SIDE_MARGIN)
         is HandleId.BoxGap -> Dimension.Of(layer, Measurement.BOX_GAP)
         is HandleId.TopMargin -> Dimension.Of(layer, Measurement.TOP_MARGIN)
@@ -179,18 +218,21 @@ private fun boxes(count: Int): String = if (count == 1) "1 box" else "$count box
 
 private suspend fun PointerInputScope.selectOrDrag(
     scene: () -> Scene,
+    frame: () -> Rect,
+    selection: () -> LayerId?,
     grabsWall: () -> Boolean,
     send: (EditorAction) -> Unit,
 ) = awaitEachGesture {
     val down = awaitFirstDown()
     val current = scene()
-    val viewport = wallViewport(current.bounds, size.width.toFloat(), size.height.toFloat()) ?: return@awaitEachGesture
+    val viewport = wallViewport(frame(), size.width.toFloat(), size.height.toFloat()) ?: return@awaitEachGesture
     val reach = TouchReach.toPx()
+    val selected = selection()
     val handle = current.handles
-        .filter { (it.id.layer != null || grabsWall()) && viewport.grabs(it, down.position, reach) }
-        .minByOrNull { abs(it.axis.along(down.position - viewport.toScreen(it.at).toOffset())) }
+        .filter { it.id.grabbable(selected, grabsWall()) && viewport.grabs(it, down.position, reach) }
+        .minWithOrNull(compareBy<Handle> { it.id.layer != selected }.thenBy { abs(it.axis.along(down.position - viewport.toScreen(it.at).toOffset())) })
     val start = awaitTouchSlopOrCancellation(down.id) { change, _ -> change.consume() }
-    val held = handle?.let { wallViewport(current.bounds.withRoomFor(it.id), size.width.toFloat(), size.height.toFloat()) } ?: viewport
+    val held = handle?.takeIf { it.id.layer == null }?.let { wallViewport(current.bounds.withRoomFor(it.id), size.width.toFloat(), size.height.toFloat()) } ?: viewport
     if (start == null) {
         if (currentEvent.changes.any { it.id == down.id && it.changedToUp() }) {
             val at = viewport.toWall(ScreenPoint(down.position.x, down.position.y))
@@ -217,6 +259,44 @@ private suspend fun PointerInputScope.selectOrDrag(
     } finally {
         send(if (lifted) EditorAction.EndDrag else EditorAction.CancelDrag)
     }
+}
+
+private fun HandleId.grabbable(selected: LayerId?, grabsWall: Boolean): Boolean = when (this) {
+    HandleId.WallWidth, HandleId.WallHeight -> grabsWall
+    is HandleId.BaseboardHeight, is HandleId.CrownDrop -> layer == selected
+    else -> true
+}
+
+private suspend fun PointerInputScope.pinchToZoom(frame: () -> Rect, wall: () -> Rect, onFrame: (Rect) -> Unit) = awaitEachGesture {
+    awaitFirstDown(requireUnconsumed = false, pass = PointerEventPass.Initial)
+    var current = frame()
+    do {
+        val event = awaitPointerEvent(PointerEventPass.Initial)
+        val viewport = wallViewport(current, size.width.toFloat(), size.height.toFloat())
+        if (viewport != null && event.changes.count { it.pressed } >= 2) {
+            val centroid = event.calculateCentroid()
+            val pan = event.calculatePan()
+            val about = viewport.toWall(ScreenPoint(centroid.x, centroid.y))
+            val zoomed = current.zoomedBy(event.calculateZoom().toDouble(), about).shiftedBy(-viewport.toWall(pan.x), viewport.toWall(pan.y))
+            val bounds = wall()
+            if (zoomed.width >= SmallestFrame || zoomed.height >= SmallestFrame) {
+                current = if (zoomed.covers(bounds)) bounds else zoomed.keptInside(bounds)
+                onFrame(current)
+            }
+            event.changes.forEach { it.consume() }
+        }
+    } while (event.changes.any { it.pressed })
+}
+
+private fun Density.focusFrame(state: EditorState, size: IntSize): Rect? {
+    val layer = state.selectedLayer ?: return null
+    if (layer.spec !is Baseboard && layer.spec !is Crown) return null
+    val target = state.scene.pieces.firstOrNull { it.layer == layer.id }?.rect ?: return null
+    val room = WallPadding.toPx() * 2
+    if (size.width <= room || size.height <= room) return null
+    val ticksPerPixel = Length.inches(1).ticks / InchOnScreen.toPx()
+    fun across(pixels: Float) = Length(((pixels - room) * ticksPerPixel).roundToLong())
+    return state.scene.bounds.focusedOn(target, across(size.width.toFloat()), across(size.height.toFloat()))
 }
 
 private fun Viewport.grabs(handle: Handle, position: Offset, reach: Float): Boolean {
@@ -251,6 +331,8 @@ private val PillGap = 4.dp
 private val GripHalf = 8.dp
 private val TouchReach = 24.dp
 private val SnapPull = 8.dp
+private val InchOnScreen = 20.dp
+private val SmallestFrame = Length.inches(4)
 
 @Preview
 @Composable
@@ -282,4 +364,10 @@ private fun DraggingFrameMarginPreview() = TrimLabPreview {
         onAction = {},
         modifier = Modifier.size(400.dp, 300.dp),
     )
+}
+
+@Preview
+@Composable
+private fun ZoomedBaseboardPreview() = TrimLabPreview {
+    EditableWall(SampleDesigns.state(selection = SampleDesigns.baseboard), onAction = {}, modifier = Modifier.size(400.dp, 300.dp))
 }

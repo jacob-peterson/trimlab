@@ -189,7 +189,9 @@ private fun WallDesign.moved(handle: HandleId, from: Length, to: Length): WallDe
     HandleId.WallHeight -> copy(wall = wall.copy(height = to))
     is HandleId.TopMargin -> withSpec(handle.layer) { (it as? PictureFrame)?.let { frame -> frame.copy(topMargin = frame.topMargin - (to - from)) } }
     is HandleId.BottomMargin -> withMeasurement(handle.layer, Measurement.BOTTOM_MARGIN, to)
+    is HandleId.BaseboardHeight -> withMeasurement(handle.layer, Measurement.BASEBOARD_HEIGHT, to)
     is HandleId.ChairRailHeight -> withMeasurement(handle.layer, Measurement.RAIL_CENTER_HEIGHT, to)
+    is HandleId.CrownDrop -> withMeasurement(handle.layer, Measurement.CROWN_DROP, wall.height - to)
     is HandleId.SideMargin -> withMeasurement(handle.layer, Measurement.SIDE_MARGIN, to)
     is HandleId.BoxGap -> withMeasurement(handle.layer, Measurement.BOX_GAP, to)
     is HandleId.BattenSpacing -> withMeasurement(handle.layer, Measurement.BATTEN_SPACING, to)

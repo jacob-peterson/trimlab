@@ -14,7 +14,11 @@ sealed interface HandleId {
         override val layer: LayerId? get() = null
     }
 
+    data class BaseboardHeight(override val layer: LayerId) : HandleId
+
     data class ChairRailHeight(override val layer: LayerId) : HandleId
+
+    data class CrownDrop(override val layer: LayerId) : HandleId
 
     data class BoxCount(override val layer: LayerId) : HandleId
 

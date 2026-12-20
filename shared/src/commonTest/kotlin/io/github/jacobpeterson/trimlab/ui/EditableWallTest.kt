@@ -27,6 +27,7 @@ import androidx.compose.ui.test.onNodeWithText
 import androidx.compose.ui.test.click
 import androidx.compose.ui.test.onNodeWithTag
 import androidx.compose.ui.test.performTouchInput
+import androidx.compose.ui.test.pinch
 import androidx.compose.ui.test.v2.runComposeUiTest
 import androidx.compose.ui.unit.dp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
@@ -35,6 +36,7 @@ import io.github.jacobpeterson.tapeline.Precision
 import io.github.jacobpeterson.trimlab.model.LayerId
 import io.github.jacobpeterson.trimlab.model.Measurement
 import io.github.jacobpeterson.trimlab.model.WallDesign
+import io.github.jacobpeterson.trimlab.model.trim.Baseboard
 import io.github.jacobpeterson.trimlab.model.trim.BeadBoard
 import io.github.jacobpeterson.trimlab.model.trim.BoardAndBatten
 import io.github.jacobpeterson.trimlab.model.trim.ChairRail
@@ -63,7 +65,7 @@ class EditableWallTest : ComposeUiTest() {
     fun draggingTheRailUpRaisesItOntoTheGrid() = runComposeUiTest {
         val viewModel = WallEditorViewModel(SampleDesigns.chairRailWall)
         showWall(viewModel)
-        val handle = viewModel.state.value.scene.handles.single { it.id.layer != null }
+        val handle = viewModel.state.value.scene.handles.single { it.id is HandleId.ChairRailHeight }
         val viewport = viewport(viewModel)
         val rise = viewport.toScreen(Length.inches(12)) + 0.4f
 
@@ -79,7 +81,7 @@ class EditableWallTest : ComposeUiTest() {
     fun aRailReleasedNearOneThirdLandsOnItWithAGuideAndATick() = runComposeUiTest {
         val viewModel = WallEditorViewModel(SampleDesigns.chairRailWall.withRailAt(Length.inches(40)))
         showWall(viewModel)
-        val handle = viewModel.state.value.scene.handles.single { it.id.layer != null }
+        val handle = viewModel.state.value.scene.handles.single { it.id is HandleId.ChairRailHeight }
         val viewport = viewport(viewModel)
         val oneThird = Length.inches(32)
         val fall = viewport.toScreen(handle.value - oneThird - Length.inches(0, 1, 8))
@@ -102,7 +104,7 @@ class EditableWallTest : ComposeUiTest() {
         val viewModel = WallEditorViewModel(SampleDesigns.chairRailWall)
         var shown by mutableStateOf(true)
         showWall(viewModel) { shown }
-        val handle = viewModel.state.value.scene.handles.single { it.id.layer != null }
+        val handle = viewModel.state.value.scene.handles.single { it.id is HandleId.ChairRailHeight }
         val viewport = viewport(viewModel)
 
         press(viewport, handle, Offset(0f, -viewport.toScreen(Length.inches(12))))
@@ -119,7 +121,7 @@ class EditableWallTest : ComposeUiTest() {
     fun itsPillFollowsTheDragWithTheValue() = runComposeUiTest {
         val viewModel = WallEditorViewModel(SampleDesigns.chairRailWall.withRailAt(Length.inches(40)))
         showWall(viewModel)
-        val handle = viewModel.state.value.scene.handles.single { it.id.layer != null }
+        val handle = viewModel.state.value.scene.handles.single { it.id is HandleId.ChairRailHeight }
         val viewport = viewport(viewModel)
 
         press(viewport, handle, Offset(0f, viewport.toScreen(Length.inches(8))))
@@ -379,7 +381,7 @@ class EditableWallTest : ComposeUiTest() {
     fun aDragAwayFromTheRailMovesNothing() = runComposeUiTest {
         val viewModel = WallEditorViewModel(SampleDesigns.chairRailWall)
         showWall(viewModel)
-        val handle = viewModel.state.value.scene.handles.single { it.id.layer != null }
+        val handle = viewModel.state.value.scene.handles.single { it.id is HandleId.ChairRailHeight }
         val viewport = viewport(viewModel)
         val awayFromTheRail = viewport.grip(handle) + Offset(0f, with(density) { 40.dp.toPx() })
 
@@ -401,14 +403,14 @@ class EditableWallTest : ComposeUiTest() {
         showWall(viewModel)
         val viewport = viewport(viewModel)
 
-        tap(viewport, Length.inches(2))
-        assertEquals(LayerId("baseboard"), viewModel.state.value.selection)
-
         tap(viewport, Length.inches(32))
         assertEquals(LayerId("chair-rail"), viewModel.state.value.selection)
 
         tap(viewport, Length.inches(70))
         assertNull(viewModel.state.value.selection)
+
+        tap(viewport, Length.inches(2))
+        assertEquals(LayerId("baseboard"), viewModel.state.value.selection)
         assertFalse(viewModel.state.value.canUndo)
     }
 
@@ -442,12 +444,55 @@ class EditableWallTest : ComposeUiTest() {
     fun draggingTheRailDoesNotChangeTheSelection() = runComposeUiTest {
         val viewModel = WallEditorViewModel(SampleDesigns.chairRailWall)
         showWall(viewModel)
-        val handle = viewModel.state.value.scene.handles.single { it.id.layer != null }
+        val handle = viewModel.state.value.scene.handles.single { it.id is HandleId.ChairRailHeight }
         val viewport = viewport(viewModel)
 
         drag(viewport, handle, Offset(0f, -viewport.toScreen(Length.inches(6))))
 
         assertNull(viewModel.state.value.selection)
+    }
+
+    @Test
+    fun aSelectedBaseboardZoomsInSoItsTopDragsAboutAnInchPerTwentyDp() = runComposeUiTest {
+        val viewModel = WallEditorViewModel(SampleDesigns.chairRailWall)
+        viewModel.onAction(EditorAction.Select(SampleDesigns.baseboard))
+        showWall(viewModel)
+        val grip = gripAt("Baseboard height")
+
+        onNodeWithTag(WALL).performTouchInput {
+            down(grip)
+            moveTo(grip + Offset(0f, -BeyondSlop.toPx()))
+            moveTo(grip + Offset(0f, -40.dp.toPx()))
+            up()
+        }
+        waitForIdle()
+
+        val height = (viewModel.state.value.design.layer(SampleDesigns.baseboard)?.spec as Baseboard).height
+        assertTrue(height in Length.inches(6, 3, 16)..Length.inches(6, 5, 16), "baseboard is $height")
+    }
+
+    @Test
+    fun pinchingOutZoomsTheWallAroundTheFingers() = runComposeUiTest {
+        val viewModel = WallEditorViewModel(SampleDesigns.chairRailWall)
+        viewModel.onAction(EditorAction.Select(SampleDesigns.chairRail))
+        showWall(viewModel)
+        val middle = onNodeWithTag(WALL).fetchSemanticsNode().size.let { Offset(it.width / 2f, it.height / 2f) }
+        val before = gripAt("Chair rail height").y - middle.y
+
+        onNodeWithTag(WALL).performTouchInput {
+            pinch(middle - Offset(30f, 0f), middle - Offset(60f, 0f), middle + Offset(30f, 0f), middle + Offset(60f, 0f))
+        }
+        waitForIdle()
+
+        val after = gripAt("Chair rail height").y - middle.y
+        assertTrue(after > before * 1.6f, "the rail moved from $before to $after below the middle")
+        assertEquals(SampleDesigns.chairRailWall, viewModel.state.value.design)
+    }
+
+    private fun Ui.gripAt(name: String): Offset {
+        val wall = onNodeWithTag(WALL).fetchSemanticsNode().boundsInRoot
+        val grip = onNode(hasTestTag(GRIP) and hasContentDescription(name)).fetchSemanticsNode().boundsInRoot
+        return grip.center - wall.topLeft
     }
 
     private fun Ui.gripNames(): List<String> =
