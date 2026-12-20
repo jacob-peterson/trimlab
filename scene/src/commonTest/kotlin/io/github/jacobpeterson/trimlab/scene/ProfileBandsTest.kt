@@ -34,6 +34,17 @@ class ProfileBandsTest {
     }
 
     @Test
+    fun aHighlightOnColouredTrimStaysTheTrimsColourInsteadOfFadingToWhite() {
+        val green = Rgb(0x4F7A4A)
+        val highlight = Profile.BEVELED.bands(rail, Edge.TOP, green).first().color
+        fun Rgb.channels() = listOf(hex shr 16 and 0xFF, hex shr 8 and 0xFF, hex and 0xFF)
+        val (r, g, b) = highlight.channels()
+
+        assertTrue(g > 0x7A, "brighter than the trim")
+        assertTrue(g - r >= 0x7A - 0x4F && g - b >= 0x7A - 0x4A, "as green as the trim, was ${highlight.hex.toString(16)}")
+    }
+
+    @Test
     fun theBottomStripOfAFrameHasItsHighlightOnItsInnerEdge() {
         val (outer, _, inner) = Profile.BEVELED.bands(rail, Edge.BOTTOM, paint)
 

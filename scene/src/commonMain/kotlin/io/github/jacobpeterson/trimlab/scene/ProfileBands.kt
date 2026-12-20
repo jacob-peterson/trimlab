@@ -50,7 +50,7 @@ private fun Rgb.lit(a: SectionPoint, b: SectionPoint, from: Edge): Rgb {
     }
     val brightness = (up * LIGHT_UP + out * LIGHT_OUT) / hypot(rise, out) / LIGHT_OUT
     return if (brightness >= 1) {
-        toward(White, ((brightness - 1) * HIGHLIGHT_GAIN).roundToInt().coerceAtMost(MOST_HIGHLIGHT))
+        brightened(((brightness - 1) * HIGHLIGHT_GAIN).roundToInt().coerceAtMost(MOST_HIGHLIGHT))
     } else {
         toward(Black, ((1 - brightness) * SHADOW_GAIN).roundToInt().coerceAtMost(MOST_SHADOW))
     }
@@ -58,7 +58,7 @@ private fun Rgb.lit(a: SectionPoint, b: SectionPoint, from: Edge): Rgb {
 
 private const val LIGHT_UP = 0.64
 private const val LIGHT_OUT = 0.768
-private const val HIGHLIGHT_GAIN = 135
+private const val HIGHLIGHT_GAIN = 70
 private const val SHADOW_GAIN = 40
-internal const val MOST_HIGHLIGHT = 60
+internal const val MOST_HIGHLIGHT = 30
 internal const val MOST_SHADOW = 60
