@@ -1,6 +1,7 @@
 package io.github.jacobpeterson.trimlab.ui
 
 import io.github.jacobpeterson.tapeline.Length
+import io.github.jacobpeterson.trimlab.measure.WallMeasurement
 import io.github.jacobpeterson.trimlab.model.LayerId
 import io.github.jacobpeterson.trimlab.model.Measurement
 import io.github.jacobpeterson.trimlab.model.OpeningKind
@@ -33,6 +34,10 @@ sealed interface EditorAction {
     data class SetWall(
         val width: Length,
         val height: Length,
+    ) : EditorAction
+
+    data class ApplyMeasurement(
+        val measurement: WallMeasurement,
     ) : EditorAction
 
     data class SetUnits(

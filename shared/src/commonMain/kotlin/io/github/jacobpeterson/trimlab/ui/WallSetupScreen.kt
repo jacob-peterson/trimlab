@@ -101,7 +101,7 @@ fun WallSetupScreen(
 }
 
 @Composable
-private fun WallSideField(
+internal fun WallSideField(
     state: MeasurementFieldState,
     current: () -> Length,
     label: String,
