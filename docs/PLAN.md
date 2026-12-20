@@ -517,7 +517,7 @@ Tapeline 0.1.0 goes to Maven Central in week 9, alongside TrimLab v0.1.0, once y
 - **Release workflow:** `.github/workflows/release.yml` in the tapeline repo runs on `v*` tags on one macOS runner. It runs `check`, then `publishAndReleaseToMavenCentral`, then creates a GitHub release from the changelog section. One host builds every target, because Maven Central rejects a second upload of the same files and the iOS klibs are simplest to build on a Mac.
 - **Every push:** Tapeline's own `ci.yml` runs `check` on Linux (JVM, JS and Wasm tests, ABI check) and its iOS simulator tests on macOS.
 - **Dry run:** on day 63, a signed `publishToMavenLocal` confirms the POM, signatures and file list before anything reaches Maven Central.
-- **Docs site:** the release workflow also builds Dokka API docs and the web sample, and deploys both to GitHub Pages.
+- **Docs site:** after each successful release, a Pages workflow on main builds the Dokka API docs and the web sample and deploys both to GitHub Pages, since the github-pages environment accepts deploys from main only.
 
 A version published to Maven Central can't be changed or deleted, so the first tag waits for your word.
 
@@ -539,11 +539,11 @@ These need you, not the daily build. Everything else in this section can be done
 
 - [x] **Name the library:** Tapeline, chosen Dec 11. Its artifacts are `tapeline-core` and `tapeline-compose`.
 - [ ] **Create the tapeline repo** on GitHub before day 6: public, at github.com/jacob-peterson/tapeline, empty or with only a README, since day 6 adds the build, licence and CI. If the Claude GitHub app has access to chosen repos only, add tapeline to them, so the daily build can push there.
-- [ ] **Choose the licence.** The default is Apache-2.0, the same as TrimLab.
-- [ ] **Sign in at central.sonatype.com with your GitHub account**, by week 9, and check that `io.github.jacob-peterson` shows as verified. If no namespace appears, Central Support can add it.
-- [ ] **Generate a Central Portal user token**, a username and password pair made for publishing.
-- [ ] **Make a GPG signing key**, publish its public half to a public keyserver such as keys.openpgp.org, and export the private key in ASCII armour.
-- [ ] **Add four GitHub secrets** to the tapeline repo: `MAVEN_CENTRAL_USERNAME`, `MAVEN_CENTRAL_PASSWORD`, `SIGNING_KEY` and `SIGNING_KEY_PASSWORD`.
+- [x] **Choose the licence:** Apache-2.0 for Tapeline, chosen Dec 20. TrimLab itself is to become all rights reserved.
+- [x] **Sign in at central.sonatype.com with your GitHub account**, by week 9, and check that `io.github.jacob-peterson` shows as verified. If no namespace appears, Central Support can add it.
+- [x] **Generate a Central Portal user token**, a username and password pair made for publishing.
+- [x] **Make a GPG signing key**, publish its public half to a public keyserver such as keys.openpgp.org, and export the private key in ASCII armour.
+- [x] **Add four GitHub secrets** to the tapeline repo: `MAVEN_CENTRAL_USERNAME`, `MAVEN_CENTRAL_PASSWORD`, `SIGNING_KEY` and `SIGNING_KEY_PASSWORD`.
 - [ ] **Approve the first release** in week 9. Pushing the `v0.1.0` tag in the tapeline repo publishes to Maven Central for good.
 
 ## Testing and CI
@@ -691,7 +691,7 @@ Every day lands at least one commit that builds and passes CI. That's a floor, n
 - [x] Day 60, checks: `ci: Spotless with ktlint, and detekt`, `test(ui): Roborazzi screenshots of each trim type in light and dark`.
 - [x] Day 61, README: `docs: screenshots and the 0.1 feature list in the README`, then `docs: new README GIF of the panel trims and the cut list` (picture frames, board and batten and shiplap being added and dragged, then the cut list; it replaces the day 14 chair rail drag GIF, which no longer shows the app).
 - [x] Day 62, profile picker: `feat(model): change a run's profile`, `feat(ui): profile picker for baseboard, chair rail and crown` (flat, beveled, rounded and colonial, each button showing the side profile drawn from its day 57 cross-section), `test(ui): picking a profile reshades the run`.
-- [ ] Day 63, in **tapeline**: `build: Maven Central publishing` (`com.vanniktech.maven.publish`, POM values and in-memory signing), then a signed `publishToMavenLocal` dry run that checks the POM, signatures and file list. This needs the Central Portal steps under Your steps done. Then `ci: release workflow on v* tags` (check, publish to Maven Central, GitHub release from the changelog), `ci: deploy the docs and web sample to GitHub Pages`.
+- [x] Day 63, in **tapeline**: `build: Maven Central publishing` (`com.vanniktech.maven.publish`, POM values and in-memory signing), then a signed `publishToMavenLocal` dry run that checks the POM, signatures and file list. This needs the Central Portal steps under Your steps done. Then `ci: release workflow on v* tags` (check, publish to Maven Central, GitHub release from the changelog), `ci: deploy the docs and web sample to GitHub Pages`.
 - [ ] Day 64, in **tapeline**: the `v0.1.0` tag after your go-ahead, which publishes to Maven Central for good.
 - [ ] Day 65, in **trimlab**: `build: depend on Tapeline 0.1.0 from Maven Central`, `ci: drop the tapeline checkout`, with the `includeBuild` kept behind `tapeline.local=true`.
 - [ ] Day 66, in **trimlab**: `ci: release workflow builds a signed APK` (needs an upload key from you, kept in GitHub secrets), `docs: v0.1.0 release notes`, then the `v0.1.0` tag.
