@@ -11,9 +11,9 @@ import androidx.compose.ui.test.onNodeWithContentDescription
 import androidx.compose.ui.test.onNodeWithTag
 import androidx.compose.ui.test.onNodeWithText
 import androidx.compose.ui.test.performClick
+import androidx.compose.ui.test.performScrollTo
 import androidx.compose.ui.test.performTouchInput
 import androidx.compose.ui.test.swipeLeft
-import androidx.compose.ui.test.performSemanticsAction
 import androidx.compose.ui.test.v2.runComposeUiTest
 import androidx.compose.ui.unit.dp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
@@ -26,16 +26,18 @@ import androidx.compose.ui.test.ComposeUiTest as Ui
 @OptIn(ExperimentalTestApi::class)
 class DesignScreenTest : ComposeUiTest() {
     @Test
-    fun theLayersPeekBelowTheWallAndExpandOverIt() = runComposeUiTest {
+    fun theLayersSitBelowTheWallAndScrollInPlace() = runComposeUiTest {
         showDesign(SampleDesigns.pictureFrameWall)
         val wall = onNodeWithTag(WALL).fetchSemanticsNode().boundsInRoot
-        assertTrue(onNodeWithTag(LAYER_SHEET).fetchSemanticsNode().boundsInRoot.top >= wall.bottom)
+        val sheet = onNodeWithTag(LAYER_SHEET).fetchSemanticsNode().boundsInRoot
+        assertTrue(sheet.top >= wall.bottom)
 
-        onNode(SemanticsMatcher.keyIsDefined(SemanticsActions.Expand)).performSemanticsAction(SemanticsActions.Expand)
+        onNodeWithContentDescription("Add crown").performScrollTo()
         waitForIdle()
 
-        assertTrue(onNodeWithTag(LAYER_SHEET).fetchSemanticsNode().boundsInRoot.top < wall.bottom)
+        assertEquals(sheet, onNodeWithTag(LAYER_SHEET).fetchSemanticsNode().boundsInRoot)
         assertEquals(wall, onNodeWithTag(WALL).fetchSemanticsNode().boundsInRoot)
+        onNodeWithContentDescription("Add crown").assertIsDisplayed()
         onNodeWithContentDescription("More").assertIsDisplayed()
     }
 

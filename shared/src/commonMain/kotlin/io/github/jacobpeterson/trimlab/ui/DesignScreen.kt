@@ -1,5 +1,6 @@
 package io.github.jacobpeterson.trimlab.ui
 
+import androidx.compose.foundation.ScrollState
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.BoxWithConstraints
 import androidx.compose.foundation.layout.Column
@@ -7,17 +8,19 @@ import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
-import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.verticalScroll
-import androidx.compose.material3.BottomSheetScaffold
+import androidx.compose.material3.BottomSheetDefaults
 import androidx.compose.material3.ExperimentalMaterial3Api
+import androidx.compose.material3.Scaffold
 import androidx.compose.material3.SnackbarDuration
+import androidx.compose.material3.SnackbarHost
+import androidx.compose.material3.SnackbarHostState
 import androidx.compose.material3.SnackbarResult
-import androidx.compose.material3.TopAppBarDefaults
-import androidx.compose.material3.rememberBottomSheetScaffoldState
+import androidx.compose.material3.Surface
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.remember
 import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
@@ -25,8 +28,8 @@ import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
-import io.github.jacobpeterson.trimlab.editor.EditorState
 import io.github.jacobpeterson.tapeline.Length
+import io.github.jacobpeterson.trimlab.editor.EditorState
 import io.github.jacobpeterson.trimlab.model.LayerId
 import io.github.jacobpeterson.trimlab.model.Measurement
 import io.github.jacobpeterson.trimlab.model.Wall
@@ -47,43 +50,48 @@ fun DesignScreen(
     modifier: Modifier = Modifier,
     contentPadding: PaddingValues = PaddingValues(),
 ) {
-    val scaffold = rememberBottomSheetScaffoldState()
+    val snackbar = remember { SnackbarHostState() }
+    val sheetScroll = rememberScrollState()
     val scope = rememberCoroutineScope()
-    BoxWithConstraints(modifier) {
-        val belowBar = maxHeight - TopAppBarDefaults.TopAppBarExpandedHeight
-        val wallArea = minOf(wallHeight, state.design.wall.heightToFill(maxWidth))
-        val peek = maxOf(belowBar - wallArea, MinPeek)
-        BottomSheetScaffold(
-            scaffoldState = scaffold,
-            topBar = { DesignTopBar(state, onAction, onWallSize, onCutList) },
-            sheetPeekHeight = peek,
-            sheetContent = {
-                LayerSheet(
-                    state = state,
-                    onAction = onAction,
-                    onCustom = onCustom,
-                    onDeleted = { name ->
-                        scope.launch {
-                            val result = scaffold.snackbarHostState.showSnackbar("$name deleted", actionLabel = "Undo", duration = SnackbarDuration.Short)
-                            if (result == SnackbarResult.ActionPerformed) onAction(EditorAction.Undo)
-                        }
-                    },
-                    contentPadding = contentPadding,
-                    modifier = Modifier.heightIn(max = belowBar - DragHandleHeight),
-                )
-            },
-        ) { padding ->
-            Box(Modifier.padding(padding).fillMaxSize()) {
-                EditableWall(
-                    state = state,
-                    onAction = onAction,
-                    modifier = Modifier.fillMaxWidth().height(wallArea).testTag(WALL),
-                    onDimension = onDimension,
-                )
-                if (state.design.layers.isEmpty()) {
-                    EmptyWallInvite(
-                        onAddTrim = { scope.launch { scaffold.bottomSheetState.expand() } },
-                        modifier = Modifier.align(Alignment.TopCenter).padding(top = wallArea / 4).padding(contentPadding),
+    Scaffold(
+        modifier = modifier,
+        topBar = { DesignTopBar(state, onAction, onWallSize, onCutList) },
+        snackbarHost = { SnackbarHost(snackbar) },
+    ) { padding ->
+        BoxWithConstraints(Modifier.padding(padding).fillMaxSize()) {
+            val wallArea = minOf(wallHeight, state.design.wall.heightToFill(maxWidth), maxHeight - MinSheetHeight)
+            Column(Modifier.fillMaxSize()) {
+                Box(Modifier.fillMaxWidth().height(wallArea)) {
+                    EditableWall(
+                        state = state,
+                        onAction = onAction,
+                        modifier = Modifier.fillMaxSize().testTag(WALL),
+                        onDimension = onDimension,
+                    )
+                    if (state.design.layers.isEmpty()) {
+                        EmptyWallInvite(
+                            onAddTrim = { scope.launch { sheetScroll.animateScrollTo(sheetScroll.maxValue) } },
+                            modifier = Modifier.align(Alignment.TopCenter).padding(top = wallArea / 4).padding(contentPadding),
+                        )
+                    }
+                }
+                Surface(
+                    modifier = Modifier.fillMaxWidth().weight(1f),
+                    shape = BottomSheetDefaults.ExpandedShape,
+                    color = BottomSheetDefaults.ContainerColor,
+                ) {
+                    LayerSheet(
+                        state = state,
+                        onAction = onAction,
+                        onCustom = onCustom,
+                        onDeleted = { name ->
+                            scope.launch {
+                                val result = snackbar.showSnackbar("$name deleted", actionLabel = "Undo", duration = SnackbarDuration.Short)
+                                if (result == SnackbarResult.ActionPerformed) onAction(EditorAction.Undo)
+                            }
+                        },
+                        scroll = sheetScroll,
+                        contentPadding = contentPadding,
                     )
                 }
             }
@@ -100,10 +108,10 @@ private fun LayerSheet(
     onAction: (EditorAction) -> Unit,
     onCustom: (LayerId, Measurement) -> Unit,
     onDeleted: (String) -> Unit,
+    scroll: ScrollState,
     contentPadding: PaddingValues,
-    modifier: Modifier,
 ) {
-    Column(modifier.fillMaxWidth().verticalScroll(rememberScrollState()).padding(bottom = 16.dp).testTag(LAYER_SHEET)) {
+    Column(Modifier.fillMaxSize().verticalScroll(scroll).padding(top = 16.dp, bottom = 16.dp).testTag(LAYER_SHEET)) {
         LayerPanel(
             state = state,
             onAction = onAction,
@@ -118,8 +126,7 @@ private fun LayerSheet(
 
 internal const val LAYER_SHEET = "layer-sheet"
 
-private val MinPeek = 120.dp
-private val DragHandleHeight = 48.dp
+private val MinSheetHeight = 160.dp
 
 @Preview(widthDp = 400, heightDp = 860)
 @Composable

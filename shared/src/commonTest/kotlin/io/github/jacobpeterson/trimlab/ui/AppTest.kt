@@ -3,7 +3,6 @@ package io.github.jacobpeterson.trimlab.ui
 import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.ui.semantics.SemanticsActions
 import androidx.compose.ui.test.ExperimentalTestApi
-import androidx.compose.ui.test.SemanticsMatcher
 import androidx.compose.ui.test.performSemanticsAction
 import androidx.compose.ui.test.assert
 import androidx.compose.ui.test.assertIsFocused
@@ -40,8 +39,8 @@ class AppTest : ComposeUiTest() {
         showApp()
         val before = onNodeWithTag(WALL).fetchSemanticsNode().boundsInRoot
 
-        onNodeWithText("Baseboard").performClick()
-        onNodeWithText("Custom").performClick()
+        onNodeWithText("Baseboard").performScrollTo().performClick()
+        onNodeWithText("Custom").performScrollTo().performClick()
         onNodeWithText("Done").assertExists()
 
         assertEquals(before.width, onNodeWithTag(WALL).fetchSemanticsNode().boundsInRoot.width)
@@ -50,9 +49,9 @@ class AppTest : ComposeUiTest() {
     @Test
     fun customOpensItsOwnScreenInPlaceOfTheLayers() = runComposeUiTest {
         showApp()
-        onNodeWithText("Baseboard").performClick()
+        onNodeWithText("Baseboard").performScrollTo().performClick()
 
-        onNodeWithText("Custom").performClick()
+        onNodeWithText("Custom").performScrollTo().performClick()
 
         onNodeWithText("Baseboard height").assertExists()
         onNodeWithText("Done").assertExists()
@@ -68,8 +67,8 @@ class AppTest : ComposeUiTest() {
     @Test
     fun backLeavesTheCustomSizeScreenThenClearsTheSelection() = runComposeUiTest {
         showApp()
-        onNodeWithText("Baseboard").performClick()
-        onNodeWithText("Custom").performClick()
+        onNodeWithText("Baseboard").performScrollTo().performClick()
+        onNodeWithText("Custom").performScrollTo().performClick()
 
         pressBack()
 
@@ -110,7 +109,7 @@ class AppTest : ComposeUiTest() {
     @Test
     fun tappingTheRailsPillOpensItsHeight() = runComposeUiTest {
         showApp()
-        onNodeWithText("Chair rail").performClick()
+        onNodeWithText("Chair rail").performScrollTo().performClick()
 
         tapPill("Chair rail height")
 
@@ -165,13 +164,6 @@ class AppTest : ComposeUiTest() {
         setContent {
             CompositionLocalProvider(LocalNavigationEventDispatcherOwner provides owner) { App() }
         }
-        waitForIdle()
-        expandLayers()
-    }
-
-    private fun Ui.expandLayers() {
-        val expand = SemanticsMatcher.keyIsDefined(SemanticsActions.Expand)
-        if (onAllNodes(expand).fetchSemanticsNodes().isNotEmpty()) onNode(expand).performSemanticsAction(SemanticsActions.Expand)
         waitForIdle()
     }
 
