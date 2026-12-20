@@ -202,6 +202,10 @@ internal fun WallDesign.nameOf(
             Part.BACKING -> {
                 "backing"
             }
+
+            Part.CASING_LEG, Part.CASING_SIDE, Part.CASING_HEAD, Part.CASING_SILL -> {
+                "casing"
+            }
         }
     return "${material.face.format(format)} $piece"
 }

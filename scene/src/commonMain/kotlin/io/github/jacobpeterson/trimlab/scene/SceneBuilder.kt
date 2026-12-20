@@ -129,6 +129,9 @@ class SceneBuilder {
             Part.BEADED_BOARD -> listOf(Fill(bounds, layer.color)) + bounds.outline(shade)
             Part.BEAD -> listOf(bounds.centreLine(shade))
             Part.BOARD -> bounds.outline(shade).let { (bottom, _, top) -> bands(Edge.TOP) + bottom + top }
+            Part.CASING_LEG, Part.CASING_SIDE -> bands(Edge.LEFT) + bounds.outline(shade)
+            Part.CASING_HEAD -> bands(Edge.TOP) + bounds.outline(shade) + bounds.miters(Edge.TOP, shade)
+            Part.CASING_SILL -> bands(Edge.BOTTOM) + bounds.outline(shade) + bounds.miters(Edge.BOTTOM, shade)
         }
 
     private fun Piece.bands(
@@ -216,6 +219,17 @@ private fun Rect.opening(molding: Length): Rect? =
 private fun Rect.outline(color: Rgb): List<Line> {
     val corners = listOf(Point(left, bottom), Point(right, bottom), Point(right, top), Point(left, top))
     return corners.zip(corners.drop(1) + corners.first()) { start, end -> Line(start, end, color) }
+}
+
+private fun Rect.miters(
+    outside: Edge,
+    color: Rgb,
+): List<Line> {
+    val (outer, inner) = if (outside == Edge.TOP) top to bottom else bottom to top
+    return listOf(
+        Line(Point(left, outer), Point(left + height, inner), color),
+        Line(Point(right, outer), Point(right - height, inner), color),
+    )
 }
 
 private fun Rect.centreLine(color: Rgb): Line {

@@ -75,7 +75,7 @@ private fun Piece.cuts(): List<Cut> =
             listOf(Cut(Material(layer.id, part, face), bounds.height, 1, EndCut.SQUARE))
         }
 
-        Part.BACKING, Part.BEAD -> {
+        Part.BACKING, Part.BEAD, Part.CASING_LEG, Part.CASING_SIDE, Part.CASING_HEAD, Part.CASING_SILL -> {
             emptyList()
         }
     }

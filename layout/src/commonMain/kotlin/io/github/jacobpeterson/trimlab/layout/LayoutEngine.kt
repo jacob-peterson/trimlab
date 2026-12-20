@@ -1,5 +1,6 @@
 package io.github.jacobpeterson.trimlab.layout
 
+import io.github.jacobpeterson.tapeline.Length
 import io.github.jacobpeterson.trimlab.model.Opening
 import io.github.jacobpeterson.trimlab.model.OpeningKind
 import io.github.jacobpeterson.trimlab.model.TrimLayer
@@ -8,6 +9,7 @@ import io.github.jacobpeterson.trimlab.model.spanOf
 import io.github.jacobpeterson.trimlab.model.trim.Baseboard
 import io.github.jacobpeterson.trimlab.model.trim.BeadBoard
 import io.github.jacobpeterson.trimlab.model.trim.BoardAndBatten
+import io.github.jacobpeterson.trimlab.model.trim.Casing
 import io.github.jacobpeterson.trimlab.model.trim.ChairRail
 import io.github.jacobpeterson.trimlab.model.trim.Crown
 import io.github.jacobpeterson.trimlab.model.trim.PanelSpec
@@ -24,10 +26,26 @@ fun WallDesign.layout(): Layout {
             val band =
                 Rect(wallBounds.left, spec.bottomOn(wall), wallBounds.right, spec.topOn(wall)).intersect(wallBounds)
                     ?: return@flatMap emptyList()
-            val stops = openings.filter { it.kind in spec.stopsAt }.map { it.bounds }
+            val stops = openings.filter { it.kind in spec.stopsAt }.map { outlineOf(it) }
             band.between(stops).map { Piece(layer, it) }
         }
-    return Layout(wall, panels + runs)
+    return Layout(wall, panels + runs + casingPieces())
+}
+
+private fun WallDesign.casings(): List<Pair<TrimLayer, Casing>> =
+    layers.mapNotNull { layer -> (layer.spec as? Casing)?.takeIf { it.width > Length.Zero }?.let { layer to it } }
+
+private fun WallDesign.casingPieces(): List<Piece> =
+    casings().flatMap { (layer, casing) ->
+        openings
+            .filter { it.kind in Casing.Cased }
+            .flatMap { casing.around(it) }
+            .mapNotNull { (rect, part) -> rect.intersect(wall.bounds)?.let { Piece(layer, it, part) } }
+    }
+
+private fun WallDesign.outlineOf(opening: Opening): Rect {
+    val casing = casings().maxByOrNull { (_, casing) -> casing.width }?.second
+    return if (casing != null && opening.kind in Casing.Cased) casing.outline(opening) else opening.bounds
 }
 
 private val RunSpec.stopsAt: Set<OpeningKind>
