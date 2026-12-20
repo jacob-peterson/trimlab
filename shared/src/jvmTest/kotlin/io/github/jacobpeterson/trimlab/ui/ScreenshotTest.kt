@@ -2,6 +2,7 @@ package io.github.jacobpeterson.trimlab.ui
 
 import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.size
+import androidx.compose.material3.Surface
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.ui.Modifier
@@ -23,6 +24,7 @@ import io.github.jacobpeterson.trimlab.model.trim.Crown
 import io.github.jacobpeterson.trimlab.model.trim.TrimKind
 import io.github.jacobpeterson.trimlab.ui.theme.TrimLabTheme
 import io.github.takahirom.roborazzi.captureRoboImage
+import kotlinx.coroutines.runBlocking
 import kotlin.test.Test
 
 @OptIn(ExperimentalTestApi::class)
@@ -41,6 +43,18 @@ class ScreenshotTest {
         val state = selecting(TrimKind.PICTURE_FRAME)
         capture("landscape-light", Landscape, dark = false) { Design(state, it) }
         capture("landscape-dark", Landscape, dark = true) { Design(state, it) }
+    }
+
+    @Test
+    fun licencesInLightAndDark() {
+        val libraries = runBlocking { licences(readLicences()) }
+        for (dark in listOf(false, true)) {
+            capture("licences-${if (dark) "dark" else "light"}", Phone, dark) {
+                Surface(it) {
+                    LicencesScreen(libraries, onClose = {}, contentPadding = PaddingValues(horizontal = 16.dp))
+                }
+            }
+        }
     }
 
     private fun capture(

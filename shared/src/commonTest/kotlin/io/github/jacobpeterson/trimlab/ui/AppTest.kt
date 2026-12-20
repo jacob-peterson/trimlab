@@ -16,6 +16,7 @@ import androidx.compose.ui.test.onNodeWithTag
 import androidx.compose.ui.test.onNodeWithText
 import androidx.compose.ui.test.performClick
 import androidx.compose.ui.test.performScrollTo
+import androidx.compose.ui.test.performScrollToNode
 import androidx.compose.ui.test.performSemanticsAction
 import androidx.compose.ui.test.v2.runComposeUiTest
 import androidx.navigationevent.DirectNavigationEventInput
@@ -112,6 +113,22 @@ class AppTest : ComposeUiTest() {
         }
 
     @Test
+    fun theLicencesOpenFromTheDesignListTapelineAndBackClosesThem() =
+        runComposeUiTest {
+            showApp()
+            openMenu("Open-source licences")
+            waitUntil(timeoutMillis = LOAD_TIMEOUT) {
+                runCatching { onNodeWithTag(LICENCES).performScrollToNode(hasText("Tapeline core")) }.isSuccess
+            }
+            onNodeWithText("Tapeline core").assertExists()
+
+            pressBack()
+
+            onNodeWithText("Tapeline core").assertDoesNotExist()
+            assertFalse(backFellThrough)
+        }
+
+    @Test
     fun tappingTheRailsPillOpensItsHeight() =
         runComposeUiTest {
             showApp()
@@ -202,4 +219,8 @@ class AppTest : ComposeUiTest() {
     }
 
     private fun Ui.chip(size: String) = onNode(hasText(size) and !hasTestTag(VALUE_PILL))
+
+    private companion object {
+        const val LOAD_TIMEOUT = 5_000L
+    }
 }

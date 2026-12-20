@@ -1,0 +1,21 @@
+{
+  "uniqueId": "io.github.jacob-peterson:tapeline-core",
+  "artifactVersion": "0.1.0",
+  "name": "Tapeline core",
+  "description": "Exact lengths, and a parser and formatter for feet, inches, fractions and millimetres as people type them on a job site.",
+  "website": "https://github.com/jacob-peterson/tapeline",
+  "developers": [
+    {
+      "name": "Jacob Peterson",
+      "organisationUrl": "https://github.com/jacob-peterson"
+    }
+  ],
+  "scm": {
+    "connection": "scm:git:https://github.com/jacob-peterson/tapeline.git",
+    "developerConnection": "scm:git:ssh://git@github.com/jacob-peterson/tapeline.git",
+    "url": "https://github.com/jacob-peterson/tapeline"
+  },
+  "licenses": [
+    "Apache-2.0"
+  ]
+}

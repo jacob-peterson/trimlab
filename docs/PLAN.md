@@ -31,6 +31,7 @@ Version 0.1 shows a single wall with trim on it, lets you drag the trim into the
 - Read live numbers while dragging: the value under your finger, box size, spacing.
 - Get a cut list per layer with miter angles, plus a buy list fitted to 8, 12 or 16 ft stock with a waste allowance.
 - Undo and redo.
+- Read the licence of every open-source library the app ships, from the menu.
 
 **In 0.2: measure with the camera, and openings**
 
@@ -562,7 +563,7 @@ Most tests live in `shared/commonTest` and run on the JVM in seconds, UI tests i
 
 **GitHub Actions** (`.github/workflows/ci.yml`), on every push and pull request:
 
-1. **Linux job:** JDK 17 and the Gradle cache, a checkout of `jacob-peterson/tapeline` beside trimlab until Tapeline 0.1.0 is released, Spotless and detekt, `:shared:jvmTest` (logic and UI tests), Roborazzi verify, Android Lint, `:androidApp:assembleDebug`. Upload the debug APK and Kover report.
+1. **Linux job:** JDK 17 and the Gradle cache, a checkout of `jacob-peterson/tapeline` beside trimlab until Tapeline 0.1.0 is released, Spotless and detekt, a check that the licences file matches the dependencies, `:shared:jvmTest` (logic and UI tests), Roborazzi verify, Android Lint, `:androidApp:assembleDebug`. Upload the debug APK and Kover report.
 2. **macOS job:** a pinned Xcode, the same tapeline checkout, `:shared:iosSimulatorArm64Test`, then `xcodebuild build` for `iosApp` so the Swift scanner and framework link stay green.
 3. **Release workflow** on tags `v*`: build a signed release APK and attach it to the GitHub release.
 4. **Tapeline** tests and releases in its own repo, as described under Publishing Tapeline, so TrimLab's workflows build the app only.
@@ -692,8 +693,9 @@ Every day lands at least one commit that builds and passes CI. That's a floor, n
 - [x] Day 61, README: `docs: screenshots and the 0.1 feature list in the README`, then `docs: new README GIF of the panel trims and the cut list` (picture frames, board and batten and shiplap being added and dragged, then the cut list; it replaces the day 14 chair rail drag GIF, which no longer shows the app).
 - [x] Day 62, profile picker: `feat(model): change a run's profile`, `feat(ui): profile picker for baseboard, chair rail and crown` (flat, beveled, rounded and colonial, each button showing the side profile drawn from its day 57 cross-section), `test(ui): picking a profile reshades the run`.
 - [x] Day 63, in **tapeline**: `build: Maven Central publishing` (`com.vanniktech.maven.publish`, POM values and in-memory signing), then a signed `publishToMavenLocal` dry run that checks the POM, signatures and file list. This needs the Central Portal steps under Your steps done. Then `ci: release workflow on v* tags` (check, publish to Maven Central, GitHub release from the changelog), `ci: deploy the docs and web sample to GitHub Pages`.
+- [x] Licences, in **trimlab**, added Dec 20 after TrimLab became all rights reserved: `feat(ui): open-source licences screen`. Apache-2.0 §4(a) needs the licence to go out with the app, so the menu opens a list of every library the Android and iOS builds ship, each with its licence text, generated from the Gradle dependencies by the AboutLibraries plugin into `shared/src/commonMain/composeResources/files/aboutlibraries.json`. Tapeline comes from the included build and has no POM, so `config/aboutlibraries/libraries` describes it. CI fails when the committed file is out of date; run `./gradlew :shared:exportLibraryDefinitions` after changing dependencies.
 - [ ] Day 64, in **tapeline**: the `v0.1.0` tag after your go-ahead, which publishes to Maven Central for good.
-- [ ] Day 65, in **trimlab**: `build: depend on Tapeline 0.1.0 from Maven Central`, `ci: drop the tapeline checkout`, with the `includeBuild` kept behind `tapeline.local=true`.
+- [ ] Day 65, in **trimlab**: `build: depend on Tapeline 0.1.0 from Maven Central`, `ci: drop the tapeline checkout`, with the `includeBuild` kept behind `tapeline.local=true`. Tapeline's POM then names its licence, so drop `config/aboutlibraries/libraries/tapeline-*.json` and re-export the licences.
 - [ ] Day 66, in **trimlab**: `ci: release workflow builds a signed APK` (needs an upload key from you, kept in GitHub secrets), `docs: v0.1.0 release notes`, then the `v0.1.0` tag.
 
 **Week 10: openings, all in trimlab**

@@ -3,6 +3,7 @@ plugins {
     alias(libs.plugins.composeMultiplatform)
     alias(libs.plugins.composeCompiler)
     alias(libs.plugins.roborazzi)
+    alias(libs.plugins.aboutlibraries)
 }
 
 kotlin {
@@ -37,6 +38,7 @@ kotlin {
             implementation(libs.androidx.lifecycle.viewmodel.compose)
             implementation(libs.androidx.lifecycle.runtime.compose)
             implementation(libs.androidx.navigationevent.compose)
+            implementation(libs.aboutlibraries.compose.m3)
         }
         commonTest.dependencies {
             implementation(libs.compose.ui.test)
@@ -60,6 +62,24 @@ kotlin {
 compose.desktop {
     application {
         mainClass = "io.github.jacobpeterson.trimlab.MainKt"
+    }
+}
+
+aboutLibraries {
+    collect {
+        configPath = rootProject.file("config/aboutlibraries")
+        includePlatform = false
+        filterVariants.addAll(
+            "android",
+            "metadataCommonMain",
+            "metadataNativeMain",
+            "metadataAppleMain",
+            "metadataIosMain",
+        )
+    }
+    export {
+        outputFile = file("src/commonMain/composeResources/files/aboutlibraries.json")
+        prettyPrint = true
     }
 }
 

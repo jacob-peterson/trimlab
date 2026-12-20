@@ -43,7 +43,7 @@ class DesignTopBarTest : ComposeUiTest() {
         }
 
     @Test
-    fun theMenuOpensWallSizeAndTheCutList() =
+    fun theMenuOpensWallSizeTheCutListAndTheLicences() =
         runComposeUiTest {
             showBar()
 
@@ -52,8 +52,10 @@ class DesignTopBarTest : ComposeUiTest() {
             onNodeWithText("Wall size").assertDoesNotExist()
             onNodeWithContentDescription("More").performClick()
             onNodeWithText("Cut list").performClick()
+            onNodeWithContentDescription("More").performClick()
+            onNodeWithText("Open-source licences").performClick()
 
-            assertEquals(listOf("wall size", "cut list"), opened)
+            assertEquals(listOf("wall size", "cut list", "licences"), opened)
         }
 
     @Test
@@ -72,10 +74,13 @@ class DesignTopBarTest : ComposeUiTest() {
         val viewModel = WallEditorViewModel(SampleDesigns.chairRailWall)
         setContent {
             val state by viewModel.state.collectAsStateWithLifecycle()
-            DesignTopBar(state, viewModel::onAction, onWallSize = { opened += "wall size" }, onCutList = {
-                opened +=
-                    "cut list"
-            })
+            DesignTopBar(
+                state,
+                viewModel::onAction,
+                onWallSize = { opened += "wall size" },
+                onCutList = { opened += "cut list" },
+                onLicences = { opened += "licences" },
+            )
         }
         waitForIdle()
         return viewModel
