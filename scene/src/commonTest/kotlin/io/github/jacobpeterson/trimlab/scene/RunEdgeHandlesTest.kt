@@ -2,6 +2,9 @@ package io.github.jacobpeterson.trimlab.scene
 
 import io.github.jacobpeterson.tapeline.Length
 import io.github.jacobpeterson.trimlab.model.LayerId
+import io.github.jacobpeterson.trimlab.model.Opening
+import io.github.jacobpeterson.trimlab.model.OpeningId
+import io.github.jacobpeterson.trimlab.model.OpeningKind
 import io.github.jacobpeterson.trimlab.model.TrimLayer
 import io.github.jacobpeterson.trimlab.model.UnitSystem
 import io.github.jacobpeterson.trimlab.model.Wall
@@ -19,17 +22,20 @@ class RunEdgeHandlesTest {
     private val rail = LayerId("rail")
     private val crown = LayerId("crown")
 
-    private fun handles(vararg layers: Pair<LayerId, TrimSpec>) =
-        SceneBuilder()
-            .build(
-                WallDesign(
-                    wall,
-                    layers.map { (id, spec) ->
-                        TrimLayer(id, spec, TrimLayer.DefaultColor)
-                    },
-                    UnitSystem.IMPERIAL,
-                ),
-            ).handles
+    private fun handles(
+        vararg layers: Pair<LayerId, TrimSpec>,
+        openings: List<Opening> = emptyList(),
+    ) = SceneBuilder()
+        .build(
+            WallDesign(
+                wall,
+                layers.map { (id, spec) ->
+                    TrimLayer(id, spec, TrimLayer.DefaultColor)
+                },
+                UnitSystem.IMPERIAL,
+                openings = openings,
+            ),
+        ).handles
 
     @Test
     fun theBaseboardsTopEdgeSetsItsHeightUpToTheRail() {
@@ -65,5 +71,16 @@ class RunEdgeHandlesTest {
 
         assertEquals(Length.inches(92), all.single { it.id == HandleId.BaseboardHeight(base) }.range.endInclusive)
         assertEquals(Length.inches(5), all.single { it.id == HandleId.CrownDrop(crown) }.range.start)
+    }
+
+    @Test
+    fun aBaseboardSplitByADoorKeepsOneHandleOnItsLongerPiece() {
+        val door = Opening(OpeningId("door"), OpeningKind.DOOR, Length.inches(24))
+
+        val handle =
+            handles(base to Baseboard(Length.inches(4, 1, 4)), openings = listOf(door))
+                .single { it.id == HandleId.BaseboardHeight(base) }
+
+        assertEquals(Point(Length.inches(102), Length.inches(4, 1, 4)), handle.at)
     }
 }

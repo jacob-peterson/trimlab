@@ -2,6 +2,9 @@ package io.github.jacobpeterson.trimlab.layout
 
 import io.github.jacobpeterson.tapeline.Length
 import io.github.jacobpeterson.trimlab.model.LayerId
+import io.github.jacobpeterson.trimlab.model.Opening
+import io.github.jacobpeterson.trimlab.model.OpeningId
+import io.github.jacobpeterson.trimlab.model.OpeningKind
 import io.github.jacobpeterson.trimlab.model.Rgb
 import io.github.jacobpeterson.trimlab.model.TrimLayer
 import io.github.jacobpeterson.trimlab.model.UnitSystem
@@ -26,7 +29,13 @@ class LayoutEngineTest {
     private fun design(
         vararg layers: TrimLayer,
         wall: Wall = this.wall,
-    ) = WallDesign(wall, layers.toList(), UnitSystem.IMPERIAL)
+        openings: List<Opening> = emptyList(),
+    ) = WallDesign(wall, layers.toList(), UnitSystem.IMPERIAL, openings = openings)
+
+    private fun opening(
+        kind: OpeningKind,
+        left: Length,
+    ) = Opening(OpeningId(kind.name), kind, left)
 
     private fun run(
         bottom: Length,
@@ -148,6 +157,43 @@ class LayoutEngineTest {
                 .pieces
                 .single()
                 .bounds,
+        )
+    }
+
+    @Test
+    fun baseboardStopsAtEachSideOfADoor() {
+        val base = layer("base", Baseboard(Length.inches(5, 1, 4)))
+        val door = opening(OpeningKind.DOOR, Length.inches(24))
+
+        assertEquals(
+            listOf(
+                Piece(base, Rect(Length.Zero, Length.Zero, Length.inches(24), Length.inches(5, 1, 4))),
+                Piece(base, Rect(Length.inches(60), Length.Zero, wall.width, Length.inches(5, 1, 4))),
+            ),
+            design(base, openings = listOf(door)).layout().pieces,
+        )
+    }
+
+    @Test
+    fun baseboardStartsPastADoorInTheCorner() {
+        val base = layer("base", Baseboard(Length.inches(5, 1, 4)))
+        val door = opening(OpeningKind.DOOR, Length.Zero)
+
+        assertEquals(
+            listOf(Piece(base, Rect(Length.inches(36), Length.Zero, wall.width, Length.inches(5, 1, 4)))),
+            design(base, openings = listOf(door)).layout().pieces,
+        )
+    }
+
+    @Test
+    fun baseboardRunsUnderWindowsAndPastOutlets() {
+        val base = layer("base", Baseboard(Length.inches(5, 1, 4)))
+        val openings =
+            listOf(opening(OpeningKind.WINDOW, Length.inches(24)), opening(OpeningKind.OUTLET, Length.inches(90)))
+
+        assertEquals(
+            listOf(Piece(base, run(Length.Zero, Length.inches(5, 1, 4)))),
+            design(base, openings = openings).layout().pieces,
         )
     }
 }

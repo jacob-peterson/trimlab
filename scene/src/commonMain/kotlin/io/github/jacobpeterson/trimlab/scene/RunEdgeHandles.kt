@@ -17,7 +17,7 @@ internal fun Layout.runEdgeHandles(
     val rails = pieces.filter { (it.layer.spec as? ChairRail)?.let { rail -> rail.railHeight > Length.Zero } == true }
     val baseboardTop = minOf(ceiling, rails.minOfOrNull { it.bounds.bottom } ?: ceiling)
     val crownBottom = maxOf(floor, rails.maxOfOrNull { it.bounds.top } ?: floor)
-    return pieces.mapNotNull { piece ->
+    return pieces.widestOfEachLayer().mapNotNull { piece ->
         when (val spec = piece.layer.spec) {
             is Baseboard -> {
                 piece.edgeHandle(
@@ -40,6 +40,9 @@ internal fun Layout.runEdgeHandles(
         }
     }
 }
+
+internal fun List<Piece>.widestOfEachLayer(): List<Piece> =
+    groupBy { it.layer.id }.values.map { pieces -> pieces.maxBy { it.bounds.width } }
 
 private fun Piece.edgeHandle(
     id: HandleId,
