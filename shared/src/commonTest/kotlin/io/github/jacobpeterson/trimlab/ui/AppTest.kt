@@ -166,7 +166,7 @@ class AppTest : ComposeUiTest() {
             override val navigationEventDispatcher = dispatcher
         }
         setContent {
-            CompositionLocalProvider(LocalNavigationEventDispatcherOwner provides owner) { App() }
+            CompositionLocalProvider(LocalNavigationEventDispatcherOwner provides owner) { App(InMemoryHints(Hint.DRAG)) }
         }
         waitForIdle()
     }

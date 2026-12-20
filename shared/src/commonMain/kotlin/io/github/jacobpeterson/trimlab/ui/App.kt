@@ -32,14 +32,14 @@ import io.github.jacobpeterson.trimlab.scene.Dimension
 import io.github.jacobpeterson.trimlab.ui.theme.TrimLabTheme
 
 @Composable
-fun App() {
+fun App(hints: HintStore = rememberSavedHints()) {
     val viewModel = viewModel { WallEditorViewModel(SampleDesigns.chairRailWall) }
     val state by viewModel.state.collectAsStateWithLifecycle()
-    TrimLabApp(state, viewModel::onAction)
+    TrimLabApp(state, viewModel::onAction, hints)
 }
 
 @Composable
-fun TrimLabApp(state: EditorState, onAction: (EditorAction) -> Unit) {
+fun TrimLabApp(state: EditorState, onAction: (EditorAction) -> Unit, hints: HintStore = remember { InMemoryHints() }) {
     var screen by rememberSaveable { mutableStateOf(Screen.DESIGN) }
     var measurement by rememberSaveable { mutableStateOf<Measurement?>(null) }
     var wallFocus by remember { mutableStateOf<Dimension?>(null) }
@@ -106,6 +106,7 @@ fun TrimLabApp(state: EditorState, onAction: (EditorAction) -> Unit) {
                         contentPadding = sides,
                         keypad = editing,
                         onCloseKeypad = { measurement = null },
+                        hints = hints,
                     )
                 }
             }
@@ -115,7 +116,7 @@ fun TrimLabApp(state: EditorState, onAction: (EditorAction) -> Unit) {
 
 @Preview(widthDp = 400, heightDp = 860)
 @Composable
-private fun TrimLabAppPreview() = TrimLabApp(SampleDesigns.state(selection = SampleDesigns.baseboard)) {}
+private fun TrimLabAppPreview() = TrimLabApp(SampleDesigns.state(selection = SampleDesigns.baseboard), onAction = {})
 
 private enum class Screen {
     DESIGN,

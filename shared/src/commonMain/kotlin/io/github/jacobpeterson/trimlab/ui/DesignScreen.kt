@@ -64,6 +64,7 @@ fun DesignScreen(
     contentPadding: PaddingValues = PaddingValues(),
     keypad: Measurement? = null,
     onCloseKeypad: () -> Unit = {},
+    hints: HintStore = remember { InMemoryHints() },
 ) {
     val snackbar = remember { SnackbarHostState() }
     val sheetScroll = rememberScrollState()
@@ -77,6 +78,10 @@ fun DesignScreen(
         onBackCompleted = { adding = false },
     )
     LaunchedEffect(state.selection) { if (state.selection != null) wallOpen = false }
+    val shaping = { action: EditorAction ->
+        if (action is EditorAction.DragTo || action is EditorAction.ScrubTo) hints.markSeen(Hint.DRAG)
+        onAction(action)
+    }
     val showWall = wallOpen && state.selection == null
     Scaffold(
         modifier = modifier,
@@ -86,13 +91,14 @@ fun DesignScreen(
     ) { padding ->
         BoxWithConstraints(Modifier.padding(padding).fillMaxSize()) {
             val typing = keypad?.takeIf { state.selectedLayer?.spec?.measurements?.containsKey(it) == true }
+            val hinting = !hints.seen(Hint.DRAG) && typing == null && !adding && state.scene.handles.any { it.id.layer != null && it.id.layer == state.selection }
             val wallArea = minOf(wallHeight, state.design.wall.heightToFill(maxWidth), maxHeight - if (typing == null) MinSheetHeight else KeypadSheetHeight)
                 .coerceAtLeast(MinWallArea)
             Column(Modifier.fillMaxSize()) {
                 Box(Modifier.fillMaxWidth().height(wallArea)) {
                     EditableWall(
                         state = state,
-                        onAction = onAction,
+                        onAction = shaping,
                         modifier = Modifier.fillMaxSize().testTag(WALL),
                         wallHandles = showWall,
                         highlight = touched,
@@ -102,6 +108,12 @@ fun DesignScreen(
                         EmptyWallInvite(
                             onAddTrim = { adding = true },
                             modifier = Modifier.align(Alignment.TopCenter).padding(top = wallArea / 4).padding(contentPadding),
+                        )
+                    }
+                    if (hinting) {
+                        DragHint(
+                            onDismiss = { hints.markSeen(Hint.DRAG) },
+                            modifier = Modifier.align(Alignment.BottomCenter).padding(bottom = 8.dp).padding(contentPadding),
                         )
                     }
                 }
@@ -129,7 +141,7 @@ fun DesignScreen(
                         )
                     } else LayerSheet(
                         state = state,
-                        onAction = onAction,
+                        onAction = shaping,
                         onCustom = onCustom,
                         onDeleted = { name ->
                             scope.launch {
