@@ -48,12 +48,30 @@ class ProfileTest {
     }
 
     @Test
-    fun colonialStepsUpToItsFaceAndBackDown() {
-        val depths = Profile.COLONIAL.crossSection.map { it.depth }
-        val peak = depths.indexOf(depths.max())
+    fun colonialIsABeadOverACoveOverASmallerBead() {
+        val section = Profile.COLONIAL.crossSection
 
-        assertTrue(depths.take(peak + 1).zipWithNext().all { (a, b) -> b >= a })
-        assertTrue(depths.drop(peak).zipWithNext().all { (a, b) -> b <= a })
-        assertTrue(depths.zipWithNext().any { (a, b) -> a == b && a < depths.max() }, "a fillet between the curves")
+        fun deepestBetween(range: ClosedFloatingPointRange<Double>) =
+            section.filter { it.across in range }.maxOf { it.depth }
+
+        fun shallowestBetween(range: ClosedFloatingPointRange<Double>) =
+            section.filter { it.across in range }.minOf { it.depth }
+
+        val topBead = deepestBetween(0.0..0.36)
+        val cove = shallowestBetween(0.43..0.66)
+        val lowerBead = deepestBetween(0.66..0.9)
+
+        assertEquals(section.maxOf { it.depth }, topBead)
+        assertTrue(cove < lowerBead && lowerBead < topBead)
+    }
+
+    @Test
+    fun colonialHasFlatFilletsUnderTheTopBeadAndAtTheBottomLip() {
+        val fillets =
+            Profile.COLONIAL.crossSection
+                .zipWithNext()
+                .filter { (a, b) -> a.depth == b.depth }
+
+        assertEquals(listOf(0.37, 0.91), fillets.map { (a, _) -> a.across })
     }
 }
