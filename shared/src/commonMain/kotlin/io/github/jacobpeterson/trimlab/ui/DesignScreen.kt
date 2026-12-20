@@ -4,6 +4,10 @@ import androidx.compose.foundation.ScrollState
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.BoxWithConstraints
 import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.fillMaxHeight
+import androidx.compose.foundation.layout.width
+import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.WindowInsets
 import androidx.compose.foundation.layout.WindowInsetsSides
@@ -34,6 +38,7 @@ import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.graphics.Shape
 import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.Dp
@@ -94,8 +99,11 @@ fun DesignScreen(
             val hinting = !hints.seen(Hint.DRAG) && typing == null && !adding && state.scene.handles.any { it.id.layer != null && it.id.layer == state.selection }
             val wallArea = minOf(wallHeight, state.design.wall.heightToFill(maxWidth), maxHeight - if (typing == null) MinSheetHeight else KeypadSheetHeight)
                 .coerceAtLeast(MinWallArea)
-            Column(Modifier.fillMaxSize()) {
-                Box(Modifier.fillMaxWidth().height(wallArea)) {
+            val beside = maxWidth > maxHeight
+            val fullHeight = maxHeight
+            val sideWidth = minOf(SidePanelWidth, maxWidth / 2)
+            val wallSpot: @Composable (Modifier, Dp) -> Unit = { placed, tall ->
+                Box(placed) {
                     EditableWall(
                         state = state,
                         onAction = shaping,
@@ -107,7 +115,7 @@ fun DesignScreen(
                     if (state.design.layers.isEmpty()) {
                         EmptyWallInvite(
                             onAddTrim = { adding = true },
-                            modifier = Modifier.align(Alignment.TopCenter).padding(top = wallArea / 4).padding(contentPadding),
+                            modifier = Modifier.align(Alignment.TopCenter).padding(top = tall / 4).padding(contentPadding),
                         )
                     }
                     if (hinting) {
@@ -117,11 +125,9 @@ fun DesignScreen(
                         )
                     }
                 }
-                Surface(
-                    modifier = Modifier.fillMaxWidth().weight(1f),
-                    shape = BottomSheetDefaults.ExpandedShape,
-                    color = BottomSheetDefaults.ContainerColor,
-                ) {
+            }
+            val panel: @Composable (Modifier, Shape) -> Unit = { placed, shape ->
+                Surface(modifier = placed, shape = shape, color = BottomSheetDefaults.ContainerColor) {
                     if (typing != null) {
                         KeypadSheet(
                             state = state,
@@ -160,6 +166,20 @@ fun DesignScreen(
                         scroll = sheetScroll,
                         contentPadding = contentPadding,
                     )
+                }
+            }
+            if (beside) {
+                Row(Modifier.fillMaxSize()) {
+                    wallSpot(Modifier.weight(1f).fillMaxHeight(), fullHeight)
+                    panel(
+                        Modifier.width(sideWidth).fillMaxHeight().windowInsetsPadding(WindowInsets.safeDrawing.only(WindowInsetsSides.End)),
+                        SidePanelShape,
+                    )
+                }
+            } else {
+                Column(Modifier.fillMaxSize()) {
+                    wallSpot(Modifier.fillMaxWidth().height(wallArea), wallArea)
+                    panel(Modifier.fillMaxWidth().weight(1f), BottomSheetDefaults.ExpandedShape)
                 }
             }
         }
@@ -219,6 +239,8 @@ internal const val LAYER_SHEET = "layer-sheet"
 private val MinSheetHeight = 160.dp
 private val KeypadSheetHeight = 440.dp
 private val MinWallArea = 120.dp
+private val SidePanelWidth = 380.dp
+private val SidePanelShape = RoundedCornerShape(topStart = 28.dp, bottomStart = 28.dp)
 
 @Preview(widthDp = 400, heightDp = 860)
 @Composable
@@ -231,6 +253,10 @@ private fun EmptyDesignScreenPreview() = DesignScreenPreview(SampleDesigns.state
 @Preview(widthDp = 400, heightDp = 860)
 @Composable
 private fun TypingDesignScreenPreview() = DesignScreenPreview(SampleDesigns.state(selection = SampleDesigns.chairRail), keypad = Measurement.RAIL_CENTER_HEIGHT)
+
+@Preview(widthDp = 860, heightDp = 400)
+@Composable
+private fun LandscapeDesignScreenPreview() = DesignScreenPreview(SampleDesigns.state(SampleDesigns.pictureFrameWall, selection = SampleDesigns.pictureFrames))
 
 @Composable
 private fun DesignScreenPreview(state: EditorState, keypad: Measurement? = null) = TrimLabPreview {
