@@ -23,6 +23,25 @@ data class Rect(
             top = minOf(top, other.top),
         ).takeUnless { it.isEmpty }
 
+    fun minus(other: Rect): List<Rect> {
+        val cut = intersect(other) ?: return listOf(this)
+        return listOf(
+            copy(right = cut.left),
+            copy(left = cut.right),
+            Rect(cut.left, bottom, cut.right, cut.bottom),
+            Rect(cut.left, cut.top, cut.right, top),
+        ).filterNot { it.isEmpty }
+    }
+
+    fun notchedAround(stops: List<Rect>): List<Pair<Rect, List<Rect>>> {
+        val (whole, part) =
+            stops.filter { it.bottom < top && bottom < it.top }.partition {
+                it.bottom <= bottom &&
+                    it.top >= top
+            }
+        return between(whole).map { board -> board to part.mapNotNull { it.intersect(board) }.sortedBy { it.left } }
+    }
+
     fun between(stops: List<Rect>): List<Rect> {
         val segments = mutableListOf<Rect>()
         var start = left

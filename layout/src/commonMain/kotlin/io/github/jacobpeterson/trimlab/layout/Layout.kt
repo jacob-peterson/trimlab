@@ -15,6 +15,7 @@ data class Piece(
     val layer: TrimLayer,
     val bounds: Rect,
     val part: Part = Part.RUN,
+    val notches: List<Rect> = emptyList(),
 )
 
 enum class Part {

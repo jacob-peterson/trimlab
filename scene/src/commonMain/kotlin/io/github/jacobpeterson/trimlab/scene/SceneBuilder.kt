@@ -128,7 +128,7 @@ class SceneBuilder {
             Part.BATTEN -> bands(Edge.LEFT) + bounds.outline(shade)
             Part.BEADED_BOARD -> listOf(Fill(bounds, layer.color)) + bounds.outline(shade)
             Part.BEAD -> listOf(bounds.centreLine(shade))
-            Part.BOARD -> bounds.outline(shade).let { (bottom, _, top) -> bands(Edge.TOP) + bottom + top }
+            Part.BOARD -> notchedBoard()
             Part.CASING_LEG, Part.CASING_SIDE -> bands(Edge.LEFT) + bounds.outline(shade)
             Part.CASING_HEAD -> bands(Edge.TOP) + bounds.outline(shade) + bounds.miters(Edge.TOP, shade)
             Part.CASING_SILL -> bands(Edge.BOTTOM) + bounds.outline(shade) + bounds.miters(Edge.BOTTOM, shade)
@@ -165,6 +165,31 @@ class SceneBuilder {
                 null
             }
         }
+
+    private fun Piece.notchedBoard(): List<SceneElement> {
+        val (bottom, _, top) = bounds.outline(shade)
+        if (notches.isEmpty()) return bands(Edge.TOP) + bottom + top
+        val kept = notches.fold(listOf(bounds)) { pieces, notch -> pieces.flatMap { it.minus(notch) } }
+        val faces =
+            bands(Edge.TOP).flatMap { band ->
+                kept.mapNotNull { band.rect.intersect(it)?.let { band.copy(rect = it) } }
+            }
+        val edges =
+            kept.flatMap { rect ->
+                listOfNotNull(
+                    Line(Point(rect.left, rect.bottom), Point(rect.right, rect.bottom), shade).takeIf {
+                        rect.bottom ==
+                            bounds.bottom
+                    },
+                    Line(
+                        Point(rect.right, rect.top),
+                        Point(rect.left, rect.top),
+                        shade,
+                    ).takeIf { rect.top == bounds.top },
+                )
+            }
+        return faces + edges
+    }
 
     private val Piece.shade: Rgb get() = layer.color.toward(Black, DARK_PERCENT)
 

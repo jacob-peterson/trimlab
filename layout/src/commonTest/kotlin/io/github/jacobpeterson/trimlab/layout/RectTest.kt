@@ -77,4 +77,23 @@ class RectTest {
     fun betweenAStopOverTheWholeRectLeavesNothing() {
         assertEquals(emptyList(), rect(0, 0, 144, 5).between(listOf(rect(-1, 0, 145, 80))))
     }
+
+    @Test
+    fun minusLeavesTheRectAroundAHoleInIt() {
+        assertEquals(
+            listOf(rect(0, 0, 10, 8), rect(20, 0, 30, 8), rect(10, 0, 20, 4)),
+            rect(0, 0, 30, 8).minus(rect(10, 4, 20, 12)),
+        )
+        assertEquals(listOf(rect(0, 0, 30, 8)), rect(0, 0, 30, 8).minus(rect(40, 0, 50, 8)))
+    }
+
+    @Test
+    fun aBoardIsCutWhereAStopCoversItAndNotchedWhereAStopCoversPartOfIt() {
+        val stops = listOf(rect(10, 4, 20, 40), rect(60, 0, 70, 8))
+
+        assertEquals(
+            listOf(rect(0, 0, 60, 8) to listOf(rect(10, 4, 20, 8)), rect(70, 0, 144, 8) to emptyList()),
+            rect(0, 0, 144, 8).notchedAround(stops),
+        )
+    }
 }

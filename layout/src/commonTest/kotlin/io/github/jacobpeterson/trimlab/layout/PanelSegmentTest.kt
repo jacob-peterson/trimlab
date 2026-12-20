@@ -16,6 +16,7 @@ import io.github.jacobpeterson.trimlab.model.trim.Casing
 import io.github.jacobpeterson.trimlab.model.trim.ChairRail
 import io.github.jacobpeterson.trimlab.model.trim.PictureFrame
 import io.github.jacobpeterson.trimlab.model.trim.Region
+import io.github.jacobpeterson.trimlab.model.trim.Shiplap
 import io.github.jacobpeterson.trimlab.model.trim.TrimSpec
 import kotlin.test.Test
 import kotlin.test.assertEquals
@@ -152,5 +153,28 @@ class PanelSegmentTest {
                     it.bounds.left < Length.inches(87)
             },
         )
+    }
+
+    @Test
+    fun shiplapRowsAreCutBesideAWindowAndNotchedAtItsSillAndHead() {
+        val shiplap = Shiplap(Length.inches(8), Length.Zero)
+        val window = Opening(OpeningId("window"), OpeningKind.WINDOW, Length.inches(48))
+
+        val boards = pieces(shiplap, openings = listOf(window))
+
+        assertEquals(17, boards.size)
+        assertEquals(
+            listOf(
+                Piece(boards.first().layer, inches(0, 32, 144, 40), Part.BOARD, listOf(inches(48, 36, 84, 40))),
+                Piece(boards.first().layer, inches(0, 40, 48, 48), Part.BOARD),
+                Piece(boards.first().layer, inches(84, 40, 144, 48), Part.BOARD),
+            ),
+            boards.filter { it.bounds.bottom in Length.inches(32)..Length.inches(40) },
+        )
+        assertEquals(
+            listOf(inches(48, 80, 84, 84)),
+            boards.single { it.bounds.bottom == Length.inches(80) }.notches,
+        )
+        assertTrue(boards.filter { it.bounds.bottom < Length.inches(32) }.all { it.notches.isEmpty() })
     }
 }

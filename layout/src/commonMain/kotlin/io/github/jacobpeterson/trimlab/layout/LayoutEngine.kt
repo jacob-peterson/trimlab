@@ -69,11 +69,26 @@ private fun WallDesign.panelPieces(
     spec: PanelSpec,
 ): List<Piece> {
     val region = regionOf(spec) ?: return emptyList()
-    val segments = region.between(openings.filter { it.kind in Casing.Cased }.map { outlineOf(it) })
+    val stops = openings.filter { it.kind in Casing.Cased }.map { outlineOf(it) }
+    val segments = region.between(stops)
     return when (spec) {
-        is PictureFrame -> spec.boxesIn(region, segments).map { Piece(layer, it, Part.BOX) }
-        is BoardAndBatten -> segments.flatMap { spec.partsIn(it) }.map { (rect, part) -> Piece(layer, rect, part) }
-        is Shiplap -> spec.rowsIn(region).map { Piece(layer, it, Part.BOARD) }
-        is BeadBoard -> segments.flatMap { spec.partsIn(it) }.map { (rect, part) -> Piece(layer, rect, part) }
+        is PictureFrame -> {
+            spec.boxesIn(region, segments).map { Piece(layer, it, Part.BOX) }
+        }
+
+        is BoardAndBatten -> {
+            segments.flatMap { spec.partsIn(it) }.map { (rect, part) -> Piece(layer, rect, part) }
+        }
+
+        is Shiplap -> {
+            spec
+                .rowsIn(region)
+                .flatMap { it.notchedAround(stops) }
+                .map { (board, notches) -> Piece(layer, board, Part.BOARD, notches) }
+        }
+
+        is BeadBoard -> {
+            segments.flatMap { spec.partsIn(it) }.map { (rect, part) -> Piece(layer, rect, part) }
+        }
     }
 }
