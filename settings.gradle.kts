@@ -35,4 +35,4 @@ if (providers.gradleProperty("tapeline.local").orNull == "true") {
     includeBuild("../tapeline")
 }
 
-include(":model", ":layout", ":scene", ":cutlist", ":editor", ":data", ":shared", ":androidApp")
+include(":model", ":layout", ":scene", ":cutlist", ":editor", ":data", ":measure", ":shared", ":androidApp")
