@@ -1,12 +1,18 @@
 package io.github.jacobpeterson.trimlab.ui
 
+import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.runtime.getValue
 import androidx.compose.ui.semantics.SemanticsActions
 import androidx.compose.ui.test.ExperimentalTestApi
+import androidx.compose.ui.test.assertCountEquals
 import androidx.compose.ui.test.assertIsNotSelected
 import androidx.compose.ui.test.assertIsSelected
 import androidx.compose.ui.test.assertTextContains
+import androidx.compose.ui.test.hasText
+import androidx.compose.ui.test.isSelectable
+import androidx.compose.ui.test.longClick
 import androidx.compose.ui.test.onAllNodesWithContentDescription
+import androidx.compose.ui.test.onAllNodesWithText
 import androidx.compose.ui.test.onNodeWithContentDescription
 import androidx.compose.ui.test.onNodeWithTag
 import androidx.compose.ui.test.onNodeWithText
@@ -14,6 +20,7 @@ import androidx.compose.ui.test.performClick
 import androidx.compose.ui.test.performScrollTo
 import androidx.compose.ui.test.performSemanticsAction
 import androidx.compose.ui.test.performTextReplacement
+import androidx.compose.ui.test.performTouchInput
 import androidx.compose.ui.test.v2.runComposeUiTest
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import io.github.jacobpeterson.trimlab.model.Rgb
@@ -144,13 +151,116 @@ class ColorPickerTest : ComposeUiTest() {
             assertEquals(WallDesign.DefaultWallColor, viewModel.state.value.design.wallColor)
         }
 
-    private fun Ui.showPickers(design: WallDesign = SampleDesigns.emptyWall): WallEditorViewModel {
+    @Test
+    fun namingAColorSavesItAndShowsItByName() =
+        runComposeUiTest {
+            val saved = SavedColors()
+            val viewModel = showPickers(saved = saved)
+
+            onNodeWithContentDescription("Custom color").performScrollTo().performClick()
+            onNodeWithTag(HEX_FIELD).performTextReplacement("#8A9A7B")
+            onNodeWithTag(NAME_FIELD).performTextReplacement("Hallway ")
+            onNodeWithText("Save").performClick()
+            waitForIdle()
+
+            assertEquals(listOf(Hallway), saved.colors)
+            assertEquals(Hallway.rgb, viewModel.state.value.design.wallColor)
+            onAllNodesWithText("Hallway").assertCountEquals(2)
+            onNode(hasText("Hallway") and isSelectable()).assertIsSelected()
+            onNodeWithContentDescription("Custom color").assertIsNotSelected()
+        }
+
+    @Test
+    fun theColorInUseIsNamedBesideTheLabel() =
+        runComposeUiTest {
+            val viewModel = showPickers()
+            onNodeWithText("Greige").assertExists()
+
+            viewModel.onAction(EditorAction.SetWallColor(Rgb(0x123456)))
+            waitForIdle()
+
+            onNodeWithText("#123456").assertExists()
+        }
+
+    @Test
+    fun savedColorsShowInEveryPickerAndPaintOnATap() =
+        runComposeUiTest {
+            val viewModel = showPickers(SampleDesigns.chairRailWall, SavedColors(listOf(Hallway, FrontDoor)))
+
+            onAllNodesWithText("Front door").assertCountEquals(2)
+            onAllNodes(hasText("Front door") and isSelectable())[1].performScrollTo().performClick()
+            waitForIdle()
+
+            assertEquals(FrontDoor.rgb, viewModel.state.value.design.lowerWallColor)
+            assertEquals(WallDesign.DefaultWallColor, viewModel.state.value.design.wallColor)
+        }
+
+    @Test
+    fun aLongPressRenamesASavedColor() =
+        runComposeUiTest {
+            val saved = SavedColors(listOf(Hallway, FrontDoor))
+            val viewModel = showPickers(saved = saved)
+
+            onNode(hasText("Hallway") and isSelectable()).performScrollTo().performTouchInput { longClick() }
+            onNodeWithText("Edit color").assertExists()
+            onNodeWithTag(NAME_FIELD).assertTextContains("Hallway").performTextReplacement("Landing")
+            onNodeWithText("Save").performClick()
+            waitForIdle()
+
+            assertEquals(listOf(PaintColor("Landing", Hallway.rgb), FrontDoor), saved.colors)
+            onNodeWithText("Hallway").assertDoesNotExist()
+            assertEquals(WallDesign.DefaultWallColor, viewModel.state.value.design.wallColor)
+        }
+
+    @Test
+    fun editingTheSavedColorInUseRepaintsWithIt() =
+        runComposeUiTest {
+            val saved = SavedColors(listOf(Hallway))
+            val viewModel = showPickers(saved = saved)
+            onNode(hasText("Hallway") and isSelectable()).performScrollTo().performClick()
+
+            onNode(hasText("Hallway") and isSelectable()).performTouchInput { longClick() }
+            onNodeWithTag(HEX_FIELD).performTextReplacement("#6B7A5E")
+            onNodeWithText("Save").performClick()
+            waitForIdle()
+
+            assertEquals(listOf(PaintColor("Hallway", Rgb(0x6B7A5E))), saved.colors)
+            assertEquals(Rgb(0x6B7A5E), viewModel.state.value.design.wallColor)
+            onNode(hasText("Hallway") and isSelectable()).assertIsSelected()
+        }
+
+    @Test
+    fun aLongPressDeletesASavedColorWithoutRepainting() =
+        runComposeUiTest {
+            val saved = SavedColors(listOf(Hallway, FrontDoor))
+            val viewModel = showPickers(saved = saved)
+
+            onNode(hasText("Front door") and isSelectable()).performScrollTo().performTouchInput { longClick() }
+            onNodeWithText("Delete").performClick()
+            waitForIdle()
+
+            assertEquals(listOf(Hallway), saved.colors)
+            onNodeWithText("Front door").assertDoesNotExist()
+            assertFalse(viewModel.state.value.canUndo)
+        }
+
+    private fun Ui.showPickers(
+        design: WallDesign = SampleDesigns.emptyWall,
+        saved: SavedColorStore = SavedColors(),
+    ): WallEditorViewModel {
         val viewModel = WallEditorViewModel(design)
         setContent {
             val state by viewModel.state.collectAsStateWithLifecycle()
-            WallColorPicker(state, viewModel::onAction)
+            CompositionLocalProvider(LocalSavedColors provides saved) {
+                WallColorPicker(state, viewModel::onAction)
+            }
         }
         waitForIdle()
         return viewModel
+    }
+
+    private companion object {
+        val Hallway = PaintColor("Hallway", Rgb(0x8A9A7B))
+        val FrontDoor = PaintColor("Front door", Rgb(0x7A2E2E))
     }
 }

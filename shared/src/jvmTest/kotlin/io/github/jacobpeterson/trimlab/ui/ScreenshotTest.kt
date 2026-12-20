@@ -9,7 +9,9 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.test.ExperimentalTestApi
-import androidx.compose.ui.test.onNodeWithTag
+import androidx.compose.ui.test.SemanticsMatcher
+import androidx.compose.ui.test.hasTestTag
+import androidx.compose.ui.test.isDialog
 import androidx.compose.ui.test.v2.runDesktopComposeUiTest
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.Density
@@ -18,6 +20,7 @@ import androidx.compose.ui.unit.DpSize
 import androidx.compose.ui.unit.dp
 import io.github.jacobpeterson.trimlab.editor.EditorState
 import io.github.jacobpeterson.trimlab.model.LayerId
+import io.github.jacobpeterson.trimlab.model.Rgb
 import io.github.jacobpeterson.trimlab.model.TrimLayer
 import io.github.jacobpeterson.trimlab.model.WallDesign
 import io.github.jacobpeterson.trimlab.model.trim.Crown
@@ -57,10 +60,38 @@ class ScreenshotTest {
         }
     }
 
+    @Test
+    fun savedColorsInLightAndDark() {
+        for (dark in listOf(false, true)) {
+            capture("saved-colors-${if (dark) "dark" else "light"}", PickerRow, dark) {
+                Surface(it) {
+                    CompositionLocalProvider(LocalSavedColors provides SavedColors(listOf(Hallway, FrontDoor))) {
+                        ColorPicker(
+                            "Wall color",
+                            Hallway.rgb,
+                            onPick = {},
+                            contentPadding = PaddingValues(horizontal = 16.dp),
+                        )
+                    }
+                }
+            }
+        }
+    }
+
+    @Test
+    fun colorDialogInLightAndDark() {
+        for (dark in listOf(false, true)) {
+            capture("color-dialog-${if (dark) "dark" else "light"}", Phone, dark, isDialog()) {
+                ColorPickerDialog(Hallway.rgb, onDismiss = {}, initialName = Hallway.name, onDelete = {}) { _, _ -> }
+            }
+        }
+    }
+
     private fun capture(
         name: String,
         size: DpSize,
         dark: Boolean,
+        shot: SemanticsMatcher = hasTestTag(SHOT),
         content: @Composable (Modifier) -> Unit,
     ) = runDesktopComposeUiTest(size.width.pixels, size.height.pixels) {
         setContent {
@@ -69,7 +100,7 @@ class ScreenshotTest {
             }
         }
         waitForIdle()
-        onNodeWithTag(SHOT).captureRoboImage("screenshots/$name.png")
+        onNode(shot).captureRoboImage("screenshots/$name.png")
     }
 
     private val Dp.pixels: Int get() = (SCALE * value).toInt()
@@ -79,6 +110,9 @@ class ScreenshotTest {
         const val SCALE = 2f
         val Phone = DpSize(400.dp, 820.dp)
         val Landscape = DpSize(860.dp, 400.dp)
+        val PickerRow = DpSize(400.dp, 96.dp)
+        val Hallway = PaintColor("Hallway", Rgb(0x8A9A7B))
+        val FrontDoor = PaintColor("Front door", Rgb(0x7A2E2E))
     }
 }
 

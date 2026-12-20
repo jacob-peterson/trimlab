@@ -54,17 +54,20 @@ import io.github.jacobpeterson.trimlab.ui.theme.TrimLabPreview
 fun ColorPickerDialog(
     initial: Rgb,
     onDismiss: () -> Unit,
-    onPick: (Rgb) -> Unit,
+    initialName: String = "",
+    onDelete: (() -> Unit)? = null,
+    onPick: (Rgb, String) -> Unit,
 ) {
     var hsv by remember { mutableStateOf(initial.toHsv()) }
     var hexInput by remember { mutableStateOf(initial.hexText) }
+    var name by remember { mutableStateOf(initialName) }
     val choose = { picked: Hsv ->
         hsv = picked
         hexInput = picked.toRgb().hexText
     }
     AlertDialog(
         onDismissRequest = onDismiss,
-        title = { Text("Custom color") },
+        title = { Text(if (onDelete == null) "Custom color" else "Edit color") },
         text = {
             Column(verticalArrangement = Arrangement.spacedBy(16.dp)) {
                 SaturationValueSquare(hsv, choose)
@@ -87,10 +90,26 @@ fun ColorPickerDialog(
                         modifier = Modifier.weight(1f).testTag(HEX_FIELD),
                     )
                 }
+                OutlinedTextField(
+                    value = name,
+                    onValueChange = { name = cleanColorName(it) },
+                    label = { Text("Name") },
+                    supportingText = { if (name.isBlank()) Text("Name a color to save it") },
+                    singleLine = true,
+                    keyboardOptions = NameKeyboard,
+                    modifier = Modifier.fillMaxWidth().testTag(NAME_FIELD),
+                )
             }
         },
-        confirmButton = { TextButton(onClick = { onPick(hsv.toRgb()) }) { Text("Use") } },
-        dismissButton = { TextButton(onClick = onDismiss) { Text("Cancel") } },
+        confirmButton = {
+            TextButton(onClick = { onPick(hsv.toRgb(), name) }) { Text(if (name.isBlank()) "Use" else "Save") }
+        },
+        dismissButton = {
+            Row {
+                if (onDelete != null) TextButton(onClick = onDelete) { Text("Delete") }
+                TextButton(onClick = onDismiss) { Text("Cancel") }
+            }
+        },
     )
 }
 
@@ -194,6 +213,7 @@ private fun DrawScope.drawThumb(
 }
 
 internal const val HEX_FIELD = "hex"
+internal const val NAME_FIELD = "name"
 
 private const val FULL_TURN = 360f
 private const val SQUARE_ASPECT = 1.4f
@@ -203,6 +223,7 @@ private val HueStripHeight = 28.dp
 private val ThumbRadius = 10.dp
 private val ThumbStroke = 3.dp
 private val ThumbShadow = Color.Black.copy(alpha = 0.3f)
+private val NameKeyboard = KeyboardOptions(capitalization = KeyboardCapitalization.Sentences)
 private val HexKeyboard =
     KeyboardOptions(capitalization = KeyboardCapitalization.Characters, keyboardType = KeyboardType.Ascii)
 private val OldAndNewWidth = 72.dp
@@ -212,5 +233,12 @@ private val OldAndNewHeight = 48.dp
 @Composable
 private fun ColorPickerDialogPreview() =
     TrimLabPreview {
-        ColorPickerDialog(Rgb(0xB7C4A8), onDismiss = {}, onPick = {})
+        ColorPickerDialog(Rgb(0xB7C4A8), onDismiss = {}, onPick = { _, _ -> })
+    }
+
+@Preview(widthDp = 400, heightDp = 720)
+@Composable
+private fun EditColorDialogPreview() =
+    TrimLabPreview {
+        ColorPickerDialog(Rgb(0x8A9A7B), onDismiss = {}, initialName = "Hallway", onDelete = {}, onPick = { _, _ -> })
     }
