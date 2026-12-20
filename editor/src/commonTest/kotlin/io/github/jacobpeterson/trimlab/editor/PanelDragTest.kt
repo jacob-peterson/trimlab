@@ -150,6 +150,32 @@ class PanelDragTest {
     }
 
     @Test
+    fun steppingTheBoxCountEdgeLeftAddsOneBoxAndRightTakesOneAway() {
+        val editor = editor()
+        val count = HandleId.BoxCount(frames)
+
+        editor.stepHandle(count, -1)
+        assertEquals(5, editor.frame.boxCount)
+
+        editor.stepHandle(count, 1)
+        editor.stepHandle(count, 1)
+        assertEquals(3, editor.frame.boxCount)
+
+        editor.undo()
+        assertEquals(4, editor.frame.boxCount)
+    }
+
+    @Test
+    fun steppingTheSideMarginMovesItOneSnapStep() {
+        val editor = editor()
+        val margin = PictureFrame.forWall(wall).sideMargin
+
+        editor.stepHandle(HandleId.SideMargin(frames), 3)
+
+        assertEquals(margin + Length.inches(0, 3, 16), editor.frame.sideMargin)
+    }
+
+    @Test
     fun aBoxCountDragIsOneUndoEntry() {
         val editor = editor()
         val count = HandleId.BoxCount(frames)

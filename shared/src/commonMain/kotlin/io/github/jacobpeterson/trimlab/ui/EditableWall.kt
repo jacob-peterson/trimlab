@@ -29,12 +29,20 @@ import androidx.compose.ui.layout.Layout
 import androidx.compose.ui.layout.layoutId
 import androidx.compose.ui.platform.LocalHapticFeedback
 import androidx.compose.ui.platform.testTag
+import androidx.compose.ui.semantics.CustomAccessibilityAction
+import androidx.compose.ui.semantics.ProgressBarRangeInfo
 import androidx.compose.ui.semantics.clearAndSetSemantics
+import androidx.compose.ui.semantics.customActions
+import androidx.compose.ui.semantics.progressBarRangeInfo
+import androidx.compose.ui.semantics.semantics
+import androidx.compose.ui.semantics.setProgress
+import androidx.compose.ui.semantics.stateDescription
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
 import io.github.jacobpeterson.tapeline.Length
 import io.github.jacobpeterson.tapeline.MeasurementFormat
 import io.github.jacobpeterson.tapeline.format
+import io.github.jacobpeterson.tapeline.spoken
 import io.github.jacobpeterson.trimlab.editor.EditorState
 import io.github.jacobpeterson.trimlab.model.Measurement
 import io.github.jacobpeterson.trimlab.model.trim.Crown
@@ -139,11 +147,19 @@ fun EditableWall(
                 warnings = state.problems.mapNotNullTo(mutableSetOf()) { it.layerId },
             )
             val lit = highlight ?: state.scrubbing?.let { measurement -> state.selection?.let { Dimension.Of(it, measurement) } }
-            grips.forEach { HandleGrip(it.axis, it.id == state.dragging, it.id.displayName, Modifier.layoutId(it.id), highlighted = lit != null && it.id.dimension == lit) }
+            grips.forEach { handle ->
+                HandleGrip(
+                    handle.axis,
+                    handle.id == state.dragging,
+                    handle.id.displayName,
+                    Modifier.layoutId(handle.id).adjustable(handle, handle.shownValue(state) { it.spoken(format) }, send),
+                    highlighted = lit != null && handle.id.dimension == lit,
+                )
+            }
             valued.forEach { handle ->
                 val dimension = handle.id.dimension
                 ValuePill(
-                    text = handle.shownValue(state, format),
+                    text = handle.shownValue(state) { it.format(format) },
                     description = handle.id.displayName,
                     onClick = dimension?.let { { openDimension(it) } },
                     modifier = Modifier.layoutId(PillSlot(handle.id)),
@@ -203,17 +219,38 @@ private fun Warnings(messages: List<String>, modifier: Modifier) {
     }
 }
 
-private fun Handle.shownValue(state: EditorState, format: MeasurementFormat): String {
+private fun Handle.shownValue(state: EditorState, written: (Length) -> String): String {
     val spec = id.layer?.let { state.design.layer(it)?.spec }
     val frame = spec as? PictureFrame
     return when (val handle = id) {
-        is HandleId.CrownDrop -> (spec as? Crown)?.drop?.format(format)
+        is HandleId.CrownDrop -> (spec as? Crown)?.drop?.let(written)
         is HandleId.BoxCount -> frame?.let { boxes(it.boxCount) }
-        is HandleId.TopMargin -> frame?.topMargin?.format(format)
-        is HandleId.RowSplit -> frame?.upperRowHeights?.getOrNull(handle.split)?.format(format)
+        is HandleId.TopMargin -> frame?.topMargin?.let(written)
+        is HandleId.RowSplit -> frame?.upperRowHeights?.getOrNull(handle.split)?.let(written)
         else -> null
-    } ?: value.format(format)
+    } ?: written(value)
 }
+
+private fun Modifier.adjustable(handle: Handle, value: String, send: (EditorAction) -> Unit): Modifier = semantics {
+    stateDescription = value
+    progressBarRangeInfo = ProgressBarRangeInfo(handle.value.inches, handle.range.start.inches..handle.range.endInclusive.inches)
+    setProgress { target ->
+        send(EditorAction.BeginDrag(handle.id))
+        send(EditorAction.DragTo(handle.id, Length((target.toDouble() * Length.TICKS_PER_INCH).roundToLong()), Length.Zero))
+        send(EditorAction.EndDrag)
+        true
+    }
+    val (forward, back) = when (handle.axis) {
+        Axis.VERTICAL -> "Move up" to "Move down"
+        Axis.HORIZONTAL -> "Move right" to "Move left"
+    }
+    customActions = listOf(
+        CustomAccessibilityAction(forward) { send(EditorAction.StepHandle(handle.id, 1)); true },
+        CustomAccessibilityAction(back) { send(EditorAction.StepHandle(handle.id, -1)); true },
+    )
+}
+
+private val Length.inches: Float get() = (ticks.toDouble() / Length.TICKS_PER_INCH).toFloat()
 
 internal val HandleId.dimension: Dimension?
     get() = when (this) {

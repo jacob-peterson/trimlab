@@ -115,6 +115,18 @@ class WallEditor(initial: WallDesign, private val sceneBuilder: SceneBuilder = S
         publish()
     }
 
+    fun stepHandle(handle: HandleId, steps: Int) {
+        val grabbed = _state.value.scene.handles.firstOrNull { it.id == handle } ?: return
+        val to = if (handle is HandleId.BoxCount) {
+            val frame = design.layer(handle.layer)?.spec as? PictureFrame ?: return
+            grabbed.value + frame.boxWidthIn(design.wall.width) * steps
+        } else {
+            grabbed.snap(grabbed.value + grabbed.rules.step * steps, Length.Zero).value
+        }
+        val next = design.moved(handle, grabbed.value, to)
+        if (next != design) edit(next)
+    }
+
     fun beginScrub(layer: LayerId, measurement: Measurement) {
         settleDrag()
         if (design.layer(layer)?.spec?.measurements?.containsKey(measurement) != true) return

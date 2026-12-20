@@ -79,7 +79,7 @@ fun DesignScreen(
     )
     LaunchedEffect(state.selection) { if (state.selection != null) wallOpen = false }
     val shaping = { action: EditorAction ->
-        if (action is EditorAction.DragTo || action is EditorAction.ScrubTo) hints.markSeen(Hint.DRAG)
+        if (action is EditorAction.DragTo || action is EditorAction.ScrubTo || action is EditorAction.StepHandle) hints.markSeen(Hint.DRAG)
         onAction(action)
     }
     val showWall = wallOpen && state.selection == null

@@ -28,6 +28,7 @@ class WallEditorViewModel(initial: WallDesign) : ViewModel() {
             is EditorAction.BeginDrag -> editor.beginDrag(action.handle)
             is EditorAction.DragTo -> editor.dragTo(action.handle, action.value, action.pull)
             EditorAction.EndDrag -> editor.endDrag()
+            is EditorAction.StepHandle -> editor.stepHandle(action.handle, action.steps)
             EditorAction.CancelDrag -> editor.cancelDrag()
             is EditorAction.BeginScrub -> editor.beginScrub(action.layer, action.measurement)
             is EditorAction.ScrubTo -> editor.scrubTo(action.value)

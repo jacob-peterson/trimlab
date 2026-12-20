@@ -41,6 +41,8 @@ sealed interface EditorAction {
 
     data object EndDrag : EditorAction
 
+    data class StepHandle(val handle: HandleId, val steps: Int) : EditorAction
+
     data object CancelDrag : EditorAction
 
     data class BeginScrub(val layer: LayerId, val measurement: Measurement) : EditorAction
