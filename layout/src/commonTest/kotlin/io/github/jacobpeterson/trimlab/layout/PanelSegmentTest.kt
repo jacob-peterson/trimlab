@@ -11,6 +11,7 @@ import io.github.jacobpeterson.trimlab.model.UnitSystem
 import io.github.jacobpeterson.trimlab.model.Wall
 import io.github.jacobpeterson.trimlab.model.WallDesign
 import io.github.jacobpeterson.trimlab.model.trim.BeadBoard
+import io.github.jacobpeterson.trimlab.model.trim.BoardAndBatten
 import io.github.jacobpeterson.trimlab.model.trim.Casing
 import io.github.jacobpeterson.trimlab.model.trim.ChairRail
 import io.github.jacobpeterson.trimlab.model.trim.PictureFrame
@@ -18,6 +19,7 @@ import io.github.jacobpeterson.trimlab.model.trim.Region
 import io.github.jacobpeterson.trimlab.model.trim.TrimSpec
 import kotlin.test.Test
 import kotlin.test.assertEquals
+import kotlin.test.assertTrue
 
 class PanelSegmentTest {
     private val wall = Wall(width = Length.feetAndInches(12), height = Length.feetAndInches(8))
@@ -125,5 +127,30 @@ class PanelSegmentTest {
         assertEquals(Length.inches(48), boards.last { it.right <= Length.inches(48) }.right)
         assertEquals(Length.inches(84), boards.first { it.left >= Length.inches(84) }.left)
         assertEquals(12 + 15, boards.size)
+    }
+
+    @Test
+    fun battensStandAtBothSidesOfTheCasing() {
+        val battens =
+            BoardAndBatten(Length.inches(2), Length.inches(16), Length.inches(4), Length.inches(1), Region.FULL_HEIGHT)
+        val casing = Casing(Length.inches(3))
+
+        val pieces = pieces(battens, casing, openings = listOf(door))
+        val lefts = pieces.filter { it.part == Part.BATTEN }.map { it.bounds.left }
+        val beside = lefts.filter { it in Length.inches(40)..Length.inches(90) }
+
+        assertEquals(Length.Zero, lefts.first())
+        assertEquals(listOf(Length.inches(43), Length.inches(87)), beside)
+        assertEquals(Length.inches(142), lefts.last())
+        assertEquals(
+            listOf(inches(0, 91, 45, 95), inches(0, 95, 45, 96), inches(87, 91, 144, 95), inches(87, 95, 144, 96)),
+            pieces.filter { it.part == Part.RAIL }.map { it.bounds },
+        )
+        assertTrue(
+            pieces.filter { it.part == Part.BACKING }.none {
+                it.bounds.right > Length.inches(45) &&
+                    it.bounds.left < Length.inches(87)
+            },
+        )
     }
 }
