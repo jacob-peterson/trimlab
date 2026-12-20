@@ -26,6 +26,7 @@ import io.github.jacobpeterson.tapeline.format
 import io.github.jacobpeterson.trimlab.cutlist.Cut
 import io.github.jacobpeterson.trimlab.cutlist.EndCut
 import io.github.jacobpeterson.trimlab.cutlist.Material
+import io.github.jacobpeterson.trimlab.cutlist.Notch
 import io.github.jacobpeterson.trimlab.cutlist.Purchase
 import io.github.jacobpeterson.trimlab.cutlist.buyList
 import io.github.jacobpeterson.trimlab.editor.EditorState
@@ -108,7 +109,7 @@ private fun CutRow(
     Line(
         "${cut.quantity} × ${cut.length.format(format)}",
         design.nameOf(cut.material, format),
-        cut.ends.displayName,
+        (listOf(cut.ends.displayName) + cut.notches.map { it.displayName(format) }).joinToString(" · "),
         tag = CUT,
     )
 }
@@ -150,11 +151,15 @@ private fun Line(
     }
 }
 
+internal fun Notch.displayName(format: MeasurementFormat): String =
+    "notch ${width.format(format)} × ${depth.format(format)} at ${at.format(format)}"
+
 internal val EndCut.displayName: String
     get() =
         when (this) {
             EndCut.SQUARE -> "Square"
             EndCut.MITER -> "$degrees° miters"
+            EndCut.MITER_AND_SQUARE -> "$degrees° miter, square"
         }
 
 internal fun WallDesign.nameOf(

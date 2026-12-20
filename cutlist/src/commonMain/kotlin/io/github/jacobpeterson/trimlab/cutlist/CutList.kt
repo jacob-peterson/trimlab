@@ -10,6 +10,7 @@ import io.github.jacobpeterson.trimlab.model.LayerId
 import io.github.jacobpeterson.trimlab.model.UnitSystem
 import io.github.jacobpeterson.trimlab.model.WallDesign
 import io.github.jacobpeterson.trimlab.model.trim.BeadBoard
+import io.github.jacobpeterson.trimlab.model.trim.Casing
 import io.github.jacobpeterson.trimlab.model.trim.PictureFrame
 import io.github.jacobpeterson.trimlab.model.trim.Shiplap
 
@@ -18,7 +19,14 @@ enum class EndCut(
 ) {
     SQUARE(0),
     MITER(45),
+    MITER_AND_SQUARE(45),
 }
+
+data class Notch(
+    val at: Length,
+    val width: Length,
+    val depth: Length,
+)
 
 data class Material(
     val layer: LayerId,
@@ -31,6 +39,7 @@ data class Cut(
     val length: Length,
     val quantity: Int,
     val ends: EndCut,
+    val notches: List<Notch> = emptyList(),
 )
 
 data class CutList(
@@ -45,8 +54,15 @@ fun Layout.cutList(precision: Precision): CutList =
     CutList(
         pieces
             .flatMap { it.cuts() }
-            .map { it.copy(length = it.length.roundTo(precision)) }
-            .groupBy { it.copy(quantity = 0) }
+            .map { cut ->
+                cut.copy(
+                    length = cut.length.roundTo(precision),
+                    notches =
+                        cut.notches.map {
+                            Notch(it.at.roundTo(precision), it.width.roundTo(precision), it.depth.roundTo(precision))
+                        },
+                )
+            }.groupBy { it.copy(quantity = 0) }
             .map { (cut, same) -> cut.copy(quantity = same.sumOf { it.quantity }) },
     )
 
@@ -58,7 +74,8 @@ private fun Piece.cuts(): List<Cut> =
 
         Part.BOARD -> {
             val face = (layer.spec as? Shiplap)?.boardFace ?: bounds.height
-            listOf(Cut(Material(layer.id, part, face), bounds.width, 1, EndCut.SQUARE))
+            val cuts = notches.map { Notch(it.left - bounds.left, it.width, it.height) }
+            listOf(Cut(Material(layer.id, part, face), bounds.width, 1, EndCut.SQUARE, cuts))
         }
 
         Part.BATTEN -> {
@@ -75,10 +92,25 @@ private fun Piece.cuts(): List<Cut> =
             listOf(Cut(Material(layer.id, part, face), bounds.height, 1, EndCut.SQUARE))
         }
 
-        Part.BACKING, Part.BEAD, Part.CASING_LEG, Part.CASING_SIDE, Part.CASING_HEAD, Part.CASING_SILL -> {
+        Part.CASING_LEG -> {
+            listOf(Cut(casing, bounds.height, 1, EndCut.MITER_AND_SQUARE))
+        }
+
+        Part.CASING_SIDE -> {
+            listOf(Cut(casing, bounds.height, 1, EndCut.MITER))
+        }
+
+        Part.CASING_HEAD, Part.CASING_SILL -> {
+            listOf(Cut(casing, bounds.width, 1, EndCut.MITER))
+        }
+
+        Part.BACKING, Part.BEAD -> {
             emptyList()
         }
     }
+
+private val Piece.casing: Material
+    get() = Material(layer.id, Part.CASING_SIDE, (layer.spec as? Casing)?.width ?: minOf(bounds.width, bounds.height))
 
 private val UnitSystem.cutPrecision: Precision
     get() =

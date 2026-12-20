@@ -52,6 +52,21 @@ class CutListScreenTest : ComposeUiTest() {
         }
 
     @Test
+    fun casingIsListedWithItsMiters() =
+        runComposeUiTest {
+            show(SampleDesigns.state(SampleDesigns.casingWall))
+
+            assertEquals(
+                listOf(
+                    "2 × 6' 10 1/4\" | 2 1/4\" casing | 45° miter, square",
+                    "3 × 3' 4 1/2\" | 2 1/4\" casing | 45° miters",
+                    "2 × 4' 4 1/2\" | 2 1/4\" casing | 45° miters",
+                ),
+                onAllNodesWithTag(CUT).lines().filter { "casing" in it },
+            )
+        }
+
+    @Test
     fun anEmptyWallHasNothingToCut() =
         runComposeUiTest {
             show(SampleDesigns.state(SampleDesigns.emptyWall))
