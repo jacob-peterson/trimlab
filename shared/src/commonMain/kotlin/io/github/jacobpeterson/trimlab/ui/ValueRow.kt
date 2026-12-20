@@ -103,10 +103,10 @@ internal fun ValueRow(
     }
 }
 
-internal fun Modifier.touching(measurement: Measurement, onTouch: (Measurement?) -> Unit): Modifier = pointerInput(measurement) {
+internal fun <T : Any> Modifier.touching(setting: T, onTouch: (T?) -> Unit): Modifier = pointerInput(setting) {
     awaitEachGesture {
         awaitFirstDown(requireUnconsumed = false, pass = PointerEventPass.Initial)
-        onTouch(measurement)
+        onTouch(setting)
         try {
             do {
                 val event = awaitPointerEvent(PointerEventPass.Initial)

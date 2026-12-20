@@ -79,7 +79,7 @@ fun EditableWall(
     onAction: (EditorAction) -> Unit,
     modifier: Modifier = Modifier,
     wallHandles: Boolean = false,
-    highlight: Measurement? = null,
+    highlight: Dimension? = null,
     onDimension: (Dimension) -> Unit = {},
 ) {
     val scene by rememberUpdatedState(state.scene)
@@ -138,7 +138,7 @@ fun EditableWall(
                 selection = state.selection,
                 warnings = state.problems.mapNotNullTo(mutableSetOf()) { it.layerId },
             )
-            val lit = (highlight ?: state.scrubbing)?.let { measurement -> state.selection?.let { Dimension.Of(it, measurement) } }
+            val lit = highlight ?: state.scrubbing?.let { measurement -> state.selection?.let { Dimension.Of(it, measurement) } }
             grips.forEach { HandleGrip(it.axis, it.id == state.dragging, it.id.displayName, Modifier.layoutId(it.id), highlighted = lit != null && it.id.dimension == lit) }
             valued.forEach { handle ->
                 val dimension = handle.id.dimension
@@ -396,7 +396,7 @@ private fun HighlightedGripPreview() = TrimLabPreview {
         SampleDesigns.state(SampleDesigns.pictureFrameWall, selection = SampleDesigns.pictureFrames),
         onAction = {},
         modifier = Modifier.size(400.dp, 300.dp),
-        highlight = Measurement.BOX_GAP,
+        highlight = Dimension.Of(SampleDesigns.pictureFrames, Measurement.BOX_GAP),
     )
 }
 

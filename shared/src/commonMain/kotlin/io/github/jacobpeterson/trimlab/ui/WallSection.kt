@@ -11,11 +11,14 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
+import io.github.jacobpeterson.tapeline.Length
 import io.github.jacobpeterson.tapeline.MeasurementFormat
 import io.github.jacobpeterson.tapeline.format
 import io.github.jacobpeterson.trimlab.editor.EditorState
 import io.github.jacobpeterson.trimlab.model.Rgb
 import io.github.jacobpeterson.trimlab.model.lowerWall
+import io.github.jacobpeterson.trimlab.scene.Dimension
+import io.github.jacobpeterson.trimlab.scene.HandleId
 import io.github.jacobpeterson.trimlab.ui.theme.TrimLabPreview
 
 @Composable
@@ -26,6 +29,8 @@ internal fun WallSection(
     onAction: (EditorAction) -> Unit,
     modifier: Modifier = Modifier,
     contentPadding: PaddingValues = PaddingValues(),
+    onDimension: (Dimension) -> Unit = {},
+    onTouchSetting: (Dimension?) -> Unit = {},
 ) {
     val design = state.design
     val format = remember(design.units) { MeasurementFormat(system = design.units.toTapeline()) }
@@ -40,9 +45,42 @@ internal fun WallSection(
             onClick = onToggle,
         )
         AnimatedVisibility(visible = open) {
-            WallColorPicker(state, onAction, Modifier.padding(bottom = 12.dp), inset)
+            Column {
+                Column(Modifier.padding(inset).padding(top = 4.dp, bottom = 8.dp)) {
+                    WallSizeRow(state, HandleId.WallWidth, Dimension.WallWidth, onAction, onDimension, onTouchSetting)
+                    WallSizeRow(state, HandleId.WallHeight, Dimension.WallHeight, onAction, onDimension, onTouchSetting)
+                }
+                WallColorPicker(state, onAction, Modifier.padding(bottom = 12.dp), inset)
+            }
         }
     }
+}
+
+@Composable
+private fun WallSizeRow(
+    state: EditorState,
+    id: HandleId,
+    dimension: Dimension,
+    onAction: (EditorAction) -> Unit,
+    onDimension: (Dimension) -> Unit,
+    onTouchSetting: (Dimension?) -> Unit,
+) {
+    val handle = state.scene.handles.firstOrNull { it.id == id } ?: return
+    val wall = state.design.wall
+    val format = remember(state.design.units) { MeasurementFormat(system = state.design.units.toTapeline()) }
+    ValueRow(
+        name = id.displayName,
+        value = handle.value,
+        format = format,
+        units = state.design.units,
+        range = handle.range,
+        onEdit = { onDimension(dimension) },
+        onChange = { onAction(if (id == HandleId.WallWidth) EditorAction.SetWall(it, wall.height) else EditorAction.SetWall(wall.width, it)) },
+        onScrubStart = { onAction(EditorAction.BeginDrag(id)) },
+        onScrub = { onAction(EditorAction.DragTo(id, it, Length.Zero)) },
+        onScrubEnd = { onAction(EditorAction.EndDrag) },
+        modifier = Modifier.touching(dimension, onTouchSetting),
+    )
 }
 
 internal const val WALL_SECTION = "wall-section"

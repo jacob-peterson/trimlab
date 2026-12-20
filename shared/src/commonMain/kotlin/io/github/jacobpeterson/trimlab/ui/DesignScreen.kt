@@ -71,7 +71,7 @@ fun DesignScreen(
     val scope = rememberCoroutineScope()
     var wallOpen by rememberSaveable { mutableStateOf(false) }
     var adding by rememberSaveable { mutableStateOf(false) }
-    var touched by remember { mutableStateOf<Measurement?>(null) }
+    var touched by remember { mutableStateOf<Dimension?>(null) }
     NavigationBackHandler(
         state = rememberNavigationEventState(NavigationEventInfo.None),
         isBackEnabled = adding,
@@ -156,6 +156,7 @@ fun DesignScreen(
                         },
                         onAddTrim = { adding = true },
                         onTouchSetting = { touched = it },
+                        onDimension = onDimension,
                         scroll = sheetScroll,
                         contentPadding = contentPadding,
                     )
@@ -177,7 +178,8 @@ private fun LayerSheet(
     wallOpen: Boolean,
     onToggleWall: () -> Unit,
     onAddTrim: () -> Unit,
-    onTouchSetting: (Measurement?) -> Unit,
+    onTouchSetting: (Dimension?) -> Unit,
+    onDimension: (Dimension) -> Unit,
     scroll: ScrollState,
     contentPadding: PaddingValues,
 ) {
@@ -196,9 +198,18 @@ private fun LayerSheet(
             onEditMeasurement = onCustom,
             onDeleted = onDeleted,
             contentPadding = contentPadding,
+            onTouchSetting = { measurement -> onTouchSetting(measurement?.let { m -> state.selection?.let { Dimension.Of(it, m) } }) },
+        )
+        WallSection(
+            state = state,
+            open = wallOpen,
+            onToggle = onToggleWall,
+            onAction = onAction,
+            modifier = Modifier.padding(top = 2.dp, bottom = 8.dp),
+            contentPadding = contentPadding,
+            onDimension = onDimension,
             onTouchSetting = onTouchSetting,
         )
-        WallSection(state, wallOpen, onToggleWall, onAction, Modifier.padding(top = 2.dp, bottom = 8.dp), contentPadding)
         AddTrimButton(onAddTrim, Modifier.padding(contentPadding).padding(top = 4.dp, bottom = 8.dp))
     }
 }
