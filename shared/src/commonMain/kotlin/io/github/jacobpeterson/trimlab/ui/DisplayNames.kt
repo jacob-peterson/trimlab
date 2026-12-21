@@ -80,9 +80,21 @@ internal val Sheen.displayName: String
 internal val ScanFailure.displayName: String
     get() =
         when (this) {
-            ScanFailure.CAMERA_DENIED -> "TrimLab needs the camera to measure. Allow it in Settings, or type the size."
-            ScanFailure.AR_UNAVAILABLE -> "This phone can't measure with AR. Type the size instead."
-            ScanFailure.NO_WALL -> "Couldn't find the wall. Try again in brighter light, or type the size."
+            ScanFailure.CAMERA_DENIED -> {
+                "TrimLab needs the camera to measure. Tap Measure to allow it, or type the size."
+            }
+
+            ScanFailure.CAMERA_BLOCKED -> {
+                "Camera access is off for TrimLab. Turn it on in Settings, or type the size."
+            }
+
+            ScanFailure.AR_UNAVAILABLE -> {
+                "This phone can't measure with AR. Type the size instead."
+            }
+
+            ScanFailure.NO_WALL -> {
+                "Couldn't find the wall. Try again in brighter light, or type the size."
+            }
         }
 
 internal val Region.displayName: String

@@ -171,6 +171,7 @@ fun TrimLabApp(
                                 initialFocus = wallFocus,
                                 onMeasure = { screen = Screen.SCAN }.takeIf { scanning.canMeasure },
                                 scanProblem = scanProblem,
+                                onOpenSettings = scanning.openSettings,
                             )
                         }
 

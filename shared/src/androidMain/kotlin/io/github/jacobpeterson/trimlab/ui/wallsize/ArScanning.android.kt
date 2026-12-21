@@ -1,5 +1,8 @@
 package io.github.jacobpeterson.trimlab.ui.wallsize
 
+import android.content.Intent
+import android.net.Uri
+import android.provider.Settings
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.DisposableEffect
 import androidx.compose.runtime.getValue
@@ -33,3 +36,18 @@ private fun ArCoreApk.Availability.toArSupport(): ArSupport =
 
         else -> ArSupport.UNSUPPORTED
     }
+
+@Composable
+internal actual fun rememberOpenAppSettings(): (() -> Unit)? {
+    val context = LocalContext.current
+    return remember(context) {
+        {
+            context.startActivity(
+                Intent(
+                    Settings.ACTION_APPLICATION_DETAILS_SETTINGS,
+                    Uri.fromParts("package", context.packageName, null),
+                ).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK),
+            )
+        }
+    }
+}

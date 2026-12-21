@@ -16,3 +16,6 @@ internal actual fun ARWallScanner(
 ) {
     LaunchedEffect(Unit) { onResult(ScanResult.Failed(ScanFailure.AR_UNAVAILABLE)) }
 }
+
+@Composable
+internal actual fun rememberOpenAppSettings(): (() -> Unit)? = null

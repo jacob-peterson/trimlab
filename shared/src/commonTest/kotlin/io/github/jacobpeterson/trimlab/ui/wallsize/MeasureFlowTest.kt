@@ -94,6 +94,35 @@ class MeasureFlowTest : ComposeUiTest() {
         }
 
     @Test
+    fun aCameraBlockedForGoodLinksToSettings() =
+        runComposeUiTest {
+            var opened = 0
+            show(ScanResult.Failed(ScanFailure.CAMERA_BLOCKED), openSettings = { opened++ })
+
+            openWallSize()
+            onNodeWithText("Measure with the camera").performScrollTo().performClick()
+            onNodeWithText(FINISH).performClick()
+            waitForIdle()
+
+            onNodeWithTag(SCAN_PROBLEM).assert(hasText(ScanFailure.CAMERA_BLOCKED.displayName))
+            onNodeWithText("Open settings").performScrollTo().performClick()
+            assertEquals(1, opened)
+        }
+
+    @Test
+    fun aCameraRefusedOnceHasNoSettingsLink() =
+        runComposeUiTest {
+            show(ScanResult.Failed(ScanFailure.CAMERA_DENIED), openSettings = {})
+
+            openWallSize()
+            onNodeWithText("Measure with the camera").performScrollTo().performClick()
+            onNodeWithText(FINISH).performClick()
+            waitForIdle()
+
+            onNodeWithText("Open settings").assertDoesNotExist()
+        }
+
+    @Test
     fun aPlaneThatIsNotAWallIsAFailedScan() =
         runComposeUiTest {
             show(ScanResult.Measured(points.copy(wallNormal = Vec3.Up)))
@@ -133,10 +162,11 @@ class MeasureFlowTest : ComposeUiTest() {
     private fun Ui.show(
         result: ScanResult,
         support: ArSupport = ArSupport.SUPPORTED,
+        openSettings: (() -> Unit)? = null,
     ): WallEditorViewModel {
         val viewModel = WallEditorViewModel(SampleDesigns.chairRailWall)
         val scanning =
-            ArScanning(support) { onResult, _ ->
+            ArScanning(support, openSettings) { onResult, _ ->
                 Button(onClick = { onResult(result) }) { Text(FINISH) }
             }
         setContent {

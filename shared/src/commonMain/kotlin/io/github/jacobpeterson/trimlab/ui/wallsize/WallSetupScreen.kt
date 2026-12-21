@@ -7,6 +7,7 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.OutlinedButton
 import androidx.compose.material3.Text
+import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
@@ -54,6 +55,7 @@ fun WallSetupScreen(
     initialFocus: Dimension? = null,
     onMeasure: (() -> Unit)? = null,
     scanProblem: ScanFailure? = null,
+    onOpenSettings: (() -> Unit)? = null,
 ) {
     val wall by rememberUpdatedState(state.design.wall)
     val send by rememberUpdatedState(onAction)
@@ -121,6 +123,11 @@ fun WallSetupScreen(
                 color = MaterialTheme.colorScheme.error,
                 modifier = Modifier.padding(contentPadding).testTag(SCAN_PROBLEM),
             )
+            if (it == ScanFailure.CAMERA_BLOCKED && onOpenSettings != null) {
+                TextButton(onClick = onOpenSettings, modifier = Modifier.padding(contentPadding)) {
+                    Text("Open settings")
+                }
+            }
         }
         FractionKeypad(active, contentPadding = contentPadding, unitSwitch = false)
     }

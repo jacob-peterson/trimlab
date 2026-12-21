@@ -10,6 +10,7 @@ data class WallPoints(
 
 enum class ScanFailure {
     CAMERA_DENIED,
+    CAMERA_BLOCKED,
     AR_UNAVAILABLE,
     NO_WALL,
 }

@@ -51,6 +51,7 @@ kotlin {
             implementation(libs.androidx.compose.ui.test.manifest)
         }
         androidMain.dependencies {
+            implementation(libs.androidx.activity.compose)
             implementation(libs.arcore)
             implementation(libs.sceneview.ar)
         }
