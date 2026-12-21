@@ -23,6 +23,7 @@ import androidx.navigationevent.DirectNavigationEventInput
 import androidx.navigationevent.NavigationEventDispatcher
 import androidx.navigationevent.NavigationEventDispatcherOwner
 import androidx.navigationevent.compose.LocalNavigationEventDispatcherOwner
+import io.github.jacobpeterson.trimlab.model.OpeningKind
 import io.github.jacobpeterson.trimlab.ui.design.Hint
 import io.github.jacobpeterson.trimlab.ui.design.InMemoryHints
 import io.github.jacobpeterson.trimlab.ui.design.MEASUREMENT_FIELD
@@ -40,6 +41,7 @@ import androidx.compose.ui.test.ComposeUiTest as Ui
 
 @OptIn(ExperimentalTestApi::class)
 class AppTest : ComposeUiTest() {
+    private val designs = InMemoryDesigns()
     private var backFellThrough = false
     private val dispatcher = NavigationEventDispatcher { backFellThrough = true }
     private val systemBack = DirectNavigationEventInput().also(dispatcher::addInput)
@@ -196,6 +198,28 @@ class AppTest : ComposeUiTest() {
             assertTrue(backFellThrough)
         }
 
+    @Test
+    fun aSavedDesignOpensInPlaceOfTheSample() =
+        runComposeUiTest {
+            designs.saved = SampleDesigns.casingWall
+
+            showApp()
+
+            onNodeWithText("Window").assertExists()
+        }
+
+    @Test
+    fun anEditIsSavedForNextTime() =
+        runComposeUiTest {
+            showApp()
+
+            onNodeWithTag(ADD_BUTTON).performClick()
+            onNodeWithContentDescription("Add door").performSemanticsAction(SemanticsActions.OnClick)
+            waitForIdle()
+
+            assertEquals(listOf(OpeningKind.DOOR), designs.saved?.openings?.map { it.kind })
+        }
+
     private fun Ui.showApp() {
         val owner =
             object : NavigationEventDispatcherOwner {
@@ -204,7 +228,7 @@ class AppTest : ComposeUiTest() {
         setContent {
             CompositionLocalProvider(
                 LocalNavigationEventDispatcherOwner provides owner,
-            ) { App(InMemoryHints(Hint.DRAG), scanning = NoArScanning) }
+            ) { App(InMemoryHints(Hint.DRAG), scanning = NoArScanning, designs = designs) }
         }
         waitForIdle()
     }

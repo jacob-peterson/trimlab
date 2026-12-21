@@ -70,6 +70,7 @@ Start on the newest stable toolchain and let Renovate keep it current. Versions 
 | Shared module plugins | `kotlinMultiplatform`, `com.android.kotlin.multiplatform.library`, `composeMultiplatform`, `composeCompiler` | JetBrains' setup for a shared UI module under AGP 9 |
 | Shared targets | `androidLibrary`, `iosArm64`, `iosSimulatorArm64`, `jvm` | `jvm` gives fast tests on Linux CI and a desktop window for Compose Hot Reload while you build the canvas |
 | Shared libraries | kotlinx.coroutines, kotlinx.serialization, AndroidX lifecycle ViewModel (multiplatform), Material 3 | State, saved designs, screens |
+| Storage | Room 3 (`androidx.room3`) with the bundled SQLite driver, through KSP | Designs are rows holding a versioned JSON document, so saved designs are a list query and the trim model can change without table migrations |
 | Android AR | ARCore through SceneView `arsceneview` 4.x (Compose `ARSceneView`) | Android support is stable and it is Compose-native |
 | iOS AR | ARKit with `ARSCNView`, written in Swift, hosted with `UIKitViewController` | Plane detection and raycasts are all ARKit needs to measure a wall |
 | Platform minimums | Android 8.0 (API 26) with ARCore marked optional; iOS 17 | AR is a feature, not a requirement, so the app still installs everywhere |

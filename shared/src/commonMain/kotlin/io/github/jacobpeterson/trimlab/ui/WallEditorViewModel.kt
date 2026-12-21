@@ -1,18 +1,39 @@
 package io.github.jacobpeterson.trimlab.ui
 
 import androidx.lifecycle.ViewModel
+import androidx.lifecycle.viewModelScope
 import io.github.jacobpeterson.trimlab.cutlist.Surface
+import io.github.jacobpeterson.trimlab.data.DesignStore
 import io.github.jacobpeterson.trimlab.editor.EditorState
 import io.github.jacobpeterson.trimlab.editor.WallEditor
 import io.github.jacobpeterson.trimlab.model.WallDesign
 import kotlinx.coroutines.flow.StateFlow
+import kotlinx.coroutines.flow.distinctUntilChanged
+import kotlinx.coroutines.flow.drop
+import kotlinx.coroutines.flow.filter
+import kotlinx.coroutines.flow.map
+import kotlinx.coroutines.launch
 
 class WallEditorViewModel(
     initial: WallDesign,
+    store: DesignStore? = null,
 ) : ViewModel() {
     private val editor = WallEditor(initial)
 
     val state: StateFlow<EditorState> = editor.state
+
+    init {
+        if (store != null) {
+            viewModelScope.launch {
+                state
+                    .filter { it.dragging == null && it.scrubbing == null }
+                    .map { it.design }
+                    .distinctUntilChanged()
+                    .drop(1)
+                    .collect(store::save)
+            }
+        }
+    }
 
     fun onAction(action: EditorAction) {
         when (action) {

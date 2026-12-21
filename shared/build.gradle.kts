@@ -27,6 +27,7 @@ kotlin {
     sourceSets {
         commonMain.dependencies {
             implementation(projects.editor)
+            api(projects.data)
             implementation(libs.tapeline.compose)
             implementation(libs.compose.runtime)
             implementation(libs.compose.foundation)

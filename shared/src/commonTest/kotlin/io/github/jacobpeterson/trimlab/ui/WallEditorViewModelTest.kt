@@ -12,13 +12,20 @@ import io.github.jacobpeterson.trimlab.model.UnitSystem
 import io.github.jacobpeterson.trimlab.model.Wall
 import io.github.jacobpeterson.trimlab.model.WallDesign
 import io.github.jacobpeterson.trimlab.model.trim.Baseboard
+import io.github.jacobpeterson.trimlab.scene.handles.HandleId
+import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.ExperimentalCoroutinesApi
+import kotlinx.coroutines.test.UnconfinedTestDispatcher
+import kotlinx.coroutines.test.resetMain
 import kotlinx.coroutines.test.runTest
+import kotlinx.coroutines.test.setMain
 import kotlin.test.Test
 import kotlin.test.assertEquals
 import kotlin.test.assertNotSame
 import kotlin.test.assertSame
 import kotlin.test.assertTrue
 
+@OptIn(ExperimentalCoroutinesApi::class)
 class WallEditorViewModelTest {
     private val design =
         WallDesign(
@@ -42,6 +49,29 @@ class WallEditorViewModelTest {
                 val state = awaitItem()
                 assertEquals(listOf(LayerId("baseboard")), state.design.layers.map { it.id })
                 assertTrue(state.canUndo)
+            }
+        }
+
+    @Test
+    fun aSettledEditIsSavedButADragInProgressIsNot() =
+        runTest {
+            Dispatchers.setMain(UnconfinedTestDispatcher(testScheduler))
+            try {
+                val designs = InMemoryDesigns()
+                val viewModel = WallEditorViewModel(design, designs)
+                val wider = design.wall.width + Length.inches(6)
+
+                viewModel.onAction(EditorAction.BeginDrag(HandleId.WallWidth))
+                viewModel.onAction(EditorAction.DragTo(HandleId.WallWidth, wider, Length.Zero))
+                assertEquals(emptyList(), designs.saves)
+
+                viewModel.onAction(EditorAction.EndDrag)
+                assertEquals(listOf(wider), designs.saves.map { it.wall.width })
+
+                viewModel.onAction(EditorAction.Undo)
+                assertEquals(design, designs.saved)
+            } finally {
+                Dispatchers.resetMain()
             }
         }
 
