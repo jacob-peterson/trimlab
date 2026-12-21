@@ -17,6 +17,7 @@ detekt = "1.23.8"
 roborazzi = "1.82.0"
 aboutlibraries = "15.3.0"
 arcore = "1.58.0"
+sceneview = "4.82.1"
 
 android-compileSdk = "37"
 # Compose 1.13 needs the 37.1 SDK in apps that use it.
@@ -48,6 +49,7 @@ turbine = { module = "app.cash.turbine:turbine", version.ref = "turbine" }
 roborazzi-compose-desktop = { module = "io.github.takahirom.roborazzi:roborazzi-compose-desktop", version.ref = "roborazzi" }
 aboutlibraries-compose-m3 = { module = "com.mikepenz:aboutlibraries-compose-m3", version.ref = "aboutlibraries" }
 arcore = { module = "com.google.ar:core", version.ref = "arcore" }
+sceneview-ar = { module = "io.github.sceneview:arsceneview", version.ref = "sceneview" }
 kotlin-test = { module = "org.jetbrains.kotlin:kotlin-test", version.ref = "kotlin" }
 
 android-gradlePlugin = { module = "com.android.tools.build:gradle", version.ref = "agp" }
