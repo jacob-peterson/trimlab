@@ -56,7 +56,7 @@ import io.github.jacobpeterson.trimlab.ui.EditorAction
 import io.github.jacobpeterson.trimlab.ui.SampleDesigns
 import io.github.jacobpeterson.trimlab.ui.WALL
 import io.github.jacobpeterson.trimlab.ui.canvas.WallPadding
-import io.github.jacobpeterson.trimlab.ui.layers.AddTrimButton
+import io.github.jacobpeterson.trimlab.ui.layers.AddButton
 import io.github.jacobpeterson.trimlab.ui.layers.AddTrimSheet
 import io.github.jacobpeterson.trimlab.ui.layers.LayerPanel
 import io.github.jacobpeterson.trimlab.ui.layers.WallSection
@@ -102,20 +102,28 @@ fun DesignScreen(
         onAction(action)
     }
     val showWall = wallOpen && state.selection == null
+    val typing =
+        keypad?.takeIf {
+            state.selectedLayer
+                ?.spec
+                ?.measurements
+                ?.containsKey(it) == true
+        }
     Scaffold(
         modifier = modifier,
         topBar = { DesignTopBar(state, onAction, onWallSize, onCutList, onLicences) },
         snackbarHost = { SnackbarHost(snackbar) },
+        floatingActionButton = {
+            if (typing == null && !adding) {
+                AddButton(
+                    onClick = { adding = true },
+                    modifier = Modifier.windowInsetsPadding(WindowInsets.safeDrawing.only(WindowInsetsSides.Bottom)),
+                )
+            }
+        },
         contentWindowInsets = WindowInsets(0),
     ) { padding ->
         BoxWithConstraints(Modifier.padding(padding).fillMaxSize()) {
-            val typing =
-                keypad?.takeIf {
-                    state.selectedLayer
-                        ?.spec
-                        ?.measurements
-                        ?.containsKey(it) == true
-                }
             val hinting =
                 !hints.seen(Hint.DRAG) && typing == null && !adding &&
                     state.scene.handles.any { it.id.layer != null && it.id.layer == state.selection }
@@ -211,7 +219,6 @@ fun DesignScreen(
                                 if (!showWall) onAction(EditorAction.Select(null))
                                 wallOpen = !showWall
                             },
-                            onAddTrim = { adding = true },
                             onTouchSetting = { touched = it },
                             onDimension = onDimension,
                             scroll = sheetScroll,
@@ -260,7 +267,6 @@ private fun LayerSheet(
     onDeleted: (String) -> Unit,
     wallOpen: Boolean,
     onToggleWall: () -> Unit,
-    onAddTrim: () -> Unit,
     onTouchSetting: (Dimension?) -> Unit,
     onDimension: (Dimension) -> Unit,
     scroll: ScrollState,
@@ -271,7 +277,7 @@ private fun LayerSheet(
             .fillMaxSize()
             .verticalScroll(scroll)
             .windowInsetsPadding(WindowInsets.safeDrawing.only(WindowInsetsSides.Bottom))
-            .padding(top = 16.dp, bottom = 16.dp)
+            .padding(top = 16.dp, bottom = ClearOfTheAddButton)
             .testTag(LAYER_SHEET),
     ) {
         LayerPanel(
@@ -295,13 +301,13 @@ private fun LayerSheet(
             onDimension = onDimension,
             onTouchSetting = onTouchSetting,
         )
-        AddTrimButton(onAddTrim, Modifier.padding(contentPadding).padding(top = 4.dp, bottom = 8.dp))
     }
 }
 
 internal const val LAYER_SHEET = "layer-sheet"
 
 private val MinSheetHeight = 160.dp
+private val ClearOfTheAddButton = 88.dp
 private val KeypadSheetHeight = 440.dp
 private val MinWallArea = 120.dp
 private val SidePanelWidth = 380.dp

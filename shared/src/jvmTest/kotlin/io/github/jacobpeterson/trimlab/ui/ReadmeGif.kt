@@ -35,7 +35,7 @@ import io.github.jacobpeterson.trimlab.ui.cutlist.displayName
 import io.github.jacobpeterson.trimlab.ui.design.Hint
 import io.github.jacobpeterson.trimlab.ui.design.InMemoryHints
 import io.github.jacobpeterson.trimlab.ui.design.displayName
-import io.github.jacobpeterson.trimlab.ui.layers.ADD_TRIM
+import io.github.jacobpeterson.trimlab.ui.layers.ADD_BUTTON
 import java.io.File
 import javax.imageio.ImageIO
 import kotlin.test.Test
@@ -75,7 +75,7 @@ class ReadmeGif {
         }
 
     private fun Ui.add(kind: TrimKind) {
-        tap { onNodeWithTag(ADD_TRIM).scrolledTo(this) }
+        tap { onNodeWithTag(ADD_BUTTON) }
         tap { onNodeWithContentDescription("Add ${kind.displayName.lowercase()}").scrolledTo(this) }
         hold(PAUSE)
     }

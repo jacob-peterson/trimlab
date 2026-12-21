@@ -25,6 +25,7 @@ import androidx.compose.ui.test.performClick
 import androidx.compose.ui.test.performScrollTo
 import androidx.compose.ui.test.performTouchInput
 import androidx.compose.ui.test.swipeLeft
+import androidx.compose.ui.test.swipeUp
 import androidx.compose.ui.test.v2.runComposeUiTest
 import androidx.compose.ui.unit.DpSize
 import androidx.compose.ui.unit.dp
@@ -39,7 +40,7 @@ import io.github.jacobpeterson.trimlab.ui.ScreenOfSize
 import io.github.jacobpeterson.trimlab.ui.SystemBack
 import io.github.jacobpeterson.trimlab.ui.WALL
 import io.github.jacobpeterson.trimlab.ui.WallEditorViewModel
-import io.github.jacobpeterson.trimlab.ui.layers.ADD_TRIM
+import io.github.jacobpeterson.trimlab.ui.layers.ADD_BUTTON
 import io.github.jacobpeterson.trimlab.ui.layers.ADD_TRIM_SHEET
 import kotlin.test.Test
 import kotlin.test.assertEquals
@@ -58,12 +59,12 @@ class DesignScreenTest : ComposeUiTest() {
             val sheet = onNodeWithTag(LAYER_SHEET).fetchSemanticsNode().boundsInRoot
             assertTrue(sheet.top >= wall.bottom)
 
-            onNodeWithTag(ADD_TRIM).performScrollTo()
+            onNodeWithTag(LAYER_SHEET).performTouchInput { swipeUp() }
             waitForIdle()
 
             assertEquals(sheet, onNodeWithTag(LAYER_SHEET).fetchSemanticsNode().boundsInRoot)
             assertEquals(wall, onNodeWithTag(WALL).fetchSemanticsNode().boundsInRoot)
-            onNodeWithTag(ADD_TRIM).assertIsDisplayed()
+            onNodeWithTag(ADD_BUTTON).assertIsDisplayed()
             onNodeWithContentDescription("More").assertIsDisplayed()
         }
 
@@ -73,7 +74,7 @@ class DesignScreenTest : ComposeUiTest() {
             val viewModel = showDesign(SampleDesigns.emptyWall)
 
             onNodeWithText("A blank wall").assertIsDisplayed()
-            onNode(hasText("Add trim") and !hasTestTag(ADD_TRIM)).performClick()
+            onNode(hasText("Add trim") and !hasTestTag(ADD_BUTTON)).performClick()
             waitForIdle()
             onNodeWithContentDescription("Add baseboard").assertIsDisplayed().performClick()
             waitForIdle()
@@ -194,7 +195,7 @@ class DesignScreenTest : ComposeUiTest() {
 
             keypad = null
             waitForIdle()
-            onNodeWithTag(ADD_TRIM).performScrollTo().performClick()
+            onNodeWithTag(ADD_BUTTON).performClick()
             waitForIdle()
             assertBeside(ADD_TRIM_SHEET)
         }
@@ -253,7 +254,7 @@ class DesignScreenTest : ComposeUiTest() {
         runComposeUiTest {
             val viewModel = showDesign(SampleDesigns.chairRailWall)
 
-            onNodeWithTag(ADD_TRIM).performScrollTo().performClick()
+            onNodeWithTag(ADD_BUTTON).performClick()
             waitForIdle()
 
             onNodeWithTag(LAYER_SHEET).assertDoesNotExist()
@@ -267,12 +268,12 @@ class DesignScreenTest : ComposeUiTest() {
             onNodeWithTag(ADD_TRIM_SHEET).assertDoesNotExist()
             onNodeWithTag(LAYER_SHEET).assertExists()
 
-            onNodeWithTag(ADD_TRIM).performScrollTo().performClick()
+            onNodeWithTag(ADD_BUTTON).performClick()
             onNodeWithText("Close").performClick()
             waitForIdle()
             onNodeWithTag(ADD_TRIM_SHEET).assertDoesNotExist()
 
-            onNodeWithTag(ADD_TRIM).performScrollTo().performClick()
+            onNodeWithTag(ADD_BUTTON).performClick()
             waitForIdle()
             runOnIdle { back.press() }
             waitForIdle()

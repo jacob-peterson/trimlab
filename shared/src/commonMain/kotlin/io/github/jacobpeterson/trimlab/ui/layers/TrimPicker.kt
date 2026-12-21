@@ -14,6 +14,7 @@ import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material3.FilledTonalButton
+import androidx.compose.material3.FloatingActionButton
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.OutlinedCard
 import androidx.compose.material3.Text
@@ -188,7 +189,7 @@ internal fun AddTrimSheet(
 ) {
     Column(modifier.verticalScroll(rememberScrollState()).padding(vertical = 12.dp).testTag(ADD_TRIM_SHEET)) {
         Row(Modifier.padding(contentPadding).fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {
-            Text("Add trim", style = MaterialTheme.typography.titleLarge, modifier = Modifier.weight(1f))
+            Text("Add", style = MaterialTheme.typography.titleLarge, modifier = Modifier.weight(1f))
             TextButton(onClick = onClose) { Text("Close") }
         }
         TrimPicker(state, onAction, contentPadding = contentPadding, onAdded = onClose)
@@ -196,18 +197,16 @@ internal fun AddTrimSheet(
 }
 
 @Composable
-internal fun AddTrimButton(
+internal fun AddButton(
     onClick: () -> Unit,
     modifier: Modifier = Modifier,
 ) {
-    FilledTonalButton(onClick = onClick, modifier = modifier.fillMaxWidth().testTag(ADD_TRIM)) {
-        AppIcon(AppIcon.ADD, contentDescription = null, modifier = Modifier.size(18.dp))
-        Spacer(Modifier.width(8.dp))
-        Text("Add trim")
+    FloatingActionButton(onClick = onClick, modifier = modifier.testTag(ADD_BUTTON)) {
+        AppIcon(AppIcon.ADD, contentDescription = "Add")
     }
 }
 
-internal const val ADD_TRIM = "add-trim"
+internal const val ADD_BUTTON = "add"
 internal const val ADD_TRIM_SHEET = "add-trim-sheet"
 
 private sealed interface Card {
@@ -252,7 +251,7 @@ private fun AddTrimSheetPreview() =
 
 @Preview(widthDp = 360)
 @Composable
-private fun AddTrimButtonPreview() =
+private fun AddButtonPreview() =
     TrimLabPreview {
-        AddTrimButton(onClick = {}, modifier = Modifier.padding(16.dp))
+        AddButton(onClick = {}, modifier = Modifier.padding(16.dp))
     }

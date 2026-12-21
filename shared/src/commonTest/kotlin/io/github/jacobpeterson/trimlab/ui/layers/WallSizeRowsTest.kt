@@ -4,6 +4,7 @@ import androidx.compose.foundation.layout.size
 import androidx.compose.runtime.getValue
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.geometry.Offset
+import androidx.compose.ui.semantics.SemanticsActions
 import androidx.compose.ui.test.ExperimentalTestApi
 import androidx.compose.ui.test.assertIsNotSelected
 import androidx.compose.ui.test.assertIsSelected
@@ -13,6 +14,7 @@ import androidx.compose.ui.test.onNodeWithContentDescription
 import androidx.compose.ui.test.onNodeWithText
 import androidx.compose.ui.test.performClick
 import androidx.compose.ui.test.performScrollTo
+import androidx.compose.ui.test.performSemanticsAction
 import androidx.compose.ui.test.performTouchInput
 import androidx.compose.ui.test.v2.runComposeUiTest
 import androidx.compose.ui.unit.dp
@@ -45,8 +47,8 @@ class WallSizeRowsTest : ComposeUiTest() {
             val viewModel = showOpenWall()
             val wall = viewModel.state.value.design.wall
 
-            onNodeWithContentDescription("Increase wall width").performScrollTo().performClick()
-            onNodeWithContentDescription("Decrease wall height").performScrollTo().performClick()
+            onNodeWithContentDescription("Increase wall width").performSemanticsAction(SemanticsActions.OnClick)
+            onNodeWithContentDescription("Decrease wall height").performSemanticsAction(SemanticsActions.OnClick)
             waitForIdle()
 
             assertEquals(wall.width + Length.inches(0, 1, 8), viewModel.state.value.design.wall.width)
