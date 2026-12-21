@@ -252,6 +252,7 @@ private fun WallDesign.nameOf(surface: Surface): String =
         Surface.Wall -> "Wall"
         Surface.LowerWall -> "Lower wall"
         is Surface.Layer -> nameOf(surface.id)
+        is Surface.Opening -> nameOf(surface.id)
     }
 
 private fun Length.stockName(

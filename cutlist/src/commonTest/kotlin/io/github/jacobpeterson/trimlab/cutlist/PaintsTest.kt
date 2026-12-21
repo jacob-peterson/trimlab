@@ -2,6 +2,9 @@ package io.github.jacobpeterson.trimlab.cutlist
 
 import io.github.jacobpeterson.tapeline.Length
 import io.github.jacobpeterson.trimlab.model.LayerId
+import io.github.jacobpeterson.trimlab.model.Opening
+import io.github.jacobpeterson.trimlab.model.OpeningId
+import io.github.jacobpeterson.trimlab.model.OpeningKind
 import io.github.jacobpeterson.trimlab.model.Rgb
 import io.github.jacobpeterson.trimlab.model.Sheen
 import io.github.jacobpeterson.trimlab.model.TrimLayer
@@ -39,6 +42,24 @@ class PaintsTest {
                 Paint(WallDesign.DefaultWallColor, Sheen.EGGSHELL, listOf(Surface.Wall)),
                 Paint(navy, Sheen.EGGSHELL, listOf(Surface.LowerWall)),
                 Paint(white, Sheen.SEMI_GLOSS, listOf(Surface.Layer(baseboard.id), Surface.Layer(rail.id))),
+            ),
+            design.paints(),
+        )
+    }
+
+    @Test
+    fun doorsAndWindowsArePaintedButOutletsAreNot() {
+        val door = Opening(OpeningId("door"), OpeningKind.DOOR, Length.inches(12), color = navy)
+        val window = Opening(OpeningId("window"), OpeningKind.WINDOW, Length.inches(84), color = white)
+        val outlet = Opening(OpeningId("outlet"), OpeningKind.OUTLET, Length.inches(60))
+        val design =
+            WallDesign(wall, listOf(baseboard), UnitSystem.IMPERIAL, openings = listOf(door, window, outlet))
+
+        assertEquals(
+            listOf(
+                Paint(WallDesign.DefaultWallColor, Sheen.EGGSHELL, listOf(Surface.Wall)),
+                Paint(white, Sheen.SEMI_GLOSS, listOf(Surface.Layer(baseboard.id), Surface.Opening(window.id))),
+                Paint(navy, Sheen.SEMI_GLOSS, listOf(Surface.Opening(door.id))),
             ),
             design.paints(),
         )
