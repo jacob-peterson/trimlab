@@ -63,6 +63,7 @@ import io.github.jacobpeterson.trimlab.ui.layers.LayerPanel
 import io.github.jacobpeterson.trimlab.ui.layers.WallSection
 import io.github.jacobpeterson.trimlab.ui.layers.selectedLayer
 import io.github.jacobpeterson.trimlab.ui.theme.TrimLabPreview
+import io.github.jacobpeterson.trimlab.ui.theme.sheetColor
 import kotlinx.coroutines.launch
 
 @OptIn(ExperimentalMaterial3Api::class)
@@ -178,7 +179,7 @@ fun DesignScreen(
                 }
             }
             val panel: @Composable (Modifier, Shape) -> Unit = { placed, shape ->
-                Surface(modifier = placed, shape = shape, color = BottomSheetDefaults.ContainerColor) {
+                Surface(modifier = placed, shape = shape, color = sheetColor, shadowElevation = 6.dp) {
                     if (typing != null) {
                         KeypadSheet(
                             state = state,
