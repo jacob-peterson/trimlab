@@ -6,6 +6,8 @@ import io.github.jacobpeterson.trimlab.cutlist.cutList
 import io.github.jacobpeterson.trimlab.model.DesignProblem
 import io.github.jacobpeterson.trimlab.model.LayerId
 import io.github.jacobpeterson.trimlab.model.Measurement
+import io.github.jacobpeterson.trimlab.model.OpeningId
+import io.github.jacobpeterson.trimlab.model.OpeningKind
 import io.github.jacobpeterson.trimlab.model.Rgb
 import io.github.jacobpeterson.trimlab.model.TrimLayer
 import io.github.jacobpeterson.trimlab.model.UnitSystem
@@ -340,6 +342,33 @@ class WallEditorTest {
 
             assertEquals(before, editor.state.value.design)
         }
+
+    @Test
+    fun deletingAnOpeningRemovesItInOneUndoEntry() {
+        val editor = WallEditor(empty)
+        editor.addOpening(OpeningKind.DOOR)
+        editor.addOpening(OpeningKind.WINDOW)
+        val before = editor.state.value.design
+
+        editor.deleteOpening(OpeningId("door"))
+
+        assertEquals(
+            listOf(OpeningId("window")),
+            editor.state.value.design.openings
+                .map { it.id },
+        )
+        editor.undo()
+        assertEquals(before, editor.state.value.design)
+    }
+
+    @Test
+    fun deletingAnOpeningThatIsNotThereChangesNothing() {
+        val editor = WallEditor(empty)
+
+        editor.deleteOpening(OpeningId("door"))
+
+        assertFalse(editor.state.value.canUndo)
+    }
 
     @Test
     fun deletingTheSelectedLayerClearsTheSelection() =

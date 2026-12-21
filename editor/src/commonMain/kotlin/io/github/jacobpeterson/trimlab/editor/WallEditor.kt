@@ -67,6 +67,11 @@ class WallEditor(
         edit(design.copy(openings = design.openings + design.newOpening(kind)))
     }
 
+    fun deleteOpening(opening: OpeningId) {
+        if (design.opening(opening) == null) return
+        edit(design.copy(openings = design.openings.filterNot { it.id == opening }))
+    }
+
     fun deleteLayer(layer: LayerId) {
         if (design.layer(layer) == null) return
         if (selection == layer) selection = null
