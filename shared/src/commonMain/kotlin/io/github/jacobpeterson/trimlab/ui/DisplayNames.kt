@@ -2,6 +2,7 @@ package io.github.jacobpeterson.trimlab.ui
 
 import io.github.jacobpeterson.tapeline.MeasurementFormat
 import io.github.jacobpeterson.tapeline.format
+import io.github.jacobpeterson.trimlab.measure.ScanFailure
 import io.github.jacobpeterson.trimlab.model.DesignProblem
 import io.github.jacobpeterson.trimlab.model.LayerId
 import io.github.jacobpeterson.trimlab.model.Measurement
@@ -71,6 +72,14 @@ internal val Sheen.displayName: String
             Sheen.EGGSHELL -> "Eggshell"
             Sheen.SATIN -> "Satin"
             Sheen.SEMI_GLOSS -> "Semi-gloss"
+        }
+
+internal val ScanFailure.displayName: String
+    get() =
+        when (this) {
+            ScanFailure.CAMERA_DENIED -> "TrimLab needs the camera to measure. Allow it in Settings, or type the size."
+            ScanFailure.AR_UNAVAILABLE -> "This phone can't measure with AR. Type the size instead."
+            ScanFailure.NO_WALL -> "Couldn't find the wall. Try again in brighter light, or type the size."
         }
 
 internal val Region.displayName: String

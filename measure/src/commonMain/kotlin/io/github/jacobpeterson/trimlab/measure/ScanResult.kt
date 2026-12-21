@@ -11,6 +11,7 @@ data class WallPoints(
 enum class ScanFailure {
     CAMERA_DENIED,
     AR_UNAVAILABLE,
+    NO_WALL,
 }
 
 sealed interface ScanResult {

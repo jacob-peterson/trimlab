@@ -27,6 +27,10 @@ import androidx.navigationevent.NavigationEventInfo
 import androidx.navigationevent.compose.NavigationBackHandler
 import androidx.navigationevent.compose.rememberNavigationEventState
 import io.github.jacobpeterson.trimlab.editor.EditorState
+import io.github.jacobpeterson.trimlab.measure.ScanFailure
+import io.github.jacobpeterson.trimlab.measure.ScanResult
+import io.github.jacobpeterson.trimlab.measure.WallGeometry
+import io.github.jacobpeterson.trimlab.measure.WallMeasurement
 import io.github.jacobpeterson.trimlab.model.LayerId
 import io.github.jacobpeterson.trimlab.model.Measurement
 import io.github.jacobpeterson.trimlab.scene.Dimension
@@ -36,10 +40,11 @@ import io.github.jacobpeterson.trimlab.ui.theme.TrimLabTheme
 fun App(
     hints: HintStore = rememberSavedHints(),
     savedColors: SavedColorStore = rememberSavedColors(),
+    scanning: ArScanning = rememberArScanning(),
 ) {
     val viewModel = viewModel { WallEditorViewModel(SampleDesigns.chairRailWall) }
     val state by viewModel.state.collectAsStateWithLifecycle()
-    TrimLabApp(state, viewModel::onAction, hints, savedColors)
+    TrimLabApp(state, viewModel::onAction, hints, savedColors, scanning)
 }
 
 @Composable
@@ -48,8 +53,11 @@ fun TrimLabApp(
     onAction: (EditorAction) -> Unit,
     hints: HintStore = remember { InMemoryHints() },
     savedColors: SavedColorStore = remember { SavedColors() },
+    scanning: ArScanning = NoArScanning,
 ) {
     var screen by rememberSaveable { mutableStateOf(Screen.DESIGN) }
+    var measured by remember { mutableStateOf<WallMeasurement?>(null) }
+    var scanProblem by remember { mutableStateOf<ScanFailure?>(null) }
     var measurement by rememberSaveable { mutableStateOf<Measurement?>(null) }
     var wallFocus by remember { mutableStateOf<Dimension?>(null) }
     val editing =
@@ -62,7 +70,19 @@ fun TrimLabApp(
     LaunchedEffect(editing) { if (editing == null) measurement = null }
     val openWallSize = { focus: Dimension? ->
         wallFocus = focus
+        scanProblem = null
         screen = Screen.WALL_SIZE
+    }
+    val scanned = { result: ScanResult ->
+        val wall = (result as? ScanResult.Measured)?.let { runCatching { WallGeometry.measure(it.points) }.getOrNull() }
+        scanProblem =
+            when (result) {
+                is ScanResult.Measured -> if (wall == null) ScanFailure.NO_WALL else null
+                is ScanResult.Failed -> result.reason
+                ScanResult.Cancelled -> null
+            }
+        measured = wall
+        screen = if (wall != null) Screen.MEASURED else Screen.WALL_SIZE
     }
     val openMeasurement = { layer: LayerId, edited: Measurement ->
         if (state.selection != layer) onAction(EditorAction.Select(layer))
@@ -74,6 +94,7 @@ fun TrimLabApp(
         isBackEnabled = screen != Screen.DESIGN || editing != null || state.selection != null,
         onBackCompleted = {
             when {
+                screen == Screen.SCAN || screen == Screen.MEASURED -> screen = Screen.WALL_SIZE
                 screen != Screen.DESIGN -> screen = Screen.DESIGN
                 editing != null -> measurement = null
                 else -> onAction(EditorAction.Select(null))
@@ -84,6 +105,10 @@ fun TrimLabApp(
     TrimLabTheme {
         CompositionLocalProvider(LocalSavedColors provides savedColors) {
             Surface(modifier = Modifier.fillMaxSize()) {
+                if (screen == Screen.SCAN) {
+                    scanning.scanner(scanned, Modifier.fillMaxSize())
+                    return@Surface
+                }
                 BoxWithConstraints(
                     Modifier
                         .windowInsetsPadding(
@@ -113,8 +138,30 @@ fun TrimLabApp(
                                 modifier = Modifier.fillMaxSize(),
                                 contentPadding = sides,
                                 initialFocus = wallFocus,
+                                onMeasure = { screen = Screen.SCAN }.takeIf { scanning.canMeasure },
+                                scanProblem = scanProblem,
                             )
                         }
+
+                        Screen.MEASURED -> {
+                            measured?.let { wall ->
+                                MeasuredWallScreen(
+                                    measured = wall,
+                                    state = state,
+                                    onUse = {
+                                        onAction(EditorAction.ApplyMeasurement(it))
+                                        screen = Screen.DESIGN
+                                    },
+                                    onScanAgain = { screen = Screen.SCAN },
+                                    onClose = { screen = Screen.WALL_SIZE },
+                                    wallHeight = wallHeight,
+                                    modifier = Modifier.fillMaxSize(),
+                                    contentPadding = sides,
+                                )
+                            } ?: LaunchedEffect(Unit) { screen = Screen.WALL_SIZE }
+                        }
+
+                        Screen.SCAN -> {}
 
                         Screen.CUT_LIST -> {
                             CutListScreen(
@@ -170,6 +217,8 @@ private fun TrimLabAppPreview() = TrimLabApp(SampleDesigns.state(selection = Sam
 private enum class Screen {
     DESIGN,
     WALL_SIZE,
+    SCAN,
+    MEASURED,
     CUT_LIST,
     LICENCES,
 }

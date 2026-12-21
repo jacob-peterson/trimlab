@@ -4,6 +4,8 @@ import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.padding
+import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.OutlinedButton
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
@@ -29,6 +31,7 @@ import io.github.jacobpeterson.tapeline.compose.MeasurementFieldState
 import io.github.jacobpeterson.tapeline.compose.UnitSwitch
 import io.github.jacobpeterson.tapeline.compose.rememberMeasurementFieldState
 import io.github.jacobpeterson.trimlab.editor.EditorState
+import io.github.jacobpeterson.trimlab.measure.ScanFailure
 import io.github.jacobpeterson.trimlab.scene.Dimension
 import io.github.jacobpeterson.trimlab.ui.theme.TrimLabPreview
 
@@ -41,6 +44,8 @@ fun WallSetupScreen(
     modifier: Modifier = Modifier,
     contentPadding: PaddingValues = PaddingValues(),
     initialFocus: Dimension? = null,
+    onMeasure: (() -> Unit)? = null,
+    scanProblem: ScanFailure? = null,
 ) {
     val wall by rememberUpdatedState(state.design.wall)
     val send by rememberUpdatedState(onAction)
@@ -96,6 +101,19 @@ fun WallSetupScreen(
             }
             UnitSwitch(active)
         }
+        if (onMeasure != null) {
+            OutlinedButton(onClick = onMeasure, modifier = Modifier.padding(contentPadding)) {
+                Text("Measure with the camera")
+            }
+        }
+        scanProblem?.let {
+            Text(
+                it.displayName,
+                style = MaterialTheme.typography.bodyMedium,
+                color = MaterialTheme.colorScheme.error,
+                modifier = Modifier.padding(contentPadding).testTag(SCAN_PROBLEM),
+            )
+        }
         FractionKeypad(active, contentPadding = contentPadding, unitSwitch = false)
     }
 }
@@ -122,10 +140,18 @@ internal fun WallSideField(
 
 internal const val WIDTH_FIELD = "wall-width"
 internal const val HEIGHT_FIELD = "wall-height"
+internal const val SCAN_PROBLEM = "scan-problem"
 
 @Preview(widthDp = 400, heightDp = 800)
 @Composable
 private fun WallSetupScreenPreview() =
     TrimLabPreview {
-        WallSetupScreen(SampleDesigns.state(), onAction = {}, onClose = {}, wallHeight = 240.dp)
+        WallSetupScreen(
+            SampleDesigns.state(),
+            onAction = {},
+            onClose = {},
+            wallHeight = 240.dp,
+            onMeasure = {},
+            scanProblem = ScanFailure.NO_WALL,
+        )
     }
