@@ -1,0 +1,95 @@
+package io.github.jacobpeterson.trimlab.data
+
+import io.github.jacobpeterson.tapeline.Length
+import io.github.jacobpeterson.trimlab.model.LayerId
+import io.github.jacobpeterson.trimlab.model.Opening
+import io.github.jacobpeterson.trimlab.model.OpeningId
+import io.github.jacobpeterson.trimlab.model.OpeningKind
+import io.github.jacobpeterson.trimlab.model.Rgb
+import io.github.jacobpeterson.trimlab.model.Sheen
+import io.github.jacobpeterson.trimlab.model.TrimLayer
+import io.github.jacobpeterson.trimlab.model.UnitSystem
+import io.github.jacobpeterson.trimlab.model.Wall
+import io.github.jacobpeterson.trimlab.model.WallDesign
+import io.github.jacobpeterson.trimlab.model.trim.Balance
+import io.github.jacobpeterson.trimlab.model.trim.Baseboard
+import io.github.jacobpeterson.trimlab.model.trim.BeadBoard
+import io.github.jacobpeterson.trimlab.model.trim.BoardAndBatten
+import io.github.jacobpeterson.trimlab.model.trim.Casing
+import io.github.jacobpeterson.trimlab.model.trim.ChairRail
+import io.github.jacobpeterson.trimlab.model.trim.Crown
+import io.github.jacobpeterson.trimlab.model.trim.PictureFrame
+import io.github.jacobpeterson.trimlab.model.trim.Profile
+import io.github.jacobpeterson.trimlab.model.trim.Region
+import io.github.jacobpeterson.trimlab.model.trim.Shiplap
+import kotlin.test.Test
+import kotlin.test.assertEquals
+import kotlin.test.assertNull
+
+class DesignDocumentTest {
+    private val wall = Wall(Length.feetAndInches(12, 3), Length.feetAndInches(8, 1))
+    private val navy = Rgb(0x2C3A4F)
+
+    private val everything =
+        WallDesign(
+            wall = wall,
+            layers =
+                listOf(
+                    Baseboard(Length.inches(5, 1, 4), Profile.ROUNDED),
+                    ChairRail(Length.inches(34), Length.inches(3)),
+                    Crown(Length.inches(4, 5, 8)),
+                    Casing(Length.inches(2, 1, 2), Profile.BEVELED),
+                    PictureFrame(
+                        3,
+                        Length.inches(4),
+                        Length.inches(3),
+                        Length.inches(5),
+                        Length.inches(6),
+                        Length.inches(1, 1, 4),
+                        upperRowHeights = listOf(Length.inches(14)),
+                    ),
+                    BoardAndBatten(
+                        Length.inches(2, 1, 2),
+                        Length.inches(16),
+                        Length.inches(60),
+                        Length.inches(1, 1, 2),
+                    ),
+                    BeadBoard(Length.inches(2), Length.inches(4), Length.inches(1, 1, 2), Region.FULL_HEIGHT),
+                    Shiplap(Length.inches(5, 1, 2), Length.inches(0, 1, 8), Balance.TOP, Region.ABOVE_RAIL),
+                ).mapIndexed { index, spec -> TrimLayer(LayerId("layer-$index"), spec, navy, Sheen.SATIN) },
+            units = UnitSystem.METRIC,
+            wallColor = Rgb(0x95978A),
+            lowerWallColor = Rgb(0x54504A),
+            wallSheen = Sheen.FLAT,
+            openings =
+                listOf(
+                    Opening(OpeningId("door"), OpeningKind.DOOR, Length.inches(12), color = navy),
+                    Opening(OpeningId("window"), OpeningKind.WINDOW, Length.inches(80), height = Length.inches(40)),
+                    Opening(OpeningId("outlet"), OpeningKind.OUTLET, Length.inches(60), bottom = Length.inches(14)),
+                ),
+        )
+
+    @Test
+    fun everyPartOfADesignComesBackAsItWent() {
+        assertEquals(everything, designFromDocument(everything.toDocument()))
+    }
+
+    @Test
+    fun aBareWallComesBack() {
+        val bare = WallDesign(wall, emptyList(), UnitSystem.IMPERIAL)
+
+        assertEquals(bare, designFromDocument(bare.toDocument()))
+    }
+
+    @Test
+    fun somethingThatIsNotADesignReadsAsNothing() {
+        assertNull(designFromDocument("not json"))
+        assertNull(designFromDocument("{}"))
+        assertNull(designFromDocument(everything.toDocument().replace("\"baseboard\"", "\"wainscot\"")))
+    }
+
+    @Test
+    fun aDesignFromANewerVersionReadsAsNothing() {
+        assertNull(designFromDocument(everything.toDocument().replace("\"version\":1", "\"version\":2")))
+    }
+}

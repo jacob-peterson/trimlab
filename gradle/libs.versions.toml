@@ -3,6 +3,10 @@ kotlin = "2.5.0"
 compose-multiplatform = "1.13.0"
 agp = "9.5.3"
 kotlinx-coroutines = "1.11.0"
+kotlinx-serialization = "1.11.0"
+room3 = "3.0.3"
+sqlite = "2.7.1"
+ksp = "2.3.16"
 androidx-activity = "1.13.0"
 # JetBrains' multiplatform build of AndroidX Lifecycle. Compose Multiplatform 1.13 needs 2.11.
 androidx-lifecycle = "2.11.0"
@@ -42,6 +46,10 @@ androidx-compose-ui-test-manifest = { module = "androidx.compose.ui:ui-test-mani
 robolectric = { module = "org.robolectric:robolectric", version.ref = "robolectric" }
 tapeline-core = { module = "io.github.jacob-peterson:tapeline-core", version.ref = "tapeline" }
 tapeline-compose = { module = "io.github.jacob-peterson:tapeline-compose", version.ref = "tapeline" }
+room3-runtime = { module = "androidx.room3:room3-runtime", version.ref = "room3" }
+room3-compiler = { module = "androidx.room3:room3-compiler", version.ref = "room3" }
+sqlite-bundled = { module = "androidx.sqlite:sqlite-bundled", version.ref = "sqlite" }
+kotlinx-serialization-json = { module = "org.jetbrains.kotlinx:kotlinx-serialization-json", version.ref = "kotlinx-serialization" }
 kotlinx-coroutines-core = { module = "org.jetbrains.kotlinx:kotlinx-coroutines-core", version.ref = "kotlinx-coroutines" }
 kotlinx-coroutines-test = { module = "org.jetbrains.kotlinx:kotlinx-coroutines-test", version.ref = "kotlinx-coroutines" }
 kotlinx-coroutines-swing = { module = "org.jetbrains.kotlinx:kotlinx-coroutines-swing", version.ref = "kotlinx-coroutines" }
@@ -58,6 +66,9 @@ kotlin-gradlePlugin = { module = "org.jetbrains.kotlin:kotlin-gradle-plugin", ve
 [plugins]
 kotlinMultiplatform = { id = "org.jetbrains.kotlin.multiplatform", version.ref = "kotlin" }
 composeCompiler = { id = "org.jetbrains.kotlin.plugin.compose", version.ref = "kotlin" }
+ksp = { id = "com.google.devtools.ksp", version.ref = "ksp" }
+room3 = { id = "androidx.room3", version.ref = "room3" }
+kotlinSerialization = { id = "org.jetbrains.kotlin.plugin.serialization", version.ref = "kotlin" }
 composeMultiplatform = { id = "org.jetbrains.compose", version.ref = "compose-multiplatform" }
 androidApplication = { id = "com.android.application", version.ref = "agp" }
 androidKotlinMultiplatformLibrary = { id = "com.android.kotlin.multiplatform.library", version.ref = "agp" }

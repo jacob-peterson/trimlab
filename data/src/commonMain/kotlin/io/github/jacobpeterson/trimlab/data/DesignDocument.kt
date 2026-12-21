@@ -1,0 +1,322 @@
+package io.github.jacobpeterson.trimlab.data
+
+import io.github.jacobpeterson.tapeline.Length
+import io.github.jacobpeterson.trimlab.model.LayerId
+import io.github.jacobpeterson.trimlab.model.Opening
+import io.github.jacobpeterson.trimlab.model.OpeningId
+import io.github.jacobpeterson.trimlab.model.OpeningKind
+import io.github.jacobpeterson.trimlab.model.Rgb
+import io.github.jacobpeterson.trimlab.model.Sheen
+import io.github.jacobpeterson.trimlab.model.TrimLayer
+import io.github.jacobpeterson.trimlab.model.UnitSystem
+import io.github.jacobpeterson.trimlab.model.Wall
+import io.github.jacobpeterson.trimlab.model.WallDesign
+import io.github.jacobpeterson.trimlab.model.trim.Balance
+import io.github.jacobpeterson.trimlab.model.trim.Baseboard
+import io.github.jacobpeterson.trimlab.model.trim.BeadBoard
+import io.github.jacobpeterson.trimlab.model.trim.BoardAndBatten
+import io.github.jacobpeterson.trimlab.model.trim.Casing
+import io.github.jacobpeterson.trimlab.model.trim.ChairRail
+import io.github.jacobpeterson.trimlab.model.trim.Crown
+import io.github.jacobpeterson.trimlab.model.trim.PictureFrame
+import io.github.jacobpeterson.trimlab.model.trim.Profile
+import io.github.jacobpeterson.trimlab.model.trim.Region
+import io.github.jacobpeterson.trimlab.model.trim.Shiplap
+import io.github.jacobpeterson.trimlab.model.trim.TrimSpec
+import kotlinx.serialization.SerialName
+import kotlinx.serialization.Serializable
+import kotlinx.serialization.SerializationException
+import kotlinx.serialization.json.Json
+
+fun WallDesign.toDocument(): String = DocumentJson.encodeToString(DesignDocument.serializer(), document())
+
+fun designFromDocument(text: String): WallDesign? =
+    try {
+        DocumentJson.decodeFromString(DesignDocument.serializer(), text).takeIf { it.version == VERSION }?.design()
+    } catch (_: SerializationException) {
+        null
+    } catch (_: IllegalArgumentException) {
+        null
+    }
+
+private val DocumentJson =
+    Json {
+        classDiscriminator = "type"
+        ignoreUnknownKeys = true
+        encodeDefaults = true
+    }
+
+private const val VERSION = 1
+
+@Serializable
+private data class DesignDocument(
+    val version: Int,
+    val width: Long,
+    val height: Long,
+    val units: UnitSystem,
+    val wallColor: String,
+    val lowerWallColor: String?,
+    val wallSheen: Sheen,
+    val layers: List<LayerDocument>,
+    val openings: List<OpeningDocument>,
+)
+
+@Serializable
+private data class LayerDocument(
+    val id: String,
+    val color: String,
+    val sheen: Sheen,
+    val spec: SpecDocument,
+)
+
+@Serializable
+private data class OpeningDocument(
+    val id: String,
+    val kind: OpeningKind,
+    val left: Long,
+    val bottom: Long,
+    val width: Long,
+    val height: Long,
+    val color: String,
+    val sheen: Sheen,
+)
+
+@Serializable
+private sealed interface SpecDocument {
+    val profile: Profile
+
+    @Serializable
+    @SerialName("baseboard")
+    data class BaseboardDocument(
+        val height: Long,
+        override val profile: Profile,
+    ) : SpecDocument
+
+    @Serializable
+    @SerialName("chair-rail")
+    data class ChairRailDocument(
+        val centerHeight: Long,
+        val railHeight: Long,
+        override val profile: Profile,
+    ) : SpecDocument
+
+    @Serializable
+    @SerialName("crown")
+    data class CrownDocument(
+        val drop: Long,
+        override val profile: Profile,
+    ) : SpecDocument
+
+    @Serializable
+    @SerialName("casing")
+    data class CasingDocument(
+        val width: Long,
+        override val profile: Profile,
+    ) : SpecDocument
+
+    @Serializable
+    @SerialName("picture-frame")
+    data class PictureFrameDocument(
+        val boxCount: Int,
+        val sideMargin: Long,
+        val gap: Long,
+        val topMargin: Long,
+        val bottomMargin: Long,
+        val moldingWidth: Long,
+        val region: Region,
+        override val profile: Profile,
+        val upperRowHeights: List<Long>,
+    ) : SpecDocument
+
+    @Serializable
+    @SerialName("board-and-batten")
+    data class BoardAndBattenDocument(
+        val battenWidth: Long,
+        val targetSpacing: Long,
+        val topRailHeight: Long,
+        val capHeight: Long,
+        val region: Region,
+        override val profile: Profile,
+    ) : SpecDocument
+
+    @Serializable
+    @SerialName("bead-board")
+    data class BeadBoardDocument(
+        val beadSpacing: Long,
+        val boardWidth: Long,
+        val capHeight: Long,
+        val region: Region,
+        override val profile: Profile,
+    ) : SpecDocument
+
+    @Serializable
+    @SerialName("shiplap")
+    data class ShiplapDocument(
+        val boardFace: Long,
+        val gap: Long,
+        val balance: Balance,
+        val region: Region,
+        override val profile: Profile,
+    ) : SpecDocument
+}
+
+private fun WallDesign.document() =
+    DesignDocument(
+        version = VERSION,
+        width = wall.width.ticks,
+        height = wall.height.ticks,
+        units = units,
+        wallColor = wallColor.text,
+        lowerWallColor = lowerWallColor?.text,
+        wallSheen = wallSheen,
+        layers = layers.map { LayerDocument(it.id.value, it.color.text, it.sheen, it.spec.document()) },
+        openings =
+            openings.map {
+                OpeningDocument(
+                    it.id.value,
+                    it.kind,
+                    it.left.ticks,
+                    it.bottom.ticks,
+                    it.width.ticks,
+                    it.height.ticks,
+                    it.color.text,
+                    it.sheen,
+                )
+            },
+    )
+
+private fun DesignDocument.design() =
+    WallDesign(
+        wall = Wall(Length(width), Length(height)),
+        layers = layers.map { TrimLayer(LayerId(it.id), it.spec.spec(), rgb(it.color), it.sheen) },
+        units = units,
+        wallColor = rgb(wallColor),
+        lowerWallColor = lowerWallColor?.let(::rgb),
+        wallSheen = wallSheen,
+        openings =
+            openings.map {
+                Opening(
+                    OpeningId(it.id),
+                    it.kind,
+                    left = Length(it.left),
+                    width = Length(it.width),
+                    height = Length(it.height),
+                    bottom = Length(it.bottom),
+                    color = rgb(it.color),
+                    sheen = it.sheen,
+                )
+            },
+    )
+
+private fun TrimSpec.document(): SpecDocument =
+    when (this) {
+        is Baseboard -> {
+            SpecDocument.BaseboardDocument(height.ticks, profile)
+        }
+
+        is ChairRail -> {
+            SpecDocument.ChairRailDocument(centerHeight.ticks, railHeight.ticks, profile)
+        }
+
+        is Crown -> {
+            SpecDocument.CrownDocument(drop.ticks, profile)
+        }
+
+        is Casing -> {
+            SpecDocument.CasingDocument(width.ticks, profile)
+        }
+
+        is PictureFrame -> {
+            SpecDocument.PictureFrameDocument(
+                boxCount,
+                sideMargin.ticks,
+                gap.ticks,
+                topMargin.ticks,
+                bottomMargin.ticks,
+                moldingWidth.ticks,
+                region,
+                profile,
+                upperRowHeights.map { it.ticks },
+            )
+        }
+
+        is BoardAndBatten -> {
+            SpecDocument.BoardAndBattenDocument(
+                battenWidth.ticks,
+                targetSpacing.ticks,
+                topRailHeight.ticks,
+                capHeight.ticks,
+                region,
+                profile,
+            )
+        }
+
+        is BeadBoard -> {
+            SpecDocument.BeadBoardDocument(beadSpacing.ticks, boardWidth.ticks, capHeight.ticks, region, profile)
+        }
+
+        is Shiplap -> {
+            SpecDocument.ShiplapDocument(boardFace.ticks, gap.ticks, balance, region, profile)
+        }
+    }
+
+private fun SpecDocument.spec(): TrimSpec =
+    when (this) {
+        is SpecDocument.BaseboardDocument -> {
+            Baseboard(Length(height), profile)
+        }
+
+        is SpecDocument.ChairRailDocument -> {
+            ChairRail(Length(centerHeight), Length(railHeight), profile)
+        }
+
+        is SpecDocument.CrownDocument -> {
+            Crown(Length(drop), profile)
+        }
+
+        is SpecDocument.CasingDocument -> {
+            Casing(Length(width), profile)
+        }
+
+        is SpecDocument.PictureFrameDocument -> {
+            PictureFrame(
+                boxCount,
+                Length(sideMargin),
+                Length(gap),
+                Length(topMargin),
+                Length(bottomMargin),
+                Length(moldingWidth),
+                region,
+                profile,
+                upperRowHeights.map(::Length),
+            )
+        }
+
+        is SpecDocument.BoardAndBattenDocument -> {
+            BoardAndBatten(
+                Length(battenWidth),
+                Length(targetSpacing),
+                Length(topRailHeight),
+                Length(capHeight),
+                region,
+                profile,
+            )
+        }
+
+        is SpecDocument.BeadBoardDocument -> {
+            BeadBoard(Length(beadSpacing), Length(boardWidth), Length(capHeight), region, profile)
+        }
+
+        is SpecDocument.ShiplapDocument -> {
+            Shiplap(Length(boardFace), Length(gap), balance, region, profile)
+        }
+    }
+
+private val Rgb.text: String get() = (hex and RGB_MASK).toString(HEX_RADIX).padStart(HEX_DIGITS, '0')
+
+private fun rgb(text: String): Rgb =
+    Rgb(text.takeIf { it.length == HEX_DIGITS }?.toIntOrNull(HEX_RADIX) ?: throw IllegalArgumentException(text))
+
+private const val RGB_MASK = 0xFFFFFF
+private const val HEX_RADIX = 16
+private const val HEX_DIGITS = 6
