@@ -49,6 +49,9 @@ kotlin {
             implementation(libs.robolectric)
             implementation(libs.androidx.compose.ui.test.manifest)
         }
+        androidMain.dependencies {
+            implementation(libs.arcore)
+        }
         jvmMain.dependencies {
             implementation(libs.kotlinx.coroutines.swing)
         }
@@ -67,6 +70,7 @@ compose.desktop {
 
 aboutLibraries {
     collect {
+        configPath = rootProject.file("config/aboutlibraries")
         includePlatform = false
         filterVariants.addAll(
             "android",

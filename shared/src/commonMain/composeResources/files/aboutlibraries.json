@@ -1449,6 +1449,21 @@
             ]
         },
         {
+            "uniqueId": "com.google.ar:core",
+            "artifactVersion": "1.58.0",
+            "name": "com.google.ar:core",
+            "description": "",
+            "developers": [
+                
+            ],
+            "licenses": [
+                "197eddd39f444907deb276b3318049c2"
+            ],
+            "funding": [
+                
+            ]
+        },
+        {
             "uniqueId": "com.google.guava:listenablefuture",
             "artifactVersion": "1.0",
             "name": "Guava ListenableFuture only",
@@ -2582,6 +2597,12 @@
         }
     ],
     "licenses": {
+        "197eddd39f444907deb276b3318049c2": {
+            "name": "ARCore Additional Terms of Service",
+            "url": "https://developers.google.com/ar/develop/terms",
+            "content": "TrimLab uses the ARCore SDK under the ARCore Additional Terms of Service, which apply alongside the Google APIs Terms of Service. Read them at https://developers.google.com/ar/develop/terms",
+            "hash": "b42916d070d7538903f62a7b9403334b"
+        },
         "Apache-2.0": {
             "name": "Apache License 2.0",
             "url": "https://spdx.org/licenses/Apache-2.0.html",
