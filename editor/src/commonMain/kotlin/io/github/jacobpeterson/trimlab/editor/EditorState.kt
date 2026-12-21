@@ -6,9 +6,9 @@ import io.github.jacobpeterson.trimlab.model.DesignProblem
 import io.github.jacobpeterson.trimlab.model.LayerId
 import io.github.jacobpeterson.trimlab.model.Measurement
 import io.github.jacobpeterson.trimlab.model.WallDesign
-import io.github.jacobpeterson.trimlab.scene.Guide
-import io.github.jacobpeterson.trimlab.scene.HandleId
 import io.github.jacobpeterson.trimlab.scene.Scene
+import io.github.jacobpeterson.trimlab.scene.handles.Guide
+import io.github.jacobpeterson.trimlab.scene.handles.HandleId
 
 data class EditorState(
     val design: WallDesign,

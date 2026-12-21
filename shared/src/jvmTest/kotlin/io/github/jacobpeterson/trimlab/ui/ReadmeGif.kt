@@ -29,7 +29,13 @@ import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import io.github.jacobpeterson.tapeline.Length
 import io.github.jacobpeterson.trimlab.model.trim.TrimKind
 import io.github.jacobpeterson.trimlab.scene.Axis
-import io.github.jacobpeterson.trimlab.scene.HandleId
+import io.github.jacobpeterson.trimlab.scene.handles.HandleId
+import io.github.jacobpeterson.trimlab.ui.canvas.wallViewport
+import io.github.jacobpeterson.trimlab.ui.cutlist.displayName
+import io.github.jacobpeterson.trimlab.ui.design.Hint
+import io.github.jacobpeterson.trimlab.ui.design.InMemoryHints
+import io.github.jacobpeterson.trimlab.ui.design.displayName
+import io.github.jacobpeterson.trimlab.ui.layers.ADD_TRIM
 import java.io.File
 import javax.imageio.ImageIO
 import kotlin.test.Test

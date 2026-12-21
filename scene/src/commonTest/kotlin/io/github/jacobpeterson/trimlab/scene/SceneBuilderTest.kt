@@ -22,6 +22,11 @@ import io.github.jacobpeterson.trimlab.scene.SceneElement.Floor
 import io.github.jacobpeterson.trimlab.scene.SceneElement.Light
 import io.github.jacobpeterson.trimlab.scene.SceneElement.Line
 import io.github.jacobpeterson.trimlab.scene.SceneElement.Shadow
+import io.github.jacobpeterson.trimlab.scene.handles.Geometry
+import io.github.jacobpeterson.trimlab.scene.handles.Guide
+import io.github.jacobpeterson.trimlab.scene.handles.Handle
+import io.github.jacobpeterson.trimlab.scene.handles.HandleId
+import io.github.jacobpeterson.trimlab.scene.handles.SnapRules
 import kotlin.test.Test
 import kotlin.test.assertEquals
 import kotlin.test.assertIs

@@ -1,0 +1,100 @@
+package io.github.jacobpeterson.trimlab.scene.handles
+
+import io.github.jacobpeterson.tapeline.Length
+import io.github.jacobpeterson.tapeline.Precision
+import io.github.jacobpeterson.trimlab.layout.Layout
+import io.github.jacobpeterson.trimlab.model.Opening
+import io.github.jacobpeterson.trimlab.model.OpeningKind
+import io.github.jacobpeterson.trimlab.scene.Axis
+import io.github.jacobpeterson.trimlab.scene.Point
+
+internal fun Layout.openingHandles(grid: Precision): List<Handle> =
+    openings.flatMap { opening ->
+        val others = openings.filter { it.id != opening.id }
+        opening.handles(others, bounds.width, bounds.height, grid)
+    }
+
+private fun Opening.handles(
+    others: List<Opening>,
+    wallWidth: Length,
+    wallHeight: Length,
+    grid: Precision,
+): List<Handle> {
+    val centreX = left + width / 2
+    val position =
+        Handle(
+            id = HandleId.OpeningPosition(id),
+            axis = Axis.HORIZONTAL,
+            at = Point(centreX, bottom + height / 2),
+            value = centreX,
+            range = width / 2..maxOf(width / 2, wallWidth - width / 2),
+            rules =
+                SnapRules(
+                    grid,
+                    listOf(Guide.FromGeometry(Geometry.CENTRED, wallWidth / 2)) +
+                        others
+                            .flatMap { other ->
+                                listOf(other.left + width / 2, other.left + other.width / 2, other.right - width / 2)
+                            }.map { Guide.FromGeometry(Geometry.IN_LINE, it) },
+                ),
+            span = bottom..top,
+        ).withMagnetsInRange()
+    return listOfNotNull(position, sill(others, wallHeight, grid)) + sizeHandles(others, wallWidth, wallHeight, grid)
+}
+
+private fun Opening.sill(
+    others: List<Opening>,
+    wallHeight: Length,
+    grid: Precision,
+): Handle? {
+    if (kind == OpeningKind.DOOR) return null
+    return Handle(
+        id = HandleId.OpeningSill(id),
+        axis = Axis.VERTICAL,
+        at = Point(left + width / 2, bottom),
+        value = bottom,
+        range = Length.Zero..maxOf(Length.Zero, wallHeight - height),
+        rules =
+            SnapRules(
+                grid,
+                listOf(Guide.FromGeometry(Geometry.FLOOR, Length.Zero)) +
+                    others.flatMap { listOf(it.bottom, it.top - height) }.map {
+                        Guide.FromGeometry(Geometry.IN_LINE, it)
+                    },
+            ),
+        span = left..right,
+    ).withMagnetsInRange()
+}
+
+private fun Opening.sizeHandles(
+    others: List<Opening>,
+    wallWidth: Length,
+    wallHeight: Length,
+    grid: Precision,
+): List<Handle> {
+    val step = Length(grid.stepTicks)
+    val widen =
+        Handle(
+            id = HandleId.OpeningWidth(id),
+            axis = Axis.HORIZONTAL,
+            at = Point(right, bottom + height / 2),
+            value = right,
+            range = left + step..maxOf(left + step, wallWidth),
+            rules = SnapRules(grid, others.map { Guide.FromGeometry(Geometry.IN_LINE, it.right) }),
+            span = bottom..top,
+        )
+    val heighten =
+        Handle(
+            id = HandleId.OpeningHeight(id),
+            axis = Axis.VERTICAL,
+            at = Point(left + width / 2, top),
+            value = top,
+            range = bottom + step..maxOf(bottom + step, wallHeight),
+            rules = SnapRules(grid, others.map { Guide.FromGeometry(Geometry.IN_LINE, it.top) }),
+            span = left..right,
+        )
+    return listOf(widen, heighten).map { it.withMagnetsInRange() }
+}
+
+private fun Handle.withMagnetsInRange(): Handle =
+    copy(rules = rules.copy(magnets = rules.magnets.filter { it.at in range }.distinctBy { it.at }))

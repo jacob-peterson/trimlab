@@ -12,6 +12,11 @@ import io.github.jacobpeterson.trimlab.model.WallDesign
 import io.github.jacobpeterson.trimlab.model.trim.BoardAndBatten
 import io.github.jacobpeterson.trimlab.scene.SceneElement.Fill
 import io.github.jacobpeterson.trimlab.scene.SceneElement.Line
+import io.github.jacobpeterson.trimlab.scene.handles.Geometry
+import io.github.jacobpeterson.trimlab.scene.handles.Guide
+import io.github.jacobpeterson.trimlab.scene.handles.Handle
+import io.github.jacobpeterson.trimlab.scene.handles.HandleId
+import io.github.jacobpeterson.trimlab.scene.handles.SnapRules
 import kotlin.test.Test
 import kotlin.test.assertEquals
 

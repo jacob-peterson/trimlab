@@ -12,6 +12,7 @@ import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.Density
 import androidx.compose.ui.unit.DpSize
 import androidx.compose.ui.unit.dp
+import io.github.jacobpeterson.trimlab.ui.canvas.WallCanvas
 import io.github.jacobpeterson.trimlab.ui.theme.TrimLabPreview
 
 @Composable

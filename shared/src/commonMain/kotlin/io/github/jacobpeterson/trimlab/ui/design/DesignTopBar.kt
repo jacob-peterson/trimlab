@@ -1,0 +1,118 @@
+package io.github.jacobpeterson.trimlab.ui.design
+
+import androidx.compose.foundation.layout.Box
+import androidx.compose.material3.DropdownMenu
+import androidx.compose.material3.DropdownMenuItem
+import androidx.compose.material3.ExperimentalMaterial3Api
+import androidx.compose.material3.HorizontalDivider
+import androidx.compose.material3.IconButton
+import androidx.compose.material3.RadioButton
+import androidx.compose.material3.Text
+import androidx.compose.material3.TopAppBar
+import androidx.compose.runtime.Composable
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.remember
+import androidx.compose.runtime.setValue
+import androidx.compose.ui.Modifier
+import androidx.compose.ui.tooling.preview.Preview
+import io.github.jacobpeterson.trimlab.editor.EditorState
+import io.github.jacobpeterson.trimlab.model.UnitSystem
+import io.github.jacobpeterson.trimlab.ui.AppIcon
+import io.github.jacobpeterson.trimlab.ui.EditorAction
+import io.github.jacobpeterson.trimlab.ui.SampleDesigns
+import io.github.jacobpeterson.trimlab.ui.WallEditorViewModel
+import io.github.jacobpeterson.trimlab.ui.cutlist.displayName
+import io.github.jacobpeterson.trimlab.ui.displayName
+import io.github.jacobpeterson.trimlab.ui.licences.licences
+import io.github.jacobpeterson.trimlab.ui.theme.TrimLabPreview
+
+@OptIn(ExperimentalMaterial3Api::class)
+@Composable
+fun DesignTopBar(
+    state: EditorState,
+    onAction: (EditorAction) -> Unit,
+    onWallSize: () -> Unit,
+    onCutList: () -> Unit,
+    onLicences: () -> Unit,
+    modifier: Modifier = Modifier,
+    menuOpen: Boolean = false,
+) {
+    var menu by remember { mutableStateOf(menuOpen) }
+    TopAppBar(
+        title = { Text("TrimLab") },
+        modifier = modifier,
+        actions = {
+            IconButton(
+                onClick = { onAction(EditorAction.Undo) },
+                enabled = state.canUndo,
+            ) { AppIcon(AppIcon.UNDO, "Undo") }
+            IconButton(
+                onClick = { onAction(EditorAction.Redo) },
+                enabled = state.canRedo,
+            ) { AppIcon(AppIcon.REDO, "Redo") }
+            Box {
+                IconButton(onClick = { menu = true }) { AppIcon(AppIcon.MORE, "More") }
+                DropdownMenu(expanded = menu, onDismissRequest = { menu = false }) {
+                    DropdownMenuItem(text = { Text("Wall size") }, onClick = {
+                        menu = false
+                        onWallSize()
+                    })
+                    DropdownMenuItem(text = { Text("Cut list") }, onClick = {
+                        menu = false
+                        onCutList()
+                    })
+                    HorizontalDivider()
+                    UnitSystem.entries.forEach { units ->
+                        val chosen = units == state.design.units
+                        DropdownMenuItem(
+                            text = { Text(units.displayName) },
+                            leadingIcon = { RadioButton(selected = chosen, onClick = null) },
+                            onClick = {
+                                menu = false
+                                if (!chosen) onAction(EditorAction.SetUnits(units))
+                            },
+                        )
+                    }
+                    HorizontalDivider()
+                    DropdownMenuItem(text = { Text("Open-source licences") }, onClick = {
+                        menu = false
+                        onLicences()
+                    })
+                }
+            }
+        },
+    )
+}
+
+internal val UnitSystem.displayName: String
+    get() =
+        when (this) {
+            UnitSystem.IMPERIAL -> "Inches"
+            UnitSystem.METRIC -> "Millimetres"
+        }
+
+@Preview(widthDp = 400)
+@Composable
+private fun DesignTopBarPreview() =
+    TrimLabPreview {
+        val edited =
+            WallEditorViewModel(SampleDesigns.chairRailWall).apply {
+                onAction(EditorAction.DeleteLayer(SampleDesigns.baseboard))
+            }
+        DesignTopBar(edited.state.value, onAction = {}, onWallSize = {}, onCutList = {}, onLicences = {})
+    }
+
+@Preview(widthDp = 400, heightDp = 320)
+@Composable
+private fun DesignTopBarMenuPreview() =
+    TrimLabPreview {
+        DesignTopBar(
+            SampleDesigns.state(),
+            onAction = {},
+            onWallSize = {},
+            onCutList = {},
+            onLicences = {},
+            menuOpen = true,
+        )
+    }

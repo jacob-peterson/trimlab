@@ -7,9 +7,9 @@ import io.github.jacobpeterson.trimlab.model.OpeningKind
 import io.github.jacobpeterson.trimlab.model.UnitSystem
 import io.github.jacobpeterson.trimlab.model.Wall
 import io.github.jacobpeterson.trimlab.model.WallDesign
-import io.github.jacobpeterson.trimlab.scene.Geometry
-import io.github.jacobpeterson.trimlab.scene.Guide
-import io.github.jacobpeterson.trimlab.scene.HandleId
+import io.github.jacobpeterson.trimlab.scene.handles.Geometry
+import io.github.jacobpeterson.trimlab.scene.handles.Guide
+import io.github.jacobpeterson.trimlab.scene.handles.HandleId
 import kotlin.test.Test
 import kotlin.test.assertEquals
 

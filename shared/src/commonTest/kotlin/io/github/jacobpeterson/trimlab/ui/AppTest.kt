@@ -23,6 +23,15 @@ import androidx.navigationevent.DirectNavigationEventInput
 import androidx.navigationevent.NavigationEventDispatcher
 import androidx.navigationevent.NavigationEventDispatcherOwner
 import androidx.navigationevent.compose.LocalNavigationEventDispatcherOwner
+import io.github.jacobpeterson.trimlab.ui.design.Hint
+import io.github.jacobpeterson.trimlab.ui.design.InMemoryHints
+import io.github.jacobpeterson.trimlab.ui.design.MEASUREMENT_FIELD
+import io.github.jacobpeterson.trimlab.ui.design.VALUE_PILL
+import io.github.jacobpeterson.trimlab.ui.layers.ADD_TRIM
+import io.github.jacobpeterson.trimlab.ui.licences.LICENCES
+import io.github.jacobpeterson.trimlab.ui.licences.licences
+import io.github.jacobpeterson.trimlab.ui.wallsize.HEIGHT_FIELD
+import io.github.jacobpeterson.trimlab.ui.wallsize.NoArScanning
 import kotlin.test.Test
 import kotlin.test.assertEquals
 import kotlin.test.assertFalse

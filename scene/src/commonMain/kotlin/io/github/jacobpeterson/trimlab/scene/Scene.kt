@@ -5,6 +5,7 @@ import io.github.jacobpeterson.trimlab.layout.Rect
 import io.github.jacobpeterson.trimlab.model.LayerId
 import io.github.jacobpeterson.trimlab.model.Measurement
 import io.github.jacobpeterson.trimlab.model.Rgb
+import io.github.jacobpeterson.trimlab.scene.handles.Handle
 
 data class Scene(
     val bounds: Rect,

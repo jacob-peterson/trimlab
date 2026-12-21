@@ -9,7 +9,7 @@ import io.github.jacobpeterson.trimlab.model.Wall
 import io.github.jacobpeterson.trimlab.model.WallDesign
 import io.github.jacobpeterson.trimlab.model.trim.Baseboard
 import io.github.jacobpeterson.trimlab.model.trim.ChairRail
-import io.github.jacobpeterson.trimlab.scene.HandleId
+import io.github.jacobpeterson.trimlab.scene.handles.HandleId
 import kotlin.test.Test
 import kotlin.test.assertEquals
 import kotlin.test.assertFalse

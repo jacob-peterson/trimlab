@@ -11,7 +11,7 @@ import io.github.jacobpeterson.trimlab.model.trim.Balance
 import io.github.jacobpeterson.trimlab.model.trim.Profile
 import io.github.jacobpeterson.trimlab.model.trim.Region
 import io.github.jacobpeterson.trimlab.model.trim.TrimSpec
-import io.github.jacobpeterson.trimlab.scene.HandleId
+import io.github.jacobpeterson.trimlab.scene.handles.HandleId
 
 sealed interface EditorAction {
     data class Select(

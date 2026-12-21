@@ -25,6 +25,17 @@ import io.github.jacobpeterson.trimlab.model.TrimLayer
 import io.github.jacobpeterson.trimlab.model.WallDesign
 import io.github.jacobpeterson.trimlab.model.trim.Crown
 import io.github.jacobpeterson.trimlab.model.trim.TrimKind
+import io.github.jacobpeterson.trimlab.ui.color.ColorPicker
+import io.github.jacobpeterson.trimlab.ui.color.ColorPickerDialog
+import io.github.jacobpeterson.trimlab.ui.color.LocalSavedColors
+import io.github.jacobpeterson.trimlab.ui.color.PaintColor
+import io.github.jacobpeterson.trimlab.ui.color.SavedColors
+import io.github.jacobpeterson.trimlab.ui.design.DesignScreen
+import io.github.jacobpeterson.trimlab.ui.design.Hint
+import io.github.jacobpeterson.trimlab.ui.design.InMemoryHints
+import io.github.jacobpeterson.trimlab.ui.licences.LicencesScreen
+import io.github.jacobpeterson.trimlab.ui.licences.licences
+import io.github.jacobpeterson.trimlab.ui.licences.readLicences
 import io.github.jacobpeterson.trimlab.ui.theme.TrimLabTheme
 import io.github.takahirom.roborazzi.captureRoboImage
 import kotlinx.coroutines.runBlocking

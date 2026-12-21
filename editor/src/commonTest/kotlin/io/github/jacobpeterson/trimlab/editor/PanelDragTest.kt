@@ -13,9 +13,9 @@ import io.github.jacobpeterson.trimlab.model.trim.ChairRail
 import io.github.jacobpeterson.trimlab.model.trim.PictureFrame
 import io.github.jacobpeterson.trimlab.model.trim.Region
 import io.github.jacobpeterson.trimlab.model.trim.Shiplap
-import io.github.jacobpeterson.trimlab.scene.Geometry
-import io.github.jacobpeterson.trimlab.scene.Guide
-import io.github.jacobpeterson.trimlab.scene.HandleId
+import io.github.jacobpeterson.trimlab.scene.handles.Geometry
+import io.github.jacobpeterson.trimlab.scene.handles.Guide
+import io.github.jacobpeterson.trimlab.scene.handles.HandleId
 import kotlin.test.Test
 import kotlin.test.assertEquals
 import kotlin.test.assertFalse

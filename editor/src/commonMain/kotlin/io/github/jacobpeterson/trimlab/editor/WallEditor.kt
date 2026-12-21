@@ -26,11 +26,11 @@ import io.github.jacobpeterson.trimlab.model.trim.Region
 import io.github.jacobpeterson.trimlab.model.trim.Shiplap
 import io.github.jacobpeterson.trimlab.model.trim.TrimSpec
 import io.github.jacobpeterson.trimlab.model.validate
-import io.github.jacobpeterson.trimlab.scene.Guide
-import io.github.jacobpeterson.trimlab.scene.HandleId
 import io.github.jacobpeterson.trimlab.scene.SceneBuilder
-import io.github.jacobpeterson.trimlab.scene.snapGrid
-import io.github.jacobpeterson.trimlab.scene.withRoomFor
+import io.github.jacobpeterson.trimlab.scene.handles.Guide
+import io.github.jacobpeterson.trimlab.scene.handles.HandleId
+import io.github.jacobpeterson.trimlab.scene.handles.snapGrid
+import io.github.jacobpeterson.trimlab.scene.handles.withRoomFor
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow

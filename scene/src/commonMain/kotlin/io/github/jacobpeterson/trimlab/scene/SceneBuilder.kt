@@ -24,6 +24,20 @@ import io.github.jacobpeterson.trimlab.scene.SceneElement.Floor
 import io.github.jacobpeterson.trimlab.scene.SceneElement.Light
 import io.github.jacobpeterson.trimlab.scene.SceneElement.Line
 import io.github.jacobpeterson.trimlab.scene.SceneElement.Shadow
+import io.github.jacobpeterson.trimlab.scene.handles.Geometry
+import io.github.jacobpeterson.trimlab.scene.handles.Guide
+import io.github.jacobpeterson.trimlab.scene.handles.Handle
+import io.github.jacobpeterson.trimlab.scene.handles.HandleId
+import io.github.jacobpeterson.trimlab.scene.handles.SnapRules
+import io.github.jacobpeterson.trimlab.scene.handles.battenSpacingHandles
+import io.github.jacobpeterson.trimlab.scene.handles.beadSpacingHandles
+import io.github.jacobpeterson.trimlab.scene.handles.boardFaceHandles
+import io.github.jacobpeterson.trimlab.scene.handles.openingHandles
+import io.github.jacobpeterson.trimlab.scene.handles.pictureFrameHandles
+import io.github.jacobpeterson.trimlab.scene.handles.runEdgeHandles
+import io.github.jacobpeterson.trimlab.scene.handles.snapGrid
+import io.github.jacobpeterson.trimlab.scene.handles.wallHandles
+import io.github.jacobpeterson.trimlab.scene.handles.widestOfEachLayer
 
 class SceneBuilder {
     fun build(design: WallDesign): Scene =

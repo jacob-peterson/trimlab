@@ -16,9 +16,12 @@ import io.github.jacobpeterson.trimlab.model.trim.Region
 import io.github.jacobpeterson.trimlab.model.trim.Standard
 import io.github.jacobpeterson.trimlab.model.trim.TrimKind
 import io.github.jacobpeterson.trimlab.scene.Dimension
-import io.github.jacobpeterson.trimlab.scene.Geometry
-import io.github.jacobpeterson.trimlab.scene.Guide
-import io.github.jacobpeterson.trimlab.scene.HandleId
+import io.github.jacobpeterson.trimlab.scene.handles.Geometry
+import io.github.jacobpeterson.trimlab.scene.handles.Guide
+import io.github.jacobpeterson.trimlab.scene.handles.HandleId
+import io.github.jacobpeterson.trimlab.ui.cutlist.displayName
+import io.github.jacobpeterson.trimlab.ui.cutlist.nameOf
+import io.github.jacobpeterson.trimlab.ui.design.displayName
 
 internal val Measurement.displayName: String
     get() =
