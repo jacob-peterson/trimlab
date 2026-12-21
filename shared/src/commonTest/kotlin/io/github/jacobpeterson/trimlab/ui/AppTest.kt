@@ -195,7 +195,7 @@ class AppTest : ComposeUiTest() {
         setContent {
             CompositionLocalProvider(
                 LocalNavigationEventDispatcherOwner provides owner,
-            ) { App(InMemoryHints(Hint.DRAG)) }
+            ) { App(InMemoryHints(Hint.DRAG), scanning = NoArScanning) }
         }
         waitForIdle()
     }
