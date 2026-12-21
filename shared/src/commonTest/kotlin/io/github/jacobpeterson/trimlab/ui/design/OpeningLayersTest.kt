@@ -105,6 +105,39 @@ class OpeningLayersTest : ComposeUiTest() {
         }
 
     @Test
+    fun draggingAnOpeningThatIsNotSelectedSlidesIt() =
+        runComposeUiTest {
+            val viewModel = show(SampleDesigns.casingWall)
+            val size = onNodeWithTag(WALL).fetchSemanticsNode().size
+            val bounds = viewModel.state.value.scene.bounds
+            val viewport =
+                assertNotNull(with(density) { wallViewport(bounds, size.width.toFloat(), size.height.toFloat()) })
+            val inside = viewport.toScreen(Point(Length.inches(20), Length.inches(20))).let { Offset(it.x, it.y) }
+
+            onNodeWithTag(WALL).performTouchInput {
+                down(inside)
+                moveTo(inside + Offset(40.dp.toPx(), 0f))
+                moveTo(inside + Offset(80.dp.toPx(), 0f))
+                up()
+            }
+            waitForIdle()
+
+            val moved =
+                viewModel.state.value.design
+                    .opening(door)!!
+            assertTrue(moved.left > Length.inches(12))
+            assertEquals(OpeningKind.DOOR.defaultWidth, moved.width)
+            assertNull(viewModel.state.value.selectedOpening)
+            viewModel.onAction(EditorAction.Undo)
+            assertEquals(
+                Length.inches(12),
+                viewModel.state.value.design
+                    .opening(door)!!
+                    .left,
+            )
+        }
+
+    @Test
     fun theSteppersResizeTheSelectedOpening() =
         runComposeUiTest {
             val viewModel = show(SampleDesigns.casingWall)

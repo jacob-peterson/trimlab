@@ -418,11 +418,13 @@ private suspend fun PointerInputScope.selectOrDrag(
     val viewport = wallViewport(frame(), size.width.toFloat(), size.height.toFloat()) ?: return@awaitEachGesture
     val reach = TouchReach.toPx()
     val selected = selection()
+    val pressed = current.openingAt(viewport.toWall(ScreenPoint(down.position.x, down.position.y)))
+    val slides = { id: HandleId -> id is HandleId.OpeningPosition && id.opening == pressed }
     val handle =
         current.handles
-            .filter { grabbable(it.id) && viewport.grabs(it, down.position, reach) }
+            .filter { grabbable(it.id) && (slides(it.id) || viewport.grabs(it, down.position, reach)) }
             .minWithOrNull(
-                compareBy<Handle> { it.id.layer != selected }.thenBy {
+                compareBy<Handle> { it.id.layer != selected }.thenBy { !slides(it.id) }.thenBy {
                     abs(
                         it.axis.along(down.position - viewport.toScreen(it.at).toOffset()),
                     )
@@ -479,6 +481,7 @@ private fun HandleId.grabbable(
 ): Boolean =
     when (this) {
         HandleId.WallWidth, HandleId.WallHeight -> grabsWall
+        is HandleId.OpeningPosition -> true
         is HandleId.OfOpening -> opening == selectedOpening
         is HandleId.BaseboardHeight, is HandleId.CrownDrop -> layer == selected
         else -> true
