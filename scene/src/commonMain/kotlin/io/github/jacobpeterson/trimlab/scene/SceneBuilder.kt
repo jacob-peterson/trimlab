@@ -97,7 +97,8 @@ class SceneBuilder {
                 layout.beadSpacingHandles(grid) +
                 layout.openingHandles(grid)
         val pieces = layout.pieces.filter { it.part != Part.BEAD }.map { ScenePiece(it.layer.id, it.bounds) }
-        return Scene(bounds, elements, handles, pieces)
+        val openings = layout.openings.map { SceneOpening(it.id, Rect(it.left, it.bottom, it.right, it.top)) }
+        return Scene(bounds, elements, handles, pieces, openings)
     }
 
     private fun Piece.heightHandle(

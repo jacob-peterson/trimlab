@@ -4,6 +4,7 @@ import io.github.jacobpeterson.tapeline.Length
 import io.github.jacobpeterson.trimlab.layout.Rect
 import io.github.jacobpeterson.trimlab.model.LayerId
 import io.github.jacobpeterson.trimlab.model.Measurement
+import io.github.jacobpeterson.trimlab.model.OpeningId
 import io.github.jacobpeterson.trimlab.model.Rgb
 import io.github.jacobpeterson.trimlab.scene.handles.Handle
 
@@ -12,7 +13,10 @@ data class Scene(
     val elements: List<SceneElement>,
     val handles: List<Handle> = emptyList(),
     val pieces: List<ScenePiece> = emptyList(),
+    val openings: List<SceneOpening> = emptyList(),
 ) {
+    fun openingAt(point: Point): OpeningId? = openings.lastOrNull { it.rect.distanceTo(point) == Length.Zero }?.id
+
     fun layerAt(
         point: Point,
         reach: Length = Length.Zero,
@@ -28,6 +32,11 @@ data class Scene(
 
 data class ScenePiece(
     val layer: LayerId,
+    val rect: Rect,
+)
+
+data class SceneOpening(
+    val id: OpeningId,
     val rect: Rect,
 )
 

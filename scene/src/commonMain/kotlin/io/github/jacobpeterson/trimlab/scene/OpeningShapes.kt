@@ -12,41 +12,41 @@ internal fun Opening.drawn(): List<SceneElement> {
     val rect = Rect(left, bottom, right, top)
     if (rect.isEmpty) return emptyList()
     return when (kind) {
-        OpeningKind.DOOR -> rect.door()
-        OpeningKind.WINDOW -> rect.window()
-        OpeningKind.OUTLET -> rect.outlet()
+        OpeningKind.DOOR -> rect.door(color)
+        OpeningKind.WINDOW -> rect.window(color)
+        OpeningKind.OUTLET -> rect.outlet(color)
     }
 }
 
-private fun Rect.door(): List<SceneElement> {
+private fun Rect.door(color: Rgb): List<SceneElement> {
     val stile = minOf(width / DOOR_STILE_SHARE, DoorStile)
     val inner = Rect(left + stile, bottom + stile, right - stile, top - stile)
     val middle = inner.bottom + inner.height * 2 / LOCK_RAIL_DIVISIONS
     val panels =
         listOf(inner.copy(top = middle - stile / 2), inner.copy(bottom = middle + stile / 2))
             .filterNot { it.isEmpty }
-            .flatMap { it.edges(DoorColor.toward(Black, PANEL_SHADE)) }
+            .flatMap { it.edges(color.toward(Black, PANEL_SHADE)) }
     val knobLeft = right - stile / 2 - KnobSize / 2
     val knob =
         Rect(knobLeft, KnobHeight - KnobSize / 2, knobLeft + KnobSize, KnobHeight + KnobSize / 2).takeIf {
             it.top < top &&
                 it.left > left
         }
-    return listOf(Fill(this, DoorColor)) + panels + listOfNotNull(knob?.let { Fill(it, KnobColor) }) +
+    return listOf(Fill(this, color)) + panels + listOfNotNull(knob?.let { Fill(it, KnobColor) }) +
         edges(OpeningEdge)
 }
 
-private fun Rect.window(): List<SceneElement> {
+private fun Rect.window(color: Rgb): List<SceneElement> {
     val sash = minOf(width, height) / SASH_SHARE
     val meeting = bottom + height / 2
     return listOf(
-        Fill(this, SashColor),
+        Fill(this, color),
         Fill(Rect(left + sash, bottom + sash, right - sash, meeting - sash / 2), GlassColor),
         Fill(Rect(left + sash, meeting + sash / 2, right - sash, top - sash), GlassColor),
     ).filterNot { it.rect.isEmpty } + edges(OpeningEdge)
 }
 
-private fun Rect.outlet(): List<SceneElement> {
+private fun Rect.outlet(color: Rgb): List<SceneElement> {
     val slotWidth = width / OUTLET_SLOT_SHARE
     val slotHeight = height / OUTLET_SLOT_SHARE
     val centre = left + width / 2
@@ -55,7 +55,7 @@ private fun Rect.outlet(): List<SceneElement> {
         listOf(bottom + third, top - third).map { y ->
             Fill(Rect(centre - slotWidth, y - slotHeight / 2, centre + slotWidth, y + slotHeight / 2), SocketColor)
         }
-    return listOf(Fill(this, PlateColor)) + sockets + edges(OpeningEdge)
+    return listOf(Fill(this, color)) + sockets + edges(OpeningEdge)
 }
 
 private fun Rect.edges(color: Rgb): List<Line> {
@@ -63,10 +63,7 @@ private fun Rect.edges(color: Rgb): List<Line> {
     return corners.zip(corners.drop(1) + corners.first()) { start, end -> Line(start, end, color) }
 }
 
-internal val DoorColor = Rgb(0xE6E0D4)
 internal val GlassColor = Rgb(0xB7CCD8)
-internal val SashColor = Rgb(0xF4F2EE)
-internal val PlateColor = Rgb(0xF2F0EA)
 private val SocketColor = Rgb(0x4A4640)
 private val KnobColor = Rgb(0xB0925A)
 private val OpeningEdge = Rgb(0x8C8478)

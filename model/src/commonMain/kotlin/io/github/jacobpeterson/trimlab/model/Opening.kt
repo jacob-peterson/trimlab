@@ -12,10 +12,14 @@ enum class OpeningKind(
     val defaultWidth: Length,
     val defaultHeight: Length,
     val defaultBottom: Length,
+    val defaultColor: Rgb,
 ) {
-    DOOR(Length.inches(36), Length.inches(80), Length.Zero),
-    WINDOW(Length.inches(36), Length.inches(48), Length.inches(36)),
-    OUTLET(Length.inches(2, 3, 4), Length.inches(4, 1, 2), Length.inches(12)),
+    DOOR(Length.inches(36), Length.inches(80), Length.Zero, Rgb(0xE6E0D4)),
+    WINDOW(Length.inches(36), Length.inches(48), Length.inches(36), Rgb(0xF4F2EE)),
+    OUTLET(Length.inches(2, 3, 4), Length.inches(4, 1, 2), Length.inches(12), Rgb(0xF2F0EA)),
+    ;
+
+    val painted: Boolean get() = this != OUTLET
 }
 
 data class Opening(
@@ -25,6 +29,8 @@ data class Opening(
     val width: Length = kind.defaultWidth,
     val height: Length = kind.defaultHeight,
     val bottom: Length = kind.defaultBottom,
+    val color: Rgb = kind.defaultColor,
+    val sheen: Sheen = Sheen.SEMI_GLOSS,
 ) {
     val right: Length get() = left + width
     val top: Length get() = bottom + height

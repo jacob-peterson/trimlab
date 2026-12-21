@@ -33,14 +33,35 @@ class OpeningSceneTest {
 
     @Test
     fun aDoorIsAPaintedSlabTheSizeOfItsOpening() {
-        assertTrue(Fill(door.rect(), DoorColor) in fills())
+        assertTrue(Fill(door.rect(), OpeningKind.DOOR.defaultColor) in fills())
+    }
+
+    @Test
+    fun aPointInsideAnOpeningFindsIt() {
+        val scene =
+            SceneBuilder().build(WallDesign(wall, emptyList(), UnitSystem.IMPERIAL, openings = listOf(door, window)))
+
+        assertEquals(door.id, scene.openingAt(Point(Length.inches(30), Length.inches(40))))
+        assertEquals(window.id, scene.openingAt(Point(Length.inches(100), Length.inches(60))))
+        assertEquals(null, scene.openingAt(Point(Length.inches(70), Length.inches(40))))
+    }
+
+    @Test
+    fun eachOpeningIsDrawnInItsOwnColor() {
+        val green = Rgb(0x2E5E4E)
+        val painted =
+            SceneBuilder()
+                .build(WallDesign(wall, emptyList(), UnitSystem.IMPERIAL, openings = listOf(door.copy(color = green))))
+                .elements
+
+        assertTrue(Fill(door.rect(), green) in painted)
     }
 
     @Test
     fun aWindowIsTwoPanesOfGlassInsideItsSash() {
         val glass = fills().filter { it.color == GlassColor }
 
-        assertTrue(Fill(window.rect(), SashColor) in fills())
+        assertTrue(Fill(window.rect(), OpeningKind.WINDOW.defaultColor) in fills())
         assertEquals(2, glass.size)
         assertTrue(glass.all { window.rect().intersect(it.rect) == it.rect })
     }
@@ -49,7 +70,7 @@ class OpeningSceneTest {
     fun anOutletIsDrawnOverTheTrimItSitsOn() {
         val shiplap = TrimLayer(LayerId("shiplap"), Shiplap(Length.inches(6), Length.Zero), Rgb(0xFFFFFF))
         val drawn = fills(shiplap)
-        val plate = drawn.indexOf(Fill(outlet.rect(), PlateColor))
+        val plate = drawn.indexOf(Fill(outlet.rect(), OpeningKind.OUTLET.defaultColor))
 
         assertTrue(plate >= 0)
         assertTrue(
