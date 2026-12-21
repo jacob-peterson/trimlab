@@ -62,7 +62,7 @@ fun WallCanvas(
     warnings: Set<LayerId> = emptySet(),
 ) {
     val format = remember(units) { MeasurementFormat(system = units.toTapeline()) }
-    val accent = MaterialTheme.colorScheme.primary
+    val accent = MaterialTheme.colorScheme.tertiary
     val error = MaterialTheme.colorScheme.error
     val description = remember(scene, format) { scene.spokenSize(format) }
 

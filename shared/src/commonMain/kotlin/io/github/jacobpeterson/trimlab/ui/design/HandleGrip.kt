@@ -34,9 +34,9 @@ internal fun HandleGrip(
 ) {
     val colors = MaterialTheme.colorScheme
     val active = dragged || highlighted
-    val fill = if (active) colors.primary else colors.surface
-    val arrows = if (active) colors.onPrimary else colors.primary
-    val outline = colors.primary
+    val fill = if (active) colors.tertiary else colors.surfaceContainerLowest
+    val arrows = if (active) colors.onTertiary else colors.tertiary
+    val outline = colors.tertiary
     Canvas(
         modifier
             .size(axis.gripSize)

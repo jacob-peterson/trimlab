@@ -201,7 +201,12 @@ internal fun AddButton(
     onClick: () -> Unit,
     modifier: Modifier = Modifier,
 ) {
-    FloatingActionButton(onClick = onClick, modifier = modifier.testTag(ADD_BUTTON)) {
+    FloatingActionButton(
+        onClick = onClick,
+        modifier = modifier.testTag(ADD_BUTTON),
+        containerColor = MaterialTheme.colorScheme.primary,
+        contentColor = MaterialTheme.colorScheme.onPrimary,
+    ) {
         AppIcon(AppIcon.ADD, contentDescription = "Add")
     }
 }
