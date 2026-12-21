@@ -1,6 +1,7 @@
 package io.github.jacobpeterson.trimlab.editor
 
 import io.github.jacobpeterson.tapeline.Length
+import io.github.jacobpeterson.trimlab.cutlist.Surface
 import io.github.jacobpeterson.trimlab.cutlist.cutList
 import io.github.jacobpeterson.trimlab.layout.Rect
 import io.github.jacobpeterson.trimlab.measure.WallMeasurement
@@ -43,6 +44,7 @@ class WallEditor(
     private var drag: Drag? = null
     private val design: WallDesign get() = drag?.design ?: history.present
     private var selection: LayerId? = null
+    private var selectedOpening: OpeningId? = null
 
     private val _state = MutableStateFlow(snapshot())
     val state: StateFlow<EditorState> = _state.asStateFlow()
@@ -50,6 +52,14 @@ class WallEditor(
     fun select(layer: LayerId?) {
         if (layer != null && design.layer(layer) == null) return
         selection = layer
+        selectedOpening = null
+        publish()
+    }
+
+    fun selectOpening(opening: OpeningId?) {
+        if (opening != null && design.opening(opening) == null) return
+        selectedOpening = opening
+        selection = null
         publish()
     }
 
@@ -57,18 +67,22 @@ class WallEditor(
         spec: TrimSpec,
         color: Rgb = TrimLayer.DefaultColor,
     ) {
-        val layer = TrimLayer(freshId(spec), spec, color)
+        val layer = TrimLayer(design.freshLayerId(spec), spec, color)
         selection = layer.id
+        selectedOpening = null
         edit(design.copy(layers = design.layers + layer))
     }
 
     fun addOpening(kind: OpeningKind) {
+        val opening = design.newOpening(kind)
         selection = null
-        edit(design.copy(openings = design.openings + design.newOpening(kind)))
+        selectedOpening = opening.id
+        edit(design.copy(openings = design.openings + opening))
     }
 
     fun deleteOpening(opening: OpeningId) {
         if (design.opening(opening) == null) return
+        if (selectedOpening == opening) selectedOpening = null
         edit(design.copy(openings = design.openings.filterNot { it.id == opening }))
     }
 
@@ -95,20 +109,18 @@ class WallEditor(
         edit(design.copy(units = units))
     }
 
-    fun setWallColor(color: Rgb) {
-        edit(design.copy(wallColor = color))
-    }
-
-    fun setLowerWallColor(color: Rgb) {
-        edit(design.copy(lowerWallColor = color))
-    }
-
-    fun setLayerColor(
-        layer: LayerId,
+    fun setColor(
+        surface: Surface,
         color: Rgb,
     ) {
-        if (design.layer(layer) == null) return
-        edit(design.copy(layers = design.layers.map { if (it.id == layer) it.copy(color = color) else it }))
+        val next =
+            when (surface) {
+                Surface.Wall -> design.copy(wallColor = color)
+                Surface.LowerWall -> design.copy(lowerWallColor = color)
+                is Surface.Layer -> design.withLayer(surface.id) { it.copy(color = color) }
+                is Surface.Opening -> design.withOpening(surface.id) { it.copy(color = color) }
+            } ?: return
+        edit(next)
     }
 
     fun setMeasurement(
@@ -177,6 +189,17 @@ class WallEditor(
         val moved = current.start.moved(handle, current.from, snapped.value).withRowsRefittedFrom(current.start)
         drag = current.copy(design = moved, guide = snapped.guide)
         publish()
+    }
+
+    fun setHandle(
+        handle: HandleId,
+        to: Length,
+    ) {
+        val grabbed =
+            _state.value.scene.handles
+                .firstOrNull { it.id == handle } ?: return
+        val next = design.moved(handle, grabbed.value, to.coerceIn(grabbed.range))
+        if (next != design) edit(next)
     }
 
     fun stepHandle(
@@ -265,22 +288,13 @@ class WallEditor(
         settleDrag()
         history = history.step()
         if (selection?.let(design::layer) == null) selection = null
+        if (selectedOpening?.let(design::opening) == null) selectedOpening = null
         publish()
     }
 
     private fun settleDrag() {
         drag?.let { history = history.record(it.design) }
         drag = null
-    }
-
-    private fun freshId(spec: TrimSpec): LayerId {
-        val base = spec.kind.slug
-        val taken = design.layers.mapTo(mutableSetOf()) { it.id.value }
-        val name =
-            generateSequence(1) { it + 1 }
-                .map { n -> if (n == 1) base else "$base-$n" }
-                .first { it !in taken }
-        return LayerId(name)
     }
 
     private fun publish() {
@@ -294,6 +308,7 @@ class WallEditor(
             cutList = design.cutList(),
             problems = design.validate(),
             selection = selection,
+            selectedOpening = selectedOpening,
             activeGuide = drag?.guide,
             dragging = drag?.handle,
             scrubbing = drag?.scrub?.measurement,
@@ -346,6 +361,24 @@ private fun WallDesign.moved(
         is HandleId.OpeningWidth -> withOpening(handle.opening) { it.copy(width = to - it.left) }
         is HandleId.OpeningHeight -> withOpening(handle.opening) { it.copy(height = to - it.bottom) }
     } ?: this
+
+private fun WallDesign.freshLayerId(spec: TrimSpec): LayerId {
+    val base = spec.kind.slug
+    val taken = layers.mapTo(mutableSetOf()) { it.id.value }
+    val name =
+        generateSequence(1) { it + 1 }
+            .map { n -> if (n == 1) base else "$base-$n" }
+            .first { it !in taken }
+    return LayerId(name)
+}
+
+private fun WallDesign.withLayer(
+    id: LayerId,
+    change: (TrimLayer) -> TrimLayer,
+): WallDesign? {
+    if (layer(id) == null) return null
+    return copy(layers = layers.map { if (it.id == id) change(it) else it })
+}
 
 private fun WallDesign.withOpening(
     id: OpeningId,

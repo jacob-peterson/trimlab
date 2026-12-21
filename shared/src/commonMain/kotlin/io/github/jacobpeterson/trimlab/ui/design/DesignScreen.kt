@@ -52,6 +52,7 @@ import io.github.jacobpeterson.trimlab.model.LayerId
 import io.github.jacobpeterson.trimlab.model.Measurement
 import io.github.jacobpeterson.trimlab.model.Wall
 import io.github.jacobpeterson.trimlab.scene.Dimension
+import io.github.jacobpeterson.trimlab.scene.handles.HandleId
 import io.github.jacobpeterson.trimlab.ui.EditorAction
 import io.github.jacobpeterson.trimlab.ui.SampleDesigns
 import io.github.jacobpeterson.trimlab.ui.WALL
@@ -92,7 +93,9 @@ fun DesignScreen(
         isBackEnabled = adding,
         onBackCompleted = { adding = false },
     )
-    LaunchedEffect(state.selection) { if (state.selection != null) wallOpen = false }
+    LaunchedEffect(state.selection, state.selectedOpening) {
+        if (state.selection != null || state.selectedOpening != null) wallOpen = false
+    }
     val shaping = { action: EditorAction ->
         if (action is EditorAction.DragTo || action is EditorAction.ScrubTo ||
             action is EditorAction.StepHandle
@@ -101,7 +104,7 @@ fun DesignScreen(
         }
         onAction(action)
     }
-    val showWall = wallOpen && state.selection == null
+    val showWall = wallOpen && state.selection == null && state.selectedOpening == null
     val typing =
         keypad?.takeIf {
             state.selectedLayer
@@ -126,7 +129,11 @@ fun DesignScreen(
         BoxWithConstraints(Modifier.padding(padding).fillMaxSize()) {
             val hinting =
                 !hints.seen(Hint.DRAG) && typing == null && !adding &&
-                    state.scene.handles.any { it.id.layer != null && it.id.layer == state.selection }
+                    state.scene.handles.any {
+                        val id = it.id
+                        (id.layer != null && id.layer == state.selection) ||
+                            (id is HandleId.OfOpening && id.opening == state.selectedOpening)
+                    }
             val wallArea =
                 minOf(
                     wallHeight,
@@ -187,10 +194,7 @@ fun DesignScreen(
                     } else if (adding) {
                         AddTrimSheet(
                             state = state,
-                            onAction = { action ->
-                                if (action is EditorAction.AddOpening) wallOpen = true
-                                onAction(action)
-                            },
+                            onAction = onAction,
                             onClose = { adding = false },
                             modifier =
                                 Modifier.fillMaxSize().windowInsetsPadding(

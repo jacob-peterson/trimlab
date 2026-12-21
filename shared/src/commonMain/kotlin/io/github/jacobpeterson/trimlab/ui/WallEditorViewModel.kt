@@ -1,6 +1,7 @@
 package io.github.jacobpeterson.trimlab.ui
 
 import androidx.lifecycle.ViewModel
+import io.github.jacobpeterson.trimlab.cutlist.Surface
 import io.github.jacobpeterson.trimlab.editor.EditorState
 import io.github.jacobpeterson.trimlab.editor.WallEditor
 import io.github.jacobpeterson.trimlab.model.WallDesign
@@ -18,13 +19,17 @@ class WallEditorViewModel(
             is EditorAction.Select -> editor.select(action.layer)
             is EditorAction.AddLayer -> editor.addLayer(action.spec, action.color)
             is EditorAction.AddOpening -> editor.addOpening(action.kind)
+            is EditorAction.DeleteOpening -> editor.deleteOpening(action.opening)
             is EditorAction.DeleteLayer -> editor.deleteLayer(action.layer)
             is EditorAction.SetWall -> editor.setWall(action.width, action.height)
             is EditorAction.ApplyMeasurement -> editor.applyMeasurement(action.measurement)
             is EditorAction.SetUnits -> editor.setUnits(action.units)
-            is EditorAction.SetWallColor -> editor.setWallColor(action.color)
-            is EditorAction.SetLowerWallColor -> editor.setLowerWallColor(action.color)
-            is EditorAction.SetLayerColor -> editor.setLayerColor(action.layer, action.color)
+            is EditorAction.SetWallColor -> editor.setColor(Surface.Wall, action.color)
+            is EditorAction.SetLowerWallColor -> editor.setColor(Surface.LowerWall, action.color)
+            is EditorAction.SelectOpening -> editor.selectOpening(action.opening)
+            is EditorAction.SetOpeningColor -> editor.setColor(Surface.Opening(action.opening), action.color)
+            is EditorAction.SetHandle -> editor.setHandle(action.handle, action.to)
+            is EditorAction.SetLayerColor -> editor.setColor(Surface.Layer(action.layer), action.color)
             is EditorAction.SetMeasurement -> editor.setMeasurement(action.layer, action.measurement, action.value)
             is EditorAction.SetRegion -> editor.setRegion(action.layer, action.region)
             is EditorAction.SetBalance -> editor.setBalance(action.layer, action.balance)

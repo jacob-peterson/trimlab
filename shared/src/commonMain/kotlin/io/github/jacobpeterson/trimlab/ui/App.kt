@@ -109,7 +109,9 @@ fun TrimLabApp(
 
     NavigationBackHandler(
         state = rememberNavigationEventState(NavigationEventInfo.None),
-        isBackEnabled = screen != Screen.DESIGN || editing != null || state.selection != null,
+        isBackEnabled =
+            screen != Screen.DESIGN || editing != null || state.selection != null ||
+                state.selectedOpening != null,
         onBackCompleted = {
             when {
                 screen == Screen.SCAN || screen == Screen.MEASURED -> screen = Screen.WALL_SIZE

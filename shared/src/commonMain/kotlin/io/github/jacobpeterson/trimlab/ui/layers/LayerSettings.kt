@@ -138,7 +138,7 @@ internal fun LayerSettings(
 }
 
 @Composable
-private fun Section(
+internal fun Section(
     title: String,
     content: @Composable () -> Unit,
 ) {

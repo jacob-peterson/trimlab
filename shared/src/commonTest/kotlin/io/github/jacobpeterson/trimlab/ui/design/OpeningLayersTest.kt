@@ -1,0 +1,206 @@
+package io.github.jacobpeterson.trimlab.ui.design
+
+import androidx.compose.runtime.getValue
+import androidx.compose.ui.geometry.Offset
+import androidx.compose.ui.semantics.SemanticsActions
+import androidx.compose.ui.semantics.SemanticsProperties
+import androidx.compose.ui.test.ExperimentalTestApi
+import androidx.compose.ui.test.click
+import androidx.compose.ui.test.hasAnyAncestor
+import androidx.compose.ui.test.hasContentDescription
+import androidx.compose.ui.test.hasTestTag
+import androidx.compose.ui.test.onAllNodesWithTag
+import androidx.compose.ui.test.onNodeWithContentDescription
+import androidx.compose.ui.test.onNodeWithTag
+import androidx.compose.ui.test.onNodeWithText
+import androidx.compose.ui.test.performClick
+import androidx.compose.ui.test.performSemanticsAction
+import androidx.compose.ui.test.performTouchInput
+import androidx.compose.ui.test.v2.runComposeUiTest
+import androidx.compose.ui.unit.dp
+import androidx.lifecycle.compose.collectAsStateWithLifecycle
+import io.github.jacobpeterson.tapeline.Length
+import io.github.jacobpeterson.trimlab.model.OpeningId
+import io.github.jacobpeterson.trimlab.model.OpeningKind
+import io.github.jacobpeterson.trimlab.model.Rgb
+import io.github.jacobpeterson.trimlab.model.WallDesign
+import io.github.jacobpeterson.trimlab.scene.Point
+import io.github.jacobpeterson.trimlab.ui.ComposeUiTest
+import io.github.jacobpeterson.trimlab.ui.EditorAction
+import io.github.jacobpeterson.trimlab.ui.SampleDesigns
+import io.github.jacobpeterson.trimlab.ui.SystemBack
+import io.github.jacobpeterson.trimlab.ui.WALL
+import io.github.jacobpeterson.trimlab.ui.WallEditorViewModel
+import io.github.jacobpeterson.trimlab.ui.canvas.wallViewport
+import io.github.jacobpeterson.trimlab.ui.layers.ADD_BUTTON
+import io.github.jacobpeterson.trimlab.ui.layers.OPENING_SETTINGS
+import kotlin.test.Test
+import kotlin.test.assertEquals
+import kotlin.test.assertNotNull
+import kotlin.test.assertNull
+import kotlin.test.assertTrue
+import androidx.compose.ui.test.ComposeUiTest as Ui
+
+@OptIn(ExperimentalTestApi::class)
+class OpeningLayersTest : ComposeUiTest() {
+    private val back = SystemBack()
+    private val door = OpeningId("door")
+    private val window = OpeningId("window")
+
+    @Test
+    fun eachOpeningIsALayerOfItsOwn() =
+        runComposeUiTest {
+            show(SampleDesigns.casingWall)
+
+            onNodeWithText("Door").assertExists()
+            onNodeWithText("Window").assertExists()
+            onNodeWithText("3' × 6' 8\"").assertExists()
+            onNodeWithTag(OPENING_SETTINGS).assertDoesNotExist()
+        }
+
+    @Test
+    fun selectingAnOpeningShowsOnlyItsGripsAndSettings() =
+        runComposeUiTest {
+            val viewModel = show(SampleDesigns.casingWall)
+
+            onNodeWithText("Window").performSemanticsAction(SemanticsActions.OnClick)
+            waitForIdle()
+
+            assertEquals(window, viewModel.state.value.selectedOpening)
+            assertEquals(
+                listOf("Opening position", "Opening sill height", "Opening width", "Opening height"),
+                gripNames(),
+            )
+            onNodeWithText("Frame color").assertExists()
+            onNodeWithText("Sill height").assertExists()
+        }
+
+    @Test
+    fun aDoorHasNoSillToSet() =
+        runComposeUiTest {
+            show(SampleDesigns.casingWall)
+
+            onNodeWithText("Door").performSemanticsAction(SemanticsActions.OnClick)
+            waitForIdle()
+
+            onNodeWithText("From left").assertExists()
+            onNodeWithText("Sill height").assertDoesNotExist()
+        }
+
+    @Test
+    fun tappingAnOpeningOnTheWallSelectsIt() =
+        runComposeUiTest {
+            val viewModel = show(SampleDesigns.casingWall)
+            val size = onNodeWithTag(WALL).fetchSemanticsNode().size
+            val bounds = viewModel.state.value.scene.bounds
+            val viewport =
+                assertNotNull(with(density) { wallViewport(bounds, size.width.toFloat(), size.height.toFloat()) })
+            val inside = viewport.toScreen(Point(Length.inches(30), Length.inches(40)))
+
+            onNodeWithTag(WALL).performTouchInput { click(Offset(inside.x, inside.y)) }
+            waitForIdle()
+
+            assertEquals(door, viewModel.state.value.selectedOpening)
+            assertNull(viewModel.state.value.selection)
+        }
+
+    @Test
+    fun theSteppersResizeTheSelectedOpening() =
+        runComposeUiTest {
+            val viewModel = show(SampleDesigns.casingWall)
+            onNodeWithText("Door").performSemanticsAction(SemanticsActions.OnClick)
+            waitForIdle()
+
+            onNodeWithContentDescription("Increase width").performSemanticsAction(SemanticsActions.OnClick)
+            waitForIdle()
+
+            val resized =
+                viewModel.state.value.design
+                    .opening(door)!!
+            assertEquals(OpeningKind.DOOR.defaultWidth + Length.inches(0, 1, 8), resized.width)
+            assertEquals(Length.inches(12), resized.left)
+        }
+
+    @Test
+    fun pickingAColorPaintsTheOpening() =
+        runComposeUiTest {
+            val viewModel = show(SampleDesigns.casingWall)
+            onNodeWithText("Door").performSemanticsAction(SemanticsActions.OnClick)
+            waitForIdle()
+            val before =
+                viewModel.state.value.design
+                    .opening(door)!!
+                    .color
+
+            onNode(hasContentDescription("Sage") and hasAnyAncestor(hasTestTag(OPENING_SETTINGS)))
+                .performSemanticsAction(SemanticsActions.OnClick)
+            waitForIdle()
+
+            assertEquals(
+                Rgb(0xB7C4A8),
+                viewModel.state.value.design
+                    .opening(door)!!
+                    .color,
+            )
+            assertTrue(before != Rgb(0xB7C4A8))
+        }
+
+    @Test
+    fun addingADoorSelectsIt() =
+        runComposeUiTest {
+            val viewModel = show(SampleDesigns.chairRailWall)
+
+            onNodeWithTag(ADD_BUTTON).performClick()
+            onNodeWithContentDescription("Add door").performSemanticsAction(SemanticsActions.OnClick)
+            waitForIdle()
+
+            assertEquals(door, viewModel.state.value.selectedOpening)
+            onNodeWithTag(OPENING_SETTINGS).assertExists()
+        }
+
+    @Test
+    fun deletingTheSelectedOpeningRemovesIt() =
+        runComposeUiTest {
+            val viewModel = show(SampleDesigns.casingWall)
+            onNodeWithText("Window").performSemanticsAction(SemanticsActions.OnClick)
+            waitForIdle()
+
+            onNodeWithText("Delete").performSemanticsAction(SemanticsActions.OnClick)
+            waitForIdle()
+
+            assertEquals(
+                listOf(door),
+                viewModel.state.value.design.openings
+                    .map { it.id },
+            )
+            assertNull(viewModel.state.value.selectedOpening)
+            viewModel.onAction(EditorAction.Undo)
+            assertEquals(2, viewModel.state.value.design.openings.size)
+        }
+
+    private fun Ui.show(design: WallDesign): WallEditorViewModel {
+        val viewModel = WallEditorViewModel(design)
+        setContent {
+            val state by viewModel.state.collectAsStateWithLifecycle()
+            back.Provide {
+                DesignScreen(
+                    state = state,
+                    onAction = viewModel::onAction,
+                    wallHeight = 300.dp,
+                    onWallSize = {},
+                    onCutList = {},
+                    onDimension = {},
+                    onCustom = { _, _ -> },
+                    hints = InMemoryHints(Hint.DRAG),
+                )
+            }
+        }
+        waitForIdle()
+        return viewModel
+    }
+
+    private fun Ui.gripNames(): List<String> =
+        onAllNodesWithTag(GRIP).fetchSemanticsNodes().map {
+            it.config[SemanticsProperties.ContentDescription].single()
+        }
+}

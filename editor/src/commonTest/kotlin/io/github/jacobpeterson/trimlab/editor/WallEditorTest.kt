@@ -2,6 +2,7 @@ package io.github.jacobpeterson.trimlab.editor
 
 import app.cash.turbine.test
 import io.github.jacobpeterson.tapeline.Length
+import io.github.jacobpeterson.trimlab.cutlist.Surface
 import io.github.jacobpeterson.trimlab.cutlist.cutList
 import io.github.jacobpeterson.trimlab.model.DesignProblem
 import io.github.jacobpeterson.trimlab.model.LayerId
@@ -251,7 +252,7 @@ class WallEditorTest {
         val editor = WallEditor(railed)
         val navy = Rgb(0x2C3A4F)
 
-        editor.setLowerWallColor(navy)
+        editor.setColor(Surface.LowerWall, navy)
 
         val design = editor.state.value.design
         assertEquals(navy, design.lowerWallColor)
@@ -266,7 +267,7 @@ class WallEditorTest {
         val editor = WallEditor(railed)
         val sage = Rgb(0xB7C4A8)
 
-        editor.setWallColor(sage)
+        editor.setColor(Surface.Wall, sage)
 
         assertEquals(sage, editor.state.value.design.wallColor)
         assertEquals(SceneBuilder().build(editor.state.value.design), editor.state.value.scene)
@@ -280,8 +281,8 @@ class WallEditorTest {
         val editor = WallEditor(railed.copy(layers = railed.layers + TrimLayer(LayerId("base"), baseboard, red)))
         val navy = Rgb(0x2C3A4F)
 
-        editor.setLayerColor(LayerId("rail"), navy)
-        editor.setLayerColor(LayerId("missing"), navy)
+        editor.setColor(Surface.Layer(LayerId("rail")), navy)
+        editor.setColor(Surface.Layer(LayerId("missing")), navy)
 
         assertEquals(
             listOf(navy, red),
@@ -359,6 +360,67 @@ class WallEditorTest {
         )
         editor.undo()
         assertEquals(before, editor.state.value.design)
+    }
+
+    @Test
+    fun addingAnOpeningSelectsItInPlaceOfTheLayer() {
+        val editor = WallEditor(empty)
+        editor.addLayer(baseboard)
+
+        editor.addOpening(OpeningKind.WINDOW)
+
+        assertNull(editor.state.value.selection)
+        assertEquals(OpeningId("window"), editor.state.value.selectedOpening)
+        editor.select(LayerId("baseboard"))
+        assertNull(editor.state.value.selectedOpening)
+        editor.selectOpening(OpeningId("window"))
+        assertNull(editor.state.value.selection)
+    }
+
+    @Test
+    fun anOpeningTakesANewColorInOneUndoEntry() {
+        val editor = WallEditor(empty)
+        editor.addOpening(OpeningKind.DOOR)
+        val green = Rgb(0x2E5E4E)
+
+        editor.setColor(Surface.Opening(OpeningId("door")), green)
+
+        assertEquals(
+            green,
+            editor.state.value.design.openings
+                .single()
+                .color,
+        )
+        editor.undo()
+        assertEquals(
+            OpeningKind.DOOR.defaultColor,
+            editor.state.value.design.openings
+                .single()
+                .color,
+        )
+    }
+
+    @Test
+    fun settingAnOpeningsHandleKeepsItOnTheWall() {
+        val editor = WallEditor(empty)
+        editor.addOpening(OpeningKind.WINDOW)
+
+        editor.setHandle(HandleId.OpeningSill(OpeningId("window")), Length.feetAndInches(20))
+
+        val window =
+            editor.state.value.design.openings
+                .single()
+        assertEquals(empty.wall.height, window.top)
+    }
+
+    @Test
+    fun undoingAnAddedOpeningClearsItsSelection() {
+        val editor = WallEditor(empty)
+        editor.addOpening(OpeningKind.DOOR)
+
+        editor.undo()
+
+        assertNull(editor.state.value.selectedOpening)
     }
 
     @Test

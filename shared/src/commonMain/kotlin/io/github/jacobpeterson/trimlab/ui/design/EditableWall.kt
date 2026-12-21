@@ -58,6 +58,7 @@ import io.github.jacobpeterson.trimlab.editor.EditorState
 import io.github.jacobpeterson.trimlab.layout.Rect
 import io.github.jacobpeterson.trimlab.model.LayerId
 import io.github.jacobpeterson.trimlab.model.Measurement
+import io.github.jacobpeterson.trimlab.model.OpeningId
 import io.github.jacobpeterson.trimlab.model.trim.Baseboard
 import io.github.jacobpeterson.trimlab.model.trim.Crown
 import io.github.jacobpeterson.trimlab.model.trim.PictureFrame
@@ -107,6 +108,7 @@ fun EditableWall(
     val send by rememberUpdatedState(onAction)
     val openDimension by rememberUpdatedState(onDimension)
     val selection by rememberUpdatedState(state.selection)
+    val selectedOpening by rememberUpdatedState(state.selectedOpening)
     val haptics = LocalHapticFeedback.current
     val density = LocalDensity.current
     var size by remember { mutableStateOf(IntSize.Zero) }
@@ -141,7 +143,13 @@ fun EditableWall(
     val format = remember(state.design.units) { MeasurementFormat(system = state.design.units.toTapeline()) }
     val dragged = state.scene.handles.firstOrNull { it.id == state.dragging }
     val warnings = state.problems.map { it.message(state.design, format) }
-    val grips = state.scene.handles.filter { if (it.id.layer == null) wallHandles else it.id.layer == state.selection }
+    val grips =
+        state.scene.handles.filter {
+            when (val id = it.id) {
+                is HandleId.OfOpening -> id.opening == state.selectedOpening
+                else -> if (id.layer == null) wallHandles else id.layer == state.selection
+            }
+        }
     val valued = (grips + listOfNotNull(dragged)).distinctBy { it.id }
 
     Layout(
@@ -150,7 +158,16 @@ fun EditableWall(
                 .clipToBounds()
                 .onSizeChanged { size = it }
                 .pointerInput(Unit) { pinchToZoom({ shown }, { scene.bounds }) { pinched = it } }
-                .pointerInput(Unit) { selectOrDrag({ scene }, { shown }, { selection }, { grabsWall }, { send(it) }) },
+                .pointerInput(Unit) {
+                    selectOrDrag(
+                        { scene },
+                        { shown },
+                        { selection },
+                        { it.grabbable(selection, selectedOpening, grabsWall) },
+                    ) {
+                        send(it)
+                    }
+                },
         content = {
             if (tweened == null && change.progress < 1f) {
                 WallCanvas(
@@ -393,7 +410,7 @@ private suspend fun PointerInputScope.selectOrDrag(
     scene: () -> Scene,
     frame: () -> Rect,
     selection: () -> LayerId?,
-    grabsWall: () -> Boolean,
+    grabbable: (HandleId) -> Boolean,
     send: (EditorAction) -> Unit,
 ) = awaitEachGesture {
     val down = awaitFirstDown()
@@ -403,7 +420,7 @@ private suspend fun PointerInputScope.selectOrDrag(
     val selected = selection()
     val handle =
         current.handles
-            .filter { it.id.grabbable(selected, grabsWall()) && viewport.grabs(it, down.position, reach) }
+            .filter { grabbable(it.id) && viewport.grabs(it, down.position, reach) }
             .minWithOrNull(
                 compareBy<Handle> { it.id.layer != selected }.thenBy {
                     abs(
@@ -421,7 +438,14 @@ private suspend fun PointerInputScope.selectOrDrag(
     if (start == null) {
         if (currentEvent.changes.any { it.id == down.id && it.changedToUp() }) {
             val at = viewport.toWall(ScreenPoint(down.position.x, down.position.y))
-            send(EditorAction.Select(current.layerAt(at, viewport.toWall(reach))))
+            val opening = current.openingAt(at)
+            send(
+                if (opening != null) {
+                    EditorAction.SelectOpening(opening)
+                } else {
+                    EditorAction.Select(current.layerAt(at, viewport.toWall(reach)))
+                },
+            )
         }
         return@awaitEachGesture
     }
@@ -450,10 +474,12 @@ private suspend fun PointerInputScope.selectOrDrag(
 
 private fun HandleId.grabbable(
     selected: LayerId?,
+    selectedOpening: OpeningId?,
     grabsWall: Boolean,
 ): Boolean =
     when (this) {
-        HandleId.WallWidth, HandleId.WallHeight, is HandleId.OfOpening -> grabsWall
+        HandleId.WallWidth, HandleId.WallHeight -> grabsWall
+        is HandleId.OfOpening -> opening == selectedOpening
         is HandleId.BaseboardHeight, is HandleId.CrownDrop -> layer == selected
         else -> true
     }
@@ -561,6 +587,17 @@ private fun EditableWallPreview() =
 private fun WallHandlesPreview() =
     TrimLabPreview {
         EditableWall(SampleDesigns.state(), onAction = {}, modifier = Modifier.size(400.dp, 300.dp), wallHandles = true)
+    }
+
+@Preview
+@Composable
+private fun SelectedWindowPreview() =
+    TrimLabPreview {
+        EditableWall(
+            SampleDesigns.state(SampleDesigns.casingWall, opening = OpeningId("window")),
+            onAction = {},
+            modifier = Modifier.size(400.dp, 300.dp),
+        )
     }
 
 @Preview

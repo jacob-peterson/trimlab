@@ -4,6 +4,7 @@ import io.github.jacobpeterson.tapeline.Length
 import io.github.jacobpeterson.trimlab.measure.WallMeasurement
 import io.github.jacobpeterson.trimlab.model.LayerId
 import io.github.jacobpeterson.trimlab.model.Measurement
+import io.github.jacobpeterson.trimlab.model.OpeningId
 import io.github.jacobpeterson.trimlab.model.OpeningKind
 import io.github.jacobpeterson.trimlab.model.Rgb
 import io.github.jacobpeterson.trimlab.model.UnitSystem
@@ -25,6 +26,10 @@ sealed interface EditorAction {
 
     data class AddOpening(
         val kind: OpeningKind,
+    ) : EditorAction
+
+    data class DeleteOpening(
+        val opening: OpeningId,
     ) : EditorAction
 
     data class DeleteLayer(
@@ -50,6 +55,20 @@ sealed interface EditorAction {
 
     data class SetLowerWallColor(
         val color: Rgb,
+    ) : EditorAction
+
+    data class SelectOpening(
+        val opening: OpeningId?,
+    ) : EditorAction
+
+    data class SetOpeningColor(
+        val opening: OpeningId,
+        val color: Rgb,
+    ) : EditorAction
+
+    data class SetHandle(
+        val handle: HandleId,
+        val to: Length,
     ) : EditorAction
 
     data class SetLayerColor(

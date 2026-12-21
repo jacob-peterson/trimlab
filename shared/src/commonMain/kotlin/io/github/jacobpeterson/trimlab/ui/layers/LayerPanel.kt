@@ -7,6 +7,7 @@ import androidx.compose.foundation.border
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.ColumnScope
 import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.RowScope
@@ -84,7 +85,7 @@ fun LayerPanel(
     val inset = contentPadding.plusHorizontal(RowInset)
     val format = remember(state.design.units) { MeasurementFormat(system = state.design.units.toTapeline()) }
     Column(modifier.selectableGroup()) {
-        if (layers.isEmpty()) {
+        if (layers.isEmpty() && state.design.openings.isEmpty()) {
             Text(
                 "No trim yet",
                 style = MaterialTheme.typography.bodyMedium,
@@ -100,51 +101,85 @@ fun LayerPanel(
                     onAction(EditorAction.DeleteLayer(layer.id))
                     onDeleted(name)
                 }
-                SwipeToDismissBox(
-                    state = rememberSwipeToDismissBoxState(),
-                    backgroundContent = { DeleteBackground(contentPadding) },
-                    modifier =
-                        Modifier.padding(vertical = 2.dp).semantics {
-                            customActions =
-                                listOf(
-                                    CustomAccessibilityAction("Delete ${name.lowercase()}") {
-                                        delete()
-                                        true
-                                    },
-                                )
-                        },
-                    enableDismissFromStartToEnd = false,
-                    onDismiss = { delete() },
-                ) {
-                    Column(
-                        Modifier
-                            .fillMaxWidth()
-                            .background(MaterialTheme.colorScheme.surfaceContainerLow),
-                    ) {
-                        LayerRow(
-                            swatch = listOf(layer.color.toColor()),
-                            name = name,
-                            summary = layer.summary(state, format),
-                            selected = selected,
-                            inset = inset,
-                            onClick = { onAction(EditorAction.Select(if (selected) null else layer.id)) },
+                DeletableLayer(name, delete, contentPadding) {
+                    LayerRow(
+                        swatch = listOf(layer.color.toColor()),
+                        name = name,
+                        summary = layer.summary(state, format),
+                        selected = selected,
+                        inset = inset,
+                        onClick = { onAction(EditorAction.Select(if (selected) null else layer.id)) },
+                    )
+                    AnimatedVisibility(visible = selected) {
+                        LayerSettings(
+                            state,
+                            layer,
+                            onAction,
+                            onEditMeasurement,
+                            delete,
+                            Modifier.padding(bottom = 12.dp),
+                            inset,
+                            onTouchSetting,
                         )
-                        AnimatedVisibility(visible = selected) {
-                            LayerSettings(
-                                state,
-                                layer,
-                                onAction,
-                                onEditMeasurement,
-                                delete,
-                                Modifier.padding(bottom = 12.dp),
-                                inset,
-                                onTouchSetting,
-                            )
-                        }
                     }
                 }
             }
         }
+        state.design.openings.forEach { opening ->
+            key(opening.id) {
+                val selected = opening.id == state.selectedOpening
+                val name = state.design.nameOf(opening.id)
+                val delete = {
+                    onAction(EditorAction.DeleteOpening(opening.id))
+                    onDeleted(name)
+                }
+                DeletableLayer(name, delete, contentPadding) {
+                    LayerRow(
+                        swatch = listOf(opening.color.toColor()),
+                        name = name,
+                        summary = "${opening.width.format(format)} × ${opening.height.format(format)}",
+                        selected = selected,
+                        inset = inset,
+                        onClick = { onAction(EditorAction.SelectOpening(if (selected) null else opening.id)) },
+                    )
+                    AnimatedVisibility(visible = selected) {
+                        OpeningSettings(state, opening, onAction, delete, Modifier.padding(bottom = 12.dp), inset)
+                    }
+                }
+            }
+        }
+    }
+}
+
+@Composable
+private fun DeletableLayer(
+    name: String,
+    onDelete: () -> Unit,
+    contentPadding: PaddingValues,
+    content: @Composable ColumnScope.() -> Unit,
+) {
+    SwipeToDismissBox(
+        state = rememberSwipeToDismissBoxState(),
+        backgroundContent = { DeleteBackground(contentPadding) },
+        modifier =
+            Modifier.padding(vertical = 2.dp).semantics {
+                customActions =
+                    listOf(
+                        CustomAccessibilityAction("Delete ${name.lowercase()}") {
+                            onDelete()
+                            true
+                        },
+                    )
+            },
+        enableDismissFromStartToEnd = false,
+        onDismiss = { onDelete() },
+    ) {
+        Column(
+            Modifier
+                .fillMaxWidth()
+                .background(MaterialTheme.colorScheme.surfaceContainerLow),
+            content = content,
+        )
     }
 }
 

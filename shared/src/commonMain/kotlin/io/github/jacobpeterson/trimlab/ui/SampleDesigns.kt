@@ -121,7 +121,13 @@ internal object SampleDesigns {
     fun state(
         design: WallDesign = chairRailWall,
         selection: LayerId? = null,
-    ): EditorState = WallEditor(design).apply { select(selection) }.state.value
+        opening: OpeningId? = null,
+    ): EditorState =
+        WallEditor(design)
+            .apply {
+                select(selection)
+                opening?.let(::selectOpening)
+            }.state.value
 
     fun dragging(
         design: WallDesign,
