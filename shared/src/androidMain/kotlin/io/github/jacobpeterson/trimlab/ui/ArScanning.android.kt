@@ -2,16 +2,12 @@ package io.github.jacobpeterson.trimlab.ui
 
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.DisposableEffect
-import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
-import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalContext
 import com.google.ar.core.ArCoreApk
-import io.github.jacobpeterson.trimlab.measure.ScanFailure
-import io.github.jacobpeterson.trimlab.measure.ScanResult
 
 @Composable
 internal actual fun rememberArSupport(): ArSupport {
@@ -37,11 +33,3 @@ private fun ArCoreApk.Availability.toArSupport(): ArSupport =
 
         else -> ArSupport.UNSUPPORTED
     }
-
-@Composable
-internal actual fun ARWallScanner(
-    onResult: (ScanResult) -> Unit,
-    modifier: Modifier,
-) {
-    LaunchedEffect(Unit) { onResult(ScanResult.Failed(ScanFailure.AR_UNAVAILABLE)) }
-}
