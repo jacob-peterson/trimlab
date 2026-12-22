@@ -85,6 +85,7 @@ fun DesignScreen(
     hints: HintStore = remember { InMemoryHints() },
     onMeasure: (() -> Unit)? = null,
     name: String = DEFAULT_DESIGN_NAME,
+    onDesigns: () -> Unit = {},
 ) {
     val snackbar = remember { SnackbarHostState() }
     val sheetScroll = rememberScrollState()
@@ -127,6 +128,7 @@ fun DesignScreen(
                 onLicences,
                 onMeasure = onMeasure,
                 name = name,
+                onDesigns = onDesigns,
             )
         },
         snackbarHost = { SnackbarHost(snackbar) },

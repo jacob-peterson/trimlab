@@ -48,10 +48,12 @@ class DesignTopBarTest : ComposeUiTest() {
         }
 
     @Test
-    fun theMenuOpensWallSizeTheCutListAndTheLicences() =
+    fun theMenuOpensTheDesignsWallSizeTheCutListAndTheLicences() =
         runComposeUiTest {
             showBar()
 
+            onNodeWithContentDescription("More").performClick()
+            onNodeWithText("Designs").performClick()
             onNodeWithContentDescription("More").performClick()
             onNodeWithText("Wall size").performClick()
             onNodeWithText("Wall size").assertDoesNotExist()
@@ -60,7 +62,7 @@ class DesignTopBarTest : ComposeUiTest() {
             onNodeWithContentDescription("More").performClick()
             onNodeWithText("Open-source licences").performClick()
 
-            assertEquals(listOf("wall size", "cut list", "licences"), opened)
+            assertEquals(listOf("designs", "wall size", "cut list", "licences"), opened)
         }
 
     @Test
@@ -85,6 +87,7 @@ class DesignTopBarTest : ComposeUiTest() {
                 onWallSize = { opened += "wall size" },
                 onCutList = { opened += "cut list" },
                 onLicences = { opened += "licences" },
+                onDesigns = { opened += "designs" },
             )
         }
         waitForIdle()

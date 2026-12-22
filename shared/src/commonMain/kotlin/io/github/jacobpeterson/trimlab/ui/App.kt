@@ -48,6 +48,7 @@ import io.github.jacobpeterson.trimlab.ui.design.HintStore
 import io.github.jacobpeterson.trimlab.ui.design.InMemoryHints
 import io.github.jacobpeterson.trimlab.ui.design.dimension
 import io.github.jacobpeterson.trimlab.ui.design.rememberSavedHints
+import io.github.jacobpeterson.trimlab.ui.designs.DesignsScreen
 import io.github.jacobpeterson.trimlab.ui.layers.selectedLayer
 import io.github.jacobpeterson.trimlab.ui.licences.LICENCES
 import io.github.jacobpeterson.trimlab.ui.licences.LicencesScreen
@@ -57,6 +58,8 @@ import io.github.jacobpeterson.trimlab.ui.wallsize.MeasuredWallScreen
 import io.github.jacobpeterson.trimlab.ui.wallsize.NoArScanning
 import io.github.jacobpeterson.trimlab.ui.wallsize.WallSetupScreen
 import io.github.jacobpeterson.trimlab.ui.wallsize.rememberArScanning
+import kotlinx.coroutines.flow.Flow
+import kotlinx.coroutines.flow.emptyFlow
 
 @Composable
 fun App(
@@ -72,7 +75,8 @@ fun App(
     val viewModel = viewModel { WallEditorViewModel(design, designs) }
     val state by viewModel.state.collectAsStateWithLifecycle()
     val open by viewModel.open.collectAsStateWithLifecycle()
-    TrimLabApp(state, viewModel::onAction, hints, savedColors, scanning, open)
+    val saved = remember(designs) { designs.all() }
+    TrimLabApp(state, viewModel::onAction, hints, savedColors, scanning, open, saved)
 }
 
 @Composable
@@ -86,6 +90,7 @@ fun TrimLabApp(
     savedColors: SavedColorStore = remember { SavedColors() },
     scanning: ArScanning = NoArScanning,
     open: OpenDesign = OpenDesign(id = 0, name = DEFAULT_DESIGN_NAME),
+    saved: Flow<List<SavedDesign>> = emptyFlow(),
 ) {
     var screen by rememberSaveable { mutableStateOf(Screen.DESIGN) }
     var scanFrom by rememberSaveable { mutableStateOf(Screen.WALL_SIZE) }
@@ -218,6 +223,17 @@ fun TrimLabApp(
                             )
                         }
 
+                        Screen.DESIGNS -> {
+                            val listed by saved.collectAsStateWithLifecycle(emptyList())
+                            DesignsScreen(
+                                designs = listed,
+                                open = open.id,
+                                onClose = close,
+                                modifier = Modifier.fillMaxSize(),
+                                contentPadding = sides,
+                            )
+                        }
+
                         Screen.LICENCES -> {
                             LicencesScreen(
                                 onClose = close,
@@ -248,6 +264,7 @@ fun TrimLabApp(
                                 hints = hints,
                                 onMeasure = { startScan(Screen.DESIGN) }.takeIf { scanning.canMeasure },
                                 name = open.name,
+                                onDesigns = { screen = Screen.DESIGNS },
                             )
                         }
                     }
@@ -267,6 +284,7 @@ private enum class Screen {
     SCAN,
     MEASURED,
     CUT_LIST,
+    DESIGNS,
     LICENCES,
 }
 

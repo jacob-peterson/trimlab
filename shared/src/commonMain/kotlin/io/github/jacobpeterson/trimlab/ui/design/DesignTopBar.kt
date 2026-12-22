@@ -47,6 +47,7 @@ fun DesignTopBar(
     menuOpen: Boolean = false,
     onMeasure: (() -> Unit)? = null,
     name: String = DEFAULT_DESIGN_NAME,
+    onDesigns: () -> Unit = {},
 ) {
     var naming by rememberSaveable { mutableStateOf(false) }
     var menu by remember { mutableStateOf(menuOpen) }
@@ -77,6 +78,11 @@ fun DesignTopBar(
             Box {
                 IconButton(onClick = { menu = true }) { AppIcon(AppIcon.MORE, "More") }
                 DropdownMenu(expanded = menu, onDismissRequest = { menu = false }) {
+                    DropdownMenuItem(text = { Text("Designs") }, onClick = {
+                        menu = false
+                        onDesigns()
+                    })
+                    HorizontalDivider()
                     DropdownMenuItem(text = { Text("Wall size") }, onClick = {
                         menu = false
                         onWallSize()
@@ -145,7 +151,7 @@ private fun DesignTopBarPreview() =
         )
     }
 
-@Preview(widthDp = 400, heightDp = 320)
+@Preview(widthDp = 400, heightDp = 400)
 @Composable
 private fun DesignTopBarMenuPreview() =
     TrimLabPreview {
