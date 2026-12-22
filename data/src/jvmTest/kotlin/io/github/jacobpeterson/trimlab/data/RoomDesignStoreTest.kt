@@ -108,6 +108,20 @@ class RoomDesignStoreTest {
             assertNull(store().open(7))
         }
 
+    @Test
+    fun aNewDesignIsItsOwnRowAndOpensNextTime() =
+        runTest {
+            val hallway = insert("Hallway", wide)
+
+            val bedroom = store().create("Bedroom", tall)
+
+            assertEquals(
+                listOf(bedroom, SavedDesign(hallway, "Hallway", wide)),
+                store().all().first(),
+            )
+            assertEquals(bedroom, store().openLast(orStartWith = wide))
+        }
+
     private suspend fun insert(
         name: String,
         design: WallDesign,

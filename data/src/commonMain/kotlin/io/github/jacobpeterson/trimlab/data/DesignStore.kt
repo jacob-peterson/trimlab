@@ -22,6 +22,11 @@ interface DesignStore {
 
     suspend fun open(id: Long): SavedDesign?
 
+    suspend fun create(
+        name: String,
+        design: WallDesign,
+    ): SavedDesign
+
     suspend fun save(
         id: Long,
         design: WallDesign,
@@ -56,7 +61,7 @@ class RoomDesignStore(
         name: String,
     ) = designs.setName(id, name)
 
-    private suspend fun create(
+    override suspend fun create(
         name: String,
         design: WallDesign,
     ): SavedDesign {
