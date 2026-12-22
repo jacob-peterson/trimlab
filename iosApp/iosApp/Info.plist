@@ -7,5 +7,12 @@
 	<true/>
 	<key>NSCameraUsageDescription</key>
 	<string>TrimLab uses the camera to measure your wall. Nothing is recorded.</string>
+	<key>UILaunchScreen</key>
+	<dict>
+		<key>UIColorName</key>
+		<string>LaunchBackground</string>
+		<key>UIImageName</key>
+		<string>LaunchLogo</string>
+	</dict>
 </dict>
 </plist>
