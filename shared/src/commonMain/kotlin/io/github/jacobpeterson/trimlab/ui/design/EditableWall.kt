@@ -255,11 +255,11 @@ fun EditableWall(
                             it.y in 0f..canvas.height.toFloat()
                     }
                 placedGrips.filter { (handle, _) -> onCanvas(handle) }.forEach { (handle, grip) ->
-                    val at = gripCentre(viewport, handle, handle.drawnAt(), canvas.width)
+                    val at = gripCentre(viewport, handle, handle.drawnAt(), IntSize(canvas.width, canvas.height))
                     grip.place((at.x - grip.width / 2f).roundToInt(), (at.y - grip.height / 2f).roundToInt())
                 }
                 pills.filter { (handle, _) -> onCanvas(handle) }.forEach { (handle, pill) ->
-                    val at = gripCentre(viewport, handle, handle.drawnAt(), canvas.width)
+                    val at = gripCentre(viewport, handle, handle.drawnAt(), IntSize(canvas.width, canvas.height))
                     val gap = PillGap.toPx()
                     val gripHalf = handle.gripHalfHeight.toPx()
                     val (x, y) =
@@ -274,8 +274,8 @@ fun EditableWall(
                             }
                         }
                     pill.place(
-                        x.roundToInt().coerceIn(0, maxOf(0, canvas.width - pill.width)),
-                        y.roundToInt().coerceIn(0, maxOf(0, canvas.height - pill.height)),
+                        x.keptWithin(canvas.width - pill.width, EdgeGap.toPx()).roundToInt(),
+                        y.keptWithin(canvas.height - pill.height, EdgeGap.toPx()).roundToInt(),
                     )
                 }
             }
@@ -490,14 +490,32 @@ private fun Density.gripCentre(
     viewport: Viewport,
     handle: Handle,
     at: Point,
-    canvasWidth: Int,
+    canvas: IntSize,
 ): Offset {
     val centre = viewport.toScreen(at).toOffset()
-    val clearance = handle.gripClearance ?: return centre
+    val clearance = handle.gripClearance ?: return keptOn(canvas, handle, centre)
     val half = FreeGripHalf.toPx()
     val aside = Offset(viewport.toScreen(clearance) + SideGripGap.toPx() + half, 0f)
-    return if (centre.x + aside.x + half <= canvasWidth) centre + aside else centre - aside
+    val beside = if (centre.x + aside.x + half <= canvas.width) centre + aside else centre - aside
+    return keptOn(canvas, handle, beside)
 }
+
+private fun Density.keptOn(
+    canvas: IntSize,
+    handle: Handle,
+    centre: Offset,
+): Offset {
+    val grip = handle.gripAxes.gripSize.toSize()
+    return Offset(
+        centre.x.keptWithin(canvas.width, EdgeGap.toPx() + grip.width / 2),
+        centre.y.keptWithin(canvas.height, EdgeGap.toPx() + grip.height / 2),
+    )
+}
+
+private fun Float.keptWithin(
+    end: Int,
+    gap: Float,
+): Float = coerceIn(gap, maxOf(gap, end - gap))
 
 private fun PointerInputScope.selectedGripAt(
     viewport: Viewport,
@@ -505,7 +523,7 @@ private fun PointerInputScope.selectedGripAt(
     position: Offset,
     reach: Dp,
 ): Handle? {
-    fun distanceTo(handle: Handle) = (position - gripCentre(viewport, handle, handle.at, size.width)).getDistance()
+    fun distanceTo(handle: Handle) = (position - gripCentre(viewport, handle, handle.at, size)).getDistance()
 
     return state.scene.handles
         .filter { it.gripped && state.selects(it.id) && distanceTo(it) <= reach.toPx() }
@@ -648,6 +666,7 @@ private const val FADING_SLOT = "fading"
 private const val WARNINGS_SLOT = "warnings"
 
 private val PillGap = 4.dp
+private val EdgeGap = 5.dp
 private val GripHalf = 8.dp
 private val FreeGripHalf = 14.dp
 private val SideGripGap = 4.dp

@@ -34,6 +34,7 @@ import androidx.compose.ui.test.performTouchInput
 import androidx.compose.ui.test.pinch
 import androidx.compose.ui.test.v2.runComposeUiTest
 import androidx.compose.ui.unit.dp
+import androidx.compose.ui.unit.toSize
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import io.github.jacobpeterson.tapeline.Length
 import io.github.jacobpeterson.tapeline.MeasurementFormat
@@ -71,6 +72,7 @@ import kotlin.test.assertFalse
 import kotlin.test.assertNotNull
 import kotlin.test.assertNull
 import kotlin.test.assertTrue
+import androidx.compose.ui.geometry.Rect as ComposeRect
 import androidx.compose.ui.test.ComposeUiTest as Ui
 
 @OptIn(ExperimentalTestApi::class)
@@ -341,6 +343,25 @@ class EditableWallTest : ComposeUiTest() {
             waitForIdle()
 
             assertEquals(emptyList(), gripNames())
+        }
+
+    @Test
+    fun theWallsGripsAndValuesStayClearOfTheScreenEdge() =
+        runComposeUiTest {
+            showWall(WallEditorViewModel(SampleDesigns.chairRailWall), wallHandles = { true })
+            val wall = onNodeWithTag(WALL).fetchSemanticsNode()
+            val clear = wall.boundsInRoot.deflate(with(density) { 4.dp.toPx() })
+
+            val controls =
+                listOf("Wall width", "Wall height").flatMap { name ->
+                    onAllNodes(hasContentDescription(name, substring = true)).fetchSemanticsNodes()
+                }
+
+            assertEquals(4, controls.size)
+            controls.forEach {
+                val unclipped = ComposeRect(it.positionInRoot, it.size.toSize())
+                assertEquals(unclipped, unclipped.intersect(clear))
+            }
         }
 
     @Test

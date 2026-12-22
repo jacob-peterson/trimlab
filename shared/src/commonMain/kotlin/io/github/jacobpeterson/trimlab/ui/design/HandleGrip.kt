@@ -84,7 +84,7 @@ private fun DrawScope.drawArrow(
     drawPath(path, color)
 }
 
-private val Set<Axis>.gripSize: DpSize
+internal val Set<Axis>.gripSize: DpSize
     get() =
         DpSize(
             width = if (Axis.HORIZONTAL in this) GripLong else GripShort,
