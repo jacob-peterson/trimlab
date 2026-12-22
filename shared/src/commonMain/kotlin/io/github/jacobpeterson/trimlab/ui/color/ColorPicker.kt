@@ -41,6 +41,7 @@ import io.github.jacobpeterson.trimlab.model.Rgb
 import io.github.jacobpeterson.trimlab.model.TrimLayer
 import io.github.jacobpeterson.trimlab.model.WallDesign
 import io.github.jacobpeterson.trimlab.model.hasRail
+import io.github.jacobpeterson.trimlab.ui.AppIcon
 import io.github.jacobpeterson.trimlab.ui.EditorAction
 import io.github.jacobpeterson.trimlab.ui.SampleDesigns
 import io.github.jacobpeterson.trimlab.ui.theme.TrimLabPreview
@@ -212,7 +213,7 @@ private fun CustomSwatch(
             .semantics { contentDescription = "Custom color" },
         contentAlignment = Alignment.Center,
     ) {
-        if (custom == null) Text("+", style = MaterialTheme.typography.titleMedium, color = colors.onSurface)
+        if (custom == null) AppIcon(AppIcon.ADD, contentDescription = null, Modifier.size(PlusSize), colors.onSurface)
     }
 }
 
@@ -250,6 +251,7 @@ private fun SwatchCircle(
 }
 
 private val SwatchSize = 40.dp
+private val PlusSize = 18.dp
 private val MinSavedSwatchWidth = 64.dp
 private val MaxSavedSwatchWidth = 120.dp
 private val ColorWheel = (0..6).map { Hsv(it * 60f, 0.8f, 0.95f).toRgb().toColor() }
