@@ -5,5 +5,7 @@
 	<!-- Compose needs this to draw at 120 Hz on ProMotion screens, and checks for it at launch. -->
 	<key>CADisableMinimumFrameDurationOnPhone</key>
 	<true/>
+	<key>NSCameraUsageDescription</key>
+	<string>TrimLab uses the camera to measure your wall. Nothing is recorded.</string>
 </dict>
 </plist>
