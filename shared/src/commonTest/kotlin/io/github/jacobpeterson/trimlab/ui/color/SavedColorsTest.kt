@@ -61,6 +61,29 @@ class SavedColorsTest {
     }
 
     @Test
+    fun usedColorsAreKeptNewestFirstAndSurviveAReopen() {
+        val stored = mutableMapOf<String, String>()
+        val open = { storedColors(read = { stored[it] }, write = { key, text -> stored[key] = text }) }
+
+        with(open()) {
+            save(hallway)
+            use(hallway.rgb)
+            use(door.rgb)
+            use(hallway.rgb)
+        }
+
+        assertEquals(listOf(hallway.rgb, door.rgb), open().recent)
+        assertEquals(listOf(hallway), open().colors)
+    }
+
+    @Test
+    fun colorsNeverUsedKeepTheirOrderAfterTheUsedOnes() {
+        val cream = PaintColor("Cream", Rgb(0xF3E9D2))
+
+        assertEquals(listOf(cream, hallway, door), listOf(hallway, door, cream).byRecentUse(listOf(cream.rgb)))
+    }
+
+    @Test
     fun namesStayOnOneLineAndShort() {
         assertEquals("a b", cleanName("a\nb"))
         assertEquals(40, cleanName("x".repeat(60)).length)

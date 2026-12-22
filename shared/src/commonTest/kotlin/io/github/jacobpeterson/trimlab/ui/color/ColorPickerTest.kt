@@ -2,17 +2,18 @@ package io.github.jacobpeterson.trimlab.ui.color
 
 import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.setValue
 import androidx.compose.ui.semantics.SemanticsActions
+import androidx.compose.ui.semantics.SemanticsProperties
 import androidx.compose.ui.test.ExperimentalTestApi
+import androidx.compose.ui.test.SemanticsMatcher
 import androidx.compose.ui.test.assertCountEquals
 import androidx.compose.ui.test.assertIsNotSelected
 import androidx.compose.ui.test.assertIsSelected
 import androidx.compose.ui.test.assertTextContains
-import androidx.compose.ui.test.hasText
-import androidx.compose.ui.test.isSelectable
 import androidx.compose.ui.test.longClick
 import androidx.compose.ui.test.onAllNodesWithContentDescription
-import androidx.compose.ui.test.onAllNodesWithText
 import androidx.compose.ui.test.onNodeWithContentDescription
 import androidx.compose.ui.test.onNodeWithTag
 import androidx.compose.ui.test.onNodeWithText
@@ -170,8 +171,8 @@ class ColorPickerTest : ComposeUiTest() {
 
             assertEquals(listOf(Hallway), saved.colors)
             assertEquals(Hallway.rgb, viewModel.state.value.design.wallColor)
-            onAllNodesWithText("Hallway").assertCountEquals(2)
-            onNode(hasText("Hallway") and isSelectable()).assertIsSelected()
+            onNodeWithText("Hallway").assertExists()
+            onNodeWithContentDescription("Hallway").assertIsSelected()
             onNodeWithContentDescription("Custom color").assertIsNotSelected()
         }
 
@@ -192,8 +193,8 @@ class ColorPickerTest : ComposeUiTest() {
         runComposeUiTest {
             val viewModel = showPickers(SampleDesigns.chairRailWall, SavedColors(listOf(Hallway, FrontDoor)))
 
-            onAllNodesWithText("Front door").assertCountEquals(2)
-            onAllNodes(hasText("Front door") and isSelectable())[1].performScrollTo().performClick()
+            onAllNodesWithContentDescription("Front door").assertCountEquals(2)
+            onAllNodesWithContentDescription("Front door")[1].performScrollTo().performClick()
             waitForIdle()
 
             assertEquals(FrontDoor.rgb, viewModel.state.value.design.lowerWallColor)
@@ -206,14 +207,14 @@ class ColorPickerTest : ComposeUiTest() {
             val saved = SavedColors(listOf(Hallway, FrontDoor))
             val viewModel = showPickers(saved = saved)
 
-            onNode(hasText("Hallway") and isSelectable()).performScrollTo().performTouchInput { longClick() }
+            onNodeWithContentDescription("Hallway").performScrollTo().performTouchInput { longClick() }
             onNodeWithText("Edit color").assertExists()
             onNodeWithTag(NAME_FIELD).assertTextContains("Hallway").performTextReplacement("Landing")
             onNodeWithText("Save").performClick()
             waitForIdle()
 
             assertEquals(listOf(PaintColor("Landing", Hallway.rgb), FrontDoor), saved.colors)
-            onNodeWithText("Hallway").assertDoesNotExist()
+            onNodeWithContentDescription("Hallway").assertDoesNotExist()
             assertEquals(WallDesign.DefaultWallColor, viewModel.state.value.design.wallColor)
         }
 
@@ -222,16 +223,16 @@ class ColorPickerTest : ComposeUiTest() {
         runComposeUiTest {
             val saved = SavedColors(listOf(Hallway))
             val viewModel = showPickers(saved = saved)
-            onNode(hasText("Hallway") and isSelectable()).performScrollTo().performClick()
+            onNodeWithContentDescription("Hallway").performScrollTo().performClick()
 
-            onNode(hasText("Hallway") and isSelectable()).performTouchInput { longClick() }
+            onNodeWithContentDescription("Hallway").performTouchInput { longClick() }
             onNodeWithTag(HEX_FIELD).performTextReplacement("#6B7A5E")
             onNodeWithText("Save").performClick()
             waitForIdle()
 
             assertEquals(listOf(PaintColor("Hallway", Rgb(0x6B7A5E))), saved.colors)
             assertEquals(Rgb(0x6B7A5E), viewModel.state.value.design.wallColor)
-            onNode(hasText("Hallway") and isSelectable()).assertIsSelected()
+            onNodeWithContentDescription("Hallway").assertIsSelected()
         }
 
     @Test
@@ -240,14 +241,60 @@ class ColorPickerTest : ComposeUiTest() {
             val saved = SavedColors(listOf(Hallway, FrontDoor))
             val viewModel = showPickers(saved = saved)
 
-            onNode(hasText("Front door") and isSelectable()).performScrollTo().performTouchInput { longClick() }
+            onNodeWithContentDescription("Front door").performScrollTo().performTouchInput { longClick() }
             onNodeWithText("Delete").performClick()
             waitForIdle()
 
             assertEquals(listOf(Hallway), saved.colors)
-            onNodeWithText("Front door").assertDoesNotExist()
+            onNodeWithContentDescription("Front door").assertDoesNotExist()
             assertFalse(viewModel.state.value.canUndo)
         }
+
+    @Test
+    fun usedColorsMoveToTheFrontTheNextTimeThePickerOpens() =
+        runComposeUiTest {
+            val saved = SavedColors(listOf(Hallway))
+            var open by mutableStateOf(true)
+            var color by mutableStateOf(WallDesign.DefaultWallColor)
+            setContent {
+                CompositionLocalProvider(LocalSavedColors provides saved) {
+                    if (open) ColorPicker("Wall color", color, onPick = { color = it })
+                }
+            }
+            onNodeWithContentDescription("Navy").performScrollTo().performClick()
+            onNodeWithContentDescription("Sage").performScrollTo().performClick()
+            waitForIdle()
+
+            assertEquals(listOf("Hallway", "Warm white"), swatches().take(2))
+
+            open = false
+            waitForIdle()
+            open = true
+            waitForIdle()
+
+            assertEquals(listOf("Sage", "Navy", "Hallway", "Warm white"), swatches().take(4))
+        }
+
+    @Test
+    fun aLongNameLeavesTheSwatchesEvenlySpaced() =
+        runComposeUiTest {
+            val long = PaintColor("Upstairs hallway and guest room", Rgb(0x8A9A7B))
+            showPickers(saved = SavedColors(listOf(long, FrontDoor)))
+
+            val lefts =
+                listOf(long.name, FrontDoor.name, "Warm white").map {
+                    onNodeWithContentDescription(it).fetchSemanticsNode().positionInRoot.x
+                }
+
+            assertEquals(lefts[1] - lefts[0], lefts[2] - lefts[1])
+        }
+
+    private fun Ui.swatches(): List<String> =
+        onAllNodes(SemanticsMatcher.keyIsDefined(SemanticsProperties.Selected))
+            .fetchSemanticsNodes()
+            .sortedBy { it.positionInRoot.x }
+            .map { it.config[SemanticsProperties.ContentDescription].single() }
+            .minus("Custom color")
 
     private fun Ui.showPickers(
         design: WallDesign = SampleDesigns.emptyWall,

@@ -8,7 +8,8 @@ import java.util.prefs.Preferences
 internal actual fun rememberSavedColors(): SavedColorStore =
     remember {
         val preferences = Preferences.userRoot().node("io/github/jacobpeterson/trimlab")
-        SavedColors(decodeSavedColors(preferences.get(SAVED_COLORS_KEY, null))) {
-            preferences.put(SAVED_COLORS_KEY, it)
-        }
+        storedColors(
+            read = { preferences.get(it, null) },
+            write = { key, text -> preferences.put(key, text) },
+        )
     }

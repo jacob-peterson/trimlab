@@ -12,7 +12,6 @@ import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
-import androidx.compose.foundation.layout.widthIn
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.selection.selectable
 import androidx.compose.foundation.selection.selectableGroup
@@ -33,7 +32,6 @@ import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.selected
 import androidx.compose.ui.semantics.semantics
-import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
 import io.github.jacobpeterson.trimlab.editor.EditorState
@@ -129,6 +127,13 @@ fun ColorPicker(
     val store = LocalSavedColors.current
     val saved = store.colors
     var editing by remember { mutableStateOf<Editing?>(null) }
+    var order by remember { mutableStateOf(store.recent) }
+    val paintWith = { rgb: Rgb ->
+        if (rgb != selected) {
+            store.use(rgb)
+            onPick(rgb)
+        }
+    }
     val custom = (saved + BasicColors).none { it.rgb == selected }
     Column(modifier, verticalArrangement = Arrangement.spacedBy(6.dp)) {
         Row(Modifier.padding(contentPadding), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
@@ -144,16 +149,13 @@ fun ColorPicker(
             horizontalArrangement = Arrangement.spacedBy(8.dp),
         ) {
             CustomSwatch(selected.takeIf { custom }, onClick = { editing = Editing(selected) })
-            saved.forEach { paint ->
-                SavedSwatch(
+            (saved + BasicColors).byRecentUse(order).forEach { paint ->
+                Swatch(
                     paint,
                     paint.rgb == selected,
-                    onClick = { if (paint.rgb != selected) onPick(paint.rgb) },
-                    onLongClick = { editing = Editing(paint.rgb, paint.name) },
+                    onClick = { paintWith(paint.rgb) },
+                    onEdit = { editing = Editing(paint.rgb, paint.name) }.takeIf { paint in saved },
                 )
-            }
-            BasicColors.forEach { paint ->
-                Swatch(paint, paint.rgb == selected) { if (paint.rgb != selected) onPick(paint.rgb) }
             }
         }
     }
@@ -172,7 +174,8 @@ fun ColorPicker(
         ) { rgb, name ->
             editing = null
             if (name.isNotBlank()) store.save(PaintColor(name.trim(), rgb), replacing = open.name)
-            if (rgb != selected && (open.name == null || open.rgb == selected)) onPick(rgb)
+            if (open.name == null || open.rgb == selected) paintWith(rgb)
+            order = store.recent
         }
     }
 }
@@ -186,36 +189,6 @@ internal fun colorName(
     rgb: Rgb,
     saved: List<PaintColor>,
 ): String = (saved + BasicColors).firstOrNull { it.rgb == rgb }?.name ?: rgb.hexText
-
-@OptIn(ExperimentalFoundationApi::class)
-@Composable
-private fun SavedSwatch(
-    paint: PaintColor,
-    selected: Boolean,
-    onClick: () -> Unit,
-    onLongClick: () -> Unit,
-) {
-    Column(
-        Modifier
-            .widthIn(min = MinSavedSwatchWidth, max = MaxSavedSwatchWidth)
-            .semantics(mergeDescendants = true) { this.selected = selected }
-            .combinedClickable(
-                role = Role.RadioButton,
-                onClickLabel = "Paint",
-                onLongClickLabel = "Edit",
-                onClick = onClick,
-                onLongClick = onLongClick,
-            ),
-        horizontalAlignment = Alignment.CenterHorizontally,
-    ) {
-        SwatchCircle(paint.rgb, selected)
-        Text(
-            paint.name,
-            style = MaterialTheme.typography.labelSmall,
-            textAlign = TextAlign.Center,
-        )
-    }
-}
 
 @Composable
 private fun CustomSwatch(
@@ -239,26 +212,13 @@ private fun CustomSwatch(
     }
 }
 
+@OptIn(ExperimentalFoundationApi::class)
 @Composable
 private fun Swatch(
     paint: PaintColor,
     selected: Boolean,
     onClick: () -> Unit,
-) {
-    SwatchCircle(
-        paint.rgb,
-        selected,
-        Modifier
-            .selectable(selected = selected, role = Role.RadioButton, onClick = onClick)
-            .semantics { contentDescription = paint.name },
-    )
-}
-
-@Composable
-private fun SwatchCircle(
-    rgb: Rgb,
-    selected: Boolean,
-    modifier: Modifier = Modifier,
+    onEdit: (() -> Unit)?,
 ) {
     val colors = MaterialTheme.colorScheme
     Box(
@@ -266,16 +226,23 @@ private fun SwatchCircle(
             .size(SwatchSize)
             .border(2.dp, if (selected) colors.primary else Color.Transparent, CircleShape)
             .padding(4.dp)
-            .background(rgb.toColor(), CircleShape)
+            .background(paint.rgb.toColor(), CircleShape)
             .border(1.dp, colors.outline, CircleShape)
-            .then(modifier),
+            .semantics {
+                contentDescription = paint.name
+                this.selected = selected
+            }.combinedClickable(
+                role = Role.RadioButton,
+                onClickLabel = "Paint",
+                onLongClickLabel = "Edit".takeIf { onEdit != null },
+                onClick = onClick,
+                onLongClick = onEdit,
+            ),
     )
 }
 
 private val SwatchSize = 40.dp
 private val PlusSize = 18.dp
-private val MinSavedSwatchWidth = 64.dp
-private val MaxSavedSwatchWidth = 120.dp
 private val ColorWheel = (0..6).map { Hsv(it * 60f, 0.8f, 0.95f).toRgb().toColor() }
 
 @Preview(widthDp = 400)

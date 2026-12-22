@@ -8,7 +8,8 @@ import platform.Foundation.NSUserDefaults
 internal actual fun rememberSavedColors(): SavedColorStore =
     remember {
         val defaults = NSUserDefaults.standardUserDefaults
-        SavedColors(decodeSavedColors(defaults.stringForKey(SAVED_COLORS_KEY))) {
-            defaults.setObject(it, SAVED_COLORS_KEY)
-        }
+        storedColors(
+            read = { defaults.stringForKey(it) },
+            write = { key, text -> defaults.setObject(text, key) },
+        )
     }
