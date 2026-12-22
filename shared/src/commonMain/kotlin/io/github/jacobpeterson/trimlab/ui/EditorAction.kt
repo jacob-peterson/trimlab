@@ -48,6 +48,8 @@ sealed interface EditorAction {
         val layer: LayerId,
     ) : EditorAction
 
+    data object ClearDesign : EditorAction
+
     data class SetWall(
         val width: Length,
         val height: Length,

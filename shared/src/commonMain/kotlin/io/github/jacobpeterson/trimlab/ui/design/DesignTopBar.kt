@@ -49,6 +49,7 @@ fun DesignTopBar(
     onMeasure: (() -> Unit)? = null,
     name: String = DEFAULT_DESIGN_NAME,
     onDesigns: () -> Unit = {},
+    onClear: () -> Unit = {},
 ) {
     var naming by rememberSaveable { mutableStateOf(false) }
     var startingNew by rememberSaveable { mutableStateOf(false) }
@@ -97,6 +98,14 @@ fun DesignTopBar(
                         menu = false
                         onCutList()
                     })
+                    DropdownMenuItem(
+                        text = { Text("Clear design") },
+                        enabled = state.design != state.design.cleared(),
+                        onClick = {
+                            menu = false
+                            onClear()
+                        },
+                    )
                     HorizontalDivider()
                     UnitSystem.entries.forEach { units ->
                         val chosen = units == state.design.units
@@ -166,7 +175,7 @@ private fun DesignTopBarPreview() =
         )
     }
 
-@Preview(widthDp = 400, heightDp = 460)
+@Preview(widthDp = 400, heightDp = 510)
 @Composable
 private fun DesignTopBarMenuPreview() =
     TrimLabPreview {

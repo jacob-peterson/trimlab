@@ -109,6 +109,13 @@ fun DesignScreen(
         }
         onAction(action)
     }
+    val offerUndo = { message: String ->
+        scope.launch {
+            val result = snackbar.showSnackbar(message, actionLabel = "Undo", duration = SnackbarDuration.Short)
+            if (result == SnackbarResult.ActionPerformed) onAction(EditorAction.Undo)
+        }
+        Unit
+    }
     val showWall = wallOpen && state.selection == null && state.selectedOpening == null
     val typing =
         keypad?.takeIf {
@@ -129,6 +136,10 @@ fun DesignScreen(
                 onMeasure = onMeasure,
                 name = name,
                 onDesigns = onDesigns,
+                onClear = {
+                    onAction(EditorAction.ClearDesign)
+                    offerUndo("Design cleared")
+                },
             )
         },
         snackbarHost = { SnackbarHost(snackbar) },
@@ -223,17 +234,7 @@ fun DesignScreen(
                             state = state,
                             onAction = shaping,
                             onCustom = onCustom,
-                            onDeleted = { name ->
-                                scope.launch {
-                                    val result =
-                                        snackbar.showSnackbar(
-                                            "$name deleted",
-                                            actionLabel = "Undo",
-                                            duration = SnackbarDuration.Short,
-                                        )
-                                    if (result == SnackbarResult.ActionPerformed) onAction(EditorAction.Undo)
-                                }
-                            },
+                            onDeleted = { name -> offerUndo("$name deleted") },
                             wallOpen = showWall,
                             onToggleWall = {
                                 if (!showWall) onAction(EditorAction.Select(null))

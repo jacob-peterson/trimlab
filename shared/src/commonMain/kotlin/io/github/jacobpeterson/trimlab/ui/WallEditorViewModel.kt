@@ -63,6 +63,7 @@ class WallEditorViewModel(
             is EditorAction.AddOpening -> editor.addOpening(action.kind)
             is EditorAction.DeleteOpening -> editor.deleteOpening(action.opening)
             is EditorAction.DeleteLayer -> editor.deleteLayer(action.layer)
+            EditorAction.ClearDesign -> editor.clear()
             is EditorAction.SetWall -> editor.setWall(action.width, action.height)
             is EditorAction.ApplyMeasurement -> editor.applyMeasurement(action.measurement)
             is EditorAction.SetUnits -> editor.setUnits(action.units)
