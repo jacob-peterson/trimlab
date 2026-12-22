@@ -13,7 +13,7 @@
     <application
         android:icon="@mipmap/ic_launcher"
         android:label="TrimLab"
-        android:theme="@android:style/Theme.Material.Light.NoActionBar">
+        android:theme="@style/Theme.TrimLab">
         <meta-data
             android:name="com.google.ar.core"
             android:value="optional" />
