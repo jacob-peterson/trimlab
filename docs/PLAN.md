@@ -728,11 +728,11 @@ The shared pieces come first, so everything but the camera itself is tested on t
 
 The host and the permission come first, because a simulator can run them. ARKit's world tracking only runs on a real iPhone, so every day from 85 needs one, signed with a personal Apple ID team set as `TEAM_ID`. The Swift app passes no factory until Day 85, so no build shows a Measure button that can't measure.
 
-- [ ] Day 83, the scanner's host: `feat(ios): WallScannerFactory hands a scanner to the shared UI` (an interface in `iosMain` with `isSupported` and a function that makes a `UIViewController`, passed into `MainViewController(scannerFactory:)`), `feat(ios): host the scanner full screen with UIKitViewController` (no Measure button without a factory or where it isn't supported), `build(ios): export the measure module to Swift`, with a fake factory in `iosTest`.
-- [ ] Day 84, permission: `feat(ios): camera text in Info.plist`, `feat(ios): camera permission before the scanner opens` (iOS asks only once, so a refusal is `CAMERA_BLOCKED` straight away), `feat(ios): a link to TrimLab's page in Settings`.
+- [x] Day 83, the scanner's host: `feat(ios): WallScannerFactory hosts a scanner full screen` (an interface in `iosMain` with `isSupported` and a function that makes a `UIViewController`, passed into `MainViewController(scannerFactory:)` and hosted with `UIKitViewController`; no Measure button without a factory or where it isn't supported), `build(ios): export the measure module to Swift`, with a fake factory in `iosTest`.
+- [x] Day 84, permission: `feat(ios): camera text in Info.plist`, `feat(ios): camera permission before the scanner opens` (iOS asks only once, so a refusal is `CAMERA_BLOCKED` straight away, with a link to Settings).
 - [ ] Day 85, ARKit scanner: `feat(ios): ARSCNView scanner in Swift` (vertical and horizontal plane detection, `ARCoachingOverlayView` until a wall is found), `feat(ios): taps raycast onto the wall and drop a dot, with a line between dots` (the four wall taps, with a prompt for each, Undo, Cancel and Done, driven by the shared `WallScan`), `feat(ios): pass the scanner into the shared UI`.
 - [ ] Day 86, openings in the scanner: `feat(ios): tap a door or window's corners after the wall` (the same Add opening flow as Android, each corner placed by `WallScan.onWall` from the raycast query's ray).
-- [ ] Day 87, real iPhone: `docs: iOS AR checklist in docs/testing-ar.md`, then run both checklists on real phones and fix what they turn up.
+- [ ] Day 87, real iPhone: `docs: iOS AR checklist in docs/testing-ar.md`, then run both checklists on real phones and fix what they turn up. Check that Open settings lands on TrimLab's own page: the iOS 27.2 simulator stops at the front page of Settings.
 - [ ] Day 88, README: `docs: AR GIF and how measuring works`, recorded on a real phone.
 - [ ] Day 89, release: `docs: changelog for 0.2.0`, version numbers, tag `v0.2.0`.
 
