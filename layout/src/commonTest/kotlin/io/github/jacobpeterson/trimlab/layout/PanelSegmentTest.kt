@@ -195,6 +195,29 @@ class PanelSegmentTest {
     }
 
     @Test
+    fun beadBoardKeepsItsBoardsInLineAcrossAWindowAndNotchesTheOnesAtItsSides() {
+        val bead = BeadBoard(Length.inches(2), Length.inches(4), Length.inches(1), Region.FULL_HEIGHT)
+        val window = Opening(OpeningId("window"), OpeningKind.WINDOW, Length.inches(50))
+
+        val pieces = pieces(bead, openings = listOf(window))
+        val boards = pieces.filter { it.part == Part.BEADED_BOARD }
+        val beads = pieces.filter { it.part == Part.BEAD }.map { it.bounds }
+
+        assertTrue(boards.all { it.bounds.left.ticks % Length.inches(4).ticks == 0L })
+        assertEquals(
+            listOf(
+                inches(48, 0, 52, 95) to listOf(inches(50, 36, 52, 84)),
+                inches(84, 0, 88, 95) to listOf(inches(84, 36, 86, 84)),
+            ),
+            boards.filter { it.notches.isNotEmpty() }.map { it.bounds to it.notches },
+        )
+        assertEquals(
+            listOf(Length.Zero to Length.inches(36), Length.inches(84) to Length.inches(95)),
+            beads.filter { Length.inches(54) in it.left..it.right }.map { it.bottom to it.top },
+        )
+    }
+
+    @Test
     fun battensStandAtBothSidesOfTheCasing() {
         val battens =
             BoardAndBatten(Length.inches(2), Length.inches(16), Length.inches(4), Length.inches(1), Region.FULL_HEIGHT)

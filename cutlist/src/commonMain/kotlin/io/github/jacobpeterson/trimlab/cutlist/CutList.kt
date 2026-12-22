@@ -89,7 +89,8 @@ private fun Piece.cuts(): List<Cut> =
 
         Part.BEADED_BOARD -> {
             val face = (layer.spec as? BeadBoard)?.boardWidth ?: bounds.width
-            listOf(Cut(Material(layer.id, part, face), bounds.height, 1, EndCut.SQUARE))
+            val cuts = notches.map { Notch(it.bottom - bounds.bottom, it.height, it.width) }
+            listOf(Cut(Material(layer.id, part, face), bounds.height, 1, EndCut.SQUARE, cuts))
         }
 
         Part.CASING_LEG -> {

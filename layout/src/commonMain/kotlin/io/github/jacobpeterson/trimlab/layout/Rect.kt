@@ -68,7 +68,7 @@ data class Rect(
         return whole + cutShort
     }
 
-    private fun stackedBetween(stops: List<Rect>): List<Rect> {
+    internal fun stackedBetween(stops: List<Rect>): List<Rect> {
         val covering = stops.filter { it.left < right && left < it.right }.sortedBy { it.bottom }
         val starts = covering.runningFold(bottom) { start, stop -> maxOf(start, stop.top) }
         val ends = covering.map { it.bottom } + top

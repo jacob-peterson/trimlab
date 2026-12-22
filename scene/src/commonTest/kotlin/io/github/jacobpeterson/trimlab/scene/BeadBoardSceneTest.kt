@@ -3,6 +3,9 @@ package io.github.jacobpeterson.trimlab.scene
 import io.github.jacobpeterson.tapeline.Length
 import io.github.jacobpeterson.tapeline.Precision
 import io.github.jacobpeterson.trimlab.model.LayerId
+import io.github.jacobpeterson.trimlab.model.Opening
+import io.github.jacobpeterson.trimlab.model.OpeningId
+import io.github.jacobpeterson.trimlab.model.OpeningKind
 import io.github.jacobpeterson.trimlab.model.Rgb
 import io.github.jacobpeterson.trimlab.model.TrimLayer
 import io.github.jacobpeterson.trimlab.model.UnitSystem
@@ -75,6 +78,25 @@ class BeadBoardSceneTest {
         val handle = scene(wall = wall.copy(width = Length.inches(26))).layerHandles.single()
 
         assertEquals(Length.inches(6), handle.at.x)
+    }
+
+    @Test
+    fun aBoardNotchedByAWindowHasNoEdgeDrawnThroughTheRestOfTheBoard() {
+        val window = Opening(OpeningId("window"), OpeningKind.WINDOW, Length.inches(39))
+        val design =
+            WallDesign(
+                Wall(Length.feetAndInches(12), Length.feetAndInches(8)),
+                listOf(TrimLayer(layer, beadBoard, trim)),
+                UnitSystem.IMPERIAL,
+                openings = listOf(window),
+            )
+
+        val seams =
+            SceneBuilder().build(design).elements.filterIsInstance<Line>().filter {
+                it.color == shade && it.start.x == it.end.x
+            }
+
+        assertEquals(emptyList(), seams.filter { it.start.x == window.left || it.start.x == window.right })
     }
 
     @Test

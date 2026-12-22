@@ -150,7 +150,7 @@ class SceneBuilder {
             Part.BACKING -> listOf(Fill(bounds, layer.color))
             Part.RAIL, Part.CAP -> bands(Edge.TOP) + bounds.outline(shade)
             Part.BATTEN -> bands(Edge.LEFT) + bounds.outline(shade)
-            Part.BEADED_BOARD -> listOf(Fill(bounds, layer.color)) + bounds.outline(shade)
+            Part.BEADED_BOARD -> beadedBoard()
             Part.BEAD -> listOf(bounds.centreLine(shade))
             Part.BOARD -> notchedBoard()
             Part.CASING_LEG, Part.CASING_SIDE -> bands(Edge.LEFT) + bounds.outline(shade)
@@ -191,29 +191,19 @@ class SceneBuilder {
         }
 
     private fun Piece.notchedBoard(): List<SceneElement> {
-        val (bottom, _, top) = bounds.outline(shade)
-        if (notches.isEmpty()) return bands(Edge.TOP) + bottom + top
         val kept = bounds.without(notches)
         val faces =
             bands(Edge.TOP).flatMap { band ->
                 kept.mapNotNull { band.rect.intersect(it)?.let { band.copy(rect = it) } }
             }
-        val edges =
-            kept.flatMap { rect ->
-                listOfNotNull(
-                    Line(Point(rect.left, rect.bottom), Point(rect.right, rect.bottom), shade).takeIf {
-                        rect.bottom ==
-                            bounds.bottom
-                    },
-                    Line(
-                        Point(rect.right, rect.top),
-                        Point(rect.left, rect.top),
-                        shade,
-                    ).takeIf { rect.top == bounds.top },
-                )
-            }
-        return faces + edges
+        return faces + uncutEdges().filter { it.start.y == it.end.y }
     }
+
+    private fun Piece.beadedBoard(): List<SceneElement> =
+        bounds.without(notches).map { Fill(it, layer.color) } + uncutEdges()
+
+    private fun Piece.uncutEdges(): List<Line> =
+        bounds.without(notches).flatMap { it.outline(shade) }.filter { it.liesOnEdgeOf(bounds) }
 
     private val Piece.shade: Rgb get() = layer.color.toward(Black, DARK_PERCENT)
 
@@ -269,6 +259,15 @@ private fun Rect.outline(color: Rgb): List<Line> {
     val corners = listOf(Point(left, bottom), Point(right, bottom), Point(right, top), Point(left, top))
     return corners.zip(corners.drop(1) + corners.first()) { start, end -> Line(start, end, color) }
 }
+
+private fun Line.liesOnEdgeOf(rect: Rect): Boolean =
+    if (start.x ==
+        end.x
+    ) {
+        start.x == rect.left || start.x == rect.right
+    } else {
+        start.y == rect.bottom || start.y == rect.top
+    }
 
 private fun Rect.miters(
     outside: Edge,

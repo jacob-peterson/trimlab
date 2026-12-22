@@ -11,7 +11,9 @@ import io.github.jacobpeterson.trimlab.model.UnitSystem
 import io.github.jacobpeterson.trimlab.model.Wall
 import io.github.jacobpeterson.trimlab.model.WallDesign
 import io.github.jacobpeterson.trimlab.model.trim.Baseboard
+import io.github.jacobpeterson.trimlab.model.trim.BeadBoard
 import io.github.jacobpeterson.trimlab.model.trim.Casing
+import io.github.jacobpeterson.trimlab.model.trim.Region
 import io.github.jacobpeterson.trimlab.model.trim.Shiplap
 import io.github.jacobpeterson.trimlab.model.trim.TrimSpec
 import kotlin.test.Test
@@ -92,6 +94,25 @@ class OpeningCutsTest {
                 ),
             ),
             notched,
+        )
+    }
+
+    @Test
+    fun aBeadBoardBesideAWindowCarriesItsNotchMeasuredFromTheFloor() {
+        val spec = BeadBoard(Length.inches(2), Length.inches(8), Length.inches(1), Region.FULL_HEIGHT)
+        val board = Material(LayerId("bead"), Part.BEADED_BOARD, Length.inches(8))
+
+        assertEquals(
+            listOf(
+                Cut(
+                    board,
+                    Length.inches(95),
+                    1,
+                    EndCut.SQUARE,
+                    listOf(Notch(Length.inches(36), Length.inches(48), Length.inches(4))),
+                ),
+            ),
+            cuts("bead" to spec, openings = listOf(window)).filter { it.notches.isNotEmpty() },
         )
     }
 }

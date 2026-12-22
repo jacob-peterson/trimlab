@@ -1,27 +1,38 @@
 package io.github.jacobpeterson.trimlab.layout
 
 import io.github.jacobpeterson.tapeline.Length
+import io.github.jacobpeterson.trimlab.model.TrimLayer
 import io.github.jacobpeterson.trimlab.model.trim.BeadBoard
 
-internal fun BeadBoard.partsIn(
+internal fun BeadBoard.piecesIn(
+    layer: TrimLayer,
     region: Rect,
     stops: List<Rect>,
-): List<Pair<Rect, Part>> {
+): List<Piece> {
     val capBottom = (region.top - capHeight).coerceAtLeast(region.bottom)
     val cap = region.copy(bottom = capBottom)
     val boards = region.copy(top = capBottom)
-    val caps = if (cap.isEmpty) emptyList() else cap.between(stops)
-    val areas = if (boards.isEmpty || boardWidth <= Length.Zero) emptyList() else boards.around(stops)
-    return areas.flatMap { planksIn(it) } + caps.map { it to Part.CAP }
+    val caps = if (cap.isEmpty) emptyList() else cap.between(stops).map { Piece(layer, it, Part.CAP) }
+    val planks = if (boards.isEmpty || boardWidth <= Length.Zero) emptyList() else planksIn(boards)
+    val ripped = planks.size > 1 && planks.first().width < boardWidth
+    val beads = planks.flatMapIndexed { i, plank -> beadsOn(plank, fromRight = i == 0 && ripped) }
+    return planks.flatMap { it.cutAround(stops) }.map { (board, notches) ->
+        Piece(layer, board, Part.BEADED_BOARD, notches)
+    } + beads.flatMap { it.brokenBy(stops) }.map { Piece(layer, it, Part.BEAD) } + caps
 }
 
-private fun BeadBoard.planksIn(boards: Rect): List<Pair<Rect, Part>> {
+private fun BeadBoard.planksIn(boards: Rect): List<Rect> {
     val widths = boardWidthsIn(boards.width)
     val lefts = widths.runningFold(boards.left) { left, width -> left + width }
-    val planks = widths.indices.map { boards.copy(left = lefts[it], right = lefts[it + 1]) }
-    val ripped = widths.size > 1 && widths.first() < boardWidth
-    val beads = planks.flatMapIndexed { i, plank -> beadsOn(plank, fromRight = i == 0 && ripped) }
-    return planks.map { it to Part.BEADED_BOARD } + beads.map { it to Part.BEAD }
+    return widths.indices.map { boards.copy(left = lefts[it], right = lefts[it + 1]) }
+}
+
+private fun Rect.cutAround(stops: List<Rect>): List<Pair<Rect, List<Rect>>> =
+    stackedBetween(stops.filter { it.left <= left && it.right >= right }).flatMap { it.notchedAround(stops) }
+
+private fun Rect.brokenBy(stops: List<Rect>): List<Rect> {
+    val centre = left + width / 2
+    return stackedBetween(stops.filter { it.left < centre && centre < it.right })
 }
 
 private fun BeadBoard.boardWidthsIn(width: Length): List<Length> {

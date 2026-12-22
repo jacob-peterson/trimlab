@@ -88,7 +88,7 @@ private fun WallDesign.panelPieces(
         }
 
         is BeadBoard -> {
-            spec.partsIn(region, stops).map { (rect, part) -> Piece(layer, rect, part) }
+            spec.piecesIn(layer, region, stops)
         }
     }
 }

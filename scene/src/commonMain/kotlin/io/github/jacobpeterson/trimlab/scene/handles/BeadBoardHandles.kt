@@ -14,8 +14,8 @@ internal fun Layout.beadSpacingHandles(grid: Precision): List<Handle> =
         .groupBy { it.layer }
         .mapNotNull { (layer, boards) ->
             val spec = layer.spec as? BeadBoard ?: return@mapNotNull null
-            val ripped = boards.size > 1 && boards.first().bounds.width < spec.boardWidth
-            val board = boards.getOrNull(if (ripped) 1 else 0)?.bounds ?: return@mapNotNull null
+            val full = boards.filter { it.bounds.width == spec.boardWidth && it.notches.isEmpty() }
+            val board = (full.maxByOrNull { it.bounds.height } ?: boards.last()).bounds
             if (spec.beadSpacing >= board.width) return@mapNotNull null
             val step = Length(grid.stepTicks)
             val range = step..maxOf(step, spec.boardWidth - step)
