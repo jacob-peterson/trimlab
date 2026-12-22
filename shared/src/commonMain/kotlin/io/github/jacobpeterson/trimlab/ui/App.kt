@@ -27,6 +27,7 @@ import androidx.lifecycle.viewmodel.compose.viewModel
 import androidx.navigationevent.NavigationEventInfo
 import androidx.navigationevent.compose.NavigationBackHandler
 import androidx.navigationevent.compose.rememberNavigationEventState
+import io.github.jacobpeterson.trimlab.data.DEFAULT_DESIGN_NAME
 import io.github.jacobpeterson.trimlab.data.DesignStore
 import io.github.jacobpeterson.trimlab.data.SavedDesign
 import io.github.jacobpeterson.trimlab.editor.EditorState
@@ -70,7 +71,8 @@ fun App(
     val design = opened ?: return TrimLabTheme { Surface(Modifier.fillMaxSize()) {} }
     val viewModel = viewModel { WallEditorViewModel(design, designs) }
     val state by viewModel.state.collectAsStateWithLifecycle()
-    TrimLabApp(state, viewModel::onAction, hints, savedColors, scanning)
+    val open by viewModel.open.collectAsStateWithLifecycle()
+    TrimLabApp(state, viewModel::onAction, hints, savedColors, scanning, open)
 }
 
 @Composable
@@ -83,6 +85,7 @@ fun TrimLabApp(
     hints: HintStore = remember { InMemoryHints() },
     savedColors: SavedColorStore = remember { SavedColors() },
     scanning: ArScanning = NoArScanning,
+    open: OpenDesign = OpenDesign(id = 0, name = DEFAULT_DESIGN_NAME),
 ) {
     var screen by rememberSaveable { mutableStateOf(Screen.DESIGN) }
     var scanFrom by rememberSaveable { mutableStateOf(Screen.WALL_SIZE) }
@@ -244,6 +247,7 @@ fun TrimLabApp(
                                 onLicences = { screen = Screen.LICENCES },
                                 hints = hints,
                                 onMeasure = { startScan(Screen.DESIGN) }.takeIf { scanning.canMeasure },
+                                name = open.name,
                             )
                         }
                     }

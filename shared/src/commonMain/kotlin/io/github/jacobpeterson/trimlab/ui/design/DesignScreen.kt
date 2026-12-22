@@ -48,6 +48,7 @@ import androidx.navigationevent.NavigationEventInfo
 import androidx.navigationevent.compose.NavigationBackHandler
 import androidx.navigationevent.compose.rememberNavigationEventState
 import io.github.jacobpeterson.tapeline.Length
+import io.github.jacobpeterson.trimlab.data.DEFAULT_DESIGN_NAME
 import io.github.jacobpeterson.trimlab.editor.EditorState
 import io.github.jacobpeterson.trimlab.model.LayerId
 import io.github.jacobpeterson.trimlab.model.Measurement
@@ -83,6 +84,7 @@ fun DesignScreen(
     onLicences: () -> Unit = {},
     hints: HintStore = remember { InMemoryHints() },
     onMeasure: (() -> Unit)? = null,
+    name: String = DEFAULT_DESIGN_NAME,
 ) {
     val snackbar = remember { SnackbarHostState() }
     val sheetScroll = rememberScrollState()
@@ -116,7 +118,17 @@ fun DesignScreen(
         }
     Scaffold(
         modifier = modifier,
-        topBar = { DesignTopBar(state, onAction, onWallSize, onCutList, onLicences, onMeasure = onMeasure) },
+        topBar = {
+            DesignTopBar(
+                state,
+                onAction,
+                onWallSize,
+                onCutList,
+                onLicences,
+                onMeasure = onMeasure,
+                name = name,
+            )
+        },
         snackbarHost = { SnackbarHost(snackbar) },
         floatingActionButton = {
             if (typing == null && !adding) {

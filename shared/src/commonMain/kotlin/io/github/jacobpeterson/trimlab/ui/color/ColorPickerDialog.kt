@@ -48,6 +48,7 @@ import androidx.compose.ui.text.input.KeyboardType
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
 import io.github.jacobpeterson.trimlab.model.Rgb
+import io.github.jacobpeterson.trimlab.ui.cleanName
 import io.github.jacobpeterson.trimlab.ui.theme.TrimLabPreview
 
 @Composable
@@ -92,7 +93,7 @@ fun ColorPickerDialog(
                 }
                 OutlinedTextField(
                     value = name,
-                    onValueChange = { name = cleanColorName(it) },
+                    onValueChange = { name = cleanName(it) },
                     label = { Text("Name") },
                     supportingText = { if (name.isBlank()) Text("Name a color to save it") },
                     singleLine = true,

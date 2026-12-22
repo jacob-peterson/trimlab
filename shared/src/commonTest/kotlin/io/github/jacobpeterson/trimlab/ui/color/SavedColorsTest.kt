@@ -1,6 +1,7 @@
 package io.github.jacobpeterson.trimlab.ui.color
 
 import io.github.jacobpeterson.trimlab.model.Rgb
+import io.github.jacobpeterson.trimlab.ui.cleanName
 import kotlin.test.Test
 import kotlin.test.assertEquals
 
@@ -61,7 +62,7 @@ class SavedColorsTest {
 
     @Test
     fun namesStayOnOneLineAndShort() {
-        assertEquals("a b", cleanColorName("a\nb"))
-        assertEquals(40, cleanColorName("x".repeat(60)).length)
+        assertEquals("a b", cleanName("a\nb"))
+        assertEquals(40, cleanName("x".repeat(60)).length)
     }
 }

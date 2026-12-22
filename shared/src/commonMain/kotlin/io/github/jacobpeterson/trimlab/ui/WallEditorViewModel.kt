@@ -9,22 +9,33 @@ import io.github.jacobpeterson.trimlab.data.SavedDesign
 import io.github.jacobpeterson.trimlab.editor.EditorState
 import io.github.jacobpeterson.trimlab.editor.WallEditor
 import io.github.jacobpeterson.trimlab.model.WallDesign
+import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
+import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.coroutines.flow.distinctUntilChanged
 import kotlinx.coroutines.flow.drop
 import kotlinx.coroutines.flow.filter
 import kotlinx.coroutines.flow.map
+import kotlinx.coroutines.flow.updateAndGet
 import kotlinx.coroutines.launch
+
+data class OpenDesign(
+    val id: Long,
+    val name: String,
+)
 
 class WallEditorViewModel(
     initial: SavedDesign,
-    store: DesignStore? = null,
+    private val store: DesignStore? = null,
 ) : ViewModel() {
     constructor(design: WallDesign) : this(SavedDesign(id = 0, name = DEFAULT_DESIGN_NAME, design = design))
 
     private val editor = WallEditor(initial.design)
 
     val state: StateFlow<EditorState> = editor.state
+
+    private val _open = MutableStateFlow(OpenDesign(initial.id, initial.name))
+    val open: StateFlow<OpenDesign> = _open.asStateFlow()
 
     init {
         if (store != null) {
@@ -41,6 +52,7 @@ class WallEditorViewModel(
 
     fun onAction(action: EditorAction) {
         when (action) {
+            is EditorAction.RenameDesign -> rename(action.name)
             is EditorAction.Select -> editor.select(action.layer)
             is EditorAction.AddLayer -> editor.addLayer(action.spec, action.color)
             is EditorAction.AddOpening -> editor.addOpening(action.kind)
@@ -72,5 +84,11 @@ class WallEditorViewModel(
             EditorAction.Undo -> editor.undo()
             EditorAction.Redo -> editor.redo()
         }
+    }
+
+    private fun rename(name: String) {
+        if (name.isBlank()) return
+        val renamed = _open.updateAndGet { it.copy(name = name.trim()) }
+        viewModelScope.launch { store?.rename(renamed.id, renamed.name) }
     }
 }

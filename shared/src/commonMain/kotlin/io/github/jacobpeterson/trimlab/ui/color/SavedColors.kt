@@ -56,8 +56,6 @@ private object NoSavedColors : SavedColorStore {
 
 val LocalSavedColors = staticCompositionLocalOf<SavedColorStore> { NoSavedColors }
 
-fun cleanColorName(typed: String): String = typed.replace('\n', ' ').take(MAX_NAME_LENGTH)
-
 fun encodeSavedColors(colors: List<PaintColor>): String = colors.joinToString("\n") { "${it.rgb.hexText} ${it.name}" }
 
 fun decodeSavedColors(text: String?): List<PaintColor> =
@@ -68,7 +66,6 @@ fun decodeSavedColors(text: String?): List<PaintColor> =
     }
 
 internal const val SAVED_COLORS_KEY = "colors.saved"
-private const val MAX_NAME_LENGTH = 40
 
 @Composable
 internal expect fun rememberSavedColors(): SavedColorStore

@@ -18,6 +18,7 @@ import androidx.compose.ui.test.performClick
 import androidx.compose.ui.test.performScrollTo
 import androidx.compose.ui.test.performScrollToNode
 import androidx.compose.ui.test.performSemanticsAction
+import androidx.compose.ui.test.performTextReplacement
 import androidx.compose.ui.test.v2.runComposeUiTest
 import androidx.navigationevent.DirectNavigationEventInput
 import androidx.navigationevent.NavigationEventDispatcher
@@ -29,6 +30,7 @@ import io.github.jacobpeterson.trimlab.ui.design.Hint
 import io.github.jacobpeterson.trimlab.ui.design.InMemoryHints
 import io.github.jacobpeterson.trimlab.ui.design.MEASUREMENT_FIELD
 import io.github.jacobpeterson.trimlab.ui.design.VALUE_PILL
+import io.github.jacobpeterson.trimlab.ui.designs.DESIGN_NAME_FIELD
 import io.github.jacobpeterson.trimlab.ui.layers.ADD_BUTTON
 import io.github.jacobpeterson.trimlab.ui.licences.LICENCES
 import io.github.jacobpeterson.trimlab.ui.licences.licences
@@ -236,6 +238,37 @@ class AppTest : ComposeUiTest() {
                     .design.openings
                     .map { it.kind },
             )
+        }
+
+    @Test
+    fun tappingTheNameRenamesTheDesignAndABlankNameIsNotAccepted() =
+        runComposeUiTest {
+            showApp()
+
+            onNodeWithText("Hallway").performClick()
+            onNodeWithTag(DESIGN_NAME_FIELD).performTextReplacement("   ")
+            onNodeWithText("Save").assertIsNotEnabled()
+            onNodeWithTag(DESIGN_NAME_FIELD).performTextReplacement(" Dining room ")
+            onNodeWithText("Save").performClick()
+            waitForIdle()
+
+            onNodeWithText("Dining room").assertExists()
+            onNodeWithTag(DESIGN_NAME_FIELD).assertDoesNotExist()
+            assertEquals("Dining room", designs.saved.single().name)
+        }
+
+    @Test
+    fun cancellingTheNameKeepsTheOldOne() =
+        runComposeUiTest {
+            showApp()
+
+            onNodeWithText("Hallway").performClick()
+            onNodeWithTag(DESIGN_NAME_FIELD).performTextReplacement("Dining room")
+            onNodeWithText("Cancel").performClick()
+            waitForIdle()
+
+            onNodeWithText("Hallway").assertExists()
+            assertEquals("Hallway", designs.saved.single().name)
         }
 
     private fun Ui.showApp() {

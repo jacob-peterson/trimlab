@@ -1,5 +1,6 @@
 package io.github.jacobpeterson.trimlab.ui.design
 
+import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Box
 import androidx.compose.material3.DropdownMenu
 import androidx.compose.material3.DropdownMenuItem
@@ -14,9 +15,13 @@ import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
+import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.semantics.Role
+import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.tooling.preview.Preview
+import io.github.jacobpeterson.trimlab.data.DEFAULT_DESIGN_NAME
 import io.github.jacobpeterson.trimlab.editor.EditorState
 import io.github.jacobpeterson.trimlab.model.UnitSystem
 import io.github.jacobpeterson.trimlab.ui.AppIcon
@@ -24,6 +29,7 @@ import io.github.jacobpeterson.trimlab.ui.EditorAction
 import io.github.jacobpeterson.trimlab.ui.SampleDesigns
 import io.github.jacobpeterson.trimlab.ui.WallEditorViewModel
 import io.github.jacobpeterson.trimlab.ui.cutlist.displayName
+import io.github.jacobpeterson.trimlab.ui.designs.NameDesignDialog
 import io.github.jacobpeterson.trimlab.ui.displayName
 import io.github.jacobpeterson.trimlab.ui.licences.licences
 import io.github.jacobpeterson.trimlab.ui.theme.TrimLabPreview
@@ -40,10 +46,19 @@ fun DesignTopBar(
     modifier: Modifier = Modifier,
     menuOpen: Boolean = false,
     onMeasure: (() -> Unit)? = null,
+    name: String = DEFAULT_DESIGN_NAME,
 ) {
+    var naming by rememberSaveable { mutableStateOf(false) }
     var menu by remember { mutableStateOf(menuOpen) }
     TopAppBar(
-        title = { Text("TrimLab") },
+        title = {
+            Text(
+                name,
+                maxLines = 1,
+                overflow = TextOverflow.Ellipsis,
+                modifier = Modifier.clickable(onClickLabel = "Rename", role = Role.Button) { naming = true },
+            )
+        },
         modifier = modifier,
         actions = {
             if (onMeasure != null) {
@@ -91,6 +106,18 @@ fun DesignTopBar(
             }
         },
     )
+    if (naming) {
+        NameDesignDialog(
+            title = "Name this design",
+            confirm = "Save",
+            onDismiss = { naming = false },
+            initialName = name,
+            onName = {
+                naming = false
+                onAction(EditorAction.RenameDesign(it))
+            },
+        )
+    }
 }
 
 internal val UnitSystem.displayName: String

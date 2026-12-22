@@ -15,6 +15,10 @@ import io.github.jacobpeterson.trimlab.model.trim.TrimSpec
 import io.github.jacobpeterson.trimlab.scene.handles.HandleId
 
 sealed interface EditorAction {
+    data class RenameDesign(
+        val name: String,
+    ) : EditorAction
+
     data class Select(
         val layer: LayerId?,
     ) : EditorAction
