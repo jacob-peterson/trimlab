@@ -96,4 +96,28 @@ class RectTest {
             rect(0, 0, 144, 8).notchedAround(stops),
         )
     }
+
+    @Test
+    fun aroundLeavesTheWallOverAndUnderAStop() {
+        assertEquals(
+            listOf(rect(0, 0, 24, 96), rect(60, 0, 144, 96), rect(24, 0, 60, 30), rect(24, 70, 60, 96)),
+            rect(0, 0, 144, 96).around(listOf(rect(24, 30, 60, 70))),
+        )
+    }
+
+    @Test
+    fun aroundLeavesTheWallBetweenStackedStops() {
+        assertEquals(
+            listOf(rect(0, 0, 24, 96), rect(60, 0, 144, 96), rect(24, 70, 60, 80), rect(24, 90, 60, 96)),
+            rect(0, 0, 144, 96).around(listOf(rect(24, 80, 60, 90), rect(24, 0, 60, 70))),
+        )
+    }
+
+    @Test
+    fun aroundJoinsTheWallOverStopsThatMeet() {
+        assertEquals(
+            listOf(rect(100, 0, 144, 96), rect(0, 80, 100, 96)),
+            rect(0, 0, 144, 96).around(listOf(rect(0, 0, 50, 80), rect(50, 0, 100, 80))),
+        )
+    }
 }

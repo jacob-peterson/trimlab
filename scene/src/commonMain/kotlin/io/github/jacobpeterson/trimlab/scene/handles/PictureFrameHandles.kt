@@ -12,7 +12,7 @@ import io.github.jacobpeterson.trimlab.scene.Point
 
 internal fun Layout.pictureFrameHandles(grid: Precision): List<Handle> =
     pieces
-        .filter { it.part == Part.BOX }
+        .filter { it.part == Part.BOX && !it.cutShort }
         .groupBy { it.layer }
         .flatMap { (layer, boxes) ->
             val frame = layer.spec as? PictureFrame ?: return@flatMap emptyList()

@@ -55,4 +55,28 @@ data class Rect(
         if (start < right) segments += copy(left = start)
         return segments
     }
+
+    fun around(stops: List<Rect>): List<Rect> {
+        val reaching = stops.mapNotNull { it.intersect(this) }
+        val edges = (reaching.flatMap { listOf(it.left, it.right) } + left + right).distinct().sorted()
+        val columns = edges.zipWithNext { from, to -> copy(left = from, right = to) }
+        val (whole, cutShort) =
+            columns
+                .flatMap { it.stackedBetween(reaching) }
+                .fold(emptyList<Rect>()) { joined, area -> joined.joinedWith(area) }
+                .partition { it.height == height }
+        return whole + cutShort
+    }
+
+    private fun stackedBetween(stops: List<Rect>): List<Rect> {
+        val covering = stops.filter { it.left < right && left < it.right }.sortedBy { it.bottom }
+        val starts = covering.runningFold(bottom) { start, stop -> maxOf(start, stop.top) }
+        val ends = covering.map { it.bottom } + top
+        return starts.zip(ends) { start, end -> copy(bottom = start, top = end) }.filterNot { it.isEmpty }
+    }
+}
+
+private fun List<Rect>.joinedWith(area: Rect): List<Rect> {
+    val beside = firstOrNull { it.right == area.left && it.bottom == area.bottom && it.top == area.top }
+    return if (beside == null) this + area else map { if (it == beside) it.copy(right = area.right) else it }
 }

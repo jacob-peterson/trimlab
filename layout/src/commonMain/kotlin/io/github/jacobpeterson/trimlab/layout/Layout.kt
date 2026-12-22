@@ -18,6 +18,7 @@ data class Piece(
     val bounds: Rect,
     val part: Part = Part.RUN,
     val notches: List<Rect> = emptyList(),
+    val cutShort: Boolean = false,
 )
 
 enum class Part {

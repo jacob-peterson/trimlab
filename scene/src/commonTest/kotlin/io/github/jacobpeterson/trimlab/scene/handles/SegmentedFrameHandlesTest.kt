@@ -30,13 +30,15 @@ class SegmentedFrameHandlesTest {
             upperRowHeights = listOf(Length.inches(20)),
         )
 
-    private val scene =
+    private val scene = sceneWith(Opening(OpeningId("door"), OpeningKind.DOOR, Length.inches(48)))
+
+    private fun sceneWith(opening: Opening) =
         SceneBuilder().build(
             WallDesign(
                 Wall(Length.feetAndInches(12), Length.feetAndInches(8)),
                 listOf(TrimLayer(frames, stacked, Rgb(0xFFFFFF))),
                 UnitSystem.IMPERIAL,
-                openings = listOf(Opening(OpeningId("door"), OpeningKind.DOOR, Length.inches(48))),
+                openings = listOf(opening),
             ),
         )
 
@@ -50,6 +52,16 @@ class SegmentedFrameHandlesTest {
         assertEquals(Length.inches(4)..Length.inches(140), split.span)
         assertEquals(Length.inches(88), handle(HandleId.TopMargin(frames)).at.y)
         assertEquals(Length.inches(4), handle(HandleId.BottomMargin(frames)).at.y)
+    }
+
+    @Test
+    fun boxesOverAndUnderAWindowLeaveTheHandlesOnTheWholeRows() {
+        val handles =
+            sceneWith(Opening(OpeningId("window"), OpeningKind.WINDOW, Length.inches(48)))
+                .handles
+                .filter { it.id.layer == frames }
+
+        assertEquals(scene.handles.filter { it.id.layer == frames }, handles)
     }
 
     @Test

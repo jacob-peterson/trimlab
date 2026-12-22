@@ -68,13 +68,13 @@ class EveryTrimAroundOpeningsTest {
                 }
 
                 TrimKind.PICTURE_FRAME -> {
-                    assertEquals(2 * 4, cuts.of(Part.BOX).count)
+                    assertEquals(5 * 4, cuts.of(Part.BOX).count)
                     assertTrue(cuts.all { it.ends == EndCut.MITER })
                 }
 
                 TrimKind.BOARD_AND_BATTEN -> {
-                    assertEquals(6, cuts.of(Part.RAIL).count)
-                    assertEquals(Length.inches(128), cuts.of(Part.RAIL).total)
+                    assertEquals(2, cuts.of(Part.RAIL).count)
+                    assertEquals(wall.width * 2, cuts.of(Part.RAIL).total)
                 }
 
                 TrimKind.SHIPLAP -> {
@@ -83,8 +83,8 @@ class EveryTrimAroundOpeningsTest {
                 }
 
                 TrimKind.BEAD_BOARD -> {
-                    assertEquals(3, cuts.of(Part.CAP).count)
-                    assertEquals(Length.inches(64), cuts.of(Part.CAP).total)
+                    assertEquals(1, cuts.of(Part.CAP).count)
+                    assertEquals(wall.width, cuts.of(Part.CAP).total)
                 }
 
                 TrimKind.CASING -> {

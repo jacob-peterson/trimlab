@@ -3,18 +3,25 @@ package io.github.jacobpeterson.trimlab.layout
 import io.github.jacobpeterson.tapeline.Length
 import io.github.jacobpeterson.trimlab.model.trim.BeadBoard
 
-internal fun BeadBoard.partsIn(region: Rect): List<Pair<Rect, Part>> {
+internal fun BeadBoard.partsIn(
+    region: Rect,
+    stops: List<Rect>,
+): List<Pair<Rect, Part>> {
     val capBottom = (region.top - capHeight).coerceAtLeast(region.bottom)
     val cap = region.copy(bottom = capBottom)
     val boards = region.copy(top = capBottom)
-    if (boards.isEmpty || boardWidth <= Length.Zero) return listOf(cap to Part.CAP).filterNot { it.first.isEmpty }
+    val caps = if (cap.isEmpty) emptyList() else cap.between(stops)
+    val areas = if (boards.isEmpty || boardWidth <= Length.Zero) emptyList() else boards.around(stops)
+    return areas.flatMap { planksIn(it) } + caps.map { it to Part.CAP }
+}
+
+private fun BeadBoard.planksIn(boards: Rect): List<Pair<Rect, Part>> {
     val widths = boardWidthsIn(boards.width)
     val lefts = widths.runningFold(boards.left) { left, width -> left + width }
     val planks = widths.indices.map { boards.copy(left = lefts[it], right = lefts[it + 1]) }
     val ripped = widths.size > 1 && widths.first() < boardWidth
     val beads = planks.flatMapIndexed { i, plank -> beadsOn(plank, fromRight = i == 0 && ripped) }
-    return planks.map { it to Part.BEADED_BOARD } + beads.map { it to Part.BEAD } +
-        listOf(cap to Part.CAP).filterNot { it.first.isEmpty }
+    return planks.map { it to Part.BEADED_BOARD } + beads.map { it to Part.BEAD }
 }
 
 private fun BeadBoard.boardWidthsIn(width: Length): List<Length> {

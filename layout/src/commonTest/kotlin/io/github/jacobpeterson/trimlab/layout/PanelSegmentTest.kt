@@ -60,7 +60,12 @@ class PanelSegmentTest {
     @Test
     fun aDoorSplitsTheBoxesIntoSegmentsWithBoxesNearTheirBareWallWidth() {
         assertEquals(
-            listOf(inches(4, 4, 44, 92), inches(88, 4, 112, 92), inches(116, 4, 140, 92)),
+            listOf(
+                inches(4, 4, 44, 92),
+                inches(88, 4, 112, 92),
+                inches(116, 4, 140, 92),
+                inches(48, 84, 84, 92),
+            ),
             pieces(frames, openings = listOf(door)).map { it.bounds },
         )
     }
@@ -70,7 +75,12 @@ class PanelSegmentTest {
         val casing = Casing(Length.inches(2))
 
         assertEquals(
-            listOf(inches(4, 4, 42, 92), inches(90, 4, 113, 92), inches(117, 4, 140, 92)),
+            listOf(
+                inches(4, 4, 42, 92),
+                inches(90, 4, 113, 92),
+                inches(117, 4, 140, 92),
+                inches(46, 86, 86, 92),
+            ),
             pieces(frames, casing, openings = listOf(door)).map { it.bounds },
         )
     }
@@ -87,6 +97,7 @@ class PanelSegmentTest {
                 inches(4, 68, 44, 88),
                 inches(88, 68, 112, 88),
                 inches(116, 68, 140, 88),
+                inches(48, 84, 84, 88),
             ),
             pieces(stacked.copy(topMargin = Length.inches(8)), openings = listOf(door)).map { it.bounds },
         )
@@ -97,8 +108,60 @@ class PanelSegmentTest {
         val nearTheEnd = door.copy(left = Length.inches(6))
         val boxes = pieces(frames, openings = listOf(nearTheEnd)).map { it.bounds }
 
-        assertEquals(3, boxes.size)
+        assertTrue(boxes.none { it.left < Length.inches(6) })
         assertEquals(Length.inches(46), boxes.first().left)
+    }
+
+    @Test
+    fun boxesFillTheWallOverAndUnderAWindow() {
+        val window = Opening(OpeningId("window"), OpeningKind.WINDOW, Length.inches(48), height = Length.inches(36))
+
+        assertEquals(
+            listOf(inches(48, 4, 84, 32), inches(48, 76, 84, 92)),
+            pieces(frames, openings = listOf(window)).filter { it.cutShort }.map { it.bounds }.sortedBy { it.bottom },
+        )
+    }
+
+    @Test
+    fun aWideWindowHasSeveralBoxesUnderIt() {
+        val window = Opening(OpeningId("window"), OpeningKind.WINDOW, Length.inches(36), width = Length.inches(72))
+
+        assertEquals(
+            listOf(inches(36, 4, 70, 32), inches(74, 4, 108, 32)),
+            pieces(frames, openings = listOf(window))
+                .map { it.bounds }
+                .filter { it.top == Length.inches(32) },
+        )
+    }
+
+    @Test
+    fun boxesUnderAWindowAtTheEndOfTheWallKeepTheSideMargin() {
+        val window = Opening(OpeningId("window"), OpeningKind.WINDOW, Length.Zero)
+
+        assertEquals(
+            inches(4, 4, 36, 32),
+            pieces(frames, openings = listOf(window)).map { it.bounds }.single { it.top == Length.inches(32) },
+        )
+    }
+
+    @Test
+    fun theMarginAtAnOpeningTightensToFitTheSmallestBox() {
+        val window = Opening(OpeningId("window"), OpeningKind.WINDOW, Length.inches(48), height = Length.inches(50))
+
+        assertEquals(
+            inches(48, 89, 84, 92),
+            pieces(frames, openings = listOf(window)).map { it.bounds }.single { it.bottom > window.top },
+        )
+    }
+
+    @Test
+    fun theWallTooShortForABoxUnderAWindowIsLeftBare() {
+        val window =
+            Opening(OpeningId("window"), OpeningKind.WINDOW, Length.inches(48), bottom = Length.inches(8))
+
+        assertTrue(
+            pieces(frames, openings = listOf(window)).filter { it.cutShort }.all { it.bounds.bottom > window.top },
+        )
     }
 
     @Test
@@ -124,10 +187,11 @@ class PanelSegmentTest {
         val caps = pieces(bead, openings = listOf(door)).filter { it.part == Part.CAP }.map { it.bounds }
         val boards = pieces(bead, openings = listOf(door)).filter { it.part == Part.BEADED_BOARD }.map { it.bounds }
 
-        assertEquals(listOf(inches(0, 95, 48, 96), inches(84, 95, 144, 96)), caps)
+        assertEquals(listOf(inches(0, 95, 144, 96)), caps)
         assertEquals(Length.inches(48), boards.last { it.right <= Length.inches(48) }.right)
         assertEquals(Length.inches(84), boards.first { it.left >= Length.inches(84) }.left)
-        assertEquals(12 + 15, boards.size)
+        assertEquals(12 + 15 + 9, boards.size)
+        assertEquals(9, boards.count { it.bottom == Length.inches(80) })
     }
 
     @Test
@@ -137,21 +201,23 @@ class PanelSegmentTest {
         val casing = Casing(Length.inches(3))
 
         val pieces = pieces(battens, casing, openings = listOf(door))
-        val lefts = pieces.filter { it.part == Part.BATTEN }.map { it.bounds.left }
+        val (tall, overDoor) =
+            pieces.filter { it.part == Part.BATTEN }.map { it.bounds }.partition { it.bottom == Length.Zero }
+        val lefts = tall.map { it.left }
         val beside = lefts.filter { it in Length.inches(40)..Length.inches(90) }
 
         assertEquals(Length.Zero, lefts.first())
         assertEquals(listOf(Length.inches(43), Length.inches(87)), beside)
         assertEquals(Length.inches(142), lefts.last())
         assertEquals(
-            listOf(inches(0, 91, 45, 95), inches(0, 95, 45, 96), inches(87, 91, 144, 95), inches(87, 95, 144, 96)),
+            listOf(inches(0, 91, 144, 95), inches(0, 95, 144, 96)),
             pieces.filter { it.part == Part.RAIL }.map { it.bounds },
         )
-        assertTrue(
-            pieces.filter { it.part == Part.BACKING }.none {
-                it.bounds.right > Length.inches(45) &&
-                    it.bounds.left < Length.inches(87)
-            },
+        assertEquals(2, overDoor.size)
+        assertTrue(overDoor.all { it.left > Length.inches(45) && it.right < Length.inches(87) })
+        assertEquals(
+            inches(45, 83, 87, 91),
+            pieces.filter { it.part == Part.BACKING }.map { it.bounds }.single { it.bottom > Length.Zero },
         )
     }
 
