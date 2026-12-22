@@ -44,7 +44,9 @@ import androidx.compose.ui.test.ComposeUiTest as Ui
 
 @OptIn(ExperimentalTestApi::class)
 class AppTest : ComposeUiTest() {
-    private var designs = InMemoryDesigns(SavedDesign(1, "Hallway", SampleDesigns.chairRailWall))
+    private val hallway = SavedDesign(1, "Hallway", SampleDesigns.chairRailWall)
+    private val dining = SavedDesign(2, "Dining room", SampleDesigns.casingWall)
+    private var designs = InMemoryDesigns(hallway)
     private var backFellThrough = false
     private val dispatcher = NavigationEventDispatcher { backFellThrough = true }
     private val systemBack = DirectNavigationEventInput().also(dispatcher::addInput)
@@ -269,6 +271,23 @@ class AppTest : ComposeUiTest() {
 
             onNodeWithText("Hallway").assertExists()
             assertEquals("Hallway", designs.saved.single().name)
+        }
+
+    @Test
+    fun theListShowsEverySavedDesignAndMarksTheOpenOne() =
+        runComposeUiTest {
+            designs = InMemoryDesigns(dining, hallway)
+            showApp()
+
+            openMenu("Designs")
+
+            onNodeWithText("Dining room").assertIsNotSelected().assert(hasText("12' × 8'"))
+            onNodeWithText("Hallway").assertIsSelected().assert(hasText("Open now"))
+
+            pressBack()
+
+            onNodeWithText("Dining room").assertDoesNotExist()
+            assertFalse(backFellThrough)
         }
 
     private fun Ui.showApp() {
