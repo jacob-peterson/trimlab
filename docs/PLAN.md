@@ -749,7 +749,7 @@ Saved designs build on what is there: the editor already saves every finished ed
 
 **Week 14: clearing a design, the rest of AR on iOS and v0.2.0, all in trimlab**
 
-- [ ] Day 90, clearing: `feat(editor): clear the design` (takes off every trim layer and opening and puts the wall paint back to the default, keeping the name, wall size and units, as one undo entry), `feat(ui): Clear design button in the menu` (with an undo snackbar, and disabled when there is nothing to clear), `test(ui): undo brings a cleared design back`.
+- [x] Day 90, clearing: `feat(editor): clear the design` (takes off every trim layer and opening and puts the wall paint back to the default, keeping the name, wall size and units, as one undo entry), `feat(ui): Clear design button in the menu` (with an undo snackbar, and disabled when there is nothing to clear), `test(ui): undo brings a cleared design back`.
 - [ ] Day 91, openings in the scanner: `feat(ios): tap a door or window's corners after the wall` (the same Add opening flow as Android, each corner placed by `WallScan.onWall` from the raycast query's ray).
 - [ ] Day 92, real iPhone: `docs: iOS AR checklist in docs/testing-ar.md`, then run both checklists on real phones and fix what they turn up. Check that Open settings lands on TrimLab's own page: the iOS 27.2 simulator stops at the front page of Settings.
 - [ ] Day 93, README: `docs: AR GIF and how measuring works`, recorded on a real phone.
