@@ -159,6 +159,29 @@ class OpeningLayersTest : ComposeUiTest() {
         }
 
     @Test
+    fun tappingTheSelectedOutletLetsItGo() =
+        runComposeUiTest {
+            val viewModel = show(SampleDesigns.outletWall)
+            val outlet =
+                viewModel.state.value.design.openings
+                    .single()
+            val size = onNodeWithTag(WALL).fetchSemanticsNode().size
+            val bounds = viewModel.state.value.scene.bounds
+            val viewport =
+                assertNotNull(with(density) { wallViewport(bounds, size.width.toFloat(), size.height.toFloat()) })
+            val centre = Point(outlet.left + outlet.width / 2, outlet.bottom + outlet.height / 2)
+            val inside = viewport.toScreen(centre).let { Offset(it.x, it.y) }
+
+            onNodeWithTag(WALL).performTouchInput { click(inside) }
+            waitForIdle()
+            assertEquals(outlet.id, viewModel.state.value.selectedOpening)
+
+            onNodeWithTag(WALL).performTouchInput { click(inside) }
+            waitForIdle()
+            assertNull(viewModel.state.value.selectedOpening)
+        }
+
+    @Test
     fun draggingAnOpeningThatIsNotSelectedSlidesIt() =
         runComposeUiTest {
             val viewModel = show(SampleDesigns.casingWall)

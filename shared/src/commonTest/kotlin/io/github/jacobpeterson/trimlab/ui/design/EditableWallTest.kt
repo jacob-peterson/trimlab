@@ -561,6 +561,29 @@ class EditableWallTest : ComposeUiTest() {
         }
 
     @Test
+    fun tappingTheSelectedLayerLetsItGoButTappingItsGripDoesNot() =
+        runComposeUiTest {
+            val viewModel = WallEditorViewModel(SampleDesigns.chairRailWall)
+            showWall(viewModel)
+            val viewport = viewport(viewModel)
+            val grip =
+                viewport.grip(
+                    viewModel.state.value.scene.handles
+                        .single { it.id is HandleId.ChairRailHeight },
+                )
+            val besideGrip = grip + Offset(with(density) { 60.dp.toPx() }, 0f)
+
+            tapAt(besideGrip)
+            assertEquals(SampleDesigns.chairRail, viewModel.state.value.selection)
+
+            tapAt(grip)
+            assertEquals(SampleDesigns.chairRail, viewModel.state.value.selection)
+
+            tapAt(besideGrip)
+            assertNull(viewModel.state.value.selection)
+        }
+
+    @Test
     fun aTapJustOffAThinRailStillSelectsIt() =
         runComposeUiTest {
             val viewModel = WallEditorViewModel(SampleDesigns.chairRailWall)

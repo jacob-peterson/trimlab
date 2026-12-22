@@ -149,8 +149,8 @@ fun EditableWall(
     val grips =
         state.scene.handles.filter {
             when (val id = it.id) {
-                is HandleId.OfOpening -> it.gripped && id.opening == state.selectedOpening
-                else -> if (id.layer == null) wallHandles else id.layer == state.selection
+                HandleId.WallWidth, HandleId.WallHeight -> wallHandles
+                else -> it.gripped && state.selects(id)
             }
         }
     val valued = (grips + listOfNotNull(dragged)).distinctBy { it.id }
@@ -443,14 +443,16 @@ private suspend fun PointerInputScope.selectOrDrag(
     val current = editing.scene
     val viewport = wallViewport(frame(), size.width.toFloat(), size.height.toFloat()) ?: return@awaitEachGesture
     val reach = TouchReach.toPx()
-    val sideGrip = sideGripAt(viewport, editing, down.position)
+    val sideGrip =
+        selectedGripsAt(viewport, editing, down.position, TouchReach).firstOrNull { it.gripClearance != null }
     val handle =
         sideGrip ?: viewport.nearestHandle(current.handles.filter(grabbable), editing, down.position, reach)
     val start = awaitTouchSlopOrCancellation(down.id) { change, _ -> change.consume() }
     if (start == null) {
-        if (sideGrip == null && currentEvent.changes.any { it.id == down.id && it.changedToUp() }) {
+        val lifted = currentEvent.changes.any { it.id == down.id && it.changedToUp() }
+        if (lifted && selectedGripsAt(viewport, editing, down.position, FreeGripHalf).isEmpty()) {
             val at = viewport.toWall(ScreenPoint(down.position.x, down.position.y))
-            send(current.selectAt(at, viewport.toWall(reach)))
+            send(editing.tapAt(at, viewport.toWall(reach)))
         }
         return@awaitEachGesture
     }
@@ -498,15 +500,21 @@ private fun Density.gripCentre(
     return if (centre.x + aside.x + half <= canvasWidth) centre + aside else centre - aside
 }
 
-private fun PointerInputScope.sideGripAt(
+private fun PointerInputScope.selectedGripsAt(
     viewport: Viewport,
     state: EditorState,
     position: Offset,
-): Handle? =
-    state.scene.handles.firstOrNull { handle ->
-        val id = handle.id
-        handle.gripClearance != null && id is HandleId.OfOpening && id.opening == state.selectedOpening &&
-            (position - gripCentre(viewport, handle, handle.at, size.width)).getDistance() <= TouchReach.toPx()
+    reach: Dp,
+): List<Handle> =
+    state.scene.handles.filter { handle ->
+        handle.gripped && state.selects(handle.id) &&
+            (position - gripCentre(viewport, handle, handle.at, size.width)).getDistance() <= reach.toPx()
+    }
+
+private fun EditorState.selects(handle: HandleId): Boolean =
+    when (handle) {
+        is HandleId.OfOpening -> handle.opening == selectedOpening
+        else -> handle.layer != null && handle.layer == selection
     }
 
 private fun Viewport.nearestHandle(
@@ -526,10 +534,14 @@ private fun Viewport.nearestHandle(
         )
 }
 
-private fun Scene.selectAt(
+private fun EditorState.tapAt(
     at: Point,
     reach: Length,
-): EditorAction = openingAt(at)?.let(EditorAction::SelectOpening) ?: EditorAction.Select(layerAt(at, reach))
+): EditorAction {
+    val opening = scene.openingAt(at)
+    if (opening != null) return EditorAction.SelectOpening(opening.takeIf { it != selectedOpening })
+    return EditorAction.Select(scene.layerAt(at, reach).takeIf { it != selection })
+}
 
 private fun HandleId.grabbable(
     selected: LayerId?,
