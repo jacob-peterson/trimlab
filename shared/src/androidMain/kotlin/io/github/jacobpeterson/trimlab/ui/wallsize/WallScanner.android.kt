@@ -22,10 +22,8 @@ import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
-import androidx.compose.runtime.DisposableEffect
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
-import androidx.compose.runtime.mutableStateListOf
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
@@ -37,10 +35,8 @@ import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
 import androidx.core.content.ContextCompat
-import com.google.ar.core.Anchor
 import com.google.ar.core.Config
 import com.google.ar.core.Frame
-import com.google.ar.core.HitResult
 import com.google.ar.core.Plane
 import com.google.ar.core.Pose
 import com.google.ar.core.Session
@@ -50,9 +46,12 @@ import io.github.jacobpeterson.trimlab.measure.OpeningTap
 import io.github.jacobpeterson.trimlab.measure.ScanFailure
 import io.github.jacobpeterson.trimlab.measure.ScanResult
 import io.github.jacobpeterson.trimlab.measure.ScanTap
+import io.github.jacobpeterson.trimlab.measure.Sightline
 import io.github.jacobpeterson.trimlab.measure.Vec3
+import io.github.jacobpeterson.trimlab.measure.WallPatch
 import io.github.jacobpeterson.trimlab.measure.WallScan
 import io.github.jacobpeterson.trimlab.measure.WallTap
+import io.github.jacobpeterson.trimlab.measure.fittedTo
 import io.github.jacobpeterson.trimlab.ui.theme.TrimLabPreview
 import io.github.sceneview.ar.ARSceneView
 import io.github.sceneview.ar.rememberARCameraNode
@@ -95,10 +94,8 @@ private fun WallScan(
 ) {
     var trouble by remember { mutableStateOf<TrackingFailureReason?>(null) }
     var scan by remember { mutableStateOf(WallScan()) }
-    val dots = remember { mutableStateListOf<Anchor>() }
+    var sightlines by remember { mutableStateOf(emptyList<Sightline>()) }
     val latest = remember { LatestFrame() }
-
-    DisposableEffect(Unit) { onDispose { dots.forEach { it.detach() } } }
 
     Box(modifier) {
         val engine = rememberEngine()
@@ -111,47 +108,28 @@ private fun WallScan(
             onSessionUpdated = { session, frame ->
                 latest.session = session
                 latest.frame = frame
+                if (sightlines.isNotEmpty() && frame.getUpdatedTrackables(Plane::class.java).isNotEmpty()) {
+                    scan = scan.fittedTo(latest.walls, sightlines) ?: scan
+                }
             },
             onTrackingFailureChanged = { trouble = it?.takeIf { reason -> reason != TrackingFailureReason.NONE } },
             onSessionFailed = { onResult(ScanResult.Failed(ScanFailure.AR_UNAVAILABLE)) },
             onGestureListener =
                 rememberOnGestureListener(
                     onSingleTapConfirmed = { event, _ ->
-                        val frame = latest.trackingFrame ?: return@rememberOnGestureListener
-                        when (val tap = scan.next) {
-                            is WallTap -> {
-                                val hit =
-                                    frame.hitTest(event).firstOrNull { it.landsOn(tap) }
-                                        ?: return@rememberOnGestureListener
-                                val point = hit.hitPose.position
-                                scan =
-                                    if (tap == WallTap.LEFT) {
-                                        scan.startWall(point, (hit.trackable as Plane).centerPose.normal)
-                                    } else {
-                                        scan.tap(point)
-                                    }
-                                dots += hit.createAnchor()
-                            }
-
-                            is OpeningTap -> {
-                                val ray =
-                                    camera.view?.motionEventToRay(event) ?: return@rememberOnGestureListener
-                                val corner =
-                                    scan.onWall(ray.origin.toVec3(), ray.direction.toVec3())
-                                        ?: return@rememberOnGestureListener
-                                dots += latest.session?.createAnchor(corner.toPose())
-                                    ?: return@rememberOnGestureListener
-                                scan = scan.tap(corner)
-                            }
-
-                            null -> {}
-                        }
+                        if (latest.trackingFrame == null || scan.next == null) return@rememberOnGestureListener
+                        val ray = camera.view?.motionEventToRay(event) ?: return@rememberOnGestureListener
+                        val taken = sightlines + Sightline(ray.origin.toVec3(), ray.direction.toVec3())
+                        val fitted =
+                            WallScan().fittedTo(latest.walls, taken) ?: return@rememberOnGestureListener
+                        sightlines = taken
+                        scan = fitted
                     },
                 ),
         ) {
             val dot = remember(materialLoader) { materialLoader.createColorInstance(DotColor) }
-            dots.forEach { anchor ->
-                AnchorNode(anchor) { SphereNode(radius = DOT_RADIUS, materialInstance = dot) }
+            scan.taps.forEach { tap ->
+                SphereNode(radius = DOT_RADIUS, materialInstance = dot, position = tap.toPosition())
             }
             scan.lines.forEach { (from, to) ->
                 LineNode(start = from.toPosition(), end = to.toPosition(), materialInstance = dot)
@@ -165,7 +143,7 @@ private fun WallScan(
             onCancel = { onResult(ScanResult.Cancelled) },
             onUndo = {
                 scan = scan.undo()
-                while (dots.size > scan.taps.size) dots.removeAt(dots.lastIndex).detach()
+                sightlines = sightlines.take(scan.taps.size)
             },
             onAddOpening = { scan = scan.addOpening() },
             onDone = { scan.points?.let { onResult(ScanResult.Measured(it)) } },
@@ -178,22 +156,33 @@ private class LatestFrame {
     var frame: Frame? = null
 
     val trackingFrame: Frame? get() = frame?.takeIf { it.camera.trackingState == TrackingState.TRACKING }
+
+    val walls: List<WallPatch>
+        get() =
+            session
+                ?.getAllTrackables(Plane::class.java)
+                .orEmpty()
+                .filter {
+                    it.type == Plane.Type.VERTICAL &&
+                        it.trackingState == TrackingState.TRACKING &&
+                        it.subsumedBy == null
+                }.map { it.toWallPatch() }
 }
 
-private fun HitResult.landsOn(tap: WallTap): Boolean {
-    val plane = trackable as? Plane ?: return false
-    return plane.trackingState == TrackingState.TRACKING &&
-        plane.isPoseInPolygon(hitPose) &&
-        (!tap.onWall || plane.type == Plane.Type.VERTICAL)
-}
+private fun Plane.toWallPatch() =
+    WallPatch(
+        center = centerPose.position,
+        normal = centerPose.yAxis.toVec3(),
+        across = centerPose.xAxis.toVec3(),
+        width = extentX.toDouble(),
+        height = extentZ.toDouble(),
+    )
 
 private val Pose.position: Vec3 get() = Vec3(tx().toDouble(), ty().toDouble(), tz().toDouble())
 
-private val Pose.normal: Vec3 get() = yAxis.let { Vec3(it[0].toDouble(), it[1].toDouble(), it[2].toDouble()) }
+private fun FloatArray.toVec3() = Vec3(this[0].toDouble(), this[1].toDouble(), this[2].toDouble())
 
 private fun Vec3.toPosition() = Position(x.toFloat(), y.toFloat(), z.toFloat())
-
-private fun Vec3.toPose() = Pose.makeTranslation(x.toFloat(), y.toFloat(), z.toFloat())
 
 private fun Position.toVec3() = Vec3(x.toDouble(), y.toDouble(), z.toDouble())
 

@@ -30,7 +30,6 @@ class WallScanTest {
 
         assertEquals(WallTap.LEFT, WallScan().next)
         assertEquals(listOf(WallTap.RIGHT, WallTap.FLOOR, WallTap.CEILING, null), steps.map { it.next })
-        assertEquals(listOf(WallTap.FLOOR), WallTap.entries.filterNot { it.onWall })
     }
 
     @Test

@@ -2,13 +2,11 @@ package io.github.jacobpeterson.trimlab.measure
 
 sealed interface ScanTap
 
-enum class WallTap(
-    val onWall: Boolean,
-) : ScanTap {
-    LEFT(onWall = true),
-    RIGHT(onWall = true),
-    FLOOR(onWall = false),
-    CEILING(onWall = true),
+enum class WallTap : ScanTap {
+    LEFT,
+    RIGHT,
+    FLOOR,
+    CEILING,
 }
 
 enum class OpeningTap : ScanTap {

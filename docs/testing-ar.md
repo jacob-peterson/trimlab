@@ -55,12 +55,12 @@ Real phone only for the out-of-date case; uninstall works on both.
 
 ### Each tap
 
-- [ ] Left edge: a tap on the floor or on empty space does nothing; a tap on the wall drops a dot, and the prompt moves to the right edge.
+- [ ] Left edge: a tap at the real edge drops a dot, even past the part of the wall ARCore has covered, and the prompt moves to the right edge.
 - [ ] Right edge: a second dot, a line between the two, and the prompt moves to the floor line.
-- [ ] Floor line: a tap on the floor drops a dot; the prompt moves to the ceiling line.
+- [ ] Floor line: a tap where the wall meets the floor drops a dot; the prompt moves to the ceiling line.
 - [ ] Ceiling line: a fourth dot and a second line; the prompt says to add doors and windows or tap Done, and **Add opening** and **Done** are enabled.
 - [ ] Taps after the fourth do nothing until **Add opening** is tapped.
-- [ ] Dots stay put on the wall as the phone moves and when walking a step back.
+- [ ] Dots stay on the wall, shifting only slightly as ARCore refines it, as the phone moves and when walking a step back.
 - [ ] **Undo** after each step removes the last dot and line and brings back that step's prompt; Undo is disabled with no dots.
 - [ ] **Done** opens the confirm screen. Compare the width and height with a tape measure: note both and the difference. Within 1" on a wall about 10 ft wide is the target.
 - [ ] **Scan again** on the confirm screen starts a fresh scan with no dots.
