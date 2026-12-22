@@ -14,10 +14,13 @@ import androidx.compose.ui.test.performScrollTo
 import androidx.compose.ui.test.v2.runComposeUiTest
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import io.github.jacobpeterson.tapeline.Length
+import io.github.jacobpeterson.trimlab.measure.OpeningPoints
 import io.github.jacobpeterson.trimlab.measure.ScanFailure
 import io.github.jacobpeterson.trimlab.measure.ScanResult
 import io.github.jacobpeterson.trimlab.measure.Vec3
 import io.github.jacobpeterson.trimlab.measure.WallPoints
+import io.github.jacobpeterson.trimlab.model.Opening
+import io.github.jacobpeterson.trimlab.model.OpeningKind
 import io.github.jacobpeterson.trimlab.model.Wall
 import io.github.jacobpeterson.trimlab.ui.ComposeUiTest
 import io.github.jacobpeterson.trimlab.ui.SampleDesigns
@@ -61,6 +64,31 @@ class MeasureFlowTest : ComposeUiTest() {
 
             assertEquals(Wall(Length.inches(141, 3, 4), Length.inches(96, 1, 16)), viewModel.state.value.design.wall)
             onNodeWithContentDescription("More").assertExists()
+        }
+
+    @Test
+    fun aScannedDoorEndsUpOnTheWall() =
+        runComposeUiTest {
+            val corners =
+                listOf(
+                    Vec3(-0.9, 2.03, -2.0),
+                    Vec3(0.0, 2.03, -2.0),
+                    Vec3(0.0, 0.02, -2.0),
+                    Vec3(-0.9, 0.0, -2.0),
+                )
+            val viewModel = show(ScanResult.Measured(points.copy(openings = listOf(OpeningPoints(corners)))))
+
+            openWallSize()
+            onNodeWithText("Measure with the camera").performScrollTo().performClick()
+            onNodeWithText(FINISH).performClick()
+            waitForIdle()
+            onNodeWithText("Use").performScrollTo().performClick()
+            waitForIdle()
+
+            val door =
+                viewModel.state.value.design.openings
+                    .single()
+            assertEquals(Opening(door.id, OpeningKind.DOOR, Length.inches(35), Length.inches(35)), door)
         }
 
     @Test
