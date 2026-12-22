@@ -36,21 +36,24 @@ data class Opening(
     val top: Length get() = bottom + height
 }
 
-fun WallDesign.newOpening(kind: OpeningKind): Opening {
+fun WallDesign.freshOpeningId(kind: OpeningKind): OpeningId {
     val base = kind.name.lowercase()
     val taken = openings.mapTo(mutableSetOf()) { it.id.value }
-    val id =
-        generateSequence(1) { it + 1 }
-            .map { n -> if (n == 1) base else "$base-$n" }
-            .first { it !in taken }
-    val centred = Opening(OpeningId(id), kind, (wall.width - kind.defaultWidth) / 2)
+    return generateSequence(1) { it + 1 }
+        .map { n -> if (n == 1) base else "$base-$n" }
+        .first { it !in taken }
+        .let(::OpeningId)
+}
+
+fun WallDesign.newOpening(kind: OpeningKind): Opening {
+    val centred = Opening(freshOpeningId(kind), kind, (wall.width - kind.defaultWidth) / 2)
     val lefts = generateSequence(PlacementStep) { it + PlacementStep }.takeWhile { it + centred.width <= wall.width }
     return (sequenceOf(centred) + lefts.map { centred.copy(left = it) })
         .firstOrNull { candidate -> openings.none { it.overlaps(candidate) } }
         ?: centred
 }
 
-internal fun Opening.overlaps(other: Opening): Boolean =
+fun Opening.overlaps(other: Opening): Boolean =
     left < other.right && other.left < right && bottom < other.top && other.bottom < top
 
 private val PlacementStep = Length.inches(12)

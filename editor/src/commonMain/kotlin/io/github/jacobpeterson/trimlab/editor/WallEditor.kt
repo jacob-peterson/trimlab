@@ -100,9 +100,10 @@ class WallEditor(
     }
 
     fun applyMeasurement(measurement: WallMeasurement) {
-        val (width, height) = measurement.roundedFor(design.units)
-        if (width <= Length.Zero || height <= Length.Zero) return
-        setWall(width, height)
+        val measured = design.measuredAs(measurement)
+        if (measured.wall.width <= Length.Zero || measured.wall.height <= Length.Zero) return
+        if (selectedOpening?.let(measured::opening) == null) selectedOpening = null
+        edit(measured)
     }
 
     fun setUnits(units: UnitSystem) {
