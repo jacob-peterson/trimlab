@@ -29,6 +29,7 @@ final class WallScannerViewController: UIViewController {
 
     override func viewDidLoad() {
         super.viewDidLoad()
+        sceneView.delegate = self
         sceneView.session.delegate = self
         coaching.session = sceneView.session
         coaching.delegate = self
@@ -105,6 +106,18 @@ final class WallScannerViewController: UIViewController {
     private func finish(_ result: any ScanResult) {
         onResult?(result)
         onResult = nil
+    }
+}
+
+extension WallScannerViewController: ARSCNViewDelegate {
+    func renderer(_ renderer: any SCNSceneRenderer, didAdd node: SCNNode, for anchor: ARAnchor) {
+        guard let plane = anchor as? ARPlaneAnchor else { return }
+        node.addChildNode(PlaneGrid(plane))
+    }
+
+    func renderer(_ renderer: any SCNSceneRenderer, didUpdate node: SCNNode, for anchor: ARAnchor) {
+        guard let plane = anchor as? ARPlaneAnchor else { return }
+        node.childNodes.compactMap { $0 as? PlaneGrid }.forEach { $0.cover(plane) }
     }
 }
 
