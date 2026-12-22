@@ -205,9 +205,9 @@ fun EditableWall(
                     handle.id == state.dragging,
                     handle.id.displayName,
                     Modifier
-                        .layoutId(
-                            handle.id,
-                        ).adjustable(handle, handle.shownValue(state) { it.spoken(format) }, send),
+                        .layoutId(handle.id)
+                        .reservedFromBackGesture(with(density) { TouchReach.toPx() })
+                        .adjustable(handle, handle.shownValue(state) { it.spoken(format) }, send),
                     highlighted = lit != null && handle.id.dimension == lit,
                 )
             }
