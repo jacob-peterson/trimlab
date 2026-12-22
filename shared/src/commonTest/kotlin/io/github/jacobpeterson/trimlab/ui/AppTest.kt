@@ -26,6 +26,7 @@ import androidx.navigationevent.NavigationEventDispatcherOwner
 import androidx.navigationevent.compose.LocalNavigationEventDispatcherOwner
 import io.github.jacobpeterson.trimlab.data.SavedDesign
 import io.github.jacobpeterson.trimlab.model.OpeningKind
+import io.github.jacobpeterson.trimlab.model.UnitSystem
 import io.github.jacobpeterson.trimlab.ui.design.Hint
 import io.github.jacobpeterson.trimlab.ui.design.InMemoryHints
 import io.github.jacobpeterson.trimlab.ui.design.MEASUREMENT_FIELD
@@ -320,6 +321,58 @@ class AppTest : ComposeUiTest() {
                 designs.saved.associate { saved -> saved.name to saved.design.openings.map { it.kind } },
             )
         }
+
+    @Test
+    fun aNewDesignLeavesTheOldOneInTheList() =
+        runComposeUiTest {
+            showApp()
+            addDoor()
+
+            openMenu("Designs")
+            onNodeWithText("New design").performClick()
+            nameNewDesign("Bedroom")
+
+            onNodeWithText("Bedroom").assertExists()
+            onNodeWithText("A blank wall").assertExists()
+            onNodeWithContentDescription("Undo").assertIsNotEnabled()
+
+            openMenu("Designs")
+            onNodeWithText("Bedroom").assertIsSelected()
+            onNodeWithText("Hallway").assertIsNotSelected()
+            assertEquals(
+                listOf(OpeningKind.DOOR),
+                designs.saved
+                    .first()
+                    .design.openings
+                    .map { it.kind },
+            )
+        }
+
+    @Test
+    fun theMenuStartsANewDesignInTheSameUnits() =
+        runComposeUiTest {
+            showApp()
+            openMenu("Millimetres")
+
+            openMenu("New design")
+            onNodeWithText("Create").assertIsNotEnabled()
+            nameNewDesign("Bedroom")
+
+            onNodeWithText("A blank wall").assertExists()
+            assertEquals(listOf("Hallway", "Bedroom"), designs.saved.map { it.name })
+            assertEquals(
+                UnitSystem.METRIC,
+                designs.saved
+                    .last()
+                    .design.units,
+            )
+        }
+
+    private fun Ui.nameNewDesign(name: String) {
+        onNodeWithTag(DESIGN_NAME_FIELD).performTextReplacement(name)
+        onNodeWithText("Create").performClick()
+        waitForIdle()
+    }
 
     private fun Ui.addDoor() {
         onNodeWithTag(ADD_BUTTON).performClick()
