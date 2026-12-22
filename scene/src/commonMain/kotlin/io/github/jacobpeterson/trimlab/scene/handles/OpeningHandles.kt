@@ -39,7 +39,13 @@ private fun Opening.handles(
                 ),
             span = bottom..top,
         ).withMagnetsInRange()
-    return listOfNotNull(position, sill(others, wallHeight, grid)) + sizeHandles(others, wallWidth, wallHeight, grid)
+    val sill = sill(others, wallHeight, grid)
+    val sizes = sizeHandles(others, wallWidth, wallHeight, grid)
+    if (kind == OpeningKind.OUTLET) {
+        return listOf(position.copy(crossing = sill?.id, gripClearance = width / 2)) +
+            (listOfNotNull(sill) + sizes).map { it.copy(gripped = false) }
+    }
+    return listOfNotNull(position, sill) + sizes
 }
 
 private fun Opening.sill(

@@ -19,6 +19,7 @@ data class EditorState(
     val selection: LayerId?,
     val selectedOpening: OpeningId?,
     val activeGuide: Guide?,
+    val crossingGuide: Guide?,
     val dragging: HandleId?,
     val scrubbing: Measurement?,
     val frame: Rect,

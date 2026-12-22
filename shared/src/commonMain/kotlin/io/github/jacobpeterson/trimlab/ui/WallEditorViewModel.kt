@@ -57,7 +57,7 @@ class WallEditorViewModel(
             is EditorAction.SetProfile -> editor.setProfile(action.layer, action.profile)
             is EditorAction.SetBoxRows -> editor.setBoxRows(action.layer, action.rows)
             is EditorAction.BeginDrag -> editor.beginDrag(action.handle)
-            is EditorAction.DragTo -> editor.dragTo(action.handle, action.value, action.pull)
+            is EditorAction.DragTo -> editor.dragTo(action.handle, action.value, action.pull, action.across)
             EditorAction.EndDrag -> editor.endDrag()
             is EditorAction.StepHandle -> editor.stepHandle(action.handle, action.steps)
             EditorAction.CancelDrag -> editor.cancelDrag()

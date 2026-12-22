@@ -96,6 +96,29 @@ class OpeningDragTest {
     }
 
     @Test
+    fun anOutletMovesBothWaysInOneUndoableDrag() {
+        val outlet = Opening(OpeningId("outlet"), OpeningKind.OUTLET, Length.inches(60))
+        val editor = WallEditor(design.copy(openings = design.openings + outlet))
+        val grip = HandleId.OpeningPosition(outlet.id)
+
+        editor.beginDrag(grip)
+        editor.dragTo(grip, Length.inches(71), Length.inches(2), across = Length.inches(1))
+
+        assertEquals(Guide.FromGeometry(Geometry.CENTRED, Length.inches(72)), editor.state.value.activeGuide)
+        assertEquals(Guide.FromGeometry(Geometry.FLOOR, Length.Zero), editor.state.value.crossingGuide)
+
+        editor.dragTo(grip, Length.inches(50), Length.Zero, across = Length.inches(20))
+        editor.endDrag()
+
+        assertEquals(
+            outlet.copy(left = Length.inches(50) - outlet.width / 2, bottom = Length.inches(20)),
+            editor.opening(outlet.id),
+        )
+        editor.undo()
+        assertEquals(outlet, editor.opening(outlet.id))
+    }
+
+    @Test
     fun aDoorStaysOnTheFloor() {
         val handles =
             WallEditor(design)

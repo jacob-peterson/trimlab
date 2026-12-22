@@ -25,6 +25,7 @@ import io.github.jacobpeterson.trimlab.model.OpeningKind
 import io.github.jacobpeterson.trimlab.model.Rgb
 import io.github.jacobpeterson.trimlab.model.WallDesign
 import io.github.jacobpeterson.trimlab.scene.Point
+import io.github.jacobpeterson.trimlab.scene.handles.HandleId
 import io.github.jacobpeterson.trimlab.ui.ComposeUiTest
 import io.github.jacobpeterson.trimlab.ui.EditorAction
 import io.github.jacobpeterson.trimlab.ui.SampleDesigns
@@ -73,6 +74,59 @@ class OpeningLayersTest : ComposeUiTest() {
             )
             onNodeWithText("Frame color").assertExists()
             onNodeWithText("Sill height").assertExists()
+        }
+
+    @Test
+    fun anOutletHasOneGripThatMovesItAnyWay() =
+        runComposeUiTest {
+            val viewModel = show(SampleDesigns.outletWall)
+            onNodeWithText("Outlet").performSemanticsAction(SemanticsActions.OnClick)
+            waitForIdle()
+
+            assertEquals(listOf("Opening position"), gripNames())
+            onNodeWithText("Width").assertExists()
+            onNodeWithText("Sill height").assertExists()
+
+            val before =
+                viewModel.state.value.design.openings
+                    .single()
+            onNodeWithTag(GRIP).performTouchInput { click(center) }
+            waitForIdle()
+            assertEquals(before.id, viewModel.state.value.selectedOpening)
+
+            onNodeWithTag(GRIP).performTouchInput {
+                down(center)
+                moveBy(Offset(40.dp.toPx(), -40.dp.toPx()))
+                moveBy(Offset(20.dp.toPx(), -20.dp.toPx()))
+                up()
+            }
+            waitForIdle()
+
+            val after =
+                viewModel.state.value.design.openings
+                    .single()
+            assertTrue(after.left > before.left)
+            assertTrue(after.bottom > before.bottom)
+            assertEquals(before.width to before.height, after.width to after.height)
+        }
+
+    @Test
+    fun theOutletGripSitsToItsRightUnlessTheCanvasEndsThere() =
+        runComposeUiTest {
+            val viewModel = show(SampleDesigns.outletWall)
+            onNodeWithText("Outlet").performSemanticsAction(SemanticsActions.OnClick)
+            waitForIdle()
+            val outlet =
+                viewModel.state.value.design.openings
+                    .single()
+
+            assertTrue(gripCentreX() > screenX(viewModel, outlet.right))
+
+            val wallWidth = viewModel.state.value.design.wall.width
+            viewModel.onAction(EditorAction.SetHandle(HandleId.OpeningPosition(outlet.id), wallWidth))
+            waitForIdle()
+
+            assertTrue(gripCentreX() < screenX(viewModel, wallWidth - outlet.width))
         }
 
     @Test
@@ -230,6 +284,25 @@ class OpeningLayersTest : ComposeUiTest() {
         }
         waitForIdle()
         return viewModel
+    }
+
+    private fun Ui.gripCentreX(): Float =
+        onNodeWithTag(GRIP)
+            .fetchSemanticsNode()
+            .boundsInRoot.center.x -
+            onNodeWithTag(WALL)
+                .fetchSemanticsNode()
+                .boundsInRoot.left
+
+    private fun Ui.screenX(
+        viewModel: WallEditorViewModel,
+        x: Length,
+    ): Float {
+        val size = onNodeWithTag(WALL).fetchSemanticsNode().size
+        val bounds = viewModel.state.value.scene.bounds
+        val viewport =
+            assertNotNull(with(density) { wallViewport(bounds, size.width.toFloat(), size.height.toFloat()) })
+        return viewport.toScreen(Point(x, Length.Zero)).x
     }
 
     private fun Ui.gripNames(): List<String> =

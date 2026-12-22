@@ -180,14 +180,22 @@ class WallEditor(
         handle: HandleId,
         value: Length,
         pull: Length,
+        across: Length? = null,
     ) {
         val current = drag?.takeIf { it.handle != null && it.handle == handle } ?: return
-        val snapped =
-            _state.value.scene.handles
-                .firstOrNull { it.id == handle }
-                ?.snap(value, pull) ?: return
-        val moved = current.start.moved(handle, current.from, snapped.value).withRowsRefittedFrom(current.start)
-        drag = current.copy(design = moved, guide = snapped.guide)
+        val handles = _state.value.scene.handles
+        val grabbed = handles.firstOrNull { it.id == handle } ?: return
+        val snapped = grabbed.snap(value, pull)
+        val along = current.start.moved(handle, current.from, snapped.value)
+        val crossing = across?.let { handles.firstOrNull { it.id == grabbed.crossing } }
+        val crossed = crossing?.snap(across, pull)
+        val moved = if (crossed == null) along else along.moved(crossing.id, crossing.value, crossed.value)
+        drag =
+            current.copy(
+                design = moved.withRowsRefittedFrom(current.start),
+                guide = snapped.guide,
+                crossingGuide = crossed?.guide,
+            )
         publish()
     }
 
@@ -310,6 +318,7 @@ class WallEditor(
             selection = selection,
             selectedOpening = selectedOpening,
             activeGuide = drag?.guide,
+            crossingGuide = drag?.crossingGuide,
             dragging = drag?.handle,
             scrubbing = drag?.scrub?.measurement,
             frame =
@@ -328,6 +337,7 @@ class WallEditor(
         val design: WallDesign,
         val guide: Guide?,
         val scrub: Scrub?,
+        val crossingGuide: Guide? = null,
     )
 
     private data class Scrub(

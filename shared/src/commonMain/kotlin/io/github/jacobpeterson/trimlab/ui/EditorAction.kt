@@ -110,6 +110,7 @@ sealed interface EditorAction {
         val handle: HandleId,
         val value: Length,
         val pull: Length,
+        val across: Length? = null,
     ) : EditorAction
 
     data object EndDrag : EditorAction

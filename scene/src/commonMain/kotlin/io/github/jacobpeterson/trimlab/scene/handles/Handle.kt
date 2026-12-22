@@ -97,6 +97,9 @@ data class Handle(
     val range: ClosedRange<Length>,
     val rules: SnapRules,
     val span: ClosedRange<Length>? = null,
+    val crossing: HandleId? = null,
+    val gripped: Boolean = true,
+    val gripClearance: Length? = null,
 ) {
     fun snap(
         raw: Length,

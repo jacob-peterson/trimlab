@@ -57,7 +57,7 @@ fun WallCanvas(
     units: UnitSystem,
     modifier: Modifier = Modifier,
     frame: Rect = scene.bounds,
-    guided: Handle? = null,
+    guided: List<Handle> = emptyList(),
     selection: LayerId? = null,
     warnings: Set<LayerId> = emptySet(),
 ) {
@@ -110,7 +110,7 @@ fun WallCanvas(
         }
         scene.pieces.filter { it.layer in warnings }.forEach { drawOutline(viewport, it.rect, error, dashed = true) }
         scene.pieces.filter { it.layer == selection }.forEach { drawOutline(viewport, it.rect, accent) }
-        guided?.let { drawGuide(viewport, scene.bounds, it, accent) }
+        guided.forEach { drawGuide(viewport, scene.bounds, it, accent) }
     }
 }
 

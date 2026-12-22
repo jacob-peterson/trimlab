@@ -48,6 +48,7 @@ import androidx.compose.ui.semantics.setProgress
 import androidx.compose.ui.semantics.stateDescription
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.Density
+import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.IntSize
 import androidx.compose.ui.unit.dp
 import io.github.jacobpeterson.tapeline.Length
@@ -103,12 +104,10 @@ fun EditableWall(
     highlight: Dimension? = null,
     onDimension: (Dimension) -> Unit = {},
 ) {
-    val scene by rememberUpdatedState(state.scene)
+    val latest by rememberUpdatedState(state)
     val grabsWall by rememberUpdatedState(wallHandles)
     val send by rememberUpdatedState(onAction)
     val openDimension by rememberUpdatedState(onDimension)
-    val selection by rememberUpdatedState(state.selection)
-    val selectedOpening by rememberUpdatedState(state.selectedOpening)
     val haptics = LocalHapticFeedback.current
     val density = LocalDensity.current
     var size by remember { mutableStateOf(IntSize.Zero) }
@@ -116,6 +115,9 @@ fun EditableWall(
 
     LaunchedEffect(state.activeGuide) {
         if (state.activeGuide != null) haptics.performHapticFeedback(HapticFeedbackType.SegmentTick)
+    }
+    LaunchedEffect(state.crossingGuide) {
+        if (state.crossingGuide != null) haptics.performHapticFeedback(HapticFeedbackType.SegmentTick)
     }
     LaunchedEffect(state.selection) { pinched = null }
 
@@ -142,11 +144,12 @@ fun EditableWall(
 
     val format = remember(state.design.units) { MeasurementFormat(system = state.design.units.toTapeline()) }
     val dragged = state.scene.handles.firstOrNull { it.id == state.dragging }
+    val crossed = dragged?.let(state.scene::crossing)
     val warnings = state.problems.map { it.message(state.design, format) }
     val grips =
         state.scene.handles.filter {
             when (val id = it.id) {
-                is HandleId.OfOpening -> id.opening == state.selectedOpening
+                is HandleId.OfOpening -> it.gripped && id.opening == state.selectedOpening
                 else -> if (id.layer == null) wallHandles else id.layer == state.selection
             }
         }
@@ -157,13 +160,12 @@ fun EditableWall(
             modifier
                 .clipToBounds()
                 .onSizeChanged { size = it }
-                .pointerInput(Unit) { pinchToZoom({ shown }, { scene.bounds }) { pinched = it } }
+                .pointerInput(Unit) { pinchToZoom({ shown }, { latest.scene.bounds }) { pinched = it } }
                 .pointerInput(Unit) {
                     selectOrDrag(
-                        { scene },
+                        { latest },
                         { shown },
-                        { selection },
-                        { it.grabbable(selection, selectedOpening, grabsWall) },
+                        { it.gripped && it.id.grabbable(latest.selection, latest.selectedOpening, grabsWall) },
                     ) {
                         send(it)
                     }
@@ -186,7 +188,11 @@ fun EditableWall(
                 scene = drawn,
                 units = state.design.units,
                 frame = frame,
-                guided = dragged?.takeIf { state.activeGuide != null },
+                guided =
+                    listOfNotNull(
+                        dragged?.takeIf { state.activeGuide != null },
+                        crossed?.takeIf { state.crossingGuide != null },
+                    ),
                 selection = state.selection,
                 warnings = state.problems.mapNotNullTo(mutableSetOf()) { it.layerId },
             )
@@ -195,7 +201,7 @@ fun EditableWall(
                     ?: state.scrubbing?.let { measurement -> state.selection?.let { Dimension.Of(it, measurement) } }
             grips.forEach { handle ->
                 HandleGrip(
-                    handle.axis,
+                    handle.gripAxes,
                     handle.id == state.dragging,
                     handle.id.displayName,
                     Modifier
@@ -249,16 +255,23 @@ fun EditableWall(
                             it.y in 0f..canvas.height.toFloat()
                     }
                 placedGrips.filter { (handle, _) -> onCanvas(handle) }.forEach { (handle, grip) ->
-                    val at = viewport.toScreen(handle.drawnAt())
+                    val at = gripCentre(viewport, handle, handle.drawnAt(), canvas.width)
                     grip.place((at.x - grip.width / 2f).roundToInt(), (at.y - grip.height / 2f).roundToInt())
                 }
                 pills.filter { (handle, _) -> onCanvas(handle) }.forEach { (handle, pill) ->
-                    val at = viewport.toScreen(handle.drawnAt())
+                    val at = gripCentre(viewport, handle, handle.drawnAt(), canvas.width)
                     val gap = PillGap.toPx()
+                    val gripHalf = handle.gripHalfHeight.toPx()
                     val (x, y) =
                         when (handle.axis) {
-                            Axis.HORIZONTAL -> at.x - pill.width / 2f to at.y - GripHalf.toPx() - gap - pill.height
-                            Axis.VERTICAL -> at.x + GripHalf.toPx() + gap to at.y - pill.height / 2f
+                            Axis.HORIZONTAL -> {
+                                at.x - pill.width / 2f to
+                                    at.y - gripHalf - gap - pill.height
+                            }
+
+                            Axis.VERTICAL -> {
+                                at.x + GripHalf.toPx() + gap to at.y - pill.height / 2f
+                            }
                         }
                     pill.place(
                         x.roundToInt().coerceIn(0, maxOf(0, canvas.width - pill.width)),
@@ -317,8 +330,10 @@ private fun Handle.shownValue(
         is HandleId.OpeningPosition -> {
             state.design
                 .opening(handle.opening)
-                ?.left
-                ?.let(written)
+                ?.let {
+                    val across = written(it.left)
+                    if (crossing == null) across else "$across across, ${written(it.bottom)} up"
+                }
         }
 
         is HandleId.OpeningWidth -> {
@@ -362,23 +377,34 @@ private fun Modifier.adjustable(
             send(EditorAction.EndDrag)
             true
         }
-        val (forward, back) =
-            when (handle.axis) {
-                Axis.VERTICAL -> "Move up" to "Move down"
-                Axis.HORIZONTAL -> "Move right" to "Move left"
-            }
         customActions =
-            listOf(
-                CustomAccessibilityAction(forward) {
-                    send(EditorAction.StepHandle(handle.id, 1))
-                    true
-                },
-                CustomAccessibilityAction(back) {
-                    send(EditorAction.StepHandle(handle.id, -1))
-                    true
-                },
-            )
+            stepActions(handle.id, handle.axis, send) +
+            handle.crossing?.let { stepActions(it, handle.axis.crossing, send) }.orEmpty()
     }
+
+private fun stepActions(
+    handle: HandleId,
+    axis: Axis,
+    send: (EditorAction) -> Unit,
+): List<CustomAccessibilityAction> {
+    val (forward, back) =
+        when (axis) {
+            Axis.VERTICAL -> "Move up" to "Move down"
+            Axis.HORIZONTAL -> "Move right" to "Move left"
+        }
+    return listOf(forward to 1, back to -1).map { (label, steps) ->
+        CustomAccessibilityAction(label) {
+            send(EditorAction.StepHandle(handle, steps))
+            true
+        }
+    }
+}
+
+private fun Scene.crossing(handle: Handle): Handle? = handles.firstOrNull { it.id == handle.crossing }
+
+private val Handle.gripHalfHeight: Dp get() = if (crossing == null) GripHalf else FreeGripHalf
+
+private val Handle.gripAxes: Set<Axis> get() = if (crossing == null) setOf(axis) else setOf(axis, axis.crossing)
 
 private val Length.inches: Float get() = (ticks.toDouble() / Length.TICKS_PER_INCH).toFloat()
 
@@ -407,57 +433,42 @@ private data class PillSlot(
 private fun boxes(count: Int): String = if (count == 1) "1 box" else "$count boxes"
 
 private suspend fun PointerInputScope.selectOrDrag(
-    scene: () -> Scene,
+    state: () -> EditorState,
     frame: () -> Rect,
-    selection: () -> LayerId?,
-    grabbable: (HandleId) -> Boolean,
+    grabbable: (Handle) -> Boolean,
     send: (EditorAction) -> Unit,
 ) = awaitEachGesture {
     val down = awaitFirstDown()
-    val current = scene()
+    val editing = state()
+    val current = editing.scene
     val viewport = wallViewport(frame(), size.width.toFloat(), size.height.toFloat()) ?: return@awaitEachGesture
     val reach = TouchReach.toPx()
-    val selected = selection()
-    val pressed = current.openingAt(viewport.toWall(ScreenPoint(down.position.x, down.position.y)))
-    val slides = { id: HandleId -> id is HandleId.OpeningPosition && id.opening == pressed }
+    val sideGrip = sideGripAt(viewport, editing, down.position)
     val handle =
-        current.handles
-            .filter { grabbable(it.id) && (slides(it.id) || viewport.grabs(it, down.position, reach)) }
-            .minWithOrNull(
-                compareBy<Handle> { it.id.layer != selected }.thenBy { !slides(it.id) }.thenBy {
-                    abs(
-                        it.axis.along(down.position - viewport.toScreen(it.at).toOffset()),
-                    )
-                },
-            )
+        sideGrip ?: viewport.nearestHandle(current.handles.filter(grabbable), editing, down.position, reach)
     val start = awaitTouchSlopOrCancellation(down.id) { change, _ -> change.consume() }
-    val held =
-        handle
-            ?.takeIf {
-                it.id.layer == null
-            }?.let { wallViewport(current.bounds.withRoomFor(it.id), size.width.toFloat(), size.height.toFloat()) }
-            ?: viewport
     if (start == null) {
-        if (currentEvent.changes.any { it.id == down.id && it.changedToUp() }) {
+        if (sideGrip == null && currentEvent.changes.any { it.id == down.id && it.changedToUp() }) {
             val at = viewport.toWall(ScreenPoint(down.position.x, down.position.y))
-            val opening = current.openingAt(at)
-            send(
-                if (opening != null) {
-                    EditorAction.SelectOpening(opening)
-                } else {
-                    EditorAction.Select(current.layerAt(at, viewport.toWall(reach)))
-                },
-            )
+            send(current.selectAt(at, viewport.toWall(reach)))
         }
         return@awaitEachGesture
     }
     if (handle == null) return@awaitEachGesture
+    val held =
+        handle
+            .takeIf {
+                it.id.layer == null
+            }?.let { wallViewport(current.bounds.withRoomFor(it.id), size.width.toFloat(), size.height.toFloat()) }
+            ?: viewport
 
     val pull = held.toWall(SnapPull.toPx())
+    val crossing = current.crossing(handle)
+
+    fun Handle.movedTo(position: Offset) = value + held.toWall(axis.along(position - down.position))
 
     fun moveTo(position: Offset) {
-        val moved = held.toWall(handle.axis.along(position - down.position))
-        send(EditorAction.DragTo(handle.id, handle.value + moved, pull))
+        send(EditorAction.DragTo(handle.id, handle.movedTo(position), pull, crossing?.movedTo(position)))
     }
 
     send(EditorAction.BeginDrag(handle.id))
@@ -473,6 +484,52 @@ private suspend fun PointerInputScope.selectOrDrag(
         send(if (lifted) EditorAction.EndDrag else EditorAction.CancelDrag)
     }
 }
+
+private fun Density.gripCentre(
+    viewport: Viewport,
+    handle: Handle,
+    at: Point,
+    canvasWidth: Int,
+): Offset {
+    val centre = viewport.toScreen(at).toOffset()
+    val clearance = handle.gripClearance ?: return centre
+    val half = FreeGripHalf.toPx()
+    val aside = Offset(viewport.toScreen(clearance) + SideGripGap.toPx() + half, 0f)
+    return if (centre.x + aside.x + half <= canvasWidth) centre + aside else centre - aside
+}
+
+private fun PointerInputScope.sideGripAt(
+    viewport: Viewport,
+    state: EditorState,
+    position: Offset,
+): Handle? =
+    state.scene.handles.firstOrNull { handle ->
+        val id = handle.id
+        handle.gripClearance != null && id is HandleId.OfOpening && id.opening == state.selectedOpening &&
+            (position - gripCentre(viewport, handle, handle.at, size.width)).getDistance() <= TouchReach.toPx()
+    }
+
+private fun Viewport.nearestHandle(
+    handles: List<Handle>,
+    state: EditorState,
+    position: Offset,
+    reach: Float,
+): Handle? {
+    val pressed = state.scene.openingAt(toWall(ScreenPoint(position.x, position.y)))
+    val slides = { id: HandleId -> id is HandleId.OpeningPosition && id.opening == pressed }
+    return handles
+        .filter { slides(it.id) || grabs(it, position, reach) }
+        .minWithOrNull(
+            compareBy<Handle> { it.id.layer != state.selection }
+                .thenBy { !slides(it.id) }
+                .thenBy { abs(it.axis.along(position - toScreen(it.at).toOffset())) },
+        )
+}
+
+private fun Scene.selectAt(
+    at: Point,
+    reach: Length,
+): EditorAction = openingAt(at)?.let(EditorAction::SelectOpening) ?: EditorAction.Select(layerAt(at, reach))
 
 private fun HandleId.grabbable(
     selected: LayerId?,
@@ -564,6 +621,13 @@ private fun Axis.along(offset: Offset): Float =
         Axis.HORIZONTAL -> offset.x
     }
 
+private val Axis.crossing: Axis
+    get() =
+        when (this) {
+            Axis.VERTICAL -> Axis.HORIZONTAL
+            Axis.HORIZONTAL -> Axis.VERTICAL
+        }
+
 internal const val WARNINGS = "warnings"
 
 private const val CANVAS_SLOT = "canvas"
@@ -572,6 +636,8 @@ private const val WARNINGS_SLOT = "warnings"
 
 private val PillGap = 4.dp
 private val GripHalf = 8.dp
+private val FreeGripHalf = 14.dp
+private val SideGripGap = 4.dp
 private val TouchReach = 24.dp
 private val SnapPull = 8.dp
 private val InchOnScreen = 20.dp
@@ -598,6 +664,17 @@ private fun SelectedWindowPreview() =
     TrimLabPreview {
         EditableWall(
             SampleDesigns.state(SampleDesigns.casingWall, opening = OpeningId("window")),
+            onAction = {},
+            modifier = Modifier.size(400.dp, 300.dp),
+        )
+    }
+
+@Preview
+@Composable
+private fun SelectedOutletPreview() =
+    TrimLabPreview {
+        EditableWall(
+            SampleDesigns.state(SampleDesigns.outletWall, opening = OpeningId("outlet")),
             onAction = {},
             modifier = Modifier.size(400.dp, 300.dp),
         )

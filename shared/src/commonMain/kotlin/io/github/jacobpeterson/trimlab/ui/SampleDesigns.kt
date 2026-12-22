@@ -118,6 +118,9 @@ internal object SampleDesigns {
                 ),
         )
 
+    val outletWall =
+        chairRailWall.copy(openings = listOf(Opening(OpeningId("outlet"), OpeningKind.OUTLET, Length.inches(60))))
+
     fun state(
         design: WallDesign = chairRailWall,
         selection: LayerId? = null,
