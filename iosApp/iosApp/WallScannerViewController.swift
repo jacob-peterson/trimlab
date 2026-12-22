@@ -7,7 +7,8 @@ final class WallScannerViewController: UIViewController {
     private let coaching = ARCoachingOverlayView()
     private let controls = ScannerControls()
     private let drawing = ScanDrawing()
-    private var scan = WallScan(taps: [], wallNormal: nil, openingStarted: false) {
+    private var sightlines: [ARRaycastQuery] = []
+    private var scan = WallScan.empty {
         didSet {
             drawing.show(scan)
             updateControls()
@@ -58,24 +59,32 @@ final class WallScannerViewController: UIViewController {
 
     @objc private func placeTap(_ gesture: UITapGestureRecognizer) {
         guard case .normal = sceneView.session.currentFrame?.camera.trackingState,
-              let tap = scan.next as? WallTap,
-              let query = sceneView.raycastQuery(
+              scan.next is WallTap,
+              let sightline = sceneView.raycastQuery(
                   from: gesture.location(in: sceneView),
-                  allowing: .existingPlaneGeometry,
-                  alignment: tap.onWall ? .vertical : .any
-              )
+                  allowing: .existingPlaneInfinite,
+                  alignment: .vertical
+              ),
+              let fitted = fit(sightlines + [sightline])
         else { return }
-        let hit = sceneView.session.raycast(query).first?.worldTransform
-        if tap == .left {
-            guard let hit else { return }
-            scan = scan.startWall(point: Vec3(hit.columns.3), normal: Vec3(hit.columns.1))
-        } else if let point = hit.map({ Vec3($0.columns.3) }) ?? scan.onWall(query) {
-            scan = scan.tap(point: point)
-        }
+        sightlines.append(sightline)
+        scan = fitted
     }
 
     private func undo() {
+        sightlines.removeLast()
         scan = scan.undo()
+        refit()
+    }
+
+    private func refit() {
+        guard !sightlines.isEmpty, let fitted = fit(sightlines) else { return }
+        scan = fitted
+    }
+
+    private func fit(_ sightlines: [ARRaycastQuery]) -> WallScan? {
+        let anchors = sceneView.session.currentFrame?.anchors ?? []
+        return .fitting(sightlines, to: anchors.compactMap { $0 as? ARPlaneAnchor })
     }
 
     private func finishMeasuring() {
@@ -99,6 +108,10 @@ final class WallScannerViewController: UIViewController {
 extension WallScannerViewController: ARSessionDelegate {
     func session(_ session: ARSession, cameraDidChangeTrackingState camera: ARCamera) {
         updateControls()
+    }
+
+    func session(_ session: ARSession, didUpdate anchors: [ARAnchor]) {
+        refit()
     }
 
     func session(_ session: ARSession, didFailWithError error: Error) {
@@ -130,10 +143,6 @@ private extension WallScan {
         case .ceiling: "Tap where the wall meets the ceiling"
         default: "Tap Done to use these measurements"
         }
-    }
-
-    func onWall(_ query: ARRaycastQuery) -> Vec3? {
-        onWall(rayOrigin: Vec3(query.origin), rayDirection: Vec3(query.direction))
     }
 }
 

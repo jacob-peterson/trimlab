@@ -12,29 +12,45 @@ final class ScanDrawing: SCNNode {
         return material
     }()
 
+    private var dots: [SCNNode] = []
+    private var lines: [SCNNode] = []
+
     func show(_ scan: WallScan) {
-        childNodes.forEach { $0.removeFromParentNode() }
-        scan.taps.forEach { addChildNode(dot(at: SIMD3($0))) }
-        for line in scan.lines {
-            guard let from = line.first, let to = line.second, from != to else { continue }
-            addChildNode(self.line(from: SIMD3(from), to: SIMD3(to)))
+        SCNTransaction.begin()
+        SCNTransaction.disableActions = true
+        match(&dots, count: scan.taps.count) { SCNSphere(radius: Self.dotRadius) }
+        match(&lines, count: scan.lines.count) { SCNCylinder(radius: Self.lineRadius, height: 1) }
+        for (dot, tap) in zip(dots, scan.taps) {
+            dot.simdPosition = SIMD3(tap)
+        }
+        for (line, ends) in zip(lines, scan.lines) {
+            guard let from = ends.first, let to = ends.second else { continue }
+            line.stretch(from: SIMD3(from), to: SIMD3(to))
+        }
+        SCNTransaction.commit()
+    }
+
+    private func match(_ nodes: inout [SCNNode], count: Int, shape: () -> SCNGeometry) {
+        while nodes.count > count {
+            nodes.removeLast().removeFromParentNode()
+        }
+        while nodes.count < count {
+            let node = SCNNode(geometry: shape())
+            node.geometry?.materials = [material]
+            addChildNode(node)
+            nodes.append(node)
         }
     }
+}
 
-    private func dot(at point: SIMD3<Float>) -> SCNNode {
-        let node = SCNNode(geometry: SCNSphere(radius: Self.dotRadius))
-        node.geometry?.materials = [material]
-        node.simdPosition = point
-        return node
-    }
-
-    private func line(from: SIMD3<Float>, to: SIMD3<Float>) -> SCNNode {
+private extension SCNNode {
+    func stretch(from: SIMD3<Float>, to: SIMD3<Float>) {
         let length = simd_distance(from, to)
-        let node = SCNNode(geometry: SCNCylinder(radius: Self.lineRadius, height: CGFloat(length)))
-        node.geometry?.materials = [material]
-        node.simdPosition = (from + to) / 2
-        node.simdOrientation = simd_quatf(from: [0, 1, 0], to: (to - from) / length)
-        return node
+        isHidden = length == 0
+        guard length > 0 else { return }
+        simdPosition = (from + to) / 2
+        simdOrientation = simd_quatf(from: [0, 1, 0], to: (to - from) / length)
+        simdScale = [1, length, 1]
     }
 }
 
