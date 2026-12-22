@@ -22,7 +22,7 @@ import io.github.jacobpeterson.trimlab.ui.theme.TrimLabPreview
 
 @Composable
 fun EmptyWallInvite(
-    onAddTrim: () -> Unit,
+    onAdd: () -> Unit,
     modifier: Modifier = Modifier,
 ) {
     Surface(
@@ -38,15 +38,15 @@ fun EmptyWallInvite(
         ) {
             Text("A blank wall", style = MaterialTheme.typography.titleMedium)
             Text(
-                "Add a baseboard, a chair rail or a panel trim to start",
+                "Add trim, or a door, window or outlet, to start",
                 style = MaterialTheme.typography.bodyMedium,
                 color = MaterialTheme.colorScheme.onSurfaceVariant,
                 textAlign = TextAlign.Center,
             )
-            Button(onClick = onAddTrim) {
+            Button(onClick = onAdd) {
                 AppIcon(AppIcon.ADD, contentDescription = null, modifier = Modifier.size(18.dp))
                 Spacer(Modifier.width(8.dp))
-                Text("Add trim")
+                Text("Add trim or an opening")
             }
         }
     }
@@ -56,5 +56,5 @@ fun EmptyWallInvite(
 @Composable
 private fun EmptyWallInvitePreview() =
     TrimLabPreview {
-        EmptyWallInvite(onAddTrim = {}, modifier = Modifier.padding(24.dp))
+        EmptyWallInvite(onAdd = {}, modifier = Modifier.padding(24.dp))
     }

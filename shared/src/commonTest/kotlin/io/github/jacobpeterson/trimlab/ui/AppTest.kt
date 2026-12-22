@@ -41,7 +41,7 @@ import androidx.compose.ui.test.ComposeUiTest as Ui
 
 @OptIn(ExperimentalTestApi::class)
 class AppTest : ComposeUiTest() {
-    private val designs = InMemoryDesigns()
+    private val designs = InMemoryDesigns(SampleDesigns.chairRailWall)
     private var backFellThrough = false
     private val dispatcher = NavigationEventDispatcher { backFellThrough = true }
     private val systemBack = DirectNavigationEventInput().also(dispatcher::addInput)
@@ -199,7 +199,18 @@ class AppTest : ComposeUiTest() {
         }
 
     @Test
-    fun aSavedDesignOpensInPlaceOfTheSample() =
+    fun theFirstStartIsABlankWall() =
+        runComposeUiTest {
+            designs.saved = null
+
+            showApp()
+
+            onNodeWithText("A blank wall").assertExists()
+            onNodeWithText("Baseboard").assertDoesNotExist()
+        }
+
+    @Test
+    fun aSavedDesignOpensInPlaceOfTheBlankWall() =
         runComposeUiTest {
             designs.saved = SampleDesigns.casingWall
 

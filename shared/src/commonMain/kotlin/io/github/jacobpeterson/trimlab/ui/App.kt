@@ -65,7 +65,7 @@ fun App(
     designs: DesignStore = rememberDesignStore(),
 ) {
     val opened by produceState<WallDesign?>(null, designs) {
-        value = designs.latest() ?: SampleDesigns.chairRailWall
+        value = designs.latest() ?: SampleDesigns.emptyWall
     }
     val design = opened ?: return TrimLabTheme { Surface(Modifier.fillMaxSize()) {} }
     val viewModel = viewModel { WallEditorViewModel(design, designs) }

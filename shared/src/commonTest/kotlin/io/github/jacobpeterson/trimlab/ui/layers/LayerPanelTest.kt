@@ -239,7 +239,7 @@ class LayerPanelTest : ComposeUiTest() {
         runComposeUiTest {
             showPanel(SampleDesigns.emptyWall)
 
-            onNodeWithText("No trim yet").assertExists()
+            onNodeWithText("No trim or openings yet").assertExists()
         }
 
     private fun Ui.showPanel(design: WallDesign): WallEditorViewModel {

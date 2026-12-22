@@ -32,6 +32,7 @@ import androidx.compose.ui.unit.dp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import io.github.jacobpeterson.trimlab.model.LayerId
 import io.github.jacobpeterson.trimlab.model.Measurement
+import io.github.jacobpeterson.trimlab.model.OpeningKind
 import io.github.jacobpeterson.trimlab.model.WallDesign
 import io.github.jacobpeterson.trimlab.ui.ComposeUiTest
 import io.github.jacobpeterson.trimlab.ui.EditorAction
@@ -69,12 +70,23 @@ class DesignScreenTest : ComposeUiTest() {
         }
 
     @Test
+    fun anOpeningOnABareWallTakesTheInviteAway() =
+        runComposeUiTest {
+            val viewModel = showDesign(SampleDesigns.emptyWall)
+
+            viewModel.onAction(EditorAction.AddOpening(OpeningKind.DOOR))
+            waitForIdle()
+
+            onNodeWithText("A blank wall").assertDoesNotExist()
+        }
+
+    @Test
     fun anEmptyWallInvitesTheFirstTrimAndGoesAwayOnceThereIsSome() =
         runComposeUiTest {
             val viewModel = showDesign(SampleDesigns.emptyWall)
 
             onNodeWithText("A blank wall").assertIsDisplayed()
-            onNode(hasText("Add trim") and !hasTestTag(ADD_BUTTON)).performClick()
+            onNode(hasText("Add trim or an opening") and !hasTestTag(ADD_BUTTON)).performClick()
             waitForIdle()
             onNodeWithContentDescription("Add baseboard").assertIsDisplayed().performClick()
             waitForIdle()

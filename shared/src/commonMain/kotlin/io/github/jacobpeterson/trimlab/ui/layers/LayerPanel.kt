@@ -87,7 +87,7 @@ fun LayerPanel(
     Column(modifier.selectableGroup()) {
         if (layers.isEmpty() && state.design.openings.isEmpty()) {
             Text(
-                "No trim yet",
+                "No trim or openings yet",
                 style = MaterialTheme.typography.bodyMedium,
                 color = MaterialTheme.colorScheme.onSurfaceVariant,
                 modifier = Modifier.padding(inset).padding(vertical = 12.dp),

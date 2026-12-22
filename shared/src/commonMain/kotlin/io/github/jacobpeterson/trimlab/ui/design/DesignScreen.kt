@@ -154,9 +154,9 @@ fun DesignScreen(
                         highlight = touched,
                         onDimension = onDimension,
                     )
-                    if (state.design.layers.isEmpty()) {
+                    if (state.design.layers.isEmpty() && state.design.openings.isEmpty()) {
                         EmptyWallInvite(
-                            onAddTrim = { adding = true },
+                            onAdd = { adding = true },
                             modifier =
                                 Modifier
                                     .align(
