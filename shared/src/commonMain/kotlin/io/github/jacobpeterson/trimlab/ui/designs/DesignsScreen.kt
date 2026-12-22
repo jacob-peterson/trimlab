@@ -41,6 +41,7 @@ import io.github.jacobpeterson.trimlab.ui.theme.TrimLabPreview
 fun DesignsScreen(
     designs: List<SavedDesign>,
     open: Long,
+    onOpen: (Long) -> Unit,
     onClose: () -> Unit,
     modifier: Modifier = Modifier,
     contentPadding: PaddingValues = PaddingValues(),
@@ -57,7 +58,7 @@ fun DesignsScreen(
             horizontalArrangement = Arrangement.spacedBy(12.dp),
             verticalArrangement = Arrangement.spacedBy(12.dp),
         ) {
-            items(designs, key = { it.id }) { DesignCard(it, isOpen = it.id == open) }
+            items(designs, key = { it.id }) { DesignCard(it, isOpen = it.id == open, onClick = { onOpen(it.id) }) }
         }
     }
 }
@@ -66,10 +67,12 @@ fun DesignsScreen(
 private fun DesignCard(
     saved: SavedDesign,
     isOpen: Boolean,
+    onClick: () -> Unit,
 ) {
     val colors = MaterialTheme.colorScheme
     OutlinedCard(
-        modifier = Modifier.fillMaxWidth().semantics(mergeDescendants = true) { selected = isOpen },
+        onClick = onClick,
+        modifier = Modifier.fillMaxWidth().semantics { selected = isOpen },
         border = if (isOpen) BorderStroke(2.dp, colors.primary) else CardDefaults.outlinedCardBorder(),
     ) {
         Row(verticalAlignment = Alignment.CenterVertically) {
@@ -112,6 +115,7 @@ private fun DesignsScreenPreview() =
                     SavedDesign(3, "Bedroom", SampleDesigns.shiplapWall.copy(units = UnitSystem.METRIC)),
                 ),
             open = 1,
+            onOpen = {},
             onClose = {},
             modifier = Modifier.fillMaxSize(),
             contentPadding = PaddingValues(horizontal = 16.dp),

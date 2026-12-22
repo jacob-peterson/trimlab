@@ -13,11 +13,12 @@ import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.coroutines.flow.distinctUntilChanged
-import kotlinx.coroutines.flow.drop
 import kotlinx.coroutines.flow.filter
 import kotlinx.coroutines.flow.map
 import kotlinx.coroutines.flow.updateAndGet
 import kotlinx.coroutines.launch
+import kotlinx.coroutines.sync.Mutex
+import kotlinx.coroutines.sync.withLock
 
 data class OpenDesign(
     val id: Long,
@@ -37,21 +38,24 @@ class WallEditorViewModel(
     private val _open = MutableStateFlow(OpenDesign(initial.id, initial.name))
     val open: StateFlow<OpenDesign> = _open.asStateFlow()
 
+    private val saving = Mutex()
+    private var saved = initial.design
+
     init {
         if (store != null) {
             viewModelScope.launch {
                 state
-                    .filter { it.dragging == null && it.scrubbing == null }
+                    .filter { it.settled }
                     .map { it.design }
                     .distinctUntilChanged()
-                    .drop(1)
-                    .collect { store.save(initial.id, it) }
+                    .collect { saving.withLock { store.saveEdit() } }
             }
         }
     }
 
     fun onAction(action: EditorAction) {
         when (action) {
+            is EditorAction.OpenDesign -> open(action.id)
             is EditorAction.RenameDesign -> rename(action.name)
             is EditorAction.Select -> editor.select(action.layer)
             is EditorAction.AddLayer -> editor.addLayer(action.spec, action.color)
@@ -86,9 +90,36 @@ class WallEditorViewModel(
         }
     }
 
+    private fun open(id: Long) {
+        if (store == null || id == _open.value.id) return
+        viewModelScope.launch { switchTo(store) { store.open(id) } }
+    }
+
+    private suspend fun switchTo(
+        store: DesignStore,
+        next: suspend () -> SavedDesign?,
+    ) = saving.withLock {
+        editor.endDrag()
+        store.saveEdit()
+        next()?.let {
+            saved = it.design
+            _open.value = OpenDesign(it.id, it.name)
+            editor.open(it.design)
+        }
+    }
+
+    private suspend fun DesignStore.saveEdit() {
+        val edited = state.value.takeIf { it.settled }?.design ?: return
+        if (edited == saved) return
+        save(_open.value.id, edited)
+        saved = edited
+    }
+
     private fun rename(name: String) {
         if (name.isBlank()) return
         val renamed = _open.updateAndGet { it.copy(name = name.trim()) }
         viewModelScope.launch { store?.rename(renamed.id, renamed.name) }
     }
 }
+
+private val EditorState.settled: Boolean get() = dragging == null && scrubbing == null

@@ -78,6 +78,30 @@ class WallEditorViewModelTest {
         }
 
     @Test
+    fun switchingSavesADragInProgressAndDoesNotTouchTheNextDesign() =
+        runTest {
+            Dispatchers.setMain(UnconfinedTestDispatcher(testScheduler))
+            try {
+                val hallway = SavedDesign(1, "Hallway", design)
+                val dining = SavedDesign(2, "Dining room", design.copy(units = UnitSystem.METRIC))
+                val designs = InMemoryDesigns(dining, hallway)
+                val viewModel = WallEditorViewModel(hallway, designs)
+                val wider = design.wall.width + Length.inches(6)
+                viewModel.onAction(EditorAction.BeginDrag(HandleId.WallWidth))
+                viewModel.onAction(EditorAction.DragTo(HandleId.WallWidth, wider, Length.Zero))
+
+                viewModel.onAction(EditorAction.OpenDesign(dining.id))
+
+                assertEquals(OpenDesign(dining.id, dining.name), viewModel.open.value)
+                assertEquals(dining.design, viewModel.state.value.design)
+                assertEquals(listOf(wider), designs.saves.map { it.wall.width })
+                assertEquals(dining, designs.saved.first())
+            } finally {
+                Dispatchers.resetMain()
+            }
+        }
+
+    @Test
     fun aClearedStoreStartsAFreshEditor() {
         val first = viewModel()
 

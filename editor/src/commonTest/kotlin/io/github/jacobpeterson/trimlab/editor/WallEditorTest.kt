@@ -60,6 +60,24 @@ class WallEditorTest {
         }
 
     @Test
+    fun openingAnotherDesignLeavesTheOldHistoryAndSelectionBehind() {
+        val editor = WallEditor(railed)
+        editor.setWall(Length.feetAndInches(10), wall.height)
+        editor.select(LayerId("rail"))
+        editor.beginDrag(railHandle)
+
+        editor.open(empty)
+        editor.undo()
+
+        val state = editor.state.value
+        assertEquals(empty, state.design)
+        assertNull(state.selection)
+        assertNull(state.dragging)
+        assertFalse(state.canUndo)
+        assertFalse(state.canRedo)
+    }
+
+    @Test
     fun theCutListFollowsTheDesign() {
         val editor = WallEditor(railed)
 

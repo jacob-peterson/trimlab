@@ -49,6 +49,14 @@ class WallEditor(
     private val _state = MutableStateFlow(snapshot())
     val state: StateFlow<EditorState> = _state.asStateFlow()
 
+    fun open(design: WallDesign) {
+        drag = null
+        history = UndoStack(design)
+        selection = null
+        selectedOpening = null
+        publish()
+    }
+
     fun select(layer: LayerId?) {
         if (layer != null && design.layer(layer) == null) return
         selection = layer

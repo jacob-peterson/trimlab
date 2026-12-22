@@ -14,6 +14,7 @@ import androidx.compose.runtime.Composable
 import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.key
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.produceState
 import androidx.compose.runtime.remember
@@ -228,6 +229,10 @@ fun TrimLabApp(
                             DesignsScreen(
                                 designs = listed,
                                 open = open.id,
+                                onOpen = {
+                                    onAction(EditorAction.OpenDesign(it))
+                                    close()
+                                },
                                 onClose = close,
                                 modifier = Modifier.fillMaxSize(),
                                 contentPadding = sides,
@@ -243,29 +248,31 @@ fun TrimLabApp(
                         }
 
                         Screen.DESIGN -> {
-                            DesignScreen(
-                                state = state,
-                                onAction = onAction,
-                                wallHeight = maxHeight * DESIGN_WALL_SHARE,
-                                onWallSize = { openWallSize(null) },
-                                onCutList = { screen = Screen.CUT_LIST },
-                                onDimension = { dimension ->
-                                    when (dimension) {
-                                        Dimension.WallWidth, Dimension.WallHeight -> openWallSize(dimension)
-                                        is Dimension.Of -> openMeasurement(dimension.layer, dimension.measurement)
-                                    }
-                                },
-                                onCustom = { layer, edited -> openMeasurement(layer, edited) },
-                                modifier = Modifier.fillMaxSize(),
-                                contentPadding = sides,
-                                keypad = editing,
-                                onCloseKeypad = { measurement = null },
-                                onLicences = { screen = Screen.LICENCES },
-                                hints = hints,
-                                onMeasure = { startScan(Screen.DESIGN) }.takeIf { scanning.canMeasure },
-                                name = open.name,
-                                onDesigns = { screen = Screen.DESIGNS },
-                            )
+                            key(open.id) {
+                                DesignScreen(
+                                    state = state,
+                                    onAction = onAction,
+                                    wallHeight = maxHeight * DESIGN_WALL_SHARE,
+                                    onWallSize = { openWallSize(null) },
+                                    onCutList = { screen = Screen.CUT_LIST },
+                                    onDimension = { dimension ->
+                                        when (dimension) {
+                                            Dimension.WallWidth, Dimension.WallHeight -> openWallSize(dimension)
+                                            is Dimension.Of -> openMeasurement(dimension.layer, dimension.measurement)
+                                        }
+                                    },
+                                    onCustom = { layer, edited -> openMeasurement(layer, edited) },
+                                    modifier = Modifier.fillMaxSize(),
+                                    contentPadding = sides,
+                                    keypad = editing,
+                                    onCloseKeypad = { measurement = null },
+                                    onLicences = { screen = Screen.LICENCES },
+                                    hints = hints,
+                                    onMeasure = { startScan(Screen.DESIGN) }.takeIf { scanning.canMeasure },
+                                    name = open.name,
+                                    onDesigns = { screen = Screen.DESIGNS },
+                                )
+                            }
                         }
                     }
                 }
