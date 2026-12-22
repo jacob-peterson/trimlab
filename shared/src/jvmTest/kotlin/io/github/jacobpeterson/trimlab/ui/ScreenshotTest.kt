@@ -18,6 +18,7 @@ import androidx.compose.ui.unit.Density
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.DpSize
 import androidx.compose.ui.unit.dp
+import io.github.jacobpeterson.trimlab.data.SavedDesign
 import io.github.jacobpeterson.trimlab.editor.EditorState
 import io.github.jacobpeterson.trimlab.model.LayerId
 import io.github.jacobpeterson.trimlab.model.Rgb
@@ -33,6 +34,7 @@ import io.github.jacobpeterson.trimlab.ui.color.SavedColors
 import io.github.jacobpeterson.trimlab.ui.design.DesignScreen
 import io.github.jacobpeterson.trimlab.ui.design.Hint
 import io.github.jacobpeterson.trimlab.ui.design.InMemoryHints
+import io.github.jacobpeterson.trimlab.ui.designs.DesignsScreen
 import io.github.jacobpeterson.trimlab.ui.licences.LicencesScreen
 import io.github.jacobpeterson.trimlab.ui.licences.licences
 import io.github.jacobpeterson.trimlab.ui.licences.readLicences
@@ -57,6 +59,30 @@ class ScreenshotTest {
         val state = selecting(TrimKind.PICTURE_FRAME)
         capture("landscape-light", Landscape, dark = false) { Design(state, it) }
         capture("landscape-dark", Landscape, dark = true) { Design(state, it) }
+    }
+
+    @Test
+    fun designsInLightAndDark() {
+        val designs =
+            listOf(
+                SavedDesign(1, "Dining room", SampleDesigns.pictureFrameWall),
+                SavedDesign(2, "Hallway", SampleDesigns.boardAndBattenWall),
+                SavedDesign(3, "Bedroom", SampleDesigns.shiplapWall),
+            )
+        for (dark in listOf(false, true)) {
+            capture("designs-${if (dark) "dark" else "light"}", Phone, dark) {
+                Surface(it) {
+                    DesignsScreen(
+                        designs,
+                        open = 2,
+                        onOpen = {},
+                        onNew = {},
+                        onClose = {},
+                        contentPadding = PaddingValues(horizontal = 16.dp),
+                    )
+                }
+            }
+        }
     }
 
     @Test
