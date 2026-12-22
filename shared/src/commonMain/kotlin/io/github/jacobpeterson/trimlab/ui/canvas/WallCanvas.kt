@@ -10,12 +10,12 @@ import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.geometry.Size
 import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.graphics.Path
 import androidx.compose.ui.graphics.PathEffect
 import androidx.compose.ui.graphics.drawscope.DrawScope
 import androidx.compose.ui.graphics.drawscope.Stroke
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.Density
-import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 import io.github.jacobpeterson.tapeline.MeasurementFormat
 import io.github.jacobpeterson.tapeline.format
@@ -34,13 +34,16 @@ import io.github.jacobpeterson.trimlab.scene.SceneElement.Floor
 import io.github.jacobpeterson.trimlab.scene.SceneElement.Light
 import io.github.jacobpeterson.trimlab.scene.SceneElement.Line
 import io.github.jacobpeterson.trimlab.scene.SceneElement.Shadow
+import io.github.jacobpeterson.trimlab.scene.ScenePiece
 import io.github.jacobpeterson.trimlab.scene.handles.Handle
 import io.github.jacobpeterson.trimlab.scene.view.ScreenPoint
+import io.github.jacobpeterson.trimlab.scene.view.ScreenRect
 import io.github.jacobpeterson.trimlab.scene.view.Viewport
 import io.github.jacobpeterson.trimlab.ui.SampleDesigns
 import io.github.jacobpeterson.trimlab.ui.color.toColor
 import io.github.jacobpeterson.trimlab.ui.theme.OnWallColors
 import io.github.jacobpeterson.trimlab.ui.theme.TrimLabPreview
+import androidx.compose.ui.geometry.Rect as ComposeRect
 import io.github.jacobpeterson.tapeline.UnitSystem as TapelineUnits
 
 @Composable
@@ -61,7 +64,7 @@ fun WallCanvas(
     guided: List<Handle> = emptyList(),
     selection: LayerId? = null,
     warnings: Set<LayerId> = emptySet(),
-    outline: Dp = OutlineStroke,
+    strokeScale: Float = 1f,
 ) {
     val format = remember(units) { MeasurementFormat(system = units.toTapeline()) }
     val accent = OnWallColors.accent
@@ -104,17 +107,22 @@ fun WallCanvas(
                         element.color.toColor(),
                         viewport.toScreen(element.start).toOffset(),
                         viewport.toScreen(element.end).toOffset(),
-                        RevealStroke.toPx(),
+                        RevealStroke.toPx() * strokeScale,
                     )
                 }
             }
         }
-        scene.pieces.filter { it.layer in warnings }.forEach {
-            drawOutline(viewport, it.rect, OnWallColors.warning, outline, dashed = true)
+        val outline = OutlineStroke.toPx() * strokeScale
+        val halo = HaloStroke.toPx() * strokeScale
+        scene.pieces.filter { it.layer in warnings }.groupBy { it.layer }.values.forEach {
+            drawPath(viewport.silhouette(it, outline / 2), OnWallColors.warning, style = dashed(outline))
         }
         val selected = scene.pieces.filter { it.layer == selection }
-        selected.forEach { drawOutline(viewport, it.rect, OnWallColors.surface, outline + HaloStroke) }
-        selected.forEach { drawOutline(viewport, it.rect, accent, outline) }
+        if (selected.isNotEmpty()) {
+            val silhouette = viewport.silhouette(selected, outline / 2)
+            drawPath(silhouette, OnWallColors.surface, style = Stroke(outline + halo * 2))
+            drawPath(silhouette, accent, style = Stroke(outline))
+        }
         guided.forEach { drawGuide(viewport, scene.bounds, it, accent) }
     }
 }
@@ -150,26 +158,19 @@ private fun DrawScope.drawFade(
     )
 }
 
-private fun DrawScope.drawOutline(
-    viewport: Viewport,
-    rect: Rect,
-    color: Color,
-    width: Dp,
-    dashed: Boolean = false,
-) {
-    val screen = viewport.toScreen(rect)
-    val stroke = width.toPx()
-    drawRect(
-        color,
-        Offset(screen.left - stroke / 2, screen.top - stroke / 2),
-        Size(screen.width + stroke, screen.height + stroke),
-        style =
-            Stroke(
-                stroke,
-                pathEffect = if (dashed) PathEffect.dashPathEffect(floatArrayOf(stroke * 2, stroke * 2)) else null,
-            ),
-    )
-}
+private fun Viewport.silhouette(
+    pieces: List<ScenePiece>,
+    margin: Float,
+): Path =
+    pieces
+        .flatMap { it.visible }
+        .map { toScreen(it).toComposeRect().inflate(margin) }
+        .fold(Path()) { joined, rect -> joined + Path().apply { addRect(rect) } }
+
+private fun ScreenRect.toComposeRect() = ComposeRect(left, top, right, bottom)
+
+private fun dashed(width: Float) =
+    Stroke(width, pathEffect = PathEffect.dashPathEffect(floatArrayOf(width * 2, width * 2)))
 
 private fun DrawScope.drawGuide(
     viewport: Viewport,

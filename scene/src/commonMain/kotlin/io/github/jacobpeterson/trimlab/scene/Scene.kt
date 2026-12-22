@@ -33,7 +33,13 @@ data class Scene(
 data class ScenePiece(
     val layer: LayerId,
     val rect: Rect,
-)
+    val notches: List<Rect> = emptyList(),
+) {
+    val visible: List<Rect> get() = rect.without(notches)
+}
+
+internal fun Rect.without(notches: List<Rect>): List<Rect> =
+    notches.fold(listOf(this)) { kept, notch -> kept.flatMap { it.minus(notch) } }
 
 data class SceneOpening(
     val id: OpeningId,

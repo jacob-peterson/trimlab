@@ -36,6 +36,7 @@ import io.github.jacobpeterson.trimlab.model.OpeningKind
 import io.github.jacobpeterson.trimlab.model.TrimLayer
 import io.github.jacobpeterson.trimlab.model.WallDesign
 import io.github.jacobpeterson.trimlab.model.newOpening
+import io.github.jacobpeterson.trimlab.model.trim.PanelSpec
 import io.github.jacobpeterson.trimlab.model.trim.TrimKind
 import io.github.jacobpeterson.trimlab.scene.Scene
 import io.github.jacobpeterson.trimlab.scene.SceneBuilder
@@ -110,12 +111,21 @@ private fun TrimCard(
     onClick: () -> Unit,
     modifier: Modifier,
 ) {
+    val spec = remember(design, kind) { kind.forWall(design.wall) }
     val preview =
-        remember(design, kind) {
-            val layer = TrimLayer(PreviewLayer, kind.forWall(design.wall), TrimLayer.DefaultColor)
+        remember(design, spec) {
+            val layer = TrimLayer(PreviewLayer, spec, TrimLayer.DefaultColor)
             SceneBuilder().build(design.copy(layers = design.layers + layer))
         }
-    PreviewCard(design, kind.displayName, preview, enabled, onClick, modifier, selection = PreviewLayer)
+    PreviewCard(
+        design,
+        kind.displayName,
+        preview,
+        enabled,
+        onClick,
+        modifier,
+        highlight = PreviewLayer.takeIf { enabled && spec !is PanelSpec },
+    )
 }
 
 @Composable
@@ -130,7 +140,7 @@ private fun OpeningCard(
             design,
             kind,
         ) { SceneBuilder().build(design.copy(openings = design.openings + design.newOpening(kind))) }
-    PreviewCard(design, kind.displayName, preview, enabled = true, onClick, modifier, selection = null)
+    PreviewCard(design, kind.displayName, preview, enabled = true, onClick, modifier)
 }
 
 @Composable
@@ -141,7 +151,7 @@ private fun PreviewCard(
     enabled: Boolean,
     onClick: () -> Unit,
     modifier: Modifier,
-    selection: LayerId?,
+    highlight: LayerId? = null,
 ) {
     val ratio =
         remember(design.wall) {
@@ -169,8 +179,8 @@ private fun PreviewCard(
                     ).alpha(if (enabled) 1f else DISABLED_ALPHA)
                     .clearAndSetSemantics {
                     },
-            selection = selection.takeIf { enabled },
-            outline = PreviewOutline,
+            selection = highlight,
+            strokeScale = PREVIEW_STROKE_SCALE,
         )
         Text(
             name,
@@ -212,8 +222,6 @@ internal fun AddButton(
     }
 }
 
-private val PreviewOutline = 0.75.dp
-
 internal const val ADD_BUTTON = "add"
 internal const val ADD_TRIM_SHEET = "add-trim-sheet"
 
@@ -237,6 +245,7 @@ private val Groups: List<Pair<String, List<Card>>> =
     )
 
 private val PreviewLayer = LayerId("preview")
+private const val PREVIEW_STROKE_SCALE = 0.5f
 private const val CARDS_PER_ROW = 2
 private const val MIN_PREVIEW_RATIO = 1f
 private const val MAX_PREVIEW_RATIO = 2.5f

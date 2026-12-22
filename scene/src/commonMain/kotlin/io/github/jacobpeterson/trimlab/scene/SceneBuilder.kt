@@ -96,7 +96,14 @@ class SceneBuilder {
                 layout.boardFaceHandles(grid) +
                 layout.beadSpacingHandles(grid) +
                 layout.openingHandles(grid)
-        val pieces = layout.pieces.filter { it.part != Part.BEAD }.map { ScenePiece(it.layer.id, it.bounds) }
+        val pieces =
+            layout.pieces.filter { it.part != Part.BEAD }.map {
+                ScenePiece(
+                    it.layer.id,
+                    it.bounds,
+                    it.notches,
+                )
+            }
         val openings = layout.openings.map { SceneOpening(it.id, Rect(it.left, it.bottom, it.right, it.top)) }
         return Scene(bounds, elements, handles, pieces, openings)
     }
@@ -186,7 +193,7 @@ class SceneBuilder {
     private fun Piece.notchedBoard(): List<SceneElement> {
         val (bottom, _, top) = bounds.outline(shade)
         if (notches.isEmpty()) return bands(Edge.TOP) + bottom + top
-        val kept = notches.fold(listOf(bounds)) { pieces, notch -> pieces.flatMap { it.minus(notch) } }
+        val kept = bounds.without(notches)
         val faces =
             bands(Edge.TOP).flatMap { band ->
                 kept.mapNotNull { band.rect.intersect(it)?.let { band.copy(rect = it) } }

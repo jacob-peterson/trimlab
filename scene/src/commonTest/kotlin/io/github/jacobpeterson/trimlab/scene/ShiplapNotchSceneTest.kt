@@ -43,6 +43,14 @@ class ShiplapNotchSceneTest {
     }
 
     @Test
+    fun aNotchedBoardIsVisibleOnlyOutsideTheNotch() {
+        val visible = scene.pieces.single { it.rect == board }.visible
+
+        assertTrue(visible.isNotEmpty())
+        assertTrue(visible.none { it.intersect(notch) != null })
+    }
+
+    @Test
     fun aNotchedBoardsTopEdgeStopsAtTheNotch() {
         val top = Length.inches(40)
         val edges = scene.elements.filterIsInstance<Line>().filter { it.start.y == top && it.end.y == top }

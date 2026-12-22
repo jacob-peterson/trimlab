@@ -35,6 +35,7 @@ import io.github.jacobpeterson.trimlab.ui.design.DesignScreen
 import io.github.jacobpeterson.trimlab.ui.design.Hint
 import io.github.jacobpeterson.trimlab.ui.design.InMemoryHints
 import io.github.jacobpeterson.trimlab.ui.designs.DesignsScreen
+import io.github.jacobpeterson.trimlab.ui.layers.AddTrimSheet
 import io.github.jacobpeterson.trimlab.ui.licences.LicencesScreen
 import io.github.jacobpeterson.trimlab.ui.licences.licences
 import io.github.jacobpeterson.trimlab.ui.licences.readLicences
@@ -50,6 +51,22 @@ class ScreenshotTest {
         for (kind in TrimKind.entries) {
             for (dark in listOf(false, true)) {
                 capture("${kind.slug}-${if (dark) "dark" else "light"}", Phone, dark) { Design(selecting(kind), it) }
+            }
+        }
+    }
+
+    @Test
+    fun addSheetInLightAndDark() {
+        for (dark in listOf(false, true)) {
+            capture("add-sheet-${if (dark) "dark" else "light"}", AddSheet, dark) {
+                Surface(it) {
+                    AddTrimSheet(
+                        SampleDesigns.state(SampleDesigns.emptyWall),
+                        onAction = {},
+                        onClose = {},
+                        contentPadding = PaddingValues(horizontal = 16.dp),
+                    )
+                }
             }
         }
     }
@@ -162,6 +179,7 @@ class ScreenshotTest {
         const val SHOT = "shot"
         const val SCALE = 2f
         val Phone = DpSize(400.dp, 820.dp)
+        val AddSheet = DpSize(400.dp, 1000.dp)
         val Landscape = DpSize(860.dp, 400.dp)
         val PickerRow = DpSize(400.dp, 96.dp)
         val Hallway = PaintColor("Hallway", Rgb(0x8A9A7B))
