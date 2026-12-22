@@ -60,7 +60,11 @@ internal actual fun ARWallScanner(
     UIKitViewController(
         factory = { factory.makeScanner { finish(it) } },
         modifier = modifier,
-        properties = UIKitInteropProperties(interactionMode = UIKitInteropInteractionMode.NonCooperative),
+        properties =
+            UIKitInteropProperties(
+                interactionMode = UIKitInteropInteractionMode.NonCooperative,
+                isNativeAccessibilityEnabled = true,
+            ),
     )
 }
 
