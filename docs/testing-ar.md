@@ -58,13 +58,24 @@ Real phone only for the out-of-date case; uninstall works on both.
 - [ ] Left edge: a tap on the floor or on empty space does nothing; a tap on the wall drops a dot, and the prompt moves to the right edge.
 - [ ] Right edge: a second dot, a line between the two, and the prompt moves to the floor line.
 - [ ] Floor line: a tap on the floor drops a dot; the prompt moves to the ceiling line.
-- [ ] Ceiling line: a fourth dot and a second line; the prompt says to check the dots and tap Done, and **Done** is enabled.
-- [ ] Taps after the fourth do nothing.
+- [ ] Ceiling line: a fourth dot and a second line; the prompt says to add doors and windows or tap Done, and **Add opening** and **Done** are enabled.
+- [ ] Taps after the fourth do nothing until **Add opening** is tapped.
 - [ ] Dots stay put on the wall as the phone moves and when walking a step back.
 - [ ] **Undo** after each step removes the last dot and line and brings back that step's prompt; Undo is disabled with no dots.
 - [ ] **Done** opens the confirm screen. Compare the width and height with a tape measure: note both and the difference. Within 1" on a wall about 10 ft wide is the target.
 - [ ] **Scan again** on the confirm screen starts a fresh scan with no dots.
 - [ ] **Use** applies the size to the design.
+
+### Openings
+
+- [ ] **Add opening**: the prompt asks for the top left corner; **Add opening** goes away and **Done** is disabled until all four corners are in.
+- [ ] A door: each corner drops a dot joined to the last, and the fourth closes the outline. The outline sits on the wall, not on the floor or the door's far side.
+- [ ] A window: taps on the glass land on the wall's plane, not on what is behind it.
+- [ ] A second opening can be added, and its outline doesn't join the first.
+- [ ] **Undo** steps back a corner at a time, then out of the opening, then into the one before it.
+- [ ] **Done**: the confirm screen lists each opening, a door where it reaches the floor and a window otherwise. Compare the size and place with a tape: within 1" is the target.
+- [ ] Remove one on the confirm screen, then **Use**: only the others are on the wall.
+- [ ] Scan the same door again and **Use**: it is replaced, not doubled.
 
 ### Cancel
 
