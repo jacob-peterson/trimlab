@@ -12,7 +12,7 @@ import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
-import androidx.compose.foundation.layout.width
+import androidx.compose.foundation.layout.widthIn
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.selection.selectable
 import androidx.compose.foundation.selection.selectableGroup
@@ -33,7 +33,7 @@ import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.selected
 import androidx.compose.ui.semantics.semantics
-import androidx.compose.ui.text.style.TextOverflow
+import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
 import io.github.jacobpeterson.trimlab.editor.EditorState
@@ -114,8 +114,6 @@ fun ColorPicker(
                 colorName(selected, saved),
                 style = MaterialTheme.typography.labelLarge,
                 color = MaterialTheme.colorScheme.onSurfaceVariant,
-                maxLines = 1,
-                overflow = TextOverflow.Ellipsis,
             )
         }
         Row(
@@ -176,7 +174,7 @@ private fun SavedSwatch(
 ) {
     Column(
         Modifier
-            .width(SavedSwatchWidth)
+            .widthIn(min = MinSavedSwatchWidth, max = MaxSavedSwatchWidth)
             .semantics(mergeDescendants = true) { this.selected = selected }
             .combinedClickable(
                 role = Role.RadioButton,
@@ -191,8 +189,7 @@ private fun SavedSwatch(
         Text(
             paint.name,
             style = MaterialTheme.typography.labelSmall,
-            maxLines = 1,
-            overflow = TextOverflow.Ellipsis,
+            textAlign = TextAlign.Center,
         )
     }
 }
@@ -253,7 +250,8 @@ private fun SwatchCircle(
 }
 
 private val SwatchSize = 40.dp
-private val SavedSwatchWidth = 64.dp
+private val MinSavedSwatchWidth = 64.dp
+private val MaxSavedSwatchWidth = 120.dp
 private val ColorWheel = (0..6).map { Hsv(it * 60f, 0.8f, 0.95f).toRgb().toColor() }
 
 @Preview(widthDp = 400)
