@@ -25,7 +25,12 @@ fun EmptyWallInvite(
     onAddTrim: () -> Unit,
     modifier: Modifier = Modifier,
 ) {
-    Surface(modifier, shape = RoundedCornerShape(16.dp), tonalElevation = 2.dp, shadowElevation = 2.dp) {
+    Surface(
+        modifier,
+        shape = RoundedCornerShape(16.dp),
+        color = MaterialTheme.colorScheme.surfaceContainer,
+        shadowElevation = 3.dp,
+    ) {
         Column(
             Modifier.padding(horizontal = 20.dp, vertical = 16.dp),
             horizontalAlignment = Alignment.CenterHorizontally,

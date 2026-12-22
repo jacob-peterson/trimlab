@@ -34,6 +34,7 @@ import io.github.jacobpeterson.trimlab.ui.EditingScreen
 import io.github.jacobpeterson.trimlab.ui.SampleDesigns
 import io.github.jacobpeterson.trimlab.ui.canvas.WallCanvas
 import io.github.jacobpeterson.trimlab.ui.canvas.toTapeline
+import io.github.jacobpeterson.trimlab.ui.theme.NeutralKeys
 import io.github.jacobpeterson.trimlab.ui.theme.TrimLabPreview
 
 @Composable
@@ -95,7 +96,7 @@ fun MeasuredWallScreen(
             OutlinedButton(onClick = onScanAgain) { Text("Scan again") }
             Button(onClick = { onUse(wall) }) { Text("Use") }
         }
-        FractionKeypad(active, contentPadding = contentPadding, unitSwitch = false)
+        NeutralKeys { FractionKeypad(active, contentPadding = contentPadding, unitSwitch = false) }
     }
 }
 

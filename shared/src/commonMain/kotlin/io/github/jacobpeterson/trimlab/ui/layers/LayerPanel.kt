@@ -70,7 +70,6 @@ import io.github.jacobpeterson.trimlab.ui.design.displayName
 import io.github.jacobpeterson.trimlab.ui.displayName
 import io.github.jacobpeterson.trimlab.ui.nameOf
 import io.github.jacobpeterson.trimlab.ui.theme.TrimLabPreview
-import io.github.jacobpeterson.trimlab.ui.theme.sheetColor
 
 @Composable
 fun LayerPanel(
@@ -178,7 +177,7 @@ private fun DeletableLayer(
         Column(
             Modifier
                 .fillMaxWidth()
-                .background(sheetColor),
+                .background(MaterialTheme.colorScheme.surfaceContainer),
             content = content,
         )
     }

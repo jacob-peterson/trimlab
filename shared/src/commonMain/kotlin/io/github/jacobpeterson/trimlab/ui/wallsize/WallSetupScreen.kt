@@ -42,6 +42,7 @@ import io.github.jacobpeterson.trimlab.ui.canvas.toTapeline
 import io.github.jacobpeterson.trimlab.ui.cutlist.displayName
 import io.github.jacobpeterson.trimlab.ui.design.displayName
 import io.github.jacobpeterson.trimlab.ui.displayName
+import io.github.jacobpeterson.trimlab.ui.theme.NeutralKeys
 import io.github.jacobpeterson.trimlab.ui.theme.TrimLabPreview
 
 @Composable
@@ -129,7 +130,7 @@ fun WallSetupScreen(
                 }
             }
         }
-        FractionKeypad(active, contentPadding = contentPadding, unitSwitch = false)
+        NeutralKeys { FractionKeypad(active, contentPadding = contentPadding, unitSwitch = false) }
     }
 }
 

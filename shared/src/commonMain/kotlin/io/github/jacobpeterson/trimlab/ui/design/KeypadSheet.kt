@@ -43,6 +43,7 @@ import io.github.jacobpeterson.trimlab.ui.canvas.toTapeline
 import io.github.jacobpeterson.trimlab.ui.cutlist.displayName
 import io.github.jacobpeterson.trimlab.ui.displayName
 import io.github.jacobpeterson.trimlab.ui.layers.selectedLayer
+import io.github.jacobpeterson.trimlab.ui.theme.NeutralKeys
 import io.github.jacobpeterson.trimlab.ui.theme.TrimLabPreview
 
 @Composable
@@ -110,17 +111,19 @@ internal fun KeypadSheet(
                 )
                 UnitSwitch(field)
             }
-            FractionKeypad(
-                field,
-                contentPadding = contentPadding,
-                unitSwitch = false,
-                onDone = {
-                    if (accepted) {
-                        send(EditorAction.EndScrub)
-                        close()
-                    }
-                },
-            )
+            NeutralKeys {
+                FractionKeypad(
+                    field,
+                    contentPadding = contentPadding,
+                    unitSwitch = false,
+                    onDone = {
+                        if (accepted) {
+                            send(EditorAction.EndScrub)
+                            close()
+                        }
+                    },
+                )
+            }
         }
     }
 }

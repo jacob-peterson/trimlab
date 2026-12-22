@@ -2,7 +2,6 @@ package io.github.jacobpeterson.trimlab.ui.canvas
 
 import androidx.compose.foundation.Canvas
 import androidx.compose.foundation.layout.fillMaxSize
-import androidx.compose.material3.MaterialTheme
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.remember
 import androidx.compose.ui.Modifier
@@ -16,6 +15,7 @@ import androidx.compose.ui.graphics.drawscope.DrawScope
 import androidx.compose.ui.graphics.drawscope.Stroke
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.Density
+import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 import io.github.jacobpeterson.tapeline.MeasurementFormat
 import io.github.jacobpeterson.tapeline.format
@@ -39,6 +39,7 @@ import io.github.jacobpeterson.trimlab.scene.view.ScreenPoint
 import io.github.jacobpeterson.trimlab.scene.view.Viewport
 import io.github.jacobpeterson.trimlab.ui.SampleDesigns
 import io.github.jacobpeterson.trimlab.ui.color.toColor
+import io.github.jacobpeterson.trimlab.ui.theme.OnWallColors
 import io.github.jacobpeterson.trimlab.ui.theme.TrimLabPreview
 import io.github.jacobpeterson.tapeline.UnitSystem as TapelineUnits
 
@@ -60,10 +61,10 @@ fun WallCanvas(
     guided: List<Handle> = emptyList(),
     selection: LayerId? = null,
     warnings: Set<LayerId> = emptySet(),
+    outline: Dp = OutlineStroke,
 ) {
     val format = remember(units) { MeasurementFormat(system = units.toTapeline()) }
-    val accent = MaterialTheme.colorScheme.tertiary
-    val error = MaterialTheme.colorScheme.error
+    val accent = OnWallColors.accent
     val description = remember(scene, format) { scene.spokenSize(format) }
 
     Canvas(modifier.clipToBounds(), contentDescription = description) {
@@ -108,8 +109,12 @@ fun WallCanvas(
                 }
             }
         }
-        scene.pieces.filter { it.layer in warnings }.forEach { drawOutline(viewport, it.rect, error, dashed = true) }
-        scene.pieces.filter { it.layer == selection }.forEach { drawOutline(viewport, it.rect, accent) }
+        scene.pieces.filter { it.layer in warnings }.forEach {
+            drawOutline(viewport, it.rect, OnWallColors.warning, outline, dashed = true)
+        }
+        val selected = scene.pieces.filter { it.layer == selection }
+        selected.forEach { drawOutline(viewport, it.rect, OnWallColors.surface, outline + HaloStroke) }
+        selected.forEach { drawOutline(viewport, it.rect, accent, outline) }
         guided.forEach { drawGuide(viewport, scene.bounds, it, accent) }
     }
 }
@@ -149,10 +154,11 @@ private fun DrawScope.drawOutline(
     viewport: Viewport,
     rect: Rect,
     color: Color,
+    width: Dp,
     dashed: Boolean = false,
 ) {
     val screen = viewport.toScreen(rect)
-    val stroke = OutlineStroke.toPx()
+    val stroke = width.toPx()
     drawRect(
         color,
         Offset(screen.left - stroke / 2, screen.top - stroke / 2),
@@ -194,6 +200,7 @@ internal val WallPadding = 12.dp
 private val GuideStroke = 1.5.dp
 private val GuideDash = 6.dp
 private val OutlineStroke = 2.dp
+private val HaloStroke = 1.dp
 private val RevealStroke = 1.dp
 
 @Preview(widthDp = 400, heightDp = 300)

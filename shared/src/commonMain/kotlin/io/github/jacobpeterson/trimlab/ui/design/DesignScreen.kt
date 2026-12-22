@@ -22,6 +22,7 @@ import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material3.BottomSheetDefaults
 import androidx.compose.material3.ExperimentalMaterial3Api
+import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Scaffold
 import androidx.compose.material3.SnackbarDuration
 import androidx.compose.material3.SnackbarHost
@@ -63,7 +64,6 @@ import io.github.jacobpeterson.trimlab.ui.layers.LayerPanel
 import io.github.jacobpeterson.trimlab.ui.layers.WallSection
 import io.github.jacobpeterson.trimlab.ui.layers.selectedLayer
 import io.github.jacobpeterson.trimlab.ui.theme.TrimLabPreview
-import io.github.jacobpeterson.trimlab.ui.theme.sheetColor
 import kotlinx.coroutines.launch
 
 @OptIn(ExperimentalMaterial3Api::class)
@@ -179,7 +179,12 @@ fun DesignScreen(
                 }
             }
             val panel: @Composable (Modifier, Shape) -> Unit = { placed, shape ->
-                Surface(modifier = placed, shape = shape, color = sheetColor, shadowElevation = 6.dp) {
+                Surface(
+                    modifier = placed,
+                    shape = shape,
+                    color = MaterialTheme.colorScheme.surfaceContainer,
+                    shadowElevation = 6.dp,
+                ) {
                     if (typing != null) {
                         KeypadSheet(
                             state = state,

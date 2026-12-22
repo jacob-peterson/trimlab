@@ -5,118 +5,130 @@ import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.padding
 import androidx.compose.material3.ColorScheme
+import androidx.compose.material3.FilledTonalButton
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
 import androidx.compose.material3.darkColorScheme
 import androidx.compose.material3.lightColorScheme
 import androidx.compose.runtime.Composable
-import androidx.compose.runtime.CompositionLocalProvider
-import androidx.compose.runtime.staticCompositionLocalOf
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
 
-private val LightColors: ColorScheme =
+internal val LightColors: ColorScheme =
     lightColorScheme(
-        primary = Color(0xFF54504A),
+        primary = Color(0xFF1F56C4),
         onPrimary = Color(0xFFFFFFFF),
-        primaryContainer = Color(0xFFE4DED4),
-        onPrimaryContainer = Color(0xFF2A2723),
-        inversePrimary = Color(0xFFD3CBBE),
-        secondary = Color(0xFF5E6455),
+        primaryContainer = Color(0xFFDEE8FC),
+        onPrimaryContainer = Color(0xFF12336F),
+        inversePrimary = Color(0xFFA9C4FF),
+        secondary = Color(0xFF4A5568),
         onSecondary = Color(0xFFFFFFFF),
-        secondaryContainer = Color(0xFFD3D9C8),
-        onSecondaryContainer = Color(0xFF262A21),
-        tertiary = Color(0xFF9E553A),
+        secondaryContainer = Color(0xFFE2EBFD),
+        onSecondaryContainer = Color(0xFF173F94),
+        tertiary = Color(0xFF1F56C4),
         onTertiary = Color(0xFFFFFFFF),
-        tertiaryContainer = Color(0xFFF4DDD2),
-        onTertiaryContainer = Color(0xFF3B1709),
-        background = Color(0xFFFBFAF7),
-        onBackground = Color(0xFF2E2C29),
-        surface = Color(0xFFFBFAF7),
-        onSurface = Color(0xFF2E2C29),
-        surfaceVariant = Color(0xFFE6E0D5),
-        onSurfaceVariant = Color(0xFF57524B),
-        surfaceTint = Color(0xFF54504A),
-        inverseSurface = Color(0xFF33312D),
-        inverseOnSurface = Color(0xFFF2EFE8),
-        error = Color(0xFFAE3A2C),
+        tertiaryContainer = Color(0xFFDEE8FC),
+        onTertiaryContainer = Color(0xFF12336F),
+        background = Color(0xFFF1F3F6),
+        onBackground = Color(0xFF161B24),
+        surface = Color(0xFFF1F3F6),
+        onSurface = Color(0xFF161B24),
+        surfaceVariant = Color(0xFFE4E8EE),
+        onSurfaceVariant = Color(0xFF566072),
+        surfaceTint = Color(0xFF1F56C4),
+        inverseSurface = Color(0xFF1E2530),
+        inverseOnSurface = Color(0xFFF1F3F6),
+        error = Color(0xFFBF2B2B),
         onError = Color(0xFFFFFFFF),
-        errorContainer = Color(0xFFF8DCD5),
-        onErrorContainer = Color(0xFF410B04),
-        outline = Color(0xFF878175),
-        outlineVariant = Color(0xFFD3CDC2),
-        scrim = Color(0xFF000000),
-        surfaceBright = Color(0xFFFBFAF6),
-        surfaceDim = Color(0xFFDDD8CE),
+        errorContainer = Color(0xFFFCE4E2),
+        onErrorContainer = Color(0xFF6B1414),
+        outline = Color(0xFF7B8596),
+        outlineVariant = Color(0xFFCFD6E0),
+        scrim = Color(0xFF0B0F16),
+        surfaceBright = Color(0xFFFFFFFF),
+        surfaceDim = Color(0xFFDCE0E7),
         surfaceContainerLowest = Color(0xFFFFFFFF),
-        surfaceContainerLow = Color(0xFFF2EFE8),
-        surfaceContainer = Color(0xFFEDEAE0),
-        surfaceContainerHigh = Color(0xFFE7E3D9),
-        surfaceContainerHighest = Color(0xFFE0DBD0),
+        surfaceContainerLow = Color(0xFFFAFBFC),
+        surfaceContainer = Color(0xFFFFFFFF),
+        surfaceContainerHigh = Color(0xFFFFFFFF),
+        surfaceContainerHighest = Color(0xFFE3E8EF),
     )
 
-private val DarkColors: ColorScheme =
+internal val DarkColors: ColorScheme =
     darkColorScheme(
-        primary = Color(0xFFD3CBBE),
-        onPrimary = Color(0xFF33302B),
-        primaryContainer = Color(0xFF54504A),
-        onPrimaryContainer = Color(0xFFEDEAE0),
-        inversePrimary = Color(0xFF54504A),
-        secondary = Color(0xFFBBBFAF),
-        onSecondary = Color(0xFF2A2E25),
-        secondaryContainer = Color(0xFF454B3E),
-        onSecondaryContainer = Color(0xFFDDE0D3),
-        tertiary = Color(0xFFE6A589),
-        onTertiary = Color(0xFF4E2213),
-        tertiaryContainer = Color(0xFF743F2B),
-        onTertiaryContainer = Color(0xFFF4DDD2),
-        background = Color(0xFF1C1B19),
-        onBackground = Color(0xFFE9E5DC),
-        surface = Color(0xFF1C1B19),
-        onSurface = Color(0xFFE9E5DC),
-        surfaceVariant = Color(0xFF494640),
-        onSurfaceVariant = Color(0xFFCBC5BA),
-        surfaceTint = Color(0xFFD3CBBE),
-        inverseSurface = Color(0xFFE9E5DC),
-        inverseOnSurface = Color(0xFF33312D),
-        error = Color(0xFFF0B4A8),
-        onError = Color(0xFF5E1509),
-        errorContainer = Color(0xFF8A2A1D),
-        onErrorContainer = Color(0xFFF8DCD5),
-        outline = Color(0xFF959086),
-        outlineVariant = Color(0xFF494640),
+        primary = Color(0xFF9DBBFF),
+        onPrimary = Color(0xFF0A2459),
+        primaryContainer = Color(0xFF24427F),
+        onPrimaryContainer = Color(0xFFDEE8FC),
+        inversePrimary = Color(0xFF1F56C4),
+        secondary = Color(0xFFB7C0CF),
+        onSecondary = Color(0xFF222936),
+        secondaryContainer = Color(0xFF26396A),
+        onSecondaryContainer = Color(0xFFD3E0FF),
+        tertiary = Color(0xFF9DBBFF),
+        onTertiary = Color(0xFF0A2459),
+        tertiaryContainer = Color(0xFF24427F),
+        onTertiaryContainer = Color(0xFFDEE8FC),
+        background = Color(0xFF0E1116),
+        onBackground = Color(0xFFE9ECF1),
+        surface = Color(0xFF0E1116),
+        onSurface = Color(0xFFE9ECF1),
+        surfaceVariant = Color(0xFF2A313C),
+        onSurfaceVariant = Color(0xFFA7B0BF),
+        surfaceTint = Color(0xFF9DBBFF),
+        inverseSurface = Color(0xFFE9ECF1),
+        inverseOnSurface = Color(0xFF1A1F28),
+        error = Color(0xFFFFB1AA),
+        onError = Color(0xFF5E1111),
+        errorContainer = Color(0xFF5A1D1C),
+        onErrorContainer = Color(0xFFFFDAD6),
+        outline = Color(0xFF7F8A9B),
+        outlineVariant = Color(0xFF434D5C),
         scrim = Color(0xFF000000),
-        surfaceBright = Color(0xFF42403C),
-        surfaceDim = Color(0xFF1C1B19),
-        surfaceContainerLowest = Color(0xFF161513),
-        surfaceContainerLow = Color(0xFF22211E),
-        surfaceContainer = Color(0xFF272623),
-        surfaceContainerHigh = Color(0xFF31302C),
-        surfaceContainerHighest = Color(0xFF3C3A36),
+        surfaceBright = Color(0xFF363E4A),
+        surfaceDim = Color(0xFF0E1116),
+        surfaceContainerLowest = Color(0xFF0A0D11),
+        surfaceContainerLow = Color(0xFF14181E),
+        surfaceContainer = Color(0xFF191E26),
+        surfaceContainerHigh = Color(0xFF202630),
+        surfaceContainerHighest = Color(0xFF2A313C),
     )
+
+internal object OnWallColors {
+    val accent = Color(0xFF1F5FE0)
+    val onAccent = Color(0xFFFFFFFF)
+    val surface = Color(0xFFFFFFFF)
+    val onSurface = Color(0xFF161B24)
+    val edge = Color(0xFFC3CAD5)
+    val warning = Color(0xFFBF2B2B)
+}
 
 @Composable
 fun TrimLabTheme(
     darkTheme: Boolean = isSystemInDarkTheme(),
     content: @Composable () -> Unit,
 ) {
-    CompositionLocalProvider(LocalSheetColor provides if (darkTheme) DarkSheet else LightSheet) {
-        MaterialTheme(
-            colorScheme = if (darkTheme) DarkColors else LightColors,
-            content = content,
-        )
-    }
+    MaterialTheme(
+        colorScheme = if (darkTheme) DarkColors else LightColors,
+        content = content,
+    )
 }
 
-internal val sheetColor: Color
-    @Composable get() = LocalSheetColor.current
-
-private val LightSheet = Color(0xFFEAE6DC)
-private val DarkSheet = Color(0xFF2A2926)
-private val LocalSheetColor = staticCompositionLocalOf { LightSheet }
+@Composable
+internal fun NeutralKeys(content: @Composable () -> Unit) {
+    val colors = MaterialTheme.colorScheme
+    MaterialTheme(
+        colorScheme =
+            colors.copy(
+                secondaryContainer = colors.surfaceContainerHighest,
+                onSecondaryContainer = colors.onSurface,
+            ),
+        content = content,
+    )
+}
 
 @Composable
 internal fun TrimLabPreview(
@@ -142,3 +154,10 @@ private fun TrimLabThemePreview() {
         }
     }
 }
+
+@Preview
+@Composable
+private fun NeutralKeysPreview() =
+    TrimLabPreview {
+        NeutralKeys { FilledTonalButton(onClick = {}, Modifier.padding(16.dp)) { Text("7") } }
+    }

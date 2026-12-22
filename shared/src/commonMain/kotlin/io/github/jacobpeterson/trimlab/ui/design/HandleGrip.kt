@@ -5,7 +5,6 @@ import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
-import androidx.compose.material3.MaterialTheme
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.scale
@@ -22,6 +21,7 @@ import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.DpSize
 import androidx.compose.ui.unit.dp
 import io.github.jacobpeterson.trimlab.scene.Axis
+import io.github.jacobpeterson.trimlab.ui.theme.OnWallColors
 import io.github.jacobpeterson.trimlab.ui.theme.TrimLabPreview
 
 @Composable
@@ -32,11 +32,9 @@ internal fun HandleGrip(
     modifier: Modifier = Modifier,
     highlighted: Boolean = false,
 ) {
-    val colors = MaterialTheme.colorScheme
     val active = dragged || highlighted
-    val fill = if (active) colors.tertiary else colors.surfaceContainerLowest
-    val arrows = if (active) colors.onTertiary else colors.tertiary
-    val outline = colors.tertiary
+    val fill = if (active) OnWallColors.accent else OnWallColors.surface
+    val arrows = if (active) OnWallColors.onAccent else OnWallColors.accent
     Canvas(
         modifier
             .size(axes.gripSize)
@@ -54,7 +52,7 @@ internal fun HandleGrip(
     ) {
         val corner = CornerRadius(minOf(size.width, size.height) / 2)
         drawRoundRect(fill, cornerRadius = corner)
-        drawRoundRect(outline, cornerRadius = corner, style = Stroke(1.dp.toPx()))
+        drawRoundRect(OnWallColors.accent, cornerRadius = corner, style = Stroke(1.dp.toPx()))
         val reach = maxOf(size.width, size.height) * ARROW_REACH
         for (axis in axes) {
             val along =

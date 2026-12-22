@@ -170,6 +170,7 @@ private fun PreviewCard(
                     .clearAndSetSemantics {
                     },
             selection = selection.takeIf { enabled },
+            outline = PreviewOutline,
         )
         Text(
             name,
@@ -210,6 +211,8 @@ internal fun AddButton(
         AppIcon(AppIcon.ADD, contentDescription = "Add")
     }
 }
+
+private val PreviewOutline = 0.75.dp
 
 internal const val ADD_BUTTON = "add"
 internal const val ADD_TRIM_SHEET = "add-trim-sheet"

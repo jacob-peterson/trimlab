@@ -21,6 +21,7 @@ import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.DpSize
 import androidx.compose.ui.unit.dp
+import io.github.jacobpeterson.trimlab.ui.theme.OnWallColors
 import io.github.jacobpeterson.trimlab.ui.theme.TrimLabPreview
 
 @Composable
@@ -30,7 +31,6 @@ internal fun ValuePill(
     onClick: (() -> Unit)?,
     modifier: Modifier = Modifier,
 ) {
-    val colors = MaterialTheme.colorScheme
     val shape = RoundedCornerShape(10.dp)
     val tappable =
         if (onClick == null) {
@@ -45,13 +45,13 @@ internal fun ValuePill(
         Text(
             text,
             style = MaterialTheme.typography.labelMedium,
-            color = colors.onSurface,
+            color = OnWallColors.onSurface,
             maxLines = 1,
             modifier =
                 modifier
                     .testTag(VALUE_PILL)
-                    .background(colors.surface, shape)
-                    .border(1.dp, colors.outline, shape)
+                    .background(OnWallColors.surface, shape)
+                    .border(1.dp, OnWallColors.edge, shape)
                     .then(tappable)
                     .padding(horizontal = 8.dp, vertical = 3.dp),
         )
