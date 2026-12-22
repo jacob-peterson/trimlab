@@ -85,6 +85,7 @@ fun TrimLabApp(
     scanning: ArScanning = NoArScanning,
 ) {
     var screen by rememberSaveable { mutableStateOf(Screen.DESIGN) }
+    var scanFrom by rememberSaveable { mutableStateOf(Screen.WALL_SIZE) }
     var measured by remember { mutableStateOf<WallMeasurement?>(null) }
     var scanProblem by remember { mutableStateOf<ScanFailure?>(null) }
     var measurement by rememberSaveable { mutableStateOf<Measurement?>(null) }
@@ -102,6 +103,10 @@ fun TrimLabApp(
         scanProblem = null
         screen = Screen.WALL_SIZE
     }
+    val startScan = { from: Screen ->
+        scanFrom = from
+        screen = Screen.SCAN
+    }
     val scanned = { result: ScanResult ->
         val wall = (result as? ScanResult.Measured)?.let { runCatching { WallGeometry.measure(it.points) }.getOrNull() }
         scanProblem =
@@ -111,7 +116,12 @@ fun TrimLabApp(
                 ScanResult.Cancelled -> null
             }
         measured = wall
-        screen = if (wall != null) Screen.MEASURED else Screen.WALL_SIZE
+        screen =
+            when {
+                wall != null -> Screen.MEASURED
+                scanProblem != null -> Screen.WALL_SIZE
+                else -> scanFrom
+            }
     }
     val openMeasurement = { layer: LayerId, edited: Measurement ->
         if (state.selection != layer) onAction(EditorAction.Select(layer))
@@ -125,7 +135,7 @@ fun TrimLabApp(
                 state.selectedOpening != null,
         onBackCompleted = {
             when {
-                screen == Screen.SCAN || screen == Screen.MEASURED -> screen = Screen.WALL_SIZE
+                screen == Screen.SCAN || screen == Screen.MEASURED -> screen = scanFrom
                 screen != Screen.DESIGN -> screen = Screen.DESIGN
                 editing != null -> measurement = null
                 else -> onAction(EditorAction.Select(null))
@@ -169,7 +179,7 @@ fun TrimLabApp(
                                 modifier = Modifier.fillMaxSize(),
                                 contentPadding = sides,
                                 initialFocus = wallFocus,
-                                onMeasure = { screen = Screen.SCAN }.takeIf { scanning.canMeasure },
+                                onMeasure = { startScan(Screen.WALL_SIZE) }.takeIf { scanning.canMeasure },
                                 scanProblem = scanProblem,
                                 onOpenSettings = scanning.openSettings,
                             )
@@ -185,7 +195,7 @@ fun TrimLabApp(
                                         screen = Screen.DESIGN
                                     },
                                     onScanAgain = { screen = Screen.SCAN },
-                                    onClose = { screen = Screen.WALL_SIZE },
+                                    onClose = { screen = scanFrom },
                                     wallHeight = wallHeight,
                                     modifier = Modifier.fillMaxSize(),
                                     contentPadding = sides,
@@ -233,6 +243,7 @@ fun TrimLabApp(
                                 onCloseKeypad = { measurement = null },
                                 onLicences = { screen = Screen.LICENCES },
                                 hints = hints,
+                                onMeasure = { startScan(Screen.DESIGN) }.takeIf { scanning.canMeasure },
                             )
                         }
                     }

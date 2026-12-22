@@ -22,6 +22,7 @@ import io.github.jacobpeterson.trimlab.measure.WallPoints
 import io.github.jacobpeterson.trimlab.model.Opening
 import io.github.jacobpeterson.trimlab.model.OpeningKind
 import io.github.jacobpeterson.trimlab.model.Wall
+import io.github.jacobpeterson.trimlab.model.WallDesign
 import io.github.jacobpeterson.trimlab.ui.ComposeUiTest
 import io.github.jacobpeterson.trimlab.ui.SampleDesigns
 import io.github.jacobpeterson.trimlab.ui.SystemBack
@@ -178,10 +179,50 @@ class MeasureFlowTest : ComposeUiTest() {
         }
 
     @Test
+    fun theTopBarScansAndCancellingComesBackToTheDesign() =
+        runComposeUiTest {
+            show(ScanResult.Cancelled)
+
+            onNodeWithContentDescription(MEASURE_WITH_CAMERA).performClick()
+            onNodeWithText(FINISH).performClick()
+            waitForIdle()
+
+            onNodeWithContentDescription("More").assertExists()
+        }
+
+    @Test
+    fun aFailedScanFromTheDesignIsStillExplained() =
+        runComposeUiTest {
+            show(ScanResult.Failed(ScanFailure.CAMERA_DENIED))
+
+            onNodeWithContentDescription(MEASURE_WITH_CAMERA).performClick()
+            onNodeWithText(FINISH).performClick()
+            waitForIdle()
+
+            onNodeWithTag(SCAN_PROBLEM).assert(hasText(ScanFailure.CAMERA_DENIED.displayName))
+        }
+
+    @Test
+    fun aBlankWallOffersToMeasureTheRealOne() =
+        runComposeUiTest {
+            val viewModel = show(ScanResult.Measured(points), design = SampleDesigns.emptyWall)
+
+            onNodeWithText(MEASURE_WITH_CAMERA).performClick()
+            onNodeWithText(FINISH).performClick()
+            waitForIdle()
+            onNodeWithText("Use").performScrollTo().performClick()
+            waitForIdle()
+
+            assertEquals(Wall(Length.inches(141, 3, 4), Length.inches(96, 1, 16)), viewModel.state.value.design.wall)
+        }
+
+    @Test
     fun withoutArThereIsNoMeasureButton() =
         runComposeUiTest {
-            show(ScanResult.Cancelled, ArSupport.UNSUPPORTED)
+            show(ScanResult.Cancelled, ArSupport.UNSUPPORTED, design = SampleDesigns.emptyWall)
 
+            onNodeWithContentDescription(MEASURE_WITH_CAMERA).assertDoesNotExist()
+            onNodeWithText(MEASURE_WITH_CAMERA).assertDoesNotExist()
             openWallSize()
 
             onNodeWithText("Measure with the camera").assertDoesNotExist()
@@ -191,8 +232,9 @@ class MeasureFlowTest : ComposeUiTest() {
         result: ScanResult,
         support: ArSupport = ArSupport.SUPPORTED,
         openSettings: (() -> Unit)? = null,
+        design: WallDesign = SampleDesigns.chairRailWall,
     ): WallEditorViewModel {
-        val viewModel = WallEditorViewModel(SampleDesigns.chairRailWall)
+        val viewModel = WallEditorViewModel(design)
         val scanning =
             ArScanning(support, openSettings) { onResult, _ ->
                 Button(onClick = { onResult(result) }) { Text(FINISH) }

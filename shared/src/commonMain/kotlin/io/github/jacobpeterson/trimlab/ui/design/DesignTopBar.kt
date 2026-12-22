@@ -6,6 +6,7 @@ import androidx.compose.material3.DropdownMenuItem
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.IconButton
+import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.RadioButton
 import androidx.compose.material3.Text
 import androidx.compose.material3.TopAppBar
@@ -26,6 +27,7 @@ import io.github.jacobpeterson.trimlab.ui.cutlist.displayName
 import io.github.jacobpeterson.trimlab.ui.displayName
 import io.github.jacobpeterson.trimlab.ui.licences.licences
 import io.github.jacobpeterson.trimlab.ui.theme.TrimLabPreview
+import io.github.jacobpeterson.trimlab.ui.wallsize.MEASURE_WITH_CAMERA
 
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
@@ -37,12 +39,18 @@ fun DesignTopBar(
     onLicences: () -> Unit,
     modifier: Modifier = Modifier,
     menuOpen: Boolean = false,
+    onMeasure: (() -> Unit)? = null,
 ) {
     var menu by remember { mutableStateOf(menuOpen) }
     TopAppBar(
         title = { Text("TrimLab") },
         modifier = modifier,
         actions = {
+            if (onMeasure != null) {
+                IconButton(onClick = onMeasure) {
+                    AppIcon(AppIcon.MEASURE, MEASURE_WITH_CAMERA, tint = MaterialTheme.colorScheme.primary)
+                }
+            }
             IconButton(
                 onClick = { onAction(EditorAction.Undo) },
                 enabled = state.canUndo,
@@ -100,7 +108,14 @@ private fun DesignTopBarPreview() =
             WallEditorViewModel(SampleDesigns.chairRailWall).apply {
                 onAction(EditorAction.DeleteLayer(SampleDesigns.baseboard))
             }
-        DesignTopBar(edited.state.value, onAction = {}, onWallSize = {}, onCutList = {}, onLicences = {})
+        DesignTopBar(
+            edited.state.value,
+            onAction = {},
+            onWallSize = {},
+            onCutList = {},
+            onLicences = {},
+            onMeasure = {},
+        )
     }
 
 @Preview(widthDp = 400, heightDp = 320)

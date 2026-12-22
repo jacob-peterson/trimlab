@@ -82,6 +82,7 @@ fun DesignScreen(
     onCloseKeypad: () -> Unit = {},
     onLicences: () -> Unit = {},
     hints: HintStore = remember { InMemoryHints() },
+    onMeasure: (() -> Unit)? = null,
 ) {
     val snackbar = remember { SnackbarHostState() }
     val sheetScroll = rememberScrollState()
@@ -115,7 +116,7 @@ fun DesignScreen(
         }
     Scaffold(
         modifier = modifier,
-        topBar = { DesignTopBar(state, onAction, onWallSize, onCutList, onLicences) },
+        topBar = { DesignTopBar(state, onAction, onWallSize, onCutList, onLicences, onMeasure = onMeasure) },
         snackbarHost = { SnackbarHost(snackbar) },
         floatingActionButton = {
             if (typing == null && !adding) {
@@ -142,9 +143,8 @@ fun DesignScreen(
                     maxHeight - if (typing == null) MinSheetHeight else KeypadSheetHeight,
                 ).coerceAtLeast(MinWallArea)
             val beside = maxWidth > maxHeight
-            val fullHeight = maxHeight
             val sideWidth = minOf(SidePanelWidth, maxWidth / 2)
-            val wallSpot: @Composable (Modifier, Dp) -> Unit = { placed, tall ->
+            val wallSpot: @Composable (Modifier) -> Unit = { placed ->
                 Box(placed) {
                     EditableWall(
                         state = state,
@@ -157,12 +157,8 @@ fun DesignScreen(
                     if (state.design.layers.isEmpty() && state.design.openings.isEmpty()) {
                         EmptyWallInvite(
                             onAdd = { adding = true },
-                            modifier =
-                                Modifier
-                                    .align(
-                                        Alignment.TopCenter,
-                                    ).padding(top = tall / 4)
-                                    .padding(contentPadding),
+                            onMeasure = onMeasure,
+                            modifier = Modifier.align(Alignment.Center).padding(contentPadding),
                         )
                     }
                     if (hinting) {
@@ -239,7 +235,7 @@ fun DesignScreen(
             }
             if (beside) {
                 Row(Modifier.fillMaxSize()) {
-                    wallSpot(Modifier.weight(1f).fillMaxHeight(), fullHeight)
+                    wallSpot(Modifier.weight(1f).fillMaxHeight())
                     panel(
                         Modifier
                             .width(
@@ -251,7 +247,7 @@ fun DesignScreen(
                 }
             } else {
                 Column(Modifier.fillMaxSize()) {
-                    wallSpot(Modifier.fillMaxWidth().height(wallArea), wallArea)
+                    wallSpot(Modifier.fillMaxWidth().height(wallArea))
                     panel(Modifier.fillMaxWidth().weight(1f), BottomSheetDefaults.ExpandedShape)
                 }
             }
@@ -360,5 +356,6 @@ private fun DesignScreenPreview(
         modifier = Modifier.fillMaxSize(),
         contentPadding = PaddingValues(horizontal = 16.dp),
         keypad = keypad,
+        onMeasure = {},
     )
 }
