@@ -33,6 +33,7 @@ import io.github.jacobpeterson.trimlab.ui.SystemBack
 import io.github.jacobpeterson.trimlab.ui.WALL
 import io.github.jacobpeterson.trimlab.ui.WallEditorViewModel
 import io.github.jacobpeterson.trimlab.ui.canvas.wallViewport
+import io.github.jacobpeterson.trimlab.ui.displayName
 import io.github.jacobpeterson.trimlab.ui.layers.ADD_BUTTON
 import io.github.jacobpeterson.trimlab.ui.layers.OPENING_SETTINGS
 import kotlin.test.Test
@@ -212,6 +213,35 @@ class OpeningLayersTest : ComposeUiTest() {
                     .opening(door)!!
                     .left,
             )
+        }
+
+    @Test
+    fun pressingTheInnerHalfOfAnEdgeGripDragsThatEdge() =
+        runComposeUiTest {
+            val viewModel = show(SampleDesigns.casingWall)
+            onNodeWithText("Window").performSemanticsAction(SemanticsActions.OnClick)
+            waitForIdle()
+            val towardsMiddle =
+                mapOf(
+                    "Opening sill height" to Offset(0f, -1f),
+                    "Opening height" to Offset(0f, 1f),
+                    "Opening width" to Offset(-1f, 0f),
+                )
+
+            for ((name, inward) in towardsMiddle) {
+                val grip = onNode(hasTestTag(GRIP) and hasContentDescription(name))
+                grip.performTouchInput {
+                    down(center + inward * 6.dp.toPx())
+                    moveBy(inward * 40.dp.toPx())
+                }
+                waitForIdle()
+
+                val dragging = viewModel.state.value.dragging
+                assertEquals(name, dragging?.displayName)
+                onNodeWithTag(WALL).performTouchInput { up() }
+                viewModel.onAction(EditorAction.Undo)
+                waitForIdle()
+            }
         }
 
     @Test

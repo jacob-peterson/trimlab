@@ -443,14 +443,13 @@ private suspend fun PointerInputScope.selectOrDrag(
     val current = editing.scene
     val viewport = wallViewport(frame(), size.width.toFloat(), size.height.toFloat()) ?: return@awaitEachGesture
     val reach = TouchReach.toPx()
-    val sideGrip =
-        selectedGripsAt(viewport, editing, down.position, TouchReach).firstOrNull { it.gripClearance != null }
     val handle =
-        sideGrip ?: viewport.nearestHandle(current.handles.filter(grabbable), editing, down.position, reach)
+        selectedGripAt(viewport, editing, down.position, TouchReach)
+            ?: viewport.nearestHandle(current.handles.filter(grabbable), editing, down.position, reach)
     val start = awaitTouchSlopOrCancellation(down.id) { change, _ -> change.consume() }
     if (start == null) {
         val lifted = currentEvent.changes.any { it.id == down.id && it.changedToUp() }
-        if (lifted && selectedGripsAt(viewport, editing, down.position, FreeGripHalf).isEmpty()) {
+        if (lifted && selectedGripAt(viewport, editing, down.position, FreeGripHalf) == null) {
             val at = viewport.toWall(ScreenPoint(down.position.x, down.position.y))
             send(editing.tapAt(at, viewport.toWall(reach)))
         }
@@ -500,16 +499,18 @@ private fun Density.gripCentre(
     return if (centre.x + aside.x + half <= canvasWidth) centre + aside else centre - aside
 }
 
-private fun PointerInputScope.selectedGripsAt(
+private fun PointerInputScope.selectedGripAt(
     viewport: Viewport,
     state: EditorState,
     position: Offset,
     reach: Dp,
-): List<Handle> =
-    state.scene.handles.filter { handle ->
-        handle.gripped && state.selects(handle.id) &&
-            (position - gripCentre(viewport, handle, handle.at, size.width)).getDistance() <= reach.toPx()
-    }
+): Handle? {
+    fun distanceTo(handle: Handle) = (position - gripCentre(viewport, handle, handle.at, size.width)).getDistance()
+
+    return state.scene.handles
+        .filter { it.gripped && state.selects(it.id) && distanceTo(it) <= reach.toPx() }
+        .minByOrNull(::distanceTo)
+}
 
 private fun EditorState.selects(handle: HandleId): Boolean =
     when (handle) {
