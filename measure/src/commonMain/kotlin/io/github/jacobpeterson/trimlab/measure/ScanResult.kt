@@ -6,7 +6,20 @@ data class WallPoints(
     val floor: Vec3,
     val ceiling: Vec3,
     val wallNormal: Vec3,
+    val openings: List<OpeningPoints> = emptyList(),
 )
+
+data class OpeningPoints(
+    val corners: List<Vec3>,
+) {
+    init {
+        require(corners.size == CORNERS) { "an opening has $CORNERS corners, was ${corners.size}" }
+    }
+
+    companion object {
+        const val CORNERS = 4
+    }
+}
 
 enum class ScanFailure {
     CAMERA_DENIED,

@@ -7,6 +7,7 @@ import kotlin.math.roundToLong
 data class WallMeasurement(
     val width: Length,
     val height: Length,
+    val openings: List<MeasuredOpening> = emptyList(),
 )
 
 object WallGeometry {
@@ -15,7 +16,24 @@ object WallGeometry {
         return WallMeasurement(
             width = metres(abs((points.right - points.left) dot axes.across)),
             height = metres(abs((points.ceiling - points.floor) dot axes.up)),
+            openings = points.openings.map { it.measuredOn(points, axes) }.filterNot { it.isSpeck },
         )
+    }
+
+    private fun OpeningPoints.measuredOn(
+        wall: WallPoints,
+        axes: WallAxes,
+    ): MeasuredOpening {
+        val rightward = if ((wall.right - wall.left) dot axes.across < 0) axes.across * -1.0 else axes.across
+        val (left, right) = corners.map { (it - wall.left) dot rightward }.edges()
+        val (bottom, top) = corners.map { (it - wall.floor) dot axes.up }.edges()
+        return MeasuredOpening(metres(left), metres(bottom), metres(right - left), metres(top - bottom))
+    }
+
+    private fun List<Double>.edges(): Pair<Double, Double> {
+        val sorted = sorted()
+        val perEdge = size / 2
+        return sorted.take(perEdge).average() to sorted.takeLast(perEdge).average()
     }
 
     fun metres(value: Double): Length = Length((value * TICKS_PER_METRE).roundToLong())
