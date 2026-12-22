@@ -7,6 +7,7 @@ final class WallScannerViewController: UIViewController {
     private let coaching = ARCoachingOverlayView()
     private let controls = ScannerControls()
     private let drawing = ScanDrawing()
+    private var travel = CameraTravel()
     private var sightlines: [ARRaycastQuery] = []
     private var scan = WallScan.empty {
         didSet {
@@ -59,6 +60,7 @@ final class WallScannerViewController: UIViewController {
 
     @objc private func placeTap(_ gesture: UITapGestureRecognizer) {
         guard case .normal = sceneView.session.currentFrame?.camera.trackingState,
+              travel.isEnough,
               scan.next is WallTap,
               let sightline = sceneView.raycastQuery(
                   from: gesture.location(in: sceneView),
@@ -94,7 +96,8 @@ final class WallScannerViewController: UIViewController {
 
     private func updateControls() {
         let trouble = sceneView.session.currentFrame?.camera.trackingState.prompt
-        controls.prompt = coaching.isActive ? nil : trouble ?? scan.prompt
+        let step = travel.isEnough ? scan.prompt : "Step to the left, then to the right, facing the wall"
+        controls.prompt = coaching.isActive ? nil : trouble ?? step
         controls.canUndo = scan.canUndo
         controls.canFinish = scan.points != nil
     }
@@ -108,6 +111,12 @@ final class WallScannerViewController: UIViewController {
 extension WallScannerViewController: ARSessionDelegate {
     func session(_ session: ARSession, cameraDidChangeTrackingState camera: ARCamera) {
         updateControls()
+    }
+
+    func session(_ session: ARSession, didUpdate frame: ARFrame) {
+        guard !travel.isEnough, case .normal = frame.camera.trackingState else { return }
+        travel.visit(frame.camera.transform)
+        if travel.isEnough { updateControls() }
     }
 
     func session(_ session: ARSession, didUpdate anchors: [ARAnchor]) {
