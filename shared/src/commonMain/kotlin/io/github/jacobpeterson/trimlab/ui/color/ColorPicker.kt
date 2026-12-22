@@ -51,19 +51,41 @@ data class PaintColor(
     val rgb: Rgb,
 )
 
-val BasicColors: List<PaintColor> =
+private val Neutrals =
     listOf(
         PaintColor("Warm white", TrimLayer.DefaultColor),
         PaintColor("Greige", WallDesign.DefaultWallColor),
-        PaintColor("Cream", Rgb(0xF3E9D2)),
         PaintColor("Pale grey", Rgb(0xD9D9D6)),
-        PaintColor("Sage", Rgb(0xB7C4A8)),
-        PaintColor("Dusty blue", Rgb(0x9FB3C8)),
-        PaintColor("Clay", Rgb(0xC9A38A)),
-        PaintColor("Forest", Rgb(0x3E5641)),
-        PaintColor("Navy", Rgb(0x2C3A4F)),
         PaintColor("Charcoal", Rgb(0x3B3B3B)),
     )
+
+private val WarmColors =
+    listOf(
+        PaintColor("Cream", Rgb(0xF3E9D2)),
+        PaintColor("Blush", Rgb(0xF6E8E2)),
+        PaintColor("Clay", Rgb(0xC9A38A)),
+    )
+
+private val Greens =
+    listOf(
+        PaintColor("Sage", Rgb(0xB7C4A8)),
+        PaintColor("Forest", Rgb(0x3E5641)),
+    )
+
+private val Blues =
+    listOf(
+        PaintColor("Dusty blue", Rgb(0x9FB3C8)),
+        PaintColor("Navy", Rgb(0x2C3A4F)),
+    )
+
+private val MoodyColors =
+    listOf(
+        PaintColor("Burgundy", Rgb(0x5F3D3F)),
+        PaintColor("Chocolate", Rgb(0x3C2D2B)),
+        PaintColor("Stormy", Rgb(0x444C57)),
+    )
+
+val BasicColors: List<PaintColor> = Neutrals + WarmColors + Greens + Blues + MoodyColors
 
 @Composable
 fun WallColorPicker(
