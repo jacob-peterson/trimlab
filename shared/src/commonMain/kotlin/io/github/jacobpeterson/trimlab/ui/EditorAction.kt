@@ -19,6 +19,10 @@ sealed interface EditorAction {
         val id: Long,
     ) : EditorAction
 
+    data class NewDesign(
+        val name: String,
+    ) : EditorAction
+
     data class RenameDesign(
         val name: String,
     ) : EditorAction

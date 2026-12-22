@@ -5,20 +5,27 @@ import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
+import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.lazy.grid.GridCells
 import androidx.compose.foundation.lazy.grid.LazyVerticalGrid
 import androidx.compose.foundation.lazy.grid.items
+import androidx.compose.material3.Button
 import androidx.compose.material3.CardDefaults
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.OutlinedCard
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
+import androidx.compose.runtime.saveable.rememberSaveable
+import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.semantics.clearAndSetSemantics
@@ -32,6 +39,7 @@ import io.github.jacobpeterson.tapeline.format
 import io.github.jacobpeterson.trimlab.data.SavedDesign
 import io.github.jacobpeterson.trimlab.model.UnitSystem
 import io.github.jacobpeterson.trimlab.model.WallDesign
+import io.github.jacobpeterson.trimlab.ui.AppIcon
 import io.github.jacobpeterson.trimlab.ui.SampleDesigns
 import io.github.jacobpeterson.trimlab.ui.canvas.WallCanvas
 import io.github.jacobpeterson.trimlab.ui.canvas.toTapeline
@@ -42,14 +50,21 @@ fun DesignsScreen(
     designs: List<SavedDesign>,
     open: Long,
     onOpen: (Long) -> Unit,
+    onNew: (String) -> Unit,
     onClose: () -> Unit,
     modifier: Modifier = Modifier,
     contentPadding: PaddingValues = PaddingValues(),
 ) {
+    var naming by rememberSaveable { mutableStateOf(false) }
     Column(modifier.padding(contentPadding), verticalArrangement = Arrangement.spacedBy(12.dp)) {
         Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {
             Text("Designs", style = MaterialTheme.typography.titleLarge, modifier = Modifier.weight(1f))
             TextButton(onClick = onClose) { Text("Back to design") }
+        }
+        Button(onClick = { naming = true }, modifier = Modifier.fillMaxWidth()) {
+            AppIcon(AppIcon.ADD, contentDescription = null)
+            Spacer(Modifier.width(8.dp))
+            Text("New design")
         }
         LazyVerticalGrid(
             columns = GridCells.Adaptive(MinCardWidth),
@@ -60,6 +75,15 @@ fun DesignsScreen(
         ) {
             items(designs, key = { it.id }) { DesignCard(it, isOpen = it.id == open, onClick = { onOpen(it.id) }) }
         }
+    }
+    if (naming) {
+        NewDesignDialog(
+            onDismiss = { naming = false },
+            onName = {
+                naming = false
+                onNew(it)
+            },
+        )
     }
 }
 
@@ -116,6 +140,7 @@ private fun DesignsScreenPreview() =
                 ),
             open = 1,
             onOpen = {},
+            onNew = {},
             onClose = {},
             modifier = Modifier.fillMaxSize(),
             contentPadding = PaddingValues(horizontal = 16.dp),

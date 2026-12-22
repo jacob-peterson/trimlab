@@ -56,6 +56,7 @@ class WallEditorViewModel(
     fun onAction(action: EditorAction) {
         when (action) {
             is EditorAction.OpenDesign -> open(action.id)
+            is EditorAction.NewDesign -> startNew(action.name)
             is EditorAction.RenameDesign -> rename(action.name)
             is EditorAction.Select -> editor.select(action.layer)
             is EditorAction.AddLayer -> editor.addLayer(action.spec, action.color)
@@ -93,6 +94,12 @@ class WallEditorViewModel(
     private fun open(id: Long) {
         if (store == null || id == _open.value.id) return
         viewModelScope.launch { switchTo(store) { store.open(id) } }
+    }
+
+    private fun startNew(name: String) {
+        if (store == null || name.isBlank()) return
+        val blank = SampleDesigns.emptyWall.copy(units = state.value.design.units)
+        viewModelScope.launch { switchTo(store) { store.create(name.trim(), blank) } }
     }
 
     private suspend fun switchTo(

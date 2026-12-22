@@ -30,6 +30,7 @@ import io.github.jacobpeterson.trimlab.ui.SampleDesigns
 import io.github.jacobpeterson.trimlab.ui.WallEditorViewModel
 import io.github.jacobpeterson.trimlab.ui.cutlist.displayName
 import io.github.jacobpeterson.trimlab.ui.designs.NameDesignDialog
+import io.github.jacobpeterson.trimlab.ui.designs.NewDesignDialog
 import io.github.jacobpeterson.trimlab.ui.displayName
 import io.github.jacobpeterson.trimlab.ui.licences.licences
 import io.github.jacobpeterson.trimlab.ui.theme.TrimLabPreview
@@ -50,6 +51,7 @@ fun DesignTopBar(
     onDesigns: () -> Unit = {},
 ) {
     var naming by rememberSaveable { mutableStateOf(false) }
+    var startingNew by rememberSaveable { mutableStateOf(false) }
     var menu by remember { mutableStateOf(menuOpen) }
     TopAppBar(
         title = {
@@ -82,6 +84,10 @@ fun DesignTopBar(
                         menu = false
                         onDesigns()
                     })
+                    DropdownMenuItem(text = { Text("New design") }, onClick = {
+                        menu = false
+                        startingNew = true
+                    })
                     HorizontalDivider()
                     DropdownMenuItem(text = { Text("Wall size") }, onClick = {
                         menu = false
@@ -112,6 +118,15 @@ fun DesignTopBar(
             }
         },
     )
+    if (startingNew) {
+        NewDesignDialog(
+            onDismiss = { startingNew = false },
+            onName = {
+                startingNew = false
+                onAction(EditorAction.NewDesign(it))
+            },
+        )
+    }
     if (naming) {
         NameDesignDialog(
             title = "Name this design",
@@ -151,7 +166,7 @@ private fun DesignTopBarPreview() =
         )
     }
 
-@Preview(widthDp = 400, heightDp = 400)
+@Preview(widthDp = 400, heightDp = 460)
 @Composable
 private fun DesignTopBarMenuPreview() =
     TrimLabPreview {

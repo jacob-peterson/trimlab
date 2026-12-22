@@ -61,6 +61,12 @@ internal fun NameDesignDialog(
     )
 }
 
+@Composable
+internal fun NewDesignDialog(
+    onDismiss: () -> Unit,
+    onName: (String) -> Unit,
+) = NameDesignDialog("New design", "Create", onDismiss, onName = onName)
+
 internal const val DESIGN_NAME_FIELD = "design-name"
 
 private val NameKeyboard =
@@ -72,3 +78,7 @@ private fun NameDesignDialogPreview() =
     TrimLabPreview {
         NameDesignDialog("Name this design", "Save", onDismiss = {}, initialName = "Dining room", onName = {})
     }
+
+@Preview(widthDp = 400, heightDp = 400)
+@Composable
+private fun NewDesignDialogPreview() = TrimLabPreview { NewDesignDialog(onDismiss = {}, onName = {}) }
