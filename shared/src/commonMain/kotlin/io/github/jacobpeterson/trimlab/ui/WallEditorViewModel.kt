@@ -57,6 +57,7 @@ class WallEditorViewModel(
         when (action) {
             is EditorAction.OpenDesign -> open(action.id)
             is EditorAction.NewDesign -> startNew(action.name)
+            is EditorAction.DeleteDesign -> delete(action.id)
             is EditorAction.RenameDesign -> rename(action.name)
             is EditorAction.Select -> editor.select(action.layer)
             is EditorAction.AddLayer -> editor.addLayer(action.spec, action.color)
@@ -99,7 +100,7 @@ class WallEditorViewModel(
 
     private fun startNew(name: String) {
         if (store == null || name.isBlank()) return
-        val blank = SampleDesigns.emptyWall.copy(units = state.value.design.units)
+        val blank = blankWall()
         viewModelScope.launch { switchTo(store) { store.create(name.trim(), blank) } }
     }
 
@@ -109,12 +110,26 @@ class WallEditorViewModel(
     ) = saving.withLock {
         editor.endDrag()
         store.saveEdit()
-        next()?.let {
-            saved = it.design
-            _open.value = OpenDesign(it.id, it.name)
-            editor.open(it.design)
+        next()?.let(::show)
+    }
+
+    private fun delete(id: Long) {
+        if (store == null) return
+        viewModelScope.launch {
+            saving.withLock {
+                store.delete(id)
+                if (id == _open.value.id) show(store.openLast(orStartWith = blankWall()))
+            }
         }
     }
+
+    private fun show(design: SavedDesign) {
+        saved = design.design
+        _open.value = OpenDesign(design.id, design.name)
+        editor.open(design.design)
+    }
+
+    private fun blankWall() = SampleDesigns.emptyWall.copy(units = state.value.design.units)
 
     private suspend fun DesignStore.saveEdit() {
         val edited = state.value.takeIf { it.settled }?.design ?: return

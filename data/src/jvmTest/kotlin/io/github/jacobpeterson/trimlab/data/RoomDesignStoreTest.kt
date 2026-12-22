@@ -122,6 +122,18 @@ class RoomDesignStoreTest {
             assertEquals(bedroom, store().openLast(orStartWith = wide))
         }
 
+    @Test
+    fun deletingTheOpenDesignFallsBackToTheOneOpenedBeforeIt() =
+        runTest {
+            val hallway = store().create("Hallway", wide)
+            val dining = store().create("Dining room", tall)
+
+            store().delete(dining.id)
+
+            assertEquals(listOf(hallway), store().all().first())
+            assertEquals(hallway, store().openLast(orStartWith = tall))
+        }
+
     private suspend fun insert(
         name: String,
         design: WallDesign,

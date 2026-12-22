@@ -229,6 +229,7 @@ fun TrimLabApp(
                             DesignsScreen(
                                 designs = listed,
                                 open = open.id,
+                                onDelete = { onAction(EditorAction.DeleteDesign(it)) },
                                 onNew = {
                                     onAction(EditorAction.NewDesign(it))
                                     close()

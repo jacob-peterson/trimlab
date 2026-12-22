@@ -36,6 +36,8 @@ interface DesignStore {
         id: Long,
         name: String,
     )
+
+    suspend fun delete(id: Long)
 }
 
 class RoomDesignStore(
@@ -60,6 +62,8 @@ class RoomDesignStore(
         id: Long,
         name: String,
     ) = designs.setName(id, name)
+
+    override suspend fun delete(id: Long) = designs.delete(id)
 
     override suspend fun create(
         name: String,

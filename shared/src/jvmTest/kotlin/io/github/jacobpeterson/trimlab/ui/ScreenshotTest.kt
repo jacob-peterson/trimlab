@@ -77,6 +77,7 @@ class ScreenshotTest {
                         open = 2,
                         onOpen = {},
                         onNew = {},
+                        onDelete = {},
                         onClose = {},
                         contentPadding = PaddingValues(horizontal = 16.dp),
                     )

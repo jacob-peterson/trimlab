@@ -56,6 +56,9 @@ interface DesignDao {
     @Query("SELECT COUNT(*) FROM designs")
     suspend fun count(): Int
 
+    @Query("DELETE FROM designs WHERE id = :id")
+    suspend fun delete(id: Long)
+
     @Insert
     suspend fun insert(row: DesignRow): Long
 

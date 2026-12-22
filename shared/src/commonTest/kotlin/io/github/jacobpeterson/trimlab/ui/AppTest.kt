@@ -402,6 +402,59 @@ class AppTest : ComposeUiTest() {
             assertEquals(hallway, designs.saved.single())
         }
 
+    @Test
+    fun deletingAnotherDesignAsksFirstAndKeepsTheOpenOne() =
+        runComposeUiTest {
+            designs = InMemoryDesigns(dining, hallway)
+            showApp()
+            openMenu("Designs")
+
+            onNodeWithContentDescription("Delete Dining room").performClick()
+            onNodeWithText("Cancel").performClick()
+            waitForIdle()
+            assertEquals(listOf(dining, hallway), designs.saved)
+
+            deleteDesign("Dining room")
+
+            onNodeWithText("Dining room").assertDoesNotExist()
+            onNodeWithText("Hallway").assertIsSelected()
+            assertEquals(listOf(hallway), designs.saved)
+        }
+
+    @Test
+    fun deletingTheOpenDesignOpensAnother() =
+        runComposeUiTest {
+            designs = InMemoryDesigns(dining, hallway)
+            showApp()
+            openMenu("Designs")
+
+            deleteDesign("Hallway")
+
+            onNodeWithText("Dining room").assertIsSelected()
+            pressBack()
+            onNodeWithText("Window").assertExists()
+            assertEquals(listOf(dining), designs.saved)
+        }
+
+    @Test
+    fun deletingTheOnlyDesignStartsABlankWall() =
+        runComposeUiTest {
+            showApp()
+            openMenu("Designs")
+
+            deleteDesign("Hallway")
+            pressBack()
+
+            onNodeWithText("A blank wall").assertExists()
+            assertEquals(listOf(SampleDesigns.emptyWall), designs.saved.map { it.design })
+        }
+
+    private fun Ui.deleteDesign(name: String) {
+        onNodeWithContentDescription("Delete $name").performClick()
+        onNodeWithText("Delete").performClick()
+        waitForIdle()
+    }
+
     private fun Ui.nameNewDesign(name: String) {
         onNodeWithTag(DESIGN_NAME_FIELD).performTextReplacement(name)
         onNodeWithText("Create").performClick()

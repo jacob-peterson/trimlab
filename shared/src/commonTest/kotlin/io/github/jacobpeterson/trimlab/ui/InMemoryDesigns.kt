@@ -19,7 +19,7 @@ class InMemoryDesigns(
     override fun all(): Flow<List<SavedDesign>> = stored
 
     override suspend fun openLast(orStartWith: WallDesign): SavedDesign =
-        saved.find { it.id == lastOpen } ?: create(DEFAULT_DESIGN_NAME, orStartWith)
+        (saved.find { it.id == lastOpen } ?: saved.lastOrNull()) ?: create(DEFAULT_DESIGN_NAME, orStartWith)
 
     override suspend fun open(id: Long): SavedDesign? = saved.find { it.id == id }?.also { lastOpen = id }
 
@@ -27,7 +27,7 @@ class InMemoryDesigns(
         name: String,
         design: WallDesign,
     ): SavedDesign =
-        SavedDesign(saved.size + 1L, name, design).also {
+        SavedDesign((saved.maxOfOrNull { it.id } ?: 0) + 1, name, design).also {
             saved += it
             lastOpen = it.id
         }
@@ -45,5 +45,9 @@ class InMemoryDesigns(
         name: String,
     ) {
         saved = saved.map { if (it.id == id) it.copy(name = name) else it }
+    }
+
+    override suspend fun delete(id: Long) {
+        saved = saved.filterNot { it.id == id }
     }
 }

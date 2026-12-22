@@ -23,6 +23,10 @@ sealed interface EditorAction {
         val name: String,
     ) : EditorAction
 
+    data class DeleteDesign(
+        val id: Long,
+    ) : EditorAction
+
     data class RenameDesign(
         val name: String,
     ) : EditorAction

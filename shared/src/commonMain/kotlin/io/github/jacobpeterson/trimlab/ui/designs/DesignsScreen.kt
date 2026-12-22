@@ -16,6 +16,7 @@ import androidx.compose.foundation.lazy.grid.LazyVerticalGrid
 import androidx.compose.foundation.lazy.grid.items
 import androidx.compose.material3.Button
 import androidx.compose.material3.CardDefaults
+import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.OutlinedCard
 import androidx.compose.material3.Text
@@ -51,10 +52,12 @@ fun DesignsScreen(
     open: Long,
     onOpen: (Long) -> Unit,
     onNew: (String) -> Unit,
+    onDelete: (Long) -> Unit,
     onClose: () -> Unit,
     modifier: Modifier = Modifier,
     contentPadding: PaddingValues = PaddingValues(),
 ) {
+    var deleting by rememberSaveable { mutableStateOf<Long?>(null) }
     var naming by rememberSaveable { mutableStateOf(false) }
     Column(modifier.padding(contentPadding), verticalArrangement = Arrangement.spacedBy(12.dp)) {
         Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {
@@ -73,8 +76,25 @@ fun DesignsScreen(
             horizontalArrangement = Arrangement.spacedBy(12.dp),
             verticalArrangement = Arrangement.spacedBy(12.dp),
         ) {
-            items(designs, key = { it.id }) { DesignCard(it, isOpen = it.id == open, onClick = { onOpen(it.id) }) }
+            items(designs, key = { it.id }) {
+                DesignCard(
+                    it,
+                    isOpen = it.id == open,
+                    onClick = { onOpen(it.id) },
+                    onDelete = { deleting = it.id },
+                )
+            }
         }
+    }
+    designs.firstOrNull { it.id == deleting }?.let {
+        DeleteDesignDialog(
+            name = it.name,
+            onDismiss = { deleting = null },
+            onDelete = {
+                deleting = null
+                onDelete(it.id)
+            },
+        )
     }
     if (naming) {
         NewDesignDialog(
@@ -92,6 +112,7 @@ private fun DesignCard(
     saved: SavedDesign,
     isOpen: Boolean,
     onClick: () -> Unit,
+    onDelete: () -> Unit,
 ) {
     val colors = MaterialTheme.colorScheme
     OutlinedCard(
@@ -114,6 +135,9 @@ private fun DesignCard(
                     color = colors.onSurfaceVariant,
                 )
                 if (isOpen) Text("Open now", style = MaterialTheme.typography.labelMedium, color = colors.primary)
+            }
+            IconButton(onClick = onDelete) {
+                AppIcon(AppIcon.DELETE, "Delete ${saved.name}", tint = colors.onSurfaceVariant)
             }
         }
     }
@@ -141,6 +165,7 @@ private fun DesignsScreenPreview() =
             open = 1,
             onOpen = {},
             onNew = {},
+            onDelete = {},
             onClose = {},
             modifier = Modifier.fillMaxSize(),
             contentPadding = PaddingValues(horizontal = 16.dp),
