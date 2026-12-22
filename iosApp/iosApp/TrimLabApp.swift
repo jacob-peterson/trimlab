@@ -14,7 +14,7 @@ struct TrimLabApp: App {
 
 struct ComposeView: UIViewControllerRepresentable {
     func makeUIViewController(context: Context) -> UIViewController {
-        MainViewControllerKt.MainViewController()
+        MainViewControllerKt.MainViewController(scannerFactory: nil)
     }
 
     func updateUIViewController(_ uiViewController: UIViewController, context: Context) {}
