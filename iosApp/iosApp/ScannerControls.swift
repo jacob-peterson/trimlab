@@ -2,6 +2,16 @@ import UIKit
 
 final class ScannerControls: UIView {
     var onCancel: () -> Void = {}
+    var onUndo: () -> Void = {}
+    var onDone: () -> Void = {}
+
+    var canUndo = false {
+        didSet { undoButton.isEnabled = canUndo }
+    }
+
+    var canFinish = false {
+        didSet { doneButton.isEnabled = canFinish }
+    }
 
     var prompt: String? {
         didSet {
@@ -12,6 +22,9 @@ final class ScannerControls: UIView {
 
     private let promptLabel = UILabel()
     private let promptPanel = UIVisualEffectView(effect: UIBlurEffect(style: .systemThickMaterial))
+
+    private lazy var undoButton = button("Undo", .overCamera) { [weak self] in self?.onUndo() }
+    private lazy var doneButton = button("Done", .filled()) { [weak self] in self?.onDone() }
 
     override init(frame: CGRect) {
         super.init(frame: frame)
@@ -53,7 +66,7 @@ final class ScannerControls: UIView {
 
     private func layOutButtons() {
         let cancel = button("Cancel", .overCamera) { [weak self] in self?.onCancel() }
-        let row = UIStackView(arrangedSubviews: [cancel])
+        let row = UIStackView(arrangedSubviews: [cancel, undoButton, doneButton])
         row.spacing = 12
         row.translatesAutoresizingMaskIntoConstraints = false
         addSubview(row)

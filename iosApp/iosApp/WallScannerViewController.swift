@@ -6,6 +6,13 @@ final class WallScannerViewController: UIViewController {
     private let sceneView = ARSCNView()
     private let coaching = ARCoachingOverlayView()
     private let controls = ScannerControls()
+    private let drawing = ScanDrawing()
+    private var scan = WallScan(taps: [], wallNormal: nil, openingStarted: false) {
+        didSet {
+            drawing.show(scan)
+            updateControls()
+        }
+    }
     private var onResult: ((any ScanResult) -> Void)?
 
     init(onResult: @escaping (any ScanResult) -> Void) {
@@ -27,7 +34,11 @@ final class WallScannerViewController: UIViewController {
         view.addFilling(sceneView)
         view.addFilling(coaching)
         view.addFilling(controls)
+        sceneView.scene.rootNode.addChildNode(drawing)
+        sceneView.addGestureRecognizer(UITapGestureRecognizer(target: self, action: #selector(placeTap)))
         controls.onCancel = { [weak self] in self?.finish(ScanResultCancelled.shared) }
+        controls.onUndo = { [weak self] in self?.undo() }
+        controls.onDone = { [weak self] in self?.finishMeasuring() }
         updateControls()
     }
 
@@ -45,8 +56,38 @@ final class WallScannerViewController: UIViewController {
         sceneView.session.pause()
     }
 
+    @objc private func placeTap(_ gesture: UITapGestureRecognizer) {
+        guard case .normal = sceneView.session.currentFrame?.camera.trackingState,
+              let tap = scan.next as? WallTap,
+              let query = sceneView.raycastQuery(
+                  from: gesture.location(in: sceneView),
+                  allowing: .existingPlaneGeometry,
+                  alignment: tap.onWall ? .vertical : .any
+              )
+        else { return }
+        let hit = sceneView.session.raycast(query).first?.worldTransform
+        if tap == .left {
+            guard let hit else { return }
+            scan = scan.startWall(point: Vec3(hit.columns.3), normal: Vec3(hit.columns.1))
+        } else if let point = hit.map({ Vec3($0.columns.3) }) ?? scan.onWall(query) {
+            scan = scan.tap(point: point)
+        }
+    }
+
+    private func undo() {
+        scan = scan.undo()
+    }
+
+    private func finishMeasuring() {
+        guard let points = scan.points else { return }
+        finish(ScanResultMeasured(points: points))
+    }
+
     private func updateControls() {
-        controls.prompt = coaching.isActive ? nil : sceneView.session.currentFrame?.camera.trackingState.prompt
+        let trouble = sceneView.session.currentFrame?.camera.trackingState.prompt
+        controls.prompt = coaching.isActive ? nil : trouble ?? scan.prompt
+        controls.canUndo = scan.canUndo
+        controls.canFinish = scan.points != nil
     }
 
     private func finish(_ result: any ScanResult) {
@@ -77,6 +118,22 @@ extension WallScannerViewController: ARCoachingOverlayViewDelegate {
 
     func coachingOverlayViewDidDeactivate(_ coachingOverlayView: ARCoachingOverlayView) {
         updateControls()
+    }
+}
+
+private extension WallScan {
+    var prompt: String {
+        switch next as? WallTap {
+        case .left: "Tap the wall's left edge"
+        case .right: "Tap the wall's right edge"
+        case .floor: "Tap where the wall meets the floor"
+        case .ceiling: "Tap where the wall meets the ceiling"
+        default: "Tap Done to use these measurements"
+        }
+    }
+
+    func onWall(_ query: ARRaycastQuery) -> Vec3? {
+        onWall(rayOrigin: Vec3(query.origin), rayDirection: Vec3(query.direction))
     }
 }
 
