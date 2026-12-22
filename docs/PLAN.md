@@ -14,12 +14,12 @@ Defaults chosen in this plan (each can be changed later):
 - **UI:** Compose Multiplatform on both phones. Very little Swift is left, so the earlier Swift export question drops out; the classic framework export is enough.
 - **AR measuring:** a full-screen scan step, not Compose drawn over the camera. Android uses SceneView's Compose `ARSceneView` on ARCore. iOS uses an ARKit scanner written in Swift and hosted in Compose with `UIKitViewController`. Both return a measured width and height to the shared editor.
 - **Units:** one integer length type that is exact for both 1/64 inch and 1 mm, so cut lists never drift.
-- **Order:** the trim canvas ships first as v0.1.0 at the end of week 9; openings follow in week 10, paint colours in week 11, and AR measuring in weeks 12 and 13, with v0.2.0 at the end of week 13; your wall in a photo follows in week 14 as v0.3.0.
+- **Order:** the trim canvas ships first as v0.1.0 at the end of week 9; openings follow in week 10, paint colours in week 11, and AR measuring in weeks 12 and 13, with v0.2.0 at the end of week 13; saved designs follow in week 14 and your wall in a photo in week 15, both in v0.3.0.
 - Tapeline: length input (an exact length type, a fraction parser, a field, a fraction keypad and a ruler) is its own Compose Multiplatform library in its own repo, github.com/jacob-peterson/tapeline, published to Maven Central under `io.github.jacob-peterson`.
 
 ## Product scope
 
-Version 0.1 shows a single wall with trim on it, lets you drag the trim into the proportions you like, and hands you a cut list. Version 0.2 adds measuring the wall with your phone's camera, openings, and a full colour picker with colours you name and save. Version 0.3 shows the design on a photo of your own wall.
+Version 0.1 shows a single wall with trim on it, lets you drag the trim into the proportions you like, and hands you a cut list. Version 0.2 adds measuring the wall with your phone's camera, openings, and a full colour picker with colours you name and save. Version 0.3 keeps several named designs and shows a design on a photo of your own wall.
 
 **In 0.1**
 
@@ -46,6 +46,13 @@ Version 0.1 shows a single wall with trim on it, lets you drag the trim into the
 - Name a colour in the picker to save it. Saved colours stay on the device and show by name beside the swatches everywhere a colour is picked, ahead of the basic palette. Saving under a name that is already taken replaces it, and a long press on a saved colour opens it to rename or delete.
 - Paint the wall and each trim layer separately, so baseboard, chair rail and boxes can each take their own colour.
 
+**In 0.3: saved designs**
+
+- Save a design under a name, and rename it later. Changes keep saving on their own, as they do now.
+- See all your designs in a list, and tap one to switch to it.
+- Start a new design without losing the one you were on.
+- Clear a design back to a bare wall, with undo.
+
 **In 0.3: your wall in a photo**
 
 - The AR scan also takes a photo of the wall, and the design is warped onto it in perspective, so "See it in my room" shows your real room with the new trim.
@@ -56,7 +63,7 @@ Version 0.1 shows a single wall with trim on it, lets you drag the trim into the
 
 - Several walls in a room, with inside and outside corners.
 - Non-rectangular walls, after openings: sloped ceilings, stair walls and gables. A region gets a slanted edge, box and batten spacing follows the slope, and cut lists gain angled cuts beside 45° miters.
-- Saved designs, and PDF or image export.
+- PDF or image export.
 
 ## Tech stack and versions
 
@@ -571,7 +578,7 @@ Public repos get GitHub-hosted runners free, macOS included. Add Renovate and a 
 
 ## Milestones
 
-The trim canvas ships as v0.1.0 at the end of week 9 and openings, paint colours and AR measuring as v0.2.0 at the end of week 13, and the photo view as v0.3.0 at the end of week 14. Tapeline's first Maven Central release, 0.1.0, goes out with TrimLab v0.1.0 in week 9. The first draft had v0.1.0 in week 6, but scheduling every 0.1 feature day by day came to about 21 TrimLab days, so weeks 6 and 7 became TrimLab weeks and Tapeline's release moved to week 8. On Dec 19 a drag-first design screen added a week, so both releases moved to week 9. Openings then got week 10 and paint colours week 11, ahead of AR, which moved to weeks 12 and 13.
+The trim canvas ships as v0.1.0 at the end of week 9 and openings, paint colours and AR measuring as v0.2.0 at the end of week 13, and saved designs and the photo view as v0.3.0 at the end of week 15. Tapeline's first Maven Central release, 0.1.0, goes out with TrimLab v0.1.0 in week 9. The first draft had v0.1.0 in week 6, but scheduling every 0.1 feature day by day came to about 21 TrimLab days, so weeks 6 and 7 became TrimLab weeks and Tapeline's release moved to week 8. On Dec 19 a drag-first design screen added a week, so both releases moved to week 9. Openings then got week 10 and paint colours week 11, ahead of AR, which moved to weeks 12 and 13. On Dec 22 saved designs came forward from the Later band into week 14, which moved the photo view and v0.3.0 to week 15.
 
 ```mermaid
 gantt
@@ -590,8 +597,9 @@ gantt
   AR on Android (week 12)                      :11, 12
   AR on iOS (week 13)                          :12, 13
   v0.2.0 with openings, paint and AR           :milestone, 13, 0
-  Your wall in a photo (week 14)               :13, 14
-  v0.3.0 photo view                            :milestone, 14, 0
+  Saved designs (week 14)                      :13, 14
+  Your wall in a photo (week 15)               :14, 15
+  v0.3.0 saved designs and photo view          :milestone, 15, 0
   section Tapeline
   Compose module (week 3)                      :2, 3
   RulerPicker, docs, publishing (week 5)       :4, 5
@@ -736,11 +744,21 @@ The host and the permission come first, because a simulator can run them. ARKit'
 - [ ] Day 88, README: `docs: AR GIF and how measuring works`, recorded on a real phone.
 - [ ] Day 89, release: `docs: changelog for 0.2.0`, version numbers, tag `v0.2.0`.
 
+**Week 14: saved designs, all in trimlab**
+
+The app already saves the one design you are on, as "My wall" in the Room database, and reopens it. This week adds names and more than one design on top of that store.
+
+- [ ] Day 90, save and name: `feat(data): save a design under a name` (the `name` column is already there, so no migration), `feat(ui): save and name the design` (Save design in the menu opens a name dialog, the name shows in the top bar, and saving again renames it; later changes keep saving to that design on their own), with store and UI tests.
+- [ ] Day 91, list of designs: `feat(data): list the saved designs` (newest change first), `feat(ui): designs screen` (My designs in the menu; each row has the name, a small drawing by `WallCanvas`, the wall size and when it last changed, with the open design marked), with previews and UI tests.
+- [ ] Day 92, switch designs: `feat(data): open a design by id` (remembering which one is open, so the app reopens it even if another was changed later), `feat(ui): tap a design to switch to it` (the design you leave is saved first, and undo history and selection start fresh so undo never crosses designs), `test(ui): switching there and back keeps both designs`.
+- [ ] Day 93, new design: `feat(ui): New design button` (on the designs screen and in the menu; saves the open design, then starts an empty wall in the same units with a name of its own and opens the wall size screen), `test(ui): a new design leaves the old one as it was`.
+- [ ] Day 94, clear design: `feat(editor): clear the design` (removes every trim layer and opening as one undo entry, and keeps the name, wall size, units and wall colours), `feat(ui): Clear design button` (in the menu, off when the wall is already bare, with an undo snackbar), with editor and UI tests.
+
 **Two repos for the daily build.** From day 6 the daily build works with jacob-peterson/trimlab and jacob-peterson/tapeline cloned side by side, and pushes each day's commits to the main branch of the repo named above. On a day that touches both, it pushes tapeline first, so TrimLab's CI checkout already has the new code. Days 1 to 5 touch trimlab only.
 
-**The photo week at a glance (week 14)**
+**The photo week at a glance (week 15)**
 
-- Week 14, your wall in a photo: capture a photo with the four corners during the AR scan, a perspective warp (homography) of the scene onto the photo, a "See it in my room" toggle on the design screen, dragging four corners onto a plain photo on phones without AR, matching the drawing's brightness to the photo, sharing the image, and tag `v0.3.0`.
+- Week 15, your wall in a photo, with its days numbered from day 95: capture a photo with the four corners during the AR scan, a perspective warp (homography) of the scene onto the photo, a "See it in my room" toggle on the design screen, dragging four corners onto a plain photo on phones without AR, matching the drawing's brightness to the photo, sharing the image, and tag `v0.3.0`.
 
 ## Decided choices
 
