@@ -100,6 +100,12 @@ class WallEditor(
         edit(design.copy(layers = design.layers.filterNot { it.id == layer }))
     }
 
+    fun clear() {
+        selection = null
+        selectedOpening = null
+        edit(design.cleared())
+    }
+
     fun setWall(
         width: Length,
         height: Length,

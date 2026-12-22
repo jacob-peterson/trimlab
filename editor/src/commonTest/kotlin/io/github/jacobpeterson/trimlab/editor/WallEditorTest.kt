@@ -78,6 +78,34 @@ class WallEditorTest {
     }
 
     @Test
+    fun clearingKeepsTheWallSizeAndUnitsAndIsOneUndo() {
+        val furnished =
+            railed.copy(wall = Wall(Length.feetAndInches(10), wall.height), units = UnitSystem.METRIC, wallColor = red)
+        val editor = WallEditor(furnished)
+        editor.addOpening(OpeningKind.DOOR)
+        editor.setColor(Surface.LowerWall, red)
+        val before = editor.state.value.design
+
+        editor.clear()
+
+        assertEquals(WallDesign(furnished.wall, emptyList(), UnitSystem.METRIC), editor.state.value.design)
+        assertNull(editor.state.value.selectedOpening)
+
+        editor.undo()
+
+        assertEquals(before, editor.state.value.design)
+    }
+
+    @Test
+    fun clearingAClearDesignLeavesNothingToUndo() {
+        val editor = WallEditor(empty)
+
+        editor.clear()
+
+        assertFalse(editor.state.value.canUndo)
+    }
+
+    @Test
     fun theCutListFollowsTheDesign() {
         val editor = WallEditor(railed)
 

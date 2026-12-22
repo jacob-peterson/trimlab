@@ -18,6 +18,8 @@ data class WallDesign(
 
     fun opening(id: OpeningId): Opening? = openings.firstOrNull { it.id == id }
 
+    fun cleared(): WallDesign = WallDesign(wall, emptyList(), units)
+
     companion object {
         val DefaultWallColor = Rgb(0xECE7DE)
     }
