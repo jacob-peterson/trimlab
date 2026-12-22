@@ -290,6 +290,43 @@ class AppTest : ComposeUiTest() {
             assertFalse(backFellThrough)
         }
 
+    @Test
+    fun switchingKeepsBothDesignsEdits() =
+        runComposeUiTest {
+            designs = InMemoryDesigns(dining, hallway)
+            showApp()
+            addDoor()
+
+            openMenu("Designs")
+            onNodeWithText("Dining room").performClick()
+            waitForIdle()
+
+            onNodeWithText("Window").assertExists()
+            onNodeWithText("Hallway").assertDoesNotExist()
+            onNodeWithContentDescription("Undo").assertIsNotEnabled()
+            addDoor()
+
+            openMenu("Designs")
+            onNodeWithText("Hallway").performClick()
+            waitForIdle()
+
+            onNodeWithText("Door").assertExists()
+            onNodeWithText("Window").assertDoesNotExist()
+            assertEquals(
+                mapOf(
+                    "Hallway" to listOf(OpeningKind.DOOR),
+                    "Dining room" to listOf(OpeningKind.DOOR, OpeningKind.WINDOW, OpeningKind.DOOR),
+                ),
+                designs.saved.associate { saved -> saved.name to saved.design.openings.map { it.kind } },
+            )
+        }
+
+    private fun Ui.addDoor() {
+        onNodeWithTag(ADD_BUTTON).performClick()
+        onNodeWithContentDescription("Add door").performSemanticsAction(SemanticsActions.OnClick)
+        waitForIdle()
+    }
+
     private fun Ui.showApp() {
         val owner =
             object : NavigationEventDispatcherOwner {
