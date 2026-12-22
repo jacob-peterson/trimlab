@@ -12,6 +12,7 @@ import androidx.room3.RoomDatabaseConstructor
 import androidx.sqlite.driver.bundled.BundledSQLiteDriver
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.IO
+import kotlinx.coroutines.flow.Flow
 
 @Database(entities = [DesignRow::class], version = 1)
 @ConstructedBy(TrimLabDatabaseConstructor::class)
@@ -36,6 +37,9 @@ data class DesignRow(
 interface DesignDao {
     @Query("SELECT * FROM designs ORDER BY updatedAt DESC, id DESC LIMIT 1")
     suspend fun latest(): DesignRow?
+
+    @Query("SELECT * FROM designs ORDER BY updatedAt DESC, id DESC")
+    fun all(): Flow<List<DesignRow>>
 
     @Query("SELECT COUNT(*) FROM designs")
     suspend fun count(): Int

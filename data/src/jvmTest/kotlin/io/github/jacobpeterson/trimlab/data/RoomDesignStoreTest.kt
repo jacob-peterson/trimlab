@@ -5,6 +5,7 @@ import io.github.jacobpeterson.tapeline.Length
 import io.github.jacobpeterson.trimlab.model.UnitSystem
 import io.github.jacobpeterson.trimlab.model.Wall
 import io.github.jacobpeterson.trimlab.model.WallDesign
+import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.test.runTest
 import kotlin.test.AfterTest
 import kotlin.test.Test
@@ -63,4 +64,33 @@ class RoomDesignStoreTest {
             assertEquals(wide, store().openLast(orStartWith = wide).design)
             assertEquals(2, database.designs().count())
         }
+
+    @Test
+    fun designsAreListedNewestEditFirst() =
+        runTest {
+            val hallway = insert("Hallway", wide)
+            val dining = insert("Dining room", wide)
+            assertEquals(listOf(dining, hallway), store().all().first().map { it.id })
+
+            store().save(hallway, tall)
+
+            assertEquals(
+                listOf(SavedDesign(hallway, "Hallway", tall), SavedDesign(dining, "Dining room", wide)),
+                store().all().first(),
+            )
+        }
+
+    @Test
+    fun aDesignThatCannotBeReadIsNotListed() =
+        runTest {
+            database.designs().insert(DesignRow(name = "From the future", document = "{}", updatedAt = ++clock))
+            val hallway = insert("Hallway", wide)
+
+            assertEquals(listOf(hallway), store().all().first().map { it.id })
+        }
+
+    private suspend fun insert(
+        name: String,
+        design: WallDesign,
+    ) = database.designs().insert(DesignRow(name = name, document = design.toDocument(), updatedAt = ++clock))
 }

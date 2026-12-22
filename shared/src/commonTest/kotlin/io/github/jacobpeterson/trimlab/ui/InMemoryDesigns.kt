@@ -4,13 +4,18 @@ import io.github.jacobpeterson.trimlab.data.DEFAULT_DESIGN_NAME
 import io.github.jacobpeterson.trimlab.data.DesignStore
 import io.github.jacobpeterson.trimlab.data.SavedDesign
 import io.github.jacobpeterson.trimlab.model.WallDesign
+import kotlinx.coroutines.flow.Flow
+import kotlinx.coroutines.flow.MutableStateFlow
 
 class InMemoryDesigns(
     vararg designs: SavedDesign,
 ) : DesignStore {
-    var saved = designs.toList()
+    private val stored = MutableStateFlow(designs.toList())
+    var saved by stored::value
         private set
     val saves = mutableListOf<WallDesign>()
+
+    override fun all(): Flow<List<SavedDesign>> = stored
 
     override suspend fun openLast(orStartWith: WallDesign): SavedDesign =
         saved.lastOrNull() ?: SavedDesign(1, DEFAULT_DESIGN_NAME, orStartWith).also { saved += it }

@@ -1,6 +1,10 @@
 package io.github.jacobpeterson.trimlab.data
 
 import io.github.jacobpeterson.trimlab.model.WallDesign
+import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.flow.Flow
+import kotlinx.coroutines.flow.flowOn
+import kotlinx.coroutines.flow.map
 import kotlin.time.Clock
 
 const val DEFAULT_DESIGN_NAME = "My wall"
@@ -12,6 +16,8 @@ data class SavedDesign(
 )
 
 interface DesignStore {
+    fun all(): Flow<List<SavedDesign>>
+
     suspend fun openLast(orStartWith: WallDesign): SavedDesign
 
     suspend fun save(
@@ -29,6 +35,9 @@ class RoomDesignStore(
     private val designs: DesignDao,
     private val now: () -> Long = { Clock.System.now().toEpochMilliseconds() },
 ) : DesignStore {
+    override fun all(): Flow<List<SavedDesign>> =
+        designs.all().map { rows -> rows.mapNotNull { it.saved() } }.flowOn(Dispatchers.Default)
+
     override suspend fun openLast(orStartWith: WallDesign): SavedDesign =
         designs.latest()?.saved() ?: create(DEFAULT_DESIGN_NAME, orStartWith)
 
