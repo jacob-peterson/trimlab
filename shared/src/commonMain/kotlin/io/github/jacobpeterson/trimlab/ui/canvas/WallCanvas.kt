@@ -33,6 +33,7 @@ import io.github.jacobpeterson.trimlab.scene.SceneElement.Fill
 import io.github.jacobpeterson.trimlab.scene.SceneElement.Floor
 import io.github.jacobpeterson.trimlab.scene.SceneElement.Light
 import io.github.jacobpeterson.trimlab.scene.SceneElement.Line
+import io.github.jacobpeterson.trimlab.scene.SceneElement.Polygon
 import io.github.jacobpeterson.trimlab.scene.SceneElement.Shadow
 import io.github.jacobpeterson.trimlab.scene.ScenePiece
 import io.github.jacobpeterson.trimlab.scene.handles.Handle
@@ -76,6 +77,10 @@ fun WallCanvas(
             when (element) {
                 is Fill -> {
                     drawWallRect(viewport, element.rect, element.color)
+                }
+
+                is Polygon -> {
+                    drawPolygon(viewport, element)
                 }
 
                 is Shadow -> {
@@ -143,6 +148,20 @@ private fun DrawScope.drawWallRect(
 ) {
     val screen = viewport.toScreen(rect)
     drawRect(color.toColor(), Offset(screen.left, screen.top), Size(screen.width, screen.height))
+}
+
+private fun DrawScope.drawPolygon(
+    viewport: Viewport,
+    polygon: Polygon,
+) {
+    val path =
+        Path().apply {
+            polygon.corners.map(viewport::toScreen).forEachIndexed { index, corner ->
+                if (index == 0) moveTo(corner.x, corner.y) else lineTo(corner.x, corner.y)
+            }
+            close()
+        }
+    drawPath(path, polygon.color.toColor())
 }
 
 private fun DrawScope.drawFade(

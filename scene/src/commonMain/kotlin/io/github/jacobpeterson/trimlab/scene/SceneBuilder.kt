@@ -23,6 +23,7 @@ import io.github.jacobpeterson.trimlab.scene.SceneElement.Fill
 import io.github.jacobpeterson.trimlab.scene.SceneElement.Floor
 import io.github.jacobpeterson.trimlab.scene.SceneElement.Light
 import io.github.jacobpeterson.trimlab.scene.SceneElement.Line
+import io.github.jacobpeterson.trimlab.scene.SceneElement.Polygon
 import io.github.jacobpeterson.trimlab.scene.SceneElement.Shadow
 import io.github.jacobpeterson.trimlab.scene.handles.Geometry
 import io.github.jacobpeterson.trimlab.scene.handles.Guide
@@ -153,15 +154,36 @@ class SceneBuilder {
             Part.BEADED_BOARD -> beadedBoard()
             Part.BEAD -> listOf(bounds.centreLine(shade))
             Part.BOARD -> notchedBoard()
-            Part.CASING_LEG, Part.CASING_SIDE -> bands(Edge.LEFT) + bounds.outline(shade)
-            Part.CASING_HEAD -> bands(Edge.TOP) + bounds.outline(shade) + bounds.miters(Edge.TOP, shade)
-            Part.CASING_SILL -> bands(Edge.BOTTOM) + bounds.outline(shade) + bounds.miters(Edge.BOTTOM, shade)
+            Part.CASING_LEG, Part.CASING_SIDE -> bands(if (mirrored) Edge.RIGHT else Edge.LEFT) + bounds.outline(shade)
+            Part.CASING_HEAD -> mitered(Edge.TOP)
+            Part.CASING_SILL -> mitered(Edge.BOTTOM)
         }
 
     private fun Piece.bands(
         from: Edge,
         rect: Rect = bounds,
     ): List<Fill> = layer.spec.section.bands(rect, from, layer.color, layer.sheen)
+
+    private fun Piece.mitered(outside: Edge): List<SceneElement> =
+        bands(outside).map { Polygon(miteredCorners(outside, it.rect), it.color) } +
+            miteredCorners(outside, bounds).outline(shade)
+
+    private fun Piece.miteredCorners(
+        outside: Edge,
+        band: Rect,
+    ): List<Point> {
+        val (outer, inner) = if (outside == Edge.TOP) band.top to band.bottom else band.bottom to band.top
+
+        fun corner(
+            fromLeft: Boolean,
+            y: Length,
+        ): Point {
+            val inset = if (outside == Edge.TOP) uncut.top - y else y - uncut.bottom
+            val x = if (fromLeft) uncut.left + inset else uncut.right - inset
+            return Point(x.coerceIn(bounds.left, bounds.right), y)
+        }
+        return listOf(corner(true, outer), corner(true, inner), corner(false, inner), corner(false, outer))
+    }
 
     private fun Piece.shadow(wall: Rect): Shadow? =
         when (part) {
@@ -255,10 +277,11 @@ private fun Rect.opening(molding: Length): Rect? =
             it.isEmpty
     }
 
-private fun Rect.outline(color: Rgb): List<Line> {
-    val corners = listOf(Point(left, bottom), Point(right, bottom), Point(right, top), Point(left, top))
-    return corners.zip(corners.drop(1) + corners.first()) { start, end -> Line(start, end, color) }
-}
+private fun Rect.outline(color: Rgb): List<Line> =
+    listOf(Point(left, bottom), Point(right, bottom), Point(right, top), Point(left, top)).outline(color)
+
+private fun List<Point>.outline(color: Rgb): List<Line> =
+    zip(drop(1) + first()) { start, end -> Line(start, end, color) }
 
 private fun Line.liesOnEdgeOf(rect: Rect): Boolean =
     if (start.x ==
@@ -268,17 +291,6 @@ private fun Line.liesOnEdgeOf(rect: Rect): Boolean =
     } else {
         start.y == rect.bottom || start.y == rect.top
     }
-
-private fun Rect.miters(
-    outside: Edge,
-    color: Rgb,
-): List<Line> {
-    val (outer, inner) = if (outside == Edge.TOP) top to bottom else bottom to top
-    return listOf(
-        Line(Point(left, outer), Point(left + height, inner), color),
-        Line(Point(right, outer), Point(right - height, inner), color),
-    )
-}
 
 private fun Rect.centreLine(color: Rgb): Line {
     val x = left + width / 2

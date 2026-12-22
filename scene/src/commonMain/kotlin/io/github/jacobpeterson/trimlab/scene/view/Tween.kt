@@ -42,6 +42,10 @@ private fun SceneElement.between(
             SceneElement.Fill(rect.between(to.rect, t), color.between(to.color, t))
         }
 
+        this is SceneElement.Polygon && to is SceneElement.Polygon -> {
+            between(to, t)
+        }
+
         this is SceneElement.Line && to is SceneElement.Line -> {
             SceneElement.Line(start.between(to.start, t), end.between(to.end, t), color.between(to.color, t))
         }
@@ -72,6 +76,16 @@ private fun SceneElement.between(
         else -> {
             null
         }
+    }
+
+private fun SceneElement.Polygon.between(
+    to: SceneElement.Polygon,
+    t: Float,
+): SceneElement.Polygon? =
+    if (corners.size == to.corners.size) {
+        SceneElement.Polygon(corners.zip(to.corners) { a, b -> a.between(b, t) }, color.between(to.color, t))
+    } else {
+        null
     }
 
 private fun Point.between(

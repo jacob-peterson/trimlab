@@ -39,8 +39,13 @@ private fun WallDesign.casingPieces(): List<Piece> =
     casings().flatMap { (layer, casing) ->
         openings
             .filter { it.kind in Casing.Cased }
-            .flatMap { casing.around(it) }
-            .mapNotNull { (rect, part) -> rect.intersect(wall.bounds)?.let { Piece(layer, it, part) } }
+            .flatMap { opening ->
+                casing.around(opening).mapNotNull { (rect, part) ->
+                    rect
+                        .intersect(wall.bounds)
+                        ?.let { Piece(layer, it, part, mirrored = rect.left == opening.right, uncut = rect) }
+                }
+            }
     }
 
 private fun WallDesign.outlineOf(opening: Opening): Rect {

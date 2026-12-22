@@ -256,6 +256,7 @@ class LayoutEngineTest {
                     casing,
                     Rect(Length.inches(60), Length.Zero, Length.inches(62, 1, 2), Length.inches(82, 1, 2)),
                     Part.CASING_LEG,
+                    mirrored = true,
                 ),
                 Piece(
                     casing,
@@ -278,7 +279,12 @@ class LayoutEngineTest {
         assertEquals(
             listOf(
                 Piece(casing, Rect(left, Length.inches(34), Length.inches(24), Length.inches(86)), Part.CASING_SIDE),
-                Piece(casing, Rect(Length.inches(60), Length.inches(34), right, Length.inches(86)), Part.CASING_SIDE),
+                Piece(
+                    casing,
+                    Rect(Length.inches(60), Length.inches(34), right, Length.inches(86)),
+                    Part.CASING_SIDE,
+                    mirrored = true,
+                ),
                 Piece(casing, Rect(left, Length.inches(84), right, Length.inches(86)), Part.CASING_HEAD),
                 Piece(casing, Rect(left, Length.inches(34), right, Length.inches(36)), Part.CASING_SILL),
             ),
@@ -297,11 +303,13 @@ class LayoutEngineTest {
                     casing,
                     Rect(Length.inches(36), Length.Zero, Length.inches(38), Length.inches(82)),
                     Part.CASING_LEG,
+                    mirrored = true,
                 ),
                 Piece(
                     casing,
                     Rect(Length.Zero, Length.inches(80), Length.inches(38), Length.inches(82)),
                     Part.CASING_HEAD,
+                    uncut = Rect(-Length.inches(2), Length.inches(80), Length.inches(38), Length.inches(82)),
                 ),
             ),
             design(casing, openings = listOf(door)).layout().pieces,

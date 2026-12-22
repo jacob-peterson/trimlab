@@ -68,6 +68,11 @@ sealed interface SceneElement {
         val color: Rgb,
     ) : SceneElement
 
+    data class Polygon(
+        val corners: List<Point>,
+        val color: Rgb,
+    ) : SceneElement
+
     data class Line(
         val start: Point,
         val end: Point,
