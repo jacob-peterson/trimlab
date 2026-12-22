@@ -117,6 +117,21 @@ class ScreenshotTest {
     }
 
     @Test
+    fun longColorNames() =
+        capture("long-color-names", DpSize(400.dp, 140.dp), dark = false) {
+            Surface(it) {
+                CompositionLocalProvider(LocalSavedColors provides SavedColors(listOf(LongName, FrontDoor))) {
+                    ColorPicker(
+                        "Wall above rail",
+                        LongName.rgb,
+                        onPick = {},
+                        contentPadding = PaddingValues(horizontal = 16.dp),
+                    )
+                }
+            }
+        }
+
+    @Test
     fun colorDialogInLightAndDark() {
         for (dark in listOf(false, true)) {
             capture("color-dialog-${if (dark) "dark" else "light"}", Phone, dark, isDialog()) {
@@ -150,6 +165,7 @@ class ScreenshotTest {
         val Landscape = DpSize(860.dp, 400.dp)
         val PickerRow = DpSize(400.dp, 96.dp)
         val Hallway = PaintColor("Hallway", Rgb(0x8A9A7B))
+        val LongName = PaintColor("Upstairs hallway and guest room sage tint", Rgb(0x8A9A7B))
         val FrontDoor = PaintColor("Front door", Rgb(0x7A2E2E))
     }
 }
