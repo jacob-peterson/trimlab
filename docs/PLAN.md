@@ -14,12 +14,12 @@ Defaults chosen in this plan (each can be changed later):
 - **UI:** Compose Multiplatform on both phones. Very little Swift is left, so the earlier Swift export question drops out; the classic framework export is enough.
 - **AR measuring:** a full-screen scan step, not Compose drawn over the camera. Android uses SceneView's Compose `ARSceneView` on ARCore. iOS uses an ARKit scanner written in Swift and hosted in Compose with `UIKitViewController`. Both return a measured width and height to the shared editor.
 - **Units:** one integer length type that is exact for both 1/64 inch and 1 mm, so cut lists never drift.
-- **Order:** the trim canvas ships first as v0.1.0 at the end of week 9; openings follow in week 10, paint colours in week 11, and AR measuring in weeks 12 and 13, with v0.2.0 at the end of week 13; your wall in a photo follows in week 14 as v0.3.0.
+- **Order:** the trim canvas ships first as v0.1.0 at the end of week 9; openings follow in week 10, paint colours in week 11, AR measuring in weeks 12 and 13, and saved designs from the end of week 13 into week 14, with v0.2.0 at the end of week 14; your wall in a photo follows in week 15 as v0.3.0.
 - Tapeline: length input (an exact length type, a fraction parser, a field, a fraction keypad and a ruler) is its own Compose Multiplatform library in its own repo, github.com/jacob-peterson/tapeline, published to Maven Central under `io.github.jacob-peterson`.
 
 ## Product scope
 
-Version 0.1 shows a single wall with trim on it, lets you drag the trim into the proportions you like, and hands you a cut list. Version 0.2 adds measuring the wall with your phone's camera, openings, and a full colour picker with colours you name and save. Version 0.3 shows the design on a photo of your own wall.
+Version 0.1 shows a single wall with trim on it, lets you drag the trim into the proportions you like, and hands you a cut list. Version 0.2 adds measuring the wall with your phone's camera, openings, a full colour picker with colours you name and save, and designs you name, save and switch between. Version 0.3 shows the design on a photo of your own wall.
 
 **In 0.1**
 
@@ -46,6 +46,13 @@ Version 0.1 shows a single wall with trim on it, lets you drag the trim into the
 - Name a colour in the picker to save it. Saved colours stay on the device and show by name beside the swatches everywhere a colour is picked, ahead of the basic palette. Saving under a name that is already taken replaces it, and a long press on a saved colour opens it to rename or delete.
 - Paint the wall and each trim layer separately, so baseboard, chair rail and boxes can each take their own colour.
 
+**In 0.2: saved designs**
+
+- Name a design, and it stays saved on the device as you edit it.
+- See every saved design in a list, and tap one to switch to it.
+- Start a new design with a button; the one you were on stays in the list.
+- Clear a design with a button to get back to a bare wall of the same size, with undo to bring it back.
+
 **In 0.3: your wall in a photo**
 
 - The AR scan also takes a photo of the wall, and the design is warped onto it in perspective, so "See it in my room" shows your real room with the new trim.
@@ -56,7 +63,7 @@ Version 0.1 shows a single wall with trim on it, lets you drag the trim into the
 
 - Several walls in a room, with inside and outside corners.
 - Non-rectangular walls, after openings: sloped ceilings, stair walls and gables. A region gets a slanted edge, box and batten spacing follows the slope, and cut lists gain angled cuts beside 45° miters.
-- Saved designs, and PDF or image export.
+- PDF or image export.
 
 ## Tech stack and versions
 
@@ -571,7 +578,7 @@ Public repos get GitHub-hosted runners free, macOS included. Add Renovate and a 
 
 ## Milestones
 
-The trim canvas ships as v0.1.0 at the end of week 9 and openings, paint colours and AR measuring as v0.2.0 at the end of week 13, and the photo view as v0.3.0 at the end of week 14. Tapeline's first Maven Central release, 0.1.0, goes out with TrimLab v0.1.0 in week 9. The first draft had v0.1.0 in week 6, but scheduling every 0.1 feature day by day came to about 21 TrimLab days, so weeks 6 and 7 became TrimLab weeks and Tapeline's release moved to week 8. On Dec 19 a drag-first design screen added a week, so both releases moved to week 9. Openings then got week 10 and paint colours week 11, ahead of AR, which moved to weeks 12 and 13.
+The trim canvas ships as v0.1.0 at the end of week 9 and openings, paint colours, AR measuring and saved designs as v0.2.0 at the end of week 14, and the photo view as v0.3.0 at the end of week 15. Tapeline's first Maven Central release, 0.1.0, goes out with TrimLab v0.1.0 in week 9. The first draft had v0.1.0 in week 6, but scheduling every 0.1 feature day by day came to about 21 TrimLab days, so weeks 6 and 7 became TrimLab weeks and Tapeline's release moved to week 8. On Dec 19 a drag-first design screen added a week, so both releases moved to week 9. Openings then got week 10 and paint colours week 11, ahead of AR, which moved to weeks 12 and 13. On Dec 21 saved designs moved up from the Later band as days 86 to 90, which pushed the rest of the iOS scanner and v0.2.0 into week 14 and the photo view to week 15.
 
 ```mermaid
 gantt
@@ -589,16 +596,17 @@ gantt
   Paint colours (week 11)                      :10, 11
   AR on Android (week 12)                      :11, 12
   AR on iOS (week 13)                          :12, 13
-  v0.2.0 with openings, paint and AR           :milestone, 13, 0
-  Your wall in a photo (week 14)               :13, 14
-  v0.3.0 photo view                            :milestone, 14, 0
+  Saved designs, AR finish (weeks 13-14)       :12, 14
+  v0.2.0 openings, paint, AR, saved designs    :milestone, 14, 0
+  Your wall in a photo (week 15)               :14, 15
+  v0.3.0 photo view                            :milestone, 15, 0
   section Tapeline
   Compose module (week 3)                      :2, 3
   RulerPicker, docs, publishing (week 5)       :4, 5
   Tapeline 0.1.0 on Maven Central (week 9)     :8, 9
 ```
 
-AR comes after the canvas on purpose: the scan only produces a width and a height, so it is worth nothing until the design screen exists. Openings come before AR so the scan can pick them out, and while the layout code is fresh from weeks 6 to 8. Paint colours come before AR too, so v0.2.0 ships with everything it promises. Android goes first in week 12 because SceneView is stable there; iOS follows in week 13. If a week slips, cut from the Later band, not from tests or the README.
+AR comes after the canvas on purpose: the scan only produces a width and a height, so it is worth nothing until the design screen exists. Openings come before AR so the scan can pick them out, and while the layout code is fresh from weeks 6 to 8. Paint colours come before AR too, so v0.2.0 ships with everything it promises. Android goes first in week 12 because SceneView is stable there; iOS follows in week 13 and finishes in week 14, after saved designs. If a week slips, cut from the Later band, not from tests or the README.
 
 ## Day by day
 
@@ -724,23 +732,34 @@ The shared pieces come first, so everything but the camera itself is tested on t
 - [x] Day 81, openings from corners: `feat(measure): an opening from its four corner taps` (projected onto the wall plane and measured from the left edge and the floor, snapped to whole inches or centimetres), `feat(editor): measured openings applied with the wall` (a door when it reaches the floor, a window otherwise), with tests.
 - [x] Day 82, openings in the scanner: `feat(android): tap a door or window's corners after the wall` (an Add opening button after the ceiling tap, as many as you like, each outlined on the wall), `feat(ui): measured openings on the confirm screen` (listed with their size and place, each one removable before Use).
 
-**Week 13: AR on iOS, all in trimlab**
+**Week 13: AR on iOS, then saved designs, all in trimlab**
 
-The host and the permission come first, because a simulator can run them. ARKit's world tracking only runs on a real iPhone, so every day from 85 needs one, signed with a personal Apple ID team set as `TEAM_ID`. The Swift app passes no factory until Day 85, so no build shows a Measure button that can't measure.
+The host and the permission come first, because a simulator can run them. ARKit's world tracking only runs on a real iPhone, so days 85, 91 and 92 need one, signed with a personal Apple ID team set as `TEAM_ID`. The Swift app passes no factory until Day 85, so no build shows a Measure button that can't measure.
 
 - [x] Day 83, the scanner's host: `feat(ios): WallScannerFactory hosts a scanner full screen` (an interface in `iosMain` with `isSupported` and a function that makes a `UIViewController`, passed into `MainViewController(scannerFactory:)` and hosted with `UIKitViewController`; no Measure button without a factory or where it isn't supported), `build(ios): export the measure module to Swift`, with a fake factory in `iosTest`.
 - [x] Day 84, permission: `feat(ios): camera text in Info.plist`, `feat(ios): camera permission before the scanner opens` (iOS asks only once, so a refusal is `CAMERA_BLOCKED` straight away, with a link to Settings).
 - [x] Day 85, ARKit scanner: `feat(ios): ARSCNView scanner in Swift` (vertical and horizontal plane detection, `ARCoachingOverlayView` until a wall is found), `feat(ios): taps raycast onto the wall and drop a dot, with a line between dots` (the four wall taps, with a prompt for each, Undo, Cancel and Done, driven by the shared `WallScan`), `feat(ios): pass the scanner into the shared UI`.
-- [ ] Day 86, openings in the scanner: `feat(ios): tap a door or window's corners after the wall` (the same Add opening flow as Android, each corner placed by `WallScan.onWall` from the raycast query's ray).
-- [ ] Day 87, real iPhone: `docs: iOS AR checklist in docs/testing-ar.md`, then run both checklists on real phones and fix what they turn up. Check that Open settings lands on TrimLab's own page: the iOS 27.2 simulator stops at the front page of Settings.
-- [ ] Day 88, README: `docs: AR GIF and how measuring works`, recorded on a real phone.
-- [ ] Day 89, release: `docs: changelog for 0.2.0`, version numbers, tag `v0.2.0`.
+
+Saved designs build on what is there: the editor already saves every finished edit to one Room row named "My wall", and the table already has a name and an id for each design.
+
+- [ ] Day 86, saving and naming: `feat(data): a name for each saved design` (the store returns a design with its id and name, and renames it), `feat(ui): the design's name in the top app bar` (in place of "TrimLab"; tapping it opens a dialog to name the design, and a blank name isn't accepted). Edits keep saving on their own under that name.
+- [ ] Day 87, the list of designs: `feat(data): list saved designs` (newest edit first), `feat(ui): designs screen` (opened from the menu, each design a card with its name, wall size and a small drawing by `WallCanvas`, with the open one marked), `test(ui): the list shows every saved design`.
+- [ ] Day 88, switching: `feat(data): open a design by id` (and remember it, so the app comes back to the design that was open, even if it wasn't the last one edited), `feat(ui): tap a design to switch to it` (the last edit is saved first, and undo starts fresh so it can't reach into another design), `test(ui): switching keeps both designs' edits`.
+- [ ] Day 89, a new design: `feat(data): start a new design as its own row`, `feat(ui): New design button` (on the designs screen and in the menu; it asks for a name, then opens the empty wall that invites the first trim), `test(ui): a new design leaves the old one in the list`.
+
+**Week 14: clearing a design, the rest of AR on iOS and v0.2.0, all in trimlab**
+
+- [ ] Day 90, clearing: `feat(editor): clear the design` (takes off every trim layer and opening and puts the wall paint back to the default, keeping the name, wall size and units, as one undo entry), `feat(ui): Clear design button in the menu` (with an undo snackbar, and disabled when there is nothing to clear), `test(ui): undo brings a cleared design back`.
+- [ ] Day 91, openings in the scanner: `feat(ios): tap a door or window's corners after the wall` (the same Add opening flow as Android, each corner placed by `WallScan.onWall` from the raycast query's ray).
+- [ ] Day 92, real iPhone: `docs: iOS AR checklist in docs/testing-ar.md`, then run both checklists on real phones and fix what they turn up. Check that Open settings lands on TrimLab's own page: the iOS 27.2 simulator stops at the front page of Settings.
+- [ ] Day 93, README: `docs: AR GIF and how measuring works`, recorded on a real phone.
+- [ ] Day 94, release: `docs: changelog for 0.2.0`, version numbers, tag `v0.2.0`.
 
 **Two repos for the daily build.** From day 6 the daily build works with jacob-peterson/trimlab and jacob-peterson/tapeline cloned side by side, and pushes each day's commits to the main branch of the repo named above. On a day that touches both, it pushes tapeline first, so TrimLab's CI checkout already has the new code. Days 1 to 5 touch trimlab only.
 
-**The photo week at a glance (week 14)**
+**The photo week at a glance (week 15)**
 
-- Week 14, your wall in a photo: capture a photo with the four corners during the AR scan, a perspective warp (homography) of the scene onto the photo, a "See it in my room" toggle on the design screen, dragging four corners onto a plain photo on phones without AR, matching the drawing's brightness to the photo, sharing the image, and tag `v0.3.0`.
+- Week 15, your wall in a photo: capture a photo with the four corners during the AR scan, a perspective warp (homography) of the scene onto the photo, a "See it in my room" toggle on the design screen, dragging four corners onto a plain photo on phones without AR, matching the drawing's brightness to the photo, sharing the image, and tag `v0.3.0`.
 
 ## Decided choices
 
