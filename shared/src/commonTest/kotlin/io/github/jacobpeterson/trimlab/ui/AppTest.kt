@@ -368,6 +368,40 @@ class AppTest : ComposeUiTest() {
             )
         }
 
+    @Test
+    fun undoBringsAClearedDesignBack() =
+        runComposeUiTest {
+            showApp()
+
+            openMenu("Clear design")
+            onNodeWithText("A blank wall").assertExists()
+            onNodeWithText("Hallway").assertExists()
+            assertEquals(SampleDesigns.emptyWall, designs.saved.single().design)
+            onNodeWithContentDescription("More").performClick()
+            onNodeWithText("Clear design").assertIsNotEnabled()
+            onNodeWithText("Cut list").performClick()
+            pressBack()
+
+            onNodeWithContentDescription("Undo").performClick()
+            waitForIdle()
+
+            onNodeWithText("Baseboard").assertExists()
+            assertEquals(hallway, designs.saved.single())
+        }
+
+    @Test
+    fun theSnackbarUndoesAClear() =
+        runComposeUiTest {
+            showApp()
+
+            openMenu("Clear design")
+            onNodeWithText("Design cleared").assertExists()
+            onNodeWithText("Undo").performClick()
+            waitForIdle()
+
+            assertEquals(hallway, designs.saved.single())
+        }
+
     private fun Ui.nameNewDesign(name: String) {
         onNodeWithTag(DESIGN_NAME_FIELD).performTextReplacement(name)
         onNodeWithText("Create").performClick()
