@@ -2,6 +2,7 @@ package io.github.jacobpeterson.trimlab.ui.layers
 
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.verticalScroll
+import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.runtime.getValue
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.test.ExperimentalTestApi
@@ -17,6 +18,8 @@ import io.github.jacobpeterson.trimlab.model.LayerId
 import io.github.jacobpeterson.trimlab.model.Opening
 import io.github.jacobpeterson.trimlab.model.OpeningId
 import io.github.jacobpeterson.trimlab.model.OpeningKind
+import io.github.jacobpeterson.trimlab.model.Rgb
+import io.github.jacobpeterson.trimlab.model.TrimLayer
 import io.github.jacobpeterson.trimlab.model.WallDesign
 import io.github.jacobpeterson.trimlab.model.trim.ChairRail
 import io.github.jacobpeterson.trimlab.model.trim.TrimKind
@@ -24,6 +27,9 @@ import io.github.jacobpeterson.trimlab.scene.handles.HandleId
 import io.github.jacobpeterson.trimlab.ui.ComposeUiTest
 import io.github.jacobpeterson.trimlab.ui.SampleDesigns
 import io.github.jacobpeterson.trimlab.ui.WallEditorViewModel
+import io.github.jacobpeterson.trimlab.ui.color.LocalSavedColors
+import io.github.jacobpeterson.trimlab.ui.color.SavedColorStore
+import io.github.jacobpeterson.trimlab.ui.color.SavedColors
 import kotlin.test.Test
 import kotlin.test.assertEquals
 import kotlin.test.assertTrue
@@ -194,11 +200,55 @@ class TrimPickerTest : ComposeUiTest() {
             )
         }
 
-    private fun Ui.showPicker(design: WallDesign): WallEditorViewModel {
+    @Test
+    fun newTrimDoorsAndWindowsStartInTheMostRecentColorButOutletsDoNot() =
+        runComposeUiTest {
+            val navy = Rgb(0x2C3A4F)
+            val colors = SavedColors(initialRecent = listOf(navy, Rgb(0xB7C4A8)))
+            val viewModel = showPicker(SampleDesigns.emptyWall, colors)
+
+            for (name in listOf("chair rail", "door", "window", "outlet")) {
+                onNodeWithContentDescription("Add $name").performScrollTo().performClick()
+                waitForIdle()
+            }
+
+            val design = viewModel.state.value.design
+            assertEquals(listOf(navy), design.layers.map { it.color })
+            assertEquals(
+                mapOf(
+                    OpeningKind.DOOR to navy,
+                    OpeningKind.WINDOW to navy,
+                    OpeningKind.OUTLET to OpeningKind.OUTLET.defaultColor,
+                ),
+                design.openings.associate { it.kind to it.color },
+            )
+        }
+
+    @Test
+    fun beforeAnyColorIsPickedNewThingsStartInTheirOwnDefaults() =
+        runComposeUiTest {
+            val viewModel = showPicker(SampleDesigns.emptyWall)
+
+            for (name in listOf("chair rail", "door")) {
+                onNodeWithContentDescription("Add $name").performScrollTo().performClick()
+                waitForIdle()
+            }
+
+            val design = viewModel.state.value.design
+            assertEquals(TrimLayer.DefaultColor, design.layers.single().color)
+            assertEquals(OpeningKind.DOOR.defaultColor, design.openings.single().color)
+        }
+
+    private fun Ui.showPicker(
+        design: WallDesign,
+        colors: SavedColorStore = SavedColors(),
+    ): WallEditorViewModel {
         val viewModel = WallEditorViewModel(design)
         setContent {
             val state by viewModel.state.collectAsStateWithLifecycle()
-            TrimPicker(state, viewModel::onAction, Modifier.verticalScroll(rememberScrollState()))
+            CompositionLocalProvider(LocalSavedColors provides colors) {
+                TrimPicker(state, viewModel::onAction, Modifier.verticalScroll(rememberScrollState()))
+            }
         }
         waitForIdle()
         return viewModel

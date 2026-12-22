@@ -43,7 +43,7 @@ Version 0.1 shows a single wall with trim on it, lets you drag the trim into the
 **In 0.2: paint colours**
 
 - A full colour picker in a dialog, opened from Custom beside the swatches: a saturation and value square, a hue strip and a hex field, so any colour can be matched to a paint chip or a can.
-- Name a colour in the picker to save it. Saved colours stay on the device and show by name beside the swatches everywhere a colour is picked, ahead of the basic palette. Saving under a name that is already taken replaces it, and a long press on a saved colour opens it to rename or delete.
+- Name a colour in the picker to save it. Saved colours stay on the device and show as swatches everywhere a colour is picked, ahead of the basic palette; the name of the colour in use shows beside the label. Colours you have used come first, latest first, and that order stays on the device too; it updates the next time a picker opens, so swatches don't move while you try them. New trim, doors and windows start in the colour used last; outlets, which aren't painted, keep their own. Saving under a name that is already taken replaces it, and a long press on a saved colour opens it to rename or delete.
 - Paint the wall and each trim layer separately, so baseboard, chair rail and boxes can each take their own colour.
 
 **In 0.2: saved designs**

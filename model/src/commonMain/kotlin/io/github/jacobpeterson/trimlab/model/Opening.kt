@@ -45,8 +45,11 @@ fun WallDesign.freshOpeningId(kind: OpeningKind): OpeningId {
         .let(::OpeningId)
 }
 
-fun WallDesign.newOpening(kind: OpeningKind): Opening {
-    val centred = Opening(freshOpeningId(kind), kind, (wall.width - kind.defaultWidth) / 2)
+fun WallDesign.newOpening(
+    kind: OpeningKind,
+    color: Rgb = kind.defaultColor,
+): Opening {
+    val centred = Opening(freshOpeningId(kind), kind, (wall.width - kind.defaultWidth) / 2, color = color)
     val lefts = generateSequence(PlacementStep) { it + PlacementStep }.takeWhile { it + centred.width <= wall.width }
     return (sequenceOf(centred) + lefts.map { centred.copy(left = it) })
         .firstOrNull { candidate -> openings.none { it.overlaps(candidate) } }

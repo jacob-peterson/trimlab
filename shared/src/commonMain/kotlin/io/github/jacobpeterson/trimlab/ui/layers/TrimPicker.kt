@@ -33,6 +33,7 @@ import androidx.compose.ui.unit.dp
 import io.github.jacobpeterson.trimlab.editor.EditorState
 import io.github.jacobpeterson.trimlab.model.LayerId
 import io.github.jacobpeterson.trimlab.model.OpeningKind
+import io.github.jacobpeterson.trimlab.model.Rgb
 import io.github.jacobpeterson.trimlab.model.TrimLayer
 import io.github.jacobpeterson.trimlab.model.WallDesign
 import io.github.jacobpeterson.trimlab.model.newOpening
@@ -44,6 +45,7 @@ import io.github.jacobpeterson.trimlab.ui.AppIcon
 import io.github.jacobpeterson.trimlab.ui.EditorAction
 import io.github.jacobpeterson.trimlab.ui.SampleDesigns
 import io.github.jacobpeterson.trimlab.ui.canvas.WallCanvas
+import io.github.jacobpeterson.trimlab.ui.color.LocalSavedColors
 import io.github.jacobpeterson.trimlab.ui.cutlist.displayName
 import io.github.jacobpeterson.trimlab.ui.design.displayName
 import io.github.jacobpeterson.trimlab.ui.displayName
@@ -57,6 +59,8 @@ fun TrimPicker(
     contentPadding: PaddingValues = PaddingValues(),
     onAdded: () -> Unit = {},
 ) {
+    val recent = LocalSavedColors.current.recent.firstOrNull()
+    val trimColor = recent ?: TrimLayer.DefaultColor
     val present = state.design.layers.mapTo(mutableSetOf()) { it.spec.kind }
     Column(modifier.padding(contentPadding).fillMaxWidth(), verticalArrangement = Arrangement.spacedBy(8.dp)) {
         for ((title, cards) in Groups) {
@@ -69,12 +73,13 @@ fun TrimPicker(
                                 TrimCard(
                                     design = state.design,
                                     kind = card.kind,
+                                    color = trimColor,
                                     enabled = card.kind !in present,
                                     onClick = {
                                         onAction(
                                             EditorAction.AddLayer(
                                                 card.kind.forWall(state.design.wall),
-                                                TrimLayer.DefaultColor,
+                                                trimColor,
                                             ),
                                         )
                                         onAdded()
@@ -84,11 +89,13 @@ fun TrimPicker(
                             }
 
                             is Card.Hole -> {
+                                val color = recent?.takeIf { card.kind.painted } ?: card.kind.defaultColor
                                 OpeningCard(
                                     design = state.design,
                                     kind = card.kind,
+                                    color = color,
                                     onClick = {
-                                        onAction(EditorAction.AddOpening(card.kind))
+                                        onAction(EditorAction.AddOpening(card.kind, color))
                                         onAdded()
                                     },
                                     modifier = Modifier.weight(1f),
@@ -107,14 +114,15 @@ fun TrimPicker(
 private fun TrimCard(
     design: WallDesign,
     kind: TrimKind,
+    color: Rgb,
     enabled: Boolean,
     onClick: () -> Unit,
     modifier: Modifier,
 ) {
     val spec = remember(design, kind) { kind.forWall(design.wall) }
     val preview =
-        remember(design, spec) {
-            val layer = TrimLayer(PreviewLayer, spec, TrimLayer.DefaultColor)
+        remember(design, spec, color) {
+            val layer = TrimLayer(PreviewLayer, spec, color)
             SceneBuilder().build(design.copy(layers = design.layers + layer))
         }
     PreviewCard(
@@ -132,6 +140,7 @@ private fun TrimCard(
 private fun OpeningCard(
     design: WallDesign,
     kind: OpeningKind,
+    color: Rgb,
     onClick: () -> Unit,
     modifier: Modifier,
 ) {
@@ -139,7 +148,8 @@ private fun OpeningCard(
         remember(
             design,
             kind,
-        ) { SceneBuilder().build(design.copy(openings = design.openings + design.newOpening(kind))) }
+            color,
+        ) { SceneBuilder().build(design.copy(openings = design.openings + design.newOpening(kind, color))) }
     PreviewCard(design, kind.displayName, preview, enabled = true, onClick, modifier)
 }
 

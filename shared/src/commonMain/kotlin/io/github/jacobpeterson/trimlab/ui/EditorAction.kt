@@ -42,6 +42,7 @@ sealed interface EditorAction {
 
     data class AddOpening(
         val kind: OpeningKind,
+        val color: Rgb = kind.defaultColor,
     ) : EditorAction
 
     data class DeleteOpening(

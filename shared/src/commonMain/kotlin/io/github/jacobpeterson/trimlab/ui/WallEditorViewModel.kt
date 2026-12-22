@@ -61,7 +61,7 @@ class WallEditorViewModel(
             is EditorAction.RenameDesign -> rename(action.name)
             is EditorAction.Select -> editor.select(action.layer)
             is EditorAction.AddLayer -> editor.addLayer(action.spec, action.color)
-            is EditorAction.AddOpening -> editor.addOpening(action.kind)
+            is EditorAction.AddOpening -> editor.addOpening(action.kind, action.color)
             is EditorAction.DeleteOpening -> editor.deleteOpening(action.opening)
             is EditorAction.DeleteLayer -> editor.deleteLayer(action.layer)
             EditorAction.ClearDesign -> editor.clear()

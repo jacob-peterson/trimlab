@@ -81,8 +81,11 @@ class WallEditor(
         edit(design.copy(layers = design.layers + layer))
     }
 
-    fun addOpening(kind: OpeningKind) {
-        val opening = design.newOpening(kind)
+    fun addOpening(
+        kind: OpeningKind,
+        color: Rgb = kind.defaultColor,
+    ) {
+        val opening = design.newOpening(kind, color)
         selection = null
         selectedOpening = opening.id
         edit(design.copy(openings = design.openings + opening))
