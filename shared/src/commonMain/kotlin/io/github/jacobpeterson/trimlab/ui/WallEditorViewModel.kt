@@ -3,7 +3,9 @@ package io.github.jacobpeterson.trimlab.ui
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
 import io.github.jacobpeterson.trimlab.cutlist.Surface
+import io.github.jacobpeterson.trimlab.data.DEFAULT_DESIGN_NAME
 import io.github.jacobpeterson.trimlab.data.DesignStore
+import io.github.jacobpeterson.trimlab.data.SavedDesign
 import io.github.jacobpeterson.trimlab.editor.EditorState
 import io.github.jacobpeterson.trimlab.editor.WallEditor
 import io.github.jacobpeterson.trimlab.model.WallDesign
@@ -15,10 +17,12 @@ import kotlinx.coroutines.flow.map
 import kotlinx.coroutines.launch
 
 class WallEditorViewModel(
-    initial: WallDesign,
+    initial: SavedDesign,
     store: DesignStore? = null,
 ) : ViewModel() {
-    private val editor = WallEditor(initial)
+    constructor(design: WallDesign) : this(SavedDesign(id = 0, name = DEFAULT_DESIGN_NAME, design = design))
+
+    private val editor = WallEditor(initial.design)
 
     val state: StateFlow<EditorState> = editor.state
 
@@ -30,7 +34,7 @@ class WallEditorViewModel(
                     .map { it.design }
                     .distinctUntilChanged()
                     .drop(1)
-                    .collect(store::save)
+                    .collect { store.save(initial.id, it) }
             }
         }
     }

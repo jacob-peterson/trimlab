@@ -28,6 +28,7 @@ import androidx.navigationevent.NavigationEventInfo
 import androidx.navigationevent.compose.NavigationBackHandler
 import androidx.navigationevent.compose.rememberNavigationEventState
 import io.github.jacobpeterson.trimlab.data.DesignStore
+import io.github.jacobpeterson.trimlab.data.SavedDesign
 import io.github.jacobpeterson.trimlab.editor.EditorState
 import io.github.jacobpeterson.trimlab.measure.ScanFailure
 import io.github.jacobpeterson.trimlab.measure.ScanResult
@@ -35,7 +36,6 @@ import io.github.jacobpeterson.trimlab.measure.WallGeometry
 import io.github.jacobpeterson.trimlab.measure.WallMeasurement
 import io.github.jacobpeterson.trimlab.model.LayerId
 import io.github.jacobpeterson.trimlab.model.Measurement
-import io.github.jacobpeterson.trimlab.model.WallDesign
 import io.github.jacobpeterson.trimlab.scene.Dimension
 import io.github.jacobpeterson.trimlab.ui.color.LocalSavedColors
 import io.github.jacobpeterson.trimlab.ui.color.SavedColorStore
@@ -64,8 +64,8 @@ fun App(
     scanning: ArScanning = rememberArScanning(),
     designs: DesignStore = rememberDesignStore(),
 ) {
-    val opened by produceState<WallDesign?>(null, designs) {
-        value = designs.latest() ?: SampleDesigns.emptyWall
+    val opened by produceState<SavedDesign?>(null, designs) {
+        value = designs.openLast(orStartWith = SampleDesigns.emptyWall)
     }
     val design = opened ?: return TrimLabTheme { Surface(Modifier.fillMaxSize()) {} }
     val viewModel = viewModel { WallEditorViewModel(design, designs) }

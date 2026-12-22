@@ -23,6 +23,7 @@ import androidx.navigationevent.DirectNavigationEventInput
 import androidx.navigationevent.NavigationEventDispatcher
 import androidx.navigationevent.NavigationEventDispatcherOwner
 import androidx.navigationevent.compose.LocalNavigationEventDispatcherOwner
+import io.github.jacobpeterson.trimlab.data.SavedDesign
 import io.github.jacobpeterson.trimlab.model.OpeningKind
 import io.github.jacobpeterson.trimlab.ui.design.Hint
 import io.github.jacobpeterson.trimlab.ui.design.InMemoryHints
@@ -41,7 +42,7 @@ import androidx.compose.ui.test.ComposeUiTest as Ui
 
 @OptIn(ExperimentalTestApi::class)
 class AppTest : ComposeUiTest() {
-    private val designs = InMemoryDesigns(SampleDesigns.chairRailWall)
+    private var designs = InMemoryDesigns(SavedDesign(1, "Hallway", SampleDesigns.chairRailWall))
     private var backFellThrough = false
     private val dispatcher = NavigationEventDispatcher { backFellThrough = true }
     private val systemBack = DirectNavigationEventInput().also(dispatcher::addInput)
@@ -201,7 +202,7 @@ class AppTest : ComposeUiTest() {
     @Test
     fun theFirstStartIsABlankWall() =
         runComposeUiTest {
-            designs.saved = null
+            designs = InMemoryDesigns()
 
             showApp()
 
@@ -212,7 +213,7 @@ class AppTest : ComposeUiTest() {
     @Test
     fun aSavedDesignOpensInPlaceOfTheBlankWall() =
         runComposeUiTest {
-            designs.saved = SampleDesigns.casingWall
+            designs = InMemoryDesigns(SavedDesign(1, "Hallway", SampleDesigns.casingWall))
 
             showApp()
 
@@ -228,7 +229,13 @@ class AppTest : ComposeUiTest() {
             onNodeWithContentDescription("Add door").performSemanticsAction(SemanticsActions.OnClick)
             waitForIdle()
 
-            assertEquals(listOf(OpeningKind.DOOR), designs.saved?.openings?.map { it.kind })
+            assertEquals(
+                listOf(OpeningKind.DOOR),
+                designs.saved
+                    .single()
+                    .design.openings
+                    .map { it.kind },
+            )
         }
 
     private fun Ui.showApp() {

@@ -6,6 +6,7 @@ import androidx.lifecycle.viewmodel.initializer
 import androidx.lifecycle.viewmodel.viewModelFactory
 import app.cash.turbine.test
 import io.github.jacobpeterson.tapeline.Length
+import io.github.jacobpeterson.trimlab.data.SavedDesign
 import io.github.jacobpeterson.trimlab.model.LayerId
 import io.github.jacobpeterson.trimlab.model.TrimLayer
 import io.github.jacobpeterson.trimlab.model.UnitSystem
@@ -57,8 +58,9 @@ class WallEditorViewModelTest {
         runTest {
             Dispatchers.setMain(UnconfinedTestDispatcher(testScheduler))
             try {
-                val designs = InMemoryDesigns()
-                val viewModel = WallEditorViewModel(design, designs)
+                val hallway = SavedDesign(1, "Hallway", design)
+                val designs = InMemoryDesigns(hallway)
+                val viewModel = WallEditorViewModel(hallway, designs)
                 val wider = design.wall.width + Length.inches(6)
 
                 viewModel.onAction(EditorAction.BeginDrag(HandleId.WallWidth))
@@ -69,7 +71,7 @@ class WallEditorViewModelTest {
                 assertEquals(listOf(wider), designs.saves.map { it.wall.width })
 
                 viewModel.onAction(EditorAction.Undo)
-                assertEquals(design, designs.saved)
+                assertEquals(listOf(hallway), designs.saved)
             } finally {
                 Dispatchers.resetMain()
             }

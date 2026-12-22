@@ -9,7 +9,6 @@ import androidx.room3.PrimaryKey
 import androidx.room3.Query
 import androidx.room3.RoomDatabase
 import androidx.room3.RoomDatabaseConstructor
-import androidx.room3.Update
 import androidx.sqlite.driver.bundled.BundledSQLiteDriver
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.IO
@@ -44,8 +43,18 @@ interface DesignDao {
     @Insert
     suspend fun insert(row: DesignRow): Long
 
-    @Update
-    suspend fun update(row: DesignRow)
+    @Query("UPDATE designs SET document = :document, updatedAt = :updatedAt WHERE id = :id")
+    suspend fun setDocument(
+        id: Long,
+        document: String,
+        updatedAt: Long,
+    )
+
+    @Query("UPDATE designs SET name = :name WHERE id = :id")
+    suspend fun setName(
+        id: Long,
+        name: String,
+    )
 }
 
 internal fun RoomDatabase.Builder<TrimLabDatabase>.open(): TrimLabDatabase =

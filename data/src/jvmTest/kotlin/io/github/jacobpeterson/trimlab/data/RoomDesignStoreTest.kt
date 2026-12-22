@@ -9,7 +9,6 @@ import kotlinx.coroutines.test.runTest
 import kotlin.test.AfterTest
 import kotlin.test.Test
 import kotlin.test.assertEquals
-import kotlin.test.assertNull
 
 class RoomDesignStoreTest {
     private val database = Room.inMemoryDatabaseBuilder<TrimLabDatabase>().open()
@@ -24,33 +23,44 @@ class RoomDesignStoreTest {
     fun close() = database.close()
 
     @Test
-    fun anEmptyDatabaseHasNoDesign() =
+    fun anEmptyDatabaseStartsMyWall() =
         runTest {
-            assertNull(store().latest())
+            val started = store().openLast(orStartWith = wide)
+
+            assertEquals("My wall", started.name)
+            assertEquals(wide, started.design)
+            assertEquals(started, store().openLast(orStartWith = tall))
+            assertEquals(1, database.designs().count())
         }
 
     @Test
     fun theLastSavedDesignOpensNextTime() =
         runTest {
-            val first = store()
-            first.save(wide)
-            first.save(tall)
+            val id = store().openLast(orStartWith = wide).id
 
-            assertEquals(tall, store().latest())
+            store().save(id, tall)
+
+            assertEquals(SavedDesign(id, "My wall", tall), store().openLast(orStartWith = wide))
+            assertEquals(1, database.designs().count())
         }
 
     @Test
-    fun savingTheOpenDesignKeepsOneRow() =
+    fun aRenamedDesignKeepsItsNameThroughLaterEdits() =
         runTest {
-            val first = store()
-            first.save(wide)
-            val second = store()
-            second.latest()
+            val id = store().openLast(orStartWith = wide).id
 
-            second.save(tall)
-            second.save(wide)
+            store().rename(id, "Dining room")
+            store().save(id, tall)
 
-            assertEquals(wide, store().latest())
-            assertEquals(1, database.designs().count())
+            assertEquals(SavedDesign(id, "Dining room", tall), store().openLast(orStartWith = wide))
+        }
+
+    @Test
+    fun aDesignThatCannotBeReadIsLeftAloneAndANewOneStarts() =
+        runTest {
+            database.designs().insert(DesignRow(name = "From the future", document = "{}", updatedAt = ++clock))
+
+            assertEquals(wide, store().openLast(orStartWith = wide).design)
+            assertEquals(2, database.designs().count())
         }
 }
