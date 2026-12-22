@@ -20,6 +20,8 @@ interface DesignStore {
 
     suspend fun openLast(orStartWith: WallDesign): SavedDesign
 
+    suspend fun open(id: Long): SavedDesign?
+
     suspend fun save(
         id: Long,
         design: WallDesign,
@@ -39,7 +41,10 @@ class RoomDesignStore(
         designs.all().map { rows -> rows.mapNotNull { it.saved() } }.flowOn(Dispatchers.Default)
 
     override suspend fun openLast(orStartWith: WallDesign): SavedDesign =
-        designs.latest()?.saved() ?: create(DEFAULT_DESIGN_NAME, orStartWith)
+        designs.lastOpened()?.saved() ?: create(DEFAULT_DESIGN_NAME, orStartWith)
+
+    override suspend fun open(id: Long): SavedDesign? =
+        designs.byId(id)?.saved()?.also { designs.setOpenedAt(id, now()) }
 
     override suspend fun save(
         id: Long,
@@ -55,7 +60,7 @@ class RoomDesignStore(
         name: String,
         design: WallDesign,
     ): SavedDesign {
-        val row = DesignRow(name = name, document = design.toDocument(), updatedAt = now())
+        val row = DesignRow(name = name, document = design.toDocument(), updatedAt = now(), openedAt = now())
         return SavedDesign(designs.insert(row), name, design)
     }
 

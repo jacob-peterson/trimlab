@@ -10,6 +10,7 @@ import kotlinx.coroutines.test.runTest
 import kotlin.test.AfterTest
 import kotlin.test.Test
 import kotlin.test.assertEquals
+import kotlin.test.assertNull
 
 class RoomDesignStoreTest {
     private val database = Room.inMemoryDatabaseBuilder<TrimLabDatabase>().open()
@@ -87,6 +88,24 @@ class RoomDesignStoreTest {
             val hallway = insert("Hallway", wide)
 
             assertEquals(listOf(hallway), store().all().first().map { it.id })
+        }
+
+    @Test
+    fun theOpenDesignComesBackEvenIfAnotherWasEditedLast() =
+        runTest {
+            val hallway = insert("Hallway", wide)
+            val dining = insert("Dining room", tall)
+
+            assertEquals(SavedDesign(hallway, "Hallway", wide), store().open(hallway))
+
+            assertEquals(hallway, store().openLast(orStartWith = wide).id)
+            assertEquals(listOf(dining, hallway), store().all().first().map { it.id })
+        }
+
+    @Test
+    fun aDesignThatIsNotThereDoesNotOpen() =
+        runTest {
+            assertNull(store().open(7))
         }
 
     private suspend fun insert(

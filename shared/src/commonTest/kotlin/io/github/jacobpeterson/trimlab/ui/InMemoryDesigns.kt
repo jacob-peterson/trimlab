@@ -13,12 +13,19 @@ class InMemoryDesigns(
     private val stored = MutableStateFlow(designs.toList())
     var saved by stored::value
         private set
+    private var lastOpen = designs.lastOrNull()?.id
     val saves = mutableListOf<WallDesign>()
 
     override fun all(): Flow<List<SavedDesign>> = stored
 
     override suspend fun openLast(orStartWith: WallDesign): SavedDesign =
-        saved.lastOrNull() ?: SavedDesign(1, DEFAULT_DESIGN_NAME, orStartWith).also { saved += it }
+        saved.find { it.id == lastOpen }
+            ?: SavedDesign(1, DEFAULT_DESIGN_NAME, orStartWith).also {
+                saved += it
+                lastOpen = it.id
+            }
+
+    override suspend fun open(id: Long): SavedDesign? = saved.find { it.id == id }?.also { lastOpen = id }
 
     override suspend fun save(
         id: Long,
