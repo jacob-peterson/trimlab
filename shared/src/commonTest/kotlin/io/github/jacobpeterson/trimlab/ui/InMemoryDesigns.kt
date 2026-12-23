@@ -3,6 +3,8 @@ package io.github.jacobpeterson.trimlab.ui
 import io.github.jacobpeterson.trimlab.data.DEFAULT_DESIGN_NAME
 import io.github.jacobpeterson.trimlab.data.DesignStore
 import io.github.jacobpeterson.trimlab.data.SavedDesign
+import io.github.jacobpeterson.trimlab.measure.PhotoCorners
+import io.github.jacobpeterson.trimlab.measure.WallPhoto
 import io.github.jacobpeterson.trimlab.model.WallDesign
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.MutableStateFlow
@@ -15,6 +17,7 @@ class InMemoryDesigns(
         private set
     private var lastOpen = designs.lastOrNull()?.id
     val saves = mutableListOf<WallDesign>()
+    val photos = mutableMapOf<Long, WallPhoto>()
 
     override fun all(): Flow<List<SavedDesign>> = stored
 
@@ -49,5 +52,22 @@ class InMemoryDesigns(
 
     override suspend fun delete(id: Long) {
         saved = saved.filterNot { it.id == id }
+        photos -= id
+    }
+
+    override suspend fun photo(id: Long): WallPhoto? = photos[id]
+
+    override suspend fun setPhoto(
+        id: Long,
+        photo: WallPhoto,
+    ) {
+        photos[id] = photo
+    }
+
+    override suspend fun setPhotoCorners(
+        id: Long,
+        corners: PhotoCorners,
+    ) {
+        photos[id]?.let { photos[id] = WallPhoto(it.image, corners) }
     }
 }

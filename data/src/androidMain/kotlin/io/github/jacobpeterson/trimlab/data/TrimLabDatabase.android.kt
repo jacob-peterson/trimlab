@@ -2,6 +2,7 @@ package io.github.jacobpeterson.trimlab.data
 
 import android.content.Context
 import androidx.room3.Room
+import java.io.File
 
 private var designs: DesignStore? = null
 
@@ -14,5 +15,6 @@ fun trimLabDesigns(context: Context): DesignStore =
                     context.getDatabasePath(DATABASE_NAME).absolutePath,
                 ).open()
                 .designs(),
+            PhotoFiles(File(context.noBackupFilesDir, PHOTO_FOLDER).absolutePath),
         ).also { designs = it }
     }

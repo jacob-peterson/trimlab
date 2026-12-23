@@ -11,9 +11,10 @@ kotlin {
     }
     sourceSets {
         commonMain.dependencies {
-            api(projects.model)
+            api(projects.measure)
             implementation(libs.kotlinx.serialization.json)
             implementation(libs.kotlinx.coroutines.core)
+            implementation(libs.kotlinx.io.core)
             implementation(libs.room3.runtime)
             implementation(libs.sqlite.bundled)
         }

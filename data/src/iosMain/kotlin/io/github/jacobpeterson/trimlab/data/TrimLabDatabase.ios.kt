@@ -10,6 +10,9 @@ import platform.Foundation.NSUserDomainMask
 val trimLabDesigns: DesignStore by lazy {
     val documents =
         NSFileManager.defaultManager.URLForDirectory(NSDocumentDirectory, NSUserDomainMask, null, true, null)
-    val path = requireNotNull(documents?.path) + "/" + DATABASE_NAME
-    RoomDesignStore(Room.databaseBuilder<TrimLabDatabase>(path).open().designs())
+    val folder = requireNotNull(documents?.path)
+    RoomDesignStore(
+        Room.databaseBuilder<TrimLabDatabase>("$folder/$DATABASE_NAME").open().designs(),
+        PhotoFiles("$folder/$PHOTO_FOLDER"),
+    )
 }

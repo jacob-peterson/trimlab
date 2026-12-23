@@ -32,6 +32,7 @@ class DatabaseMigrationTest {
             val opened =
                 RoomDesignStore(
                     database.designs(),
+                    PhotoFiles(file.absolutePath + "-photos"),
                 ).openLast(orStartWith = design.copy(units = UnitSystem.METRIC))
             database.close()
 

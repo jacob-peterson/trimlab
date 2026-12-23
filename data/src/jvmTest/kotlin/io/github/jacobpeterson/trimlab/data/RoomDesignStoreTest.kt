@@ -2,14 +2,20 @@ package io.github.jacobpeterson.trimlab.data
 
 import androidx.room3.Room
 import io.github.jacobpeterson.tapeline.Length
+import io.github.jacobpeterson.trimlab.measure.PhotoCorners
+import io.github.jacobpeterson.trimlab.measure.PhotoPoint
+import io.github.jacobpeterson.trimlab.measure.WallPhoto
 import io.github.jacobpeterson.trimlab.model.UnitSystem
 import io.github.jacobpeterson.trimlab.model.Wall
 import io.github.jacobpeterson.trimlab.model.WallDesign
 import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.test.runTest
+import kotlin.io.path.createTempDirectory
 import kotlin.test.AfterTest
 import kotlin.test.Test
+import kotlin.test.assertContentEquals
 import kotlin.test.assertEquals
+import kotlin.test.assertNotNull
 import kotlin.test.assertNull
 
 class RoomDesignStoreTest {
@@ -19,10 +25,17 @@ class RoomDesignStoreTest {
         WallDesign(Wall(Length.feetAndInches(14), Length.feetAndInches(8)), emptyList(), UnitSystem.IMPERIAL)
     private val tall = wide.copy(wall = Wall(Length.feetAndInches(14), Length.feetAndInches(9)))
 
-    private fun store() = RoomDesignStore(database.designs()) { ++clock }
+    private val folder = createTempDirectory("photos").toFile()
+    private val corners =
+        PhotoCorners(PhotoPoint(0.1, 0.2), PhotoPoint(0.9, 0.25), PhotoPoint(0.9, 0.8), PhotoPoint(0.1, 1.0 / 3))
+
+    private fun store() = RoomDesignStore(database.designs(), PhotoFiles(folder.path)) { ++clock }
 
     @AfterTest
-    fun close() = database.close()
+    fun close() {
+        database.close()
+        folder.deleteRecursively()
+    }
 
     @Test
     fun anEmptyDatabaseStartsMyWall() =
@@ -132,6 +145,68 @@ class RoomDesignStoreTest {
 
             assertEquals(listOf(hallway), store().all().first())
             assertEquals(hallway, store().openLast(orStartWith = tall))
+        }
+
+    @Test
+    fun aPhotoComesBackWithItsDesignAlone() =
+        runTest {
+            val hallway = store().create("Hallway", wide).id
+            val dining = store().create("Dining room", tall).id
+
+            store().setPhoto(hallway, WallPhoto(byteArrayOf(1, 2, 3), corners))
+
+            val photo = assertNotNull(store().photo(hallway))
+            assertContentEquals(byteArrayOf(1, 2, 3), photo.image)
+            assertEquals(corners, photo.corners)
+            assertNull(store().photo(dining))
+        }
+
+    @Test
+    fun aNewPhotoTakesThePlaceOfTheOldFile() =
+        runTest {
+            val id = store().create("Hallway", wide).id
+            store().setPhoto(id, WallPhoto(byteArrayOf(1), corners))
+
+            store().setPhoto(id, WallPhoto(byteArrayOf(2), corners))
+
+            assertContentEquals(byteArrayOf(2), store().photo(id)?.image)
+            assertEquals(1, folder.list()?.size)
+        }
+
+    @Test
+    fun movedCornersKeepThePhotoAndLaterEditsKeepBoth() =
+        runTest {
+            val id = store().create("Hallway", wide).id
+            store().setPhoto(id, WallPhoto(byteArrayOf(1), corners))
+            val moved = corners.copy(topLeft = PhotoPoint(0.0, 0.0))
+
+            store().setPhotoCorners(id, moved)
+            store().save(id, tall)
+
+            assertEquals(moved, store().photo(id)?.corners)
+            assertContentEquals(byteArrayOf(1), store().photo(id)?.image)
+        }
+
+    @Test
+    fun deletingADesignDeletesItsPhotoFile() =
+        runTest {
+            val id = store().create("Hallway", wide).id
+            store().setPhoto(id, WallPhoto(byteArrayOf(1), corners))
+
+            store().delete(id)
+
+            assertEquals(0, folder.list()?.size)
+        }
+
+    @Test
+    fun aPhotoWhoseFileIsGoneIsNoPhoto() =
+        runTest {
+            val id = store().create("Hallway", wide).id
+            store().setPhoto(id, WallPhoto(byteArrayOf(1), corners))
+
+            folder.listFiles()?.forEach { it.delete() }
+
+            assertNull(store().photo(id))
         }
 
     private suspend fun insert(

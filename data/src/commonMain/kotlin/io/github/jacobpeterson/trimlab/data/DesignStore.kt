@@ -1,5 +1,7 @@
 package io.github.jacobpeterson.trimlab.data
 
+import io.github.jacobpeterson.trimlab.measure.PhotoCorners
+import io.github.jacobpeterson.trimlab.measure.WallPhoto
 import io.github.jacobpeterson.trimlab.model.WallDesign
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.flow.Flow
@@ -38,10 +40,23 @@ interface DesignStore {
     )
 
     suspend fun delete(id: Long)
+
+    suspend fun photo(id: Long): WallPhoto?
+
+    suspend fun setPhoto(
+        id: Long,
+        photo: WallPhoto,
+    )
+
+    suspend fun setPhotoCorners(
+        id: Long,
+        corners: PhotoCorners,
+    )
 }
 
 class RoomDesignStore(
     private val designs: DesignDao,
+    private val photos: PhotoFiles,
     private val now: () -> Long = { Clock.System.now().toEpochMilliseconds() },
 ) : DesignStore {
     override fun all(): Flow<List<SavedDesign>> =
@@ -63,7 +78,35 @@ class RoomDesignStore(
         name: String,
     ) = designs.setName(id, name)
 
-    override suspend fun delete(id: Long) = designs.delete(id)
+    override suspend fun delete(id: Long) {
+        val photo = designs.byId(id)?.photoFile
+        designs.delete(id)
+        if (photo != null) photos.delete(photo)
+    }
+
+    override suspend fun photo(id: Long): WallPhoto? {
+        val row = designs.byId(id)
+        val corners = row?.photoCorners?.let(::photoCornersFromText) ?: return null
+        return row.photoFile?.let { photos.read(it) }?.let { WallPhoto(it, corners) }
+    }
+
+    override suspend fun setPhoto(
+        id: Long,
+        photo: WallPhoto,
+    ) {
+        val before = designs.byId(id) ?: return
+        val file = "wall-$id-${now()}.jpg"
+        photos.write(file, photo.image)
+        designs.setPhoto(id, file, photo.corners.toText())
+        before.photoFile?.takeIf { it != file }?.let { photos.delete(it) }
+    }
+
+    override suspend fun setPhotoCorners(
+        id: Long,
+        corners: PhotoCorners,
+    ) {
+        designs.byId(id)?.photoFile?.let { designs.setPhoto(id, it, corners.toText()) }
+    }
 
     override suspend fun create(
         name: String,
