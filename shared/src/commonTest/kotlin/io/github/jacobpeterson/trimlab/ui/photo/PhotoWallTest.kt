@@ -51,6 +51,7 @@ class PhotoWallTest : ComposeUiTest() {
         corners: PhotoCorners,
         photoColor: Color = Color.White,
         design: WallDesign = boarded,
+        foreground: ImageBitmap? = null,
         check: (PixelMap) -> Unit,
     ) = runComposeUiTest {
         val photo = photoOf(photoColor)
@@ -61,6 +62,7 @@ class PhotoWallTest : ComposeUiTest() {
                 photo,
                 corners,
                 Modifier.size(400.dp, 400.dp).testTag(PHOTO),
+                foreground,
             )
         }
 
@@ -97,6 +99,14 @@ class PhotoWallTest : ComposeUiTest() {
         }
 
     @Test
+    fun theBoardsGoBehindWhatStandsInFront() =
+        pixelsOf(corners, foreground = couch()) { pixels ->
+            assertBoard(pixels.atPhoto(200f, 130f))
+            assertEquals(Color.White, pixels.atPhoto(200f, 180f))
+            assertBoard(pixels.atPhoto(320f, 180f))
+        }
+
+    @Test
     fun aDimPhotoDimsTheTrim() {
         var lit = Color.Unspecified
         pixelsOf(corners) { lit = it.atPhoto(200f, 150f) }
@@ -117,6 +127,19 @@ class PhotoWallTest : ComposeUiTest() {
         assertBoard(pixels[200, 150])
         assertEquals(1f, pixels[20, 150].blue, 0.03f)
     }
+
+    @Test
+    fun theSharedPhotoKeepsWhatStandsInFront() {
+        val shared = photoWithTrim(SceneBuilder().build(boarded), photoOf(Color.White), corners, couch()).toPixelMap()
+
+        assertBoard(shared[200, 130])
+        assertEquals(Color.White, shared[200, 180])
+    }
+
+    private fun couch() =
+        ImageBitmap(200, 150).also {
+            Canvas(it).drawRect(50f, 75f, 150f, 150f, Paint().apply { color = Color.Black })
+        }
 
     private fun assertBoard(color: Color) {
         assertTrue(color.red > 0.5f && color.blue < 0.3f, "not a board: $color")

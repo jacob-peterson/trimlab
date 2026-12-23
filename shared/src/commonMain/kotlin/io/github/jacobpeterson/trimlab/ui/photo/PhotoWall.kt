@@ -49,16 +49,17 @@ internal fun PhotoWall(
     photo: ImageBitmap,
     corners: PhotoCorners,
     modifier: Modifier = Modifier,
+    foreground: ImageBitmap? = null,
     opacity: Float = 1f,
 ) {
     val format = remember(units) { MeasurementFormat(system = units.toTapeline()) }
     val description = remember(scene, format) { "${scene.spokenSize(format)}, in your photo" }
 
     val pixels = remember(photo) { photo.thumbnail() }
-    val shade = remember(pixels, corners) { pixels.shadeWithin(corners) }
+    val shade = remember(pixels, corners, foreground) { pixels.shadeWithin(corners, foreground?.thumbnail()) }
 
     Canvas(modifier.clipToBounds(), contentDescription = description) {
-        drawPhotoWall(scene, photo, corners, shade, opacity)
+        drawPhotoWall(scene, photo, corners, shade, foreground, opacity)
     }
 }
 
@@ -67,16 +68,27 @@ internal fun DrawScope.drawPhotoWall(
     photo: ImageBitmap,
     corners: PhotoCorners,
     shade: ImageBitmap?,
+    foreground: ImageBitmap? = null,
     opacity: Float = 1f,
 ) {
     val shown = photo.fittedIn(size)
-    drawImage(
-        photo,
-        dstOffset = IntOffset(shown.left.roundToInt(), shown.top.roundToInt()),
-        dstSize = IntSize(shown.width.roundToInt(), shown.height.roundToInt()),
-    )
-    fadedTo(opacity) { drawWarped(scene, corners.on(shown.left, shown.top, shown.width, shown.height), shade) }
+    drawFilling(shown, photo)
+    fadedTo(opacity) {
+        drawWarped(scene, corners.on(shown.left, shown.top, shown.width, shown.height), shade)
+        if (foreground != null) drawFilling(shown, foreground, BlendMode.DstOut)
+    }
 }
+
+private fun DrawScope.drawFilling(
+    space: Rect,
+    image: ImageBitmap,
+    blendMode: BlendMode = BlendMode.SrcOver,
+) = drawImage(
+    image,
+    dstOffset = IntOffset(space.left.roundToInt(), space.top.roundToInt()),
+    dstSize = IntSize(space.width.roundToInt(), space.height.roundToInt()),
+    blendMode = blendMode,
+)
 
 internal fun ImageBitmap.fittedIn(space: Size): Rect {
     val scale = min(space.width / width, space.height / height)

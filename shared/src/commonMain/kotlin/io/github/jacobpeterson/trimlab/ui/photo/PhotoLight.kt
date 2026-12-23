@@ -10,6 +10,7 @@ import androidx.compose.ui.graphics.toPixelMap
 import androidx.compose.ui.unit.IntOffset
 import androidx.compose.ui.unit.IntSize
 import io.github.jacobpeterson.trimlab.measure.PhotoCorners
+import io.github.jacobpeterson.trimlab.scene.view.ScreenPoint
 import io.github.jacobpeterson.trimlab.scene.view.WallLight
 
 internal fun ImageBitmap.thumbnail(): PixelMap {
@@ -25,11 +26,17 @@ internal fun ImageBitmap.thumbnail(): PixelMap {
     return copy.toPixelMap()
 }
 
-internal fun PixelMap.shadeWithin(corners: PhotoCorners): ImageBitmap? =
+internal fun PixelMap.shadeWithin(
+    corners: PhotoCorners,
+    foreground: PixelMap? = null,
+): ImageBitmap? =
     WallLight
-        .on(corners.on(left = 0f, top = 0f, width = width.toFloat(), height = height.toFloat())) {
-            this[it.x.toInt().coerceIn(0, width - 1), it.y.toInt().coerceIn(0, height - 1)].brightness
+        .on(corners.on(left = 0f, top = 0f, width = 1f, height = 1f)) { point ->
+            at(point).brightness.takeUnless { foreground != null && foreground.at(point).alpha > HALF }
         }?.toShade()
+
+private fun PixelMap.at(point: ScreenPoint): Color =
+    this[(point.x * width).toInt().coerceIn(0, width - 1), (point.y * height).toInt().coerceIn(0, height - 1)]
 
 private val Color.brightness: Float get() = RED_SHARE * red + GREEN_SHARE * green + BLUE_SHARE * blue
 
@@ -45,6 +52,7 @@ private fun WallLight.toShade(): ImageBitmap {
     return shade
 }
 
+private const val HALF = 0.5f
 private const val THUMBNAIL_SIDE = 256f
 private const val RED_SHARE = 0.299f
 private const val GREEN_SHARE = 0.587f

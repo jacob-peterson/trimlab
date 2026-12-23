@@ -10,7 +10,7 @@ class WallLightTest {
     private val corners =
         ScreenQuad(ScreenPoint(100f, 50f), ScreenPoint(700f, 180f), ScreenPoint(690f, 520f), ScreenPoint(110f, 640f))
 
-    private fun light(brightnessAt: (ScreenPoint) -> Float) = assertNotNull(WallLight.on(corners, brightnessAt))
+    private fun light(brightnessAt: (ScreenPoint) -> Float?) = assertNotNull(WallLight.on(corners, brightnessAt))
 
     private fun WallLight.levels() = List(columns * rows) { at(it % columns, it / columns) }
 
@@ -49,6 +49,17 @@ class WallLightTest {
 
         plain.levels().zip(hung.levels()).forEach { (before, after) -> assertEquals(before, after, 0.05f) }
     }
+
+    @Test
+    fun aHiddenPartOfTheWallTakesItsLightFromTheWallBesideIt() {
+        val fading = { point: ScreenPoint -> 0.9f - 0.4f * (point.x - 100) / 600 }
+        val couch = light { if (it.y > 350f && it.x < 400f) null else fading(it) }
+
+        light(fading).levels().zip(couch.levels()).forEach { (open, hidden) -> assertEquals(open, hidden, 0.12f) }
+    }
+
+    @Test
+    fun aWallHiddenCompletelyHasNoLight() = assertNull(WallLight.on(corners) { null })
 
     @Test
     fun onlyLightInsideTheCornersCounts() =

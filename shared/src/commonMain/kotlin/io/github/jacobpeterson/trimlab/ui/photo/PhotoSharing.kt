@@ -19,13 +19,14 @@ internal fun photoWithTrim(
     scene: Scene,
     photo: ImageBitmap,
     corners: PhotoCorners,
+    foreground: ImageBitmap? = null,
 ): ImageBitmap {
     val picture = ImageBitmap(photo.width, photo.height)
     val density = Density(maxOf(photo.width, photo.height) / SCREEN_LONG_SIDE)
     val size = Size(photo.width.toFloat(), photo.height.toFloat())
-    val shade = photo.thumbnail().shadeWithin(corners)
+    val shade = photo.thumbnail().shadeWithin(corners, foreground?.thumbnail())
     CanvasDrawScope().draw(density, LayoutDirection.Ltr, Canvas(picture), size) {
-        drawPhotoWall(scene, photo, corners, shade)
+        drawPhotoWall(scene, photo, corners, shade, foreground)
     }
     return picture
 }

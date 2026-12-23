@@ -111,6 +111,7 @@ fun DesignScreen(
     var wallOpen by rememberSaveable { mutableStateOf(false) }
     var adding by rememberSaveable { mutableStateOf(false) }
     val image = rememberImage(photo?.image)
+    val foreground = rememberImage(photo?.foreground)
     val room = if (inRoom && photo != null) image else null
     var touched by remember { mutableStateOf<Dimension?>(null) }
     NavigationBackHandler(
@@ -148,7 +149,7 @@ fun DesignScreen(
                         val picture =
                             withContext(
                                 Dispatchers.Default,
-                            ) { photoWithTrim(state.scene, room, photo.corners).toJpeg() }
+                            ) { photoWithTrim(state.scene, room, photo.corners, foreground).toJpeg() }
                         sharing = false
                         onSharePhoto(picture)
                     }
@@ -221,6 +222,7 @@ fun DesignScreen(
                                 photo = room,
                                 corners = photo.corners,
                                 modifier = Modifier.fillMaxSize().testTag(WALL),
+                                foreground = foreground,
                             )
                         } else {
                             EditableWall(
