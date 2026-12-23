@@ -8,7 +8,7 @@ final class WallScannerViewController: UIViewController {
     private let controls = ScannerControls()
     private let drawing = ScanDrawing()
     private var travel = CameraTravel()
-    private var sightlines: [ARRaycastQuery] = []
+    private var sightlines: [Sightline] = []
     private var scan = WallScan.empty {
         didSet {
             drawing.show(scan)
@@ -41,6 +41,7 @@ final class WallScannerViewController: UIViewController {
         sceneView.addGestureRecognizer(UITapGestureRecognizer(target: self, action: #selector(placeTap)))
         controls.onCancel = { [weak self] in self?.finish(ScanResultCancelled.shared) }
         controls.onUndo = { [weak self] in self?.undo() }
+        controls.onAddOpening = { [weak self] in self?.addOpening() }
         controls.onDone = { [weak self] in self?.finishMeasuring() }
         updateControls()
     }
@@ -62,32 +63,37 @@ final class WallScannerViewController: UIViewController {
     @objc private func placeTap(_ gesture: UITapGestureRecognizer) {
         guard case .normal = sceneView.session.currentFrame?.camera.trackingState,
               travel.isEnough,
-              scan.next is WallTap,
-              let sightline = sceneView.raycastQuery(
+              scan.next != nil,
+              let query = sceneView.raycastQuery(
                   from: gesture.location(in: sceneView),
                   allowing: .existingPlaneInfinite,
                   alignment: .vertical
-              ),
-              let fitted = fit(sightlines + [sightline])
+              )
         else { return }
-        sightlines.append(sightline)
+        let taken = sightlines + [Sightline(query)]
+        guard let fitted = WallScan.empty.fitted(to: planes, along: taken) else { return }
+        sightlines = taken
         scan = fitted
     }
 
     private func undo() {
-        sightlines.removeLast()
-        scan = scan.undo()
+        let undone = scan.undo()
+        sightlines = Array(sightlines.prefix(undone.taps.count))
+        scan = undone
         refit()
     }
 
+    private func addOpening() {
+        scan = scan.addOpening()
+    }
+
     private func refit() {
-        guard !sightlines.isEmpty, let fitted = fit(sightlines) else { return }
+        guard !sightlines.isEmpty, let fitted = scan.fitted(to: planes, along: sightlines) else { return }
         scan = fitted
     }
 
-    private func fit(_ sightlines: [ARRaycastQuery]) -> WallScan? {
-        let anchors = sceneView.session.currentFrame?.anchors ?? []
-        return .fitting(sightlines, to: anchors.compactMap { $0 as? ARPlaneAnchor })
+    private var planes: [ARPlaneAnchor] {
+        (sceneView.session.currentFrame?.anchors ?? []).compactMap { $0 as? ARPlaneAnchor }
     }
 
     private func finishMeasuring() {
@@ -100,6 +106,7 @@ final class WallScannerViewController: UIViewController {
         let step = travel.isEnough ? scan.prompt : "Step to the left, then to the right, facing the wall"
         controls.prompt = coaching.isActive ? nil : trouble ?? step
         controls.canUndo = scan.canUndo
+        controls.canAddOpening = scan.canAddOpening
         controls.canFinish = scan.points != nil
     }
 
@@ -158,12 +165,32 @@ extension WallScannerViewController: ARCoachingOverlayViewDelegate {
 
 private extension WallScan {
     var prompt: String {
-        switch next as? WallTap {
+        switch next {
+        case let tap as WallTap: tap.prompt
+        case let tap as OpeningTap: tap.prompt
+        default: "Add doors and windows, or tap Done"
+        }
+    }
+}
+
+private extension WallTap {
+    var prompt: String {
+        switch self {
         case .left: "Tap the wall's left edge"
         case .right: "Tap the wall's right edge"
         case .floor: "Tap where the wall meets the floor"
-        case .ceiling: "Tap where the wall meets the ceiling"
-        default: "Tap Done to use these measurements"
+        default: "Tap where the wall meets the ceiling"
+        }
+    }
+}
+
+private extension OpeningTap {
+    var prompt: String {
+        switch self {
+        case .topLeft: "Tap the opening's top left corner"
+        case .topRight: "Tap its top right corner"
+        case .bottomRight: "Tap its bottom right corner"
+        default: "Tap its bottom left corner"
         }
     }
 }

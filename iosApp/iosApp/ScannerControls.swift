@@ -3,10 +3,15 @@ import UIKit
 final class ScannerControls: UIView {
     var onCancel: () -> Void = {}
     var onUndo: () -> Void = {}
+    var onAddOpening: () -> Void = {}
     var onDone: () -> Void = {}
 
     var canUndo = false {
         didSet { undoButton.isEnabled = canUndo }
+    }
+
+    var canAddOpening = false {
+        didSet { addOpeningButton.isHidden = !canAddOpening }
     }
 
     var canFinish = false {
@@ -24,6 +29,7 @@ final class ScannerControls: UIView {
     private let promptPanel = UIVisualEffectView(effect: UIBlurEffect(style: .systemThickMaterial))
 
     private lazy var undoButton = button("Undo", .overCamera) { [weak self] in self?.onUndo() }
+    private lazy var addOpeningButton = button("Add opening", .overCamera) { [weak self] in self?.onAddOpening() }
     private lazy var doneButton = button("Done", .filled()) { [weak self] in self?.onDone() }
 
     override init(frame: CGRect) {
@@ -68,11 +74,16 @@ final class ScannerControls: UIView {
         let cancel = button("Cancel", .overCamera) { [weak self] in self?.onCancel() }
         let row = UIStackView(arrangedSubviews: [cancel, undoButton, doneButton])
         row.spacing = 12
-        row.translatesAutoresizingMaskIntoConstraints = false
-        addSubview(row)
+        addOpeningButton.isHidden = true
+        let stack = UIStackView(arrangedSubviews: [addOpeningButton, row])
+        stack.axis = .vertical
+        stack.alignment = .center
+        stack.spacing = 12
+        stack.translatesAutoresizingMaskIntoConstraints = false
+        addSubview(stack)
         NSLayoutConstraint.activate([
-            row.centerXAnchor.constraint(equalTo: centerXAnchor),
-            row.bottomAnchor.constraint(equalTo: safeAreaLayoutGuide.bottomAnchor, constant: -16),
+            stack.centerXAnchor.constraint(equalTo: centerXAnchor),
+            stack.bottomAnchor.constraint(equalTo: safeAreaLayoutGuide.bottomAnchor, constant: -16),
         ])
     }
 
