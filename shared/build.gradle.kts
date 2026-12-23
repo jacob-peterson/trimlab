@@ -21,7 +21,6 @@ kotlin {
         target.binaries.framework {
             baseName = "Shared"
             isStatic = true
-            export(projects.measure)
         }
     }
 
@@ -53,12 +52,7 @@ kotlin {
         }
         androidMain.dependencies {
             implementation(libs.androidx.activity.compose)
-            implementation(libs.arcore)
             implementation(libs.onnxruntime)
-            implementation(libs.sceneview.ar)
-        }
-        iosMain.dependencies {
-            api(projects.measure)
         }
         jvmMain.dependencies {
             implementation(libs.kotlinx.coroutines.swing)

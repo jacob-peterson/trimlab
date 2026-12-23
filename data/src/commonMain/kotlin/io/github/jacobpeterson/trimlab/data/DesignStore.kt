@@ -1,8 +1,8 @@
 package io.github.jacobpeterson.trimlab.data
 
-import io.github.jacobpeterson.trimlab.measure.PhotoCorners
-import io.github.jacobpeterson.trimlab.measure.WallPhoto
+import io.github.jacobpeterson.trimlab.model.PhotoCorners
 import io.github.jacobpeterson.trimlab.model.WallDesign
+import io.github.jacobpeterson.trimlab.model.WallPhoto
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.flowOn

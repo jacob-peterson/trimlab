@@ -2,12 +2,12 @@ package io.github.jacobpeterson.trimlab.data
 
 import androidx.room3.Room
 import io.github.jacobpeterson.tapeline.Length
-import io.github.jacobpeterson.trimlab.measure.PhotoCorners
-import io.github.jacobpeterson.trimlab.measure.PhotoPoint
-import io.github.jacobpeterson.trimlab.measure.WallPhoto
+import io.github.jacobpeterson.trimlab.model.PhotoCorners
+import io.github.jacobpeterson.trimlab.model.PhotoPoint
 import io.github.jacobpeterson.trimlab.model.UnitSystem
 import io.github.jacobpeterson.trimlab.model.Wall
 import io.github.jacobpeterson.trimlab.model.WallDesign
+import io.github.jacobpeterson.trimlab.model.WallPhoto
 import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.test.runTest
 import kotlin.io.path.createTempDirectory

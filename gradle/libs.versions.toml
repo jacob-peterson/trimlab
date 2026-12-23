@@ -21,8 +21,6 @@ ktlint = "1.8.0"
 detekt = "1.23.8"
 roborazzi = "1.82.0"
 aboutlibraries = "15.3.0"
-arcore = "1.58.0"
-sceneview = "4.82.1"
 # From 1.29 on, the Android library sends telemetry to Microsoft and asks for the internet permission.
 onnxruntime = "1.23.2"
 
@@ -60,8 +58,6 @@ kotlinx-coroutines-swing = { module = "org.jetbrains.kotlinx:kotlinx-coroutines-
 turbine = { module = "app.cash.turbine:turbine", version.ref = "turbine" }
 roborazzi-compose-desktop = { module = "io.github.takahirom.roborazzi:roborazzi-compose-desktop", version.ref = "roborazzi" }
 aboutlibraries-compose-m3 = { module = "com.mikepenz:aboutlibraries-compose-m3", version.ref = "aboutlibraries" }
-arcore = { module = "com.google.ar:core", version.ref = "arcore" }
-sceneview-ar = { module = "io.github.sceneview:arsceneview", version.ref = "sceneview" }
 onnxruntime = { module = "com.microsoft.onnxruntime:onnxruntime-android", version.ref = "onnxruntime" }
 kotlin-test = { module = "org.jetbrains.kotlin:kotlin-test", version.ref = "kotlin" }
 

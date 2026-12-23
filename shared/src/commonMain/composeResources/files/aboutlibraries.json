@@ -126,56 +126,6 @@
             ]
         },
         {
-            "uniqueId": "androidx.appcompat:appcompat",
-            "artifactVersion": "1.8.0",
-            "name": "AppCompat",
-            "description": "Provides backwards-compatible implementations of UI-related Android SDK functionality, including dark mode and Material theming.",
-            "website": "https://developer.android.com/jetpack/androidx/releases/appcompat#1.8.0",
-            "developers": [
-                {
-                    "name": "The Android Open Source Project"
-                }
-            ],
-            "organization": {
-                "name": "The Android Open Source Project"
-            },
-            "scm": {
-                "connection": "scm:git:https://android.googlesource.com/platform/frameworks/support",
-                "url": "https://cs.android.com/androidx/platform/frameworks/support"
-            },
-            "licenses": [
-                "Apache-2.0"
-            ],
-            "funding": [
-                
-            ]
-        },
-        {
-            "uniqueId": "androidx.appcompat:appcompat-resources",
-            "artifactVersion": "1.8.0",
-            "name": "AppCompat Resources",
-            "description": "Provides backward-compatible implementations of resource-related Android SDKfunctionality, including color state list theming.",
-            "website": "https://developer.android.com/jetpack/androidx/releases/appcompat#1.8.0",
-            "developers": [
-                {
-                    "name": "The Android Open Source Project"
-                }
-            ],
-            "organization": {
-                "name": "The Android Open Source Project"
-            },
-            "scm": {
-                "connection": "scm:git:https://android.googlesource.com/platform/frameworks/support",
-                "url": "https://cs.android.com/androidx/platform/frameworks/support"
-            },
-            "licenses": [
-                "Apache-2.0"
-            ],
-            "funding": [
-                
-            ]
-        },
-        {
             "uniqueId": "androidx.arch.core:core-common",
             "artifactVersion": "2.2.0",
             "name": "Android Arch-Common",
@@ -839,50 +789,6 @@
             ]
         },
         {
-            "uniqueId": "androidx.cursoradapter:cursoradapter",
-            "artifactVersion": "1.0.0",
-            "name": "Support Cursor Adapter",
-            "description": "The Support Library is a static library that you can add to your Android application in order to use APIs that are either not available for older platform versions or utility APIs that aren't a part of the framework APIs. Compatible on devices running API 14 or later.",
-            "website": "http://developer.android.com/tools/extras/support-library.html",
-            "developers": [
-                {
-                    "name": "The Android Open Source Project"
-                }
-            ],
-            "scm": {
-                "connection": "scm:git:https://android.googlesource.com/platform/frameworks/support",
-                "url": "http://source.android.com"
-            },
-            "licenses": [
-                "Apache-2.0"
-            ],
-            "funding": [
-                
-            ]
-        },
-        {
-            "uniqueId": "androidx.customview:customview",
-            "artifactVersion": "1.0.0",
-            "name": "Support Custom View",
-            "description": "The Support Library is a static library that you can add to your Android application in order to use APIs that are either not available for older platform versions or utility APIs that aren't a part of the framework APIs. Compatible on devices running API 14 or later.",
-            "website": "http://developer.android.com/tools/extras/support-library.html",
-            "developers": [
-                {
-                    "name": "The Android Open Source Project"
-                }
-            ],
-            "scm": {
-                "connection": "scm:git:https://android.googlesource.com/platform/frameworks/support",
-                "url": "http://source.android.com"
-            },
-            "licenses": [
-                "Apache-2.0"
-            ],
-            "funding": [
-                
-            ]
-        },
-        {
             "uniqueId": "androidx.customview:customview-poolingcontainer",
             "artifactVersion": "1.0.0",
             "name": "androidx.customview:poolingcontainer",
@@ -905,108 +811,11 @@
             ]
         },
         {
-            "uniqueId": "androidx.drawerlayout:drawerlayout",
-            "artifactVersion": "1.0.0",
-            "name": "Support Drawer Layout",
-            "description": "The Support Library is a static library that you can add to your Android application in order to use APIs that are either not available for older platform versions or utility APIs that aren't a part of the framework APIs. Compatible on devices running API 14 or later.",
-            "website": "http://developer.android.com/tools/extras/support-library.html",
-            "developers": [
-                {
-                    "name": "The Android Open Source Project"
-                }
-            ],
-            "scm": {
-                "connection": "scm:git:https://android.googlesource.com/platform/frameworks/support",
-                "url": "http://source.android.com"
-            },
-            "licenses": [
-                "Apache-2.0"
-            ],
-            "funding": [
-                
-            ]
-        },
-        {
             "uniqueId": "androidx.emoji2:emoji2",
             "artifactVersion": "1.7.0",
             "name": "Emoji2",
             "description": "Core library to enable emoji compatibility in Kitkat and newer devices to avoid the empty emoji characters.",
             "website": "https://developer.android.com/jetpack/androidx/releases/emoji2#1.7.0",
-            "developers": [
-                {
-                    "name": "The Android Open Source Project"
-                }
-            ],
-            "organization": {
-                "name": "The Android Open Source Project"
-            },
-            "scm": {
-                "connection": "scm:git:https://android.googlesource.com/platform/frameworks/support",
-                "url": "https://cs.android.com/androidx/platform/frameworks/support"
-            },
-            "licenses": [
-                "Apache-2.0"
-            ],
-            "funding": [
-                
-            ]
-        },
-        {
-            "uniqueId": "androidx.emoji2:emoji2-views-helper",
-            "artifactVersion": "1.7.0",
-            "name": "Emoji2 Views Helper",
-            "description": "Provide helper classes for Emoji2 views.",
-            "website": "https://developer.android.com/jetpack/androidx/releases/emoji2#1.7.0",
-            "developers": [
-                {
-                    "name": "The Android Open Source Project"
-                }
-            ],
-            "organization": {
-                "name": "The Android Open Source Project"
-            },
-            "scm": {
-                "connection": "scm:git:https://android.googlesource.com/platform/frameworks/support",
-                "url": "https://cs.android.com/androidx/platform/frameworks/support"
-            },
-            "licenses": [
-                "Apache-2.0"
-            ],
-            "funding": [
-                
-            ]
-        },
-        {
-            "uniqueId": "androidx.fragment:fragment",
-            "artifactVersion": "1.9.1",
-            "name": "fragment",
-            "description": "The Support Library is a static library that you can add to your Android application in order to use APIs that are either not available for older platform versions or utility APIs that aren't a part of the framework APIs. Compatible on devices running API 14 or later.",
-            "website": "https://developer.android.com/jetpack/androidx/releases/fragment#1.9.1",
-            "developers": [
-                {
-                    "name": "The Android Open Source Project"
-                }
-            ],
-            "organization": {
-                "name": "The Android Open Source Project"
-            },
-            "scm": {
-                "connection": "scm:git:https://android.googlesource.com/platform/frameworks/support",
-                "url": "https://cs.android.com/androidx/platform/frameworks/support"
-            },
-            "licenses": [
-                "Apache-2.0"
-            ],
-            "funding": [
-                
-            ]
-        },
-        {
-            "uniqueId": "androidx.fragment:fragment-ktx",
-            "artifactVersion": "1.9.1",
-            "name": "Fragment Kotlin Extensions",
-            "description": "Kotlin extensions for 'fragment' artifact",
-            "website": "https://developer.android.com/jetpack/androidx/releases/fragment#1.9.1",
             "developers": [
                 {
                     "name": "The Android Open Source Project"
@@ -1149,60 +958,10 @@
             ]
         },
         {
-            "uniqueId": "androidx.lifecycle:lifecycle-livedata",
-            "artifactVersion": "2.11.0",
-            "name": "Lifecycle LiveData",
-            "description": "Android Lifecycle LiveData",
-            "website": "https://developer.android.com/jetpack/androidx/releases/lifecycle#2.11.0",
-            "developers": [
-                {
-                    "name": "The Android Open Source Project"
-                }
-            ],
-            "organization": {
-                "name": "The Android Open Source Project"
-            },
-            "scm": {
-                "connection": "scm:git:https://android.googlesource.com/platform/frameworks/support",
-                "url": "https://cs.android.com/androidx/platform/frameworks/support"
-            },
-            "licenses": [
-                "Apache-2.0"
-            ],
-            "funding": [
-                
-            ]
-        },
-        {
             "uniqueId": "androidx.lifecycle:lifecycle-livedata-core",
             "artifactVersion": "2.11.0",
             "name": "Lifecycle LiveData Core",
             "description": "Android Lifecycle LiveData Core",
-            "website": "https://developer.android.com/jetpack/androidx/releases/lifecycle#2.11.0",
-            "developers": [
-                {
-                    "name": "The Android Open Source Project"
-                }
-            ],
-            "organization": {
-                "name": "The Android Open Source Project"
-            },
-            "scm": {
-                "connection": "scm:git:https://android.googlesource.com/platform/frameworks/support",
-                "url": "https://cs.android.com/androidx/platform/frameworks/support"
-            },
-            "licenses": [
-                "Apache-2.0"
-            ],
-            "funding": [
-                
-            ]
-        },
-        {
-            "uniqueId": "androidx.lifecycle:lifecycle-livedata-core-ktx",
-            "artifactVersion": "2.11.0",
-            "name": "LiveData Core Kotlin Extensions",
-            "description": "Kotlin extensions for 'livedata-core' artifact",
             "website": "https://developer.android.com/jetpack/androidx/releases/lifecycle#2.11.0",
             "developers": [
                 {
@@ -1424,28 +1183,6 @@
             ]
         },
         {
-            "uniqueId": "androidx.loader:loader",
-            "artifactVersion": "1.0.0",
-            "name": "Support loader",
-            "description": "The Support Library is a static library that you can add to your Android application in order to use APIs that are either not available for older platform versions or utility APIs that aren't a part of the framework APIs. Compatible on devices running API 14 or later.",
-            "website": "http://developer.android.com/tools/extras/support-library.html",
-            "developers": [
-                {
-                    "name": "The Android Open Source Project"
-                }
-            ],
-            "scm": {
-                "connection": "scm:git:https://android.googlesource.com/platform/frameworks/support",
-                "url": "http://source.android.com"
-            },
-            "licenses": [
-                "Apache-2.0"
-            ],
-            "funding": [
-                
-            ]
-        },
-        {
             "uniqueId": "androidx.navigationevent:navigationevent",
             "artifactVersion": "1.1.1",
             "name": "Navigation Event",
@@ -1509,28 +1246,6 @@
             "organization": {
                 "name": "The Android Open Source Project"
             },
-            "scm": {
-                "connection": "scm:git:https://android.googlesource.com/platform/frameworks/support",
-                "url": "https://cs.android.com/androidx/platform/frameworks/support"
-            },
-            "licenses": [
-                "Apache-2.0"
-            ],
-            "funding": [
-                
-            ]
-        },
-        {
-            "uniqueId": "androidx.resourceinspection:resourceinspection-annotation",
-            "artifactVersion": "1.0.1",
-            "name": "Android Resource Inspection - Annotations",
-            "description": "Annotation processors for Android resource and layout inspection",
-            "website": "https://developer.android.com/jetpack/androidx/releases/resourceinspection#1.0.1",
-            "developers": [
-                {
-                    "name": "The Android Open Source Project"
-                }
-            ],
             "scm": {
                 "connection": "scm:git:https://android.googlesource.com/platform/frameworks/support",
                 "url": "https://cs.android.com/androidx/platform/frameworks/support"
@@ -1769,18 +1484,15 @@
         },
         {
             "uniqueId": "androidx.startup:startup-runtime",
-            "artifactVersion": "1.2.0",
-            "name": "Startup Runtime",
+            "artifactVersion": "1.1.1",
+            "name": "Android App Startup Runtime",
             "description": "Android App Startup Runtime",
-            "website": "https://developer.android.com/jetpack/androidx/releases/startup#1.2.0",
+            "website": "https://developer.android.com/jetpack/androidx/releases/startup#1.1.1",
             "developers": [
                 {
                     "name": "The Android Open Source Project"
                 }
             ],
-            "organization": {
-                "name": "The Android Open Source Project"
-            },
             "scm": {
                 "connection": "scm:git:https://android.googlesource.com/platform/frameworks/support",
                 "url": "https://cs.android.com/androidx/platform/frameworks/support"
@@ -1794,65 +1506,18 @@
         },
         {
             "uniqueId": "androidx.tracing:tracing",
-            "artifactVersion": "2.0.0",
-            "name": "Tracing",
+            "artifactVersion": "1.2.0",
+            "name": "Android Tracing",
             "description": "Android Tracing",
-            "website": "https://developer.android.com/jetpack/androidx/releases/tracing#2.0.0",
+            "website": "https://developer.android.com/jetpack/androidx/releases/tracing#1.2.0",
             "developers": [
                 {
                     "name": "The Android Open Source Project"
                 }
             ],
-            "organization": {
-                "name": "The Android Open Source Project"
-            },
             "scm": {
                 "connection": "scm:git:https://android.googlesource.com/platform/frameworks/support",
                 "url": "https://cs.android.com/androidx/platform/frameworks/support"
-            },
-            "licenses": [
-                "Apache-2.0"
-            ],
-            "funding": [
-                
-            ]
-        },
-        {
-            "uniqueId": "androidx.vectordrawable:vectordrawable",
-            "artifactVersion": "1.1.0",
-            "name": "Support VectorDrawable",
-            "description": "Android Support VectorDrawable",
-            "website": "https://developer.android.com/jetpack/androidx",
-            "developers": [
-                {
-                    "name": "The Android Open Source Project"
-                }
-            ],
-            "scm": {
-                "connection": "scm:git:https://android.googlesource.com/platform/frameworks/support",
-                "url": "http://source.android.com"
-            },
-            "licenses": [
-                "Apache-2.0"
-            ],
-            "funding": [
-                
-            ]
-        },
-        {
-            "uniqueId": "androidx.vectordrawable:vectordrawable-animated",
-            "artifactVersion": "1.1.0",
-            "name": "Support AnimatedVectorDrawable",
-            "description": "Android Support AnimatedVectorDrawable",
-            "website": "https://developer.android.com/jetpack/androidx",
-            "developers": [
-                {
-                    "name": "The Android Open Source Project"
-                }
-            ],
-            "scm": {
-                "connection": "scm:git:https://android.googlesource.com/platform/frameworks/support",
-                "url": "http://source.android.com"
             },
             "licenses": [
                 "Apache-2.0"
@@ -1866,28 +1531,6 @@
             "artifactVersion": "1.1.1",
             "name": "VersionedParcelable",
             "description": "Provides a stable but relatively compact binary serialization format that can be passed across processes or persisted safely.",
-            "website": "http://developer.android.com/tools/extras/support-library.html",
-            "developers": [
-                {
-                    "name": "The Android Open Source Project"
-                }
-            ],
-            "scm": {
-                "connection": "scm:git:https://android.googlesource.com/platform/frameworks/support",
-                "url": "http://source.android.com"
-            },
-            "licenses": [
-                "Apache-2.0"
-            ],
-            "funding": [
-                
-            ]
-        },
-        {
-            "uniqueId": "androidx.viewpager:viewpager",
-            "artifactVersion": "1.0.0",
-            "name": "Support View Pager",
-            "description": "The Support Library is a static library that you can add to your Android application in order to use APIs that are either not available for older platform versions or utility APIs that aren't a part of the framework APIs. Compatible on devices running API 14 or later.",
             "website": "http://developer.android.com/tools/extras/support-library.html",
             "developers": [
                 {
@@ -1950,90 +1593,6 @@
             },
             "licenses": [
                 "Apache-2.0"
-            ],
-            "funding": [
-                
-            ]
-        },
-        {
-            "uniqueId": "com.google.android.filament:filament-android",
-            "artifactVersion": "1.77.3",
-            "name": "Filament",
-            "description": "Real-time physically based rendering engine for Android.",
-            "website": "https://github.com/google/filament",
-            "developers": [
-                {
-                    "name": "Filament Team"
-                }
-            ],
-            "scm": {
-                "connection": "scm:git:git://github.com/google/filament.git",
-                "developerConnection": "scm:git:ssh://git@github.com/google/filament.git",
-                "url": "https://github.com/google/filament"
-            },
-            "licenses": [
-                "Apache-2.0"
-            ],
-            "funding": [
-                
-            ]
-        },
-        {
-            "uniqueId": "com.google.android.filament:filament-utils-android",
-            "artifactVersion": "1.77.3",
-            "name": "Filament Android Utilities",
-            "description": "Real-time physically based rendering engine for Android.",
-            "website": "https://github.com/google/filament",
-            "developers": [
-                {
-                    "name": "Filament Team"
-                }
-            ],
-            "scm": {
-                "connection": "scm:git:git://github.com/google/filament.git",
-                "developerConnection": "scm:git:ssh://git@github.com/google/filament.git",
-                "url": "https://github.com/google/filament"
-            },
-            "licenses": [
-                "Apache-2.0"
-            ],
-            "funding": [
-                
-            ]
-        },
-        {
-            "uniqueId": "com.google.android.filament:gltfio-android",
-            "artifactVersion": "1.77.3",
-            "name": "Filament glTF Loader",
-            "description": "Real-time physically based rendering engine for Android.",
-            "website": "https://github.com/google/filament",
-            "developers": [
-                {
-                    "name": "Filament Team"
-                }
-            ],
-            "scm": {
-                "connection": "scm:git:git://github.com/google/filament.git",
-                "developerConnection": "scm:git:ssh://git@github.com/google/filament.git",
-                "url": "https://github.com/google/filament"
-            },
-            "licenses": [
-                "Apache-2.0"
-            ],
-            "funding": [
-                
-            ]
-        },
-        {
-            "uniqueId": "com.google.ar:core",
-            "artifactVersion": "1.58.0",
-            "name": "com.google.ar:core",
-            "description": "",
-            "developers": [
-                
-            ],
-            "licenses": [
-                "197eddd39f444907deb276b3318049c2"
             ],
             "funding": [
                 
@@ -2178,29 +1737,6 @@
             ]
         },
         {
-            "uniqueId": "dev.romainguy:kotlin-math",
-            "artifactVersion": "1.6.0",
-            "name": "Kotlin Math",
-            "description": "Graphics oriented math library for Kotlin",
-            "website": "https://github.com/romainguy/kotlin-math",
-            "developers": [
-                {
-                    "name": "Romain Guy"
-                }
-            ],
-            "scm": {
-                "connection": "scm:git:git://github.com/romainguy/kotlin-math.git",
-                "developerConnection": "scm:git:ssh://git@github.com/romainguy/kotlin-math.git",
-                "url": "https://github.com/romainguy/kotlin-math"
-            },
-            "licenses": [
-                "Apache-2.0"
-            ],
-            "funding": [
-                
-            ]
-        },
-        {
             "uniqueId": "io.github.jacob-peterson:tapeline-compose",
             "artifactVersion": "0.1.0",
             "name": "Tapeline Compose",
@@ -2238,75 +1774,6 @@
                 "connection": "scm:git:https://github.com/jacob-peterson/tapeline.git",
                 "developerConnection": "scm:git:ssh://git@github.com/jacob-peterson/tapeline.git",
                 "url": "https://github.com/jacob-peterson/tapeline"
-            },
-            "licenses": [
-                "Apache-2.0"
-            ],
-            "funding": [
-                
-            ]
-        },
-        {
-            "uniqueId": "io.github.sceneview:arsceneview",
-            "artifactVersion": "4.82.1",
-            "name": "ARSceneView",
-            "description": "ARSceneView - ARCore augmented reality for Jetpack Compose, built on SceneView (includes the 3D module)",
-            "website": "https://github.com/sceneview/sceneview",
-            "developers": [
-                {
-                    "name": "Thomas Gorisse"
-                }
-            ],
-            "scm": {
-                "connection": "scm:git:https://github.com/sceneview/sceneview.git",
-                "developerConnection": "scm:git:ssh://git@github.com/sceneview/sceneview.git",
-                "url": "https://github.com/sceneview/sceneview"
-            },
-            "licenses": [
-                "Apache-2.0"
-            ],
-            "funding": [
-                
-            ]
-        },
-        {
-            "uniqueId": "io.github.sceneview:sceneview",
-            "artifactVersion": "4.82.1",
-            "name": "SceneView",
-            "description": "SceneView - AI-first 3D and AR SDK for Jetpack Compose (Filament, ARCore), with a Compose Multiplatform viewer and a web package; the maintained successor to Google Sceneform",
-            "website": "https://github.com/sceneview/sceneview",
-            "developers": [
-                {
-                    "name": "Thomas Gorisse"
-                }
-            ],
-            "scm": {
-                "connection": "scm:git:https://github.com/sceneview/sceneview.git",
-                "developerConnection": "scm:git:ssh://git@github.com/sceneview/sceneview.git",
-                "url": "https://github.com/sceneview/sceneview"
-            },
-            "licenses": [
-                "Apache-2.0"
-            ],
-            "funding": [
-                
-            ]
-        },
-        {
-            "uniqueId": "io.github.sceneview:sceneview-core",
-            "artifactVersion": "4.82.1",
-            "name": "SceneView Core",
-            "description": "SceneView - AI-first 3D and AR SDK for Jetpack Compose (Filament, ARCore), with a Compose Multiplatform viewer and a web package; the maintained successor to Google Sceneform",
-            "website": "https://github.com/sceneview/sceneview",
-            "developers": [
-                {
-                    "name": "Thomas Gorisse"
-                }
-            ],
-            "scm": {
-                "connection": "scm:git:https://github.com/sceneview/sceneview.git",
-                "developerConnection": "scm:git:ssh://git@github.com/sceneview/sceneview.git",
-                "url": "https://github.com/sceneview/sceneview"
             },
             "licenses": [
                 "Apache-2.0"
@@ -3084,78 +2551,6 @@
             ]
         },
         {
-            "uniqueId": "org.jetbrains.kotlin:kotlin-stdlib-common",
-            "artifactVersion": "2.5.0",
-            "name": "Kotlin Stdlib Common",
-            "description": "Kotlin Common Standard Library (legacy, use kotlin-stdlib instead)",
-            "website": "https://kotlinlang.org/",
-            "developers": [
-                {
-                    "name": "Kotlin Team",
-                    "organisationUrl": "https://www.jetbrains.com"
-                }
-            ],
-            "scm": {
-                "connection": "scm:git:https://github.com/JetBrains/kotlin.git",
-                "developerConnection": "scm:git:https://github.com/JetBrains/kotlin.git",
-                "url": "https://github.com/JetBrains/kotlin"
-            },
-            "licenses": [
-                "Apache-2.0"
-            ],
-            "funding": [
-                
-            ]
-        },
-        {
-            "uniqueId": "org.jetbrains.kotlin:kotlin-stdlib-jdk7",
-            "artifactVersion": "2.4.0",
-            "name": "Kotlin Stdlib Jdk7",
-            "description": "Kotlin Standard Library JDK 7 extension",
-            "website": "https://kotlinlang.org/",
-            "developers": [
-                {
-                    "name": "Kotlin Team",
-                    "organisationUrl": "https://www.jetbrains.com"
-                }
-            ],
-            "scm": {
-                "connection": "scm:git:https://github.com/JetBrains/kotlin.git",
-                "developerConnection": "scm:git:https://github.com/JetBrains/kotlin.git",
-                "url": "https://github.com/JetBrains/kotlin"
-            },
-            "licenses": [
-                "Apache-2.0"
-            ],
-            "funding": [
-                
-            ]
-        },
-        {
-            "uniqueId": "org.jetbrains.kotlin:kotlin-stdlib-jdk8",
-            "artifactVersion": "2.4.0",
-            "name": "Kotlin Stdlib Jdk8",
-            "description": "Kotlin Standard Library JDK 8 extension",
-            "website": "https://kotlinlang.org/",
-            "developers": [
-                {
-                    "name": "Kotlin Team",
-                    "organisationUrl": "https://www.jetbrains.com"
-                }
-            ],
-            "scm": {
-                "connection": "scm:git:https://github.com/JetBrains/kotlin.git",
-                "developerConnection": "scm:git:https://github.com/JetBrains/kotlin.git",
-                "url": "https://github.com/JetBrains/kotlin"
-            },
-            "licenses": [
-                "Apache-2.0"
-            ],
-            "funding": [
-                
-            ]
-        },
-        {
             "uniqueId": "org.jetbrains.kotlinx:atomicfu",
             "artifactVersion": "0.28.0",
             "name": "atomicfu",
@@ -3426,12 +2821,6 @@
         }
     ],
     "licenses": {
-        "197eddd39f444907deb276b3318049c2": {
-            "name": "ARCore Additional Terms of Service",
-            "url": "https://developers.google.com/ar/develop/terms",
-            "content": "TrimLab uses the ARCore SDK under the ARCore Additional Terms of Service, which apply alongside the Google APIs Terms of Service. Read them at https://developers.google.com/ar/develop/terms",
-            "hash": "b42916d070d7538903f62a7b9403334b"
-        },
         "Apache-2.0": {
             "name": "Apache License 2.0",
             "url": "https://spdx.org/licenses/Apache-2.0.html",

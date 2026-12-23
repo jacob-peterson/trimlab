@@ -6,7 +6,7 @@
 	<key>CADisableMinimumFrameDurationOnPhone</key>
 	<true/>
 	<key>NSCameraUsageDescription</key>
-	<string>TrimLab uses the camera to measure your wall and to take a photo of it when you ask. The photo stays on your phone unless you share it.</string>
+	<string>TrimLab uses the camera to take a photo of your wall when you ask. The photo stays on your phone unless you share it.</string>
 	<key>UILaunchScreen</key>
 	<dict>
 		<key>UIColorName</key>

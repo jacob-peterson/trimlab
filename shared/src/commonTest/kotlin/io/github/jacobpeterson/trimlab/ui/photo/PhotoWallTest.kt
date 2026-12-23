@@ -15,8 +15,8 @@ import androidx.compose.ui.test.captureToImage
 import androidx.compose.ui.test.onNodeWithTag
 import androidx.compose.ui.test.v2.runComposeUiTest
 import androidx.compose.ui.unit.dp
-import io.github.jacobpeterson.trimlab.measure.PhotoCorners
-import io.github.jacobpeterson.trimlab.measure.PhotoPoint
+import io.github.jacobpeterson.trimlab.model.PhotoCorners
+import io.github.jacobpeterson.trimlab.model.PhotoPoint
 import io.github.jacobpeterson.trimlab.model.Rgb
 import io.github.jacobpeterson.trimlab.model.WallDesign
 import io.github.jacobpeterson.trimlab.scene.SceneBuilder

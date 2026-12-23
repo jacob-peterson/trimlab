@@ -9,7 +9,7 @@ import androidx.compose.ui.graphics.PixelMap
 import androidx.compose.ui.graphics.toPixelMap
 import androidx.compose.ui.unit.IntOffset
 import androidx.compose.ui.unit.IntSize
-import io.github.jacobpeterson.trimlab.measure.PhotoCorners
+import io.github.jacobpeterson.trimlab.model.PhotoCorners
 import io.github.jacobpeterson.trimlab.scene.view.ScreenPoint
 import io.github.jacobpeterson.trimlab.scene.view.WallLight
 

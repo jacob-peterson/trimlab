@@ -1,7 +1,7 @@
 package io.github.jacobpeterson.trimlab.ui.photo
 
-import io.github.jacobpeterson.trimlab.measure.PhotoCorners
-import io.github.jacobpeterson.trimlab.measure.WallPhoto
+import io.github.jacobpeterson.trimlab.model.PhotoCorners
+import io.github.jacobpeterson.trimlab.model.WallPhoto
 import kotlinx.cinterop.ExperimentalForeignApi
 import kotlinx.cinterop.addressOf
 import kotlinx.cinterop.usePinned

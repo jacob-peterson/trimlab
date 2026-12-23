@@ -14,7 +14,6 @@ import io.github.jacobpeterson.trimlab.ui.resources.Res
 import io.github.jacobpeterson.trimlab.ui.resources.ic_add
 import io.github.jacobpeterson.trimlab.ui.resources.ic_delete
 import io.github.jacobpeterson.trimlab.ui.resources.ic_expand
-import io.github.jacobpeterson.trimlab.ui.resources.ic_measure
 import io.github.jacobpeterson.trimlab.ui.resources.ic_more
 import io.github.jacobpeterson.trimlab.ui.resources.ic_redo
 import io.github.jacobpeterson.trimlab.ui.resources.ic_share
@@ -32,7 +31,6 @@ internal enum class AppIcon(
     DELETE(Res.drawable.ic_delete),
     MORE(Res.drawable.ic_more),
     EXPAND(Res.drawable.ic_expand),
-    MEASURE(Res.drawable.ic_measure),
     SHARE(Res.drawable.ic_share),
 }
 

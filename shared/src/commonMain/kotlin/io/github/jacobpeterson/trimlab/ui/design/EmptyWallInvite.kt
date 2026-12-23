@@ -11,7 +11,6 @@ import androidx.compose.material3.Button
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
-import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
@@ -20,13 +19,11 @@ import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
 import io.github.jacobpeterson.trimlab.ui.AppIcon
 import io.github.jacobpeterson.trimlab.ui.theme.TrimLabPreview
-import io.github.jacobpeterson.trimlab.ui.wallsize.MeasureButton
 
 @Composable
 fun EmptyWallInvite(
     onAdd: () -> Unit,
     modifier: Modifier = Modifier,
-    onMeasure: (() -> Unit)? = null,
 ) {
     Surface(
         modifier,
@@ -41,21 +38,12 @@ fun EmptyWallInvite(
         ) {
             Text("A blank wall", style = MaterialTheme.typography.titleMedium)
             Text(
-                if (onMeasure == null) {
-                    "Add trim, or a door, window or outlet, to start"
-                } else {
-                    "Measure your real wall, or start adding to this one"
-                },
+                "Add trim, or a door, window or outlet, to start",
                 style = MaterialTheme.typography.bodyMedium,
                 color = MaterialTheme.colorScheme.onSurfaceVariant,
                 textAlign = TextAlign.Center,
             )
-            if (onMeasure == null) {
-                Button(onClick = onAdd) { AddLabel() }
-            } else {
-                MeasureButton(onMeasure)
-                TextButton(onClick = onAdd) { AddLabel() }
-            }
+            Button(onClick = onAdd) { AddLabel() }
         }
     }
 }
@@ -70,13 +58,6 @@ private fun AddLabel() {
 @Preview
 @Composable
 private fun AddLabelPreview() = TrimLabPreview { Button(onClick = {}) { AddLabel() } }
-
-@Preview(widthDp = 360)
-@Composable
-private fun MeasurableEmptyWallInvitePreview() =
-    TrimLabPreview {
-        EmptyWallInvite(onAdd = {}, modifier = Modifier.padding(24.dp), onMeasure = {})
-    }
 
 @Preview(widthDp = 360)
 @Composable

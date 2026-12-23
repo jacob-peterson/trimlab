@@ -36,7 +36,6 @@ import io.github.jacobpeterson.trimlab.ui.layers.ADD_BUTTON
 import io.github.jacobpeterson.trimlab.ui.licences.LICENCES
 import io.github.jacobpeterson.trimlab.ui.licences.licences
 import io.github.jacobpeterson.trimlab.ui.wallsize.HEIGHT_FIELD
-import io.github.jacobpeterson.trimlab.ui.wallsize.NoArScanning
 import kotlin.test.Test
 import kotlin.test.assertEquals
 import kotlin.test.assertFalse
@@ -475,7 +474,7 @@ class AppTest : ComposeUiTest() {
         setContent {
             CompositionLocalProvider(
                 LocalNavigationEventDispatcherOwner provides owner,
-            ) { App(InMemoryHints(Hint.DRAG), scanning = NoArScanning, designs = designs) }
+            ) { App(InMemoryHints(Hint.DRAG), designs = designs) }
         }
         waitForIdle()
     }

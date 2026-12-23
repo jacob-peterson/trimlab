@@ -1,7 +1,7 @@
 package io.github.jacobpeterson.trimlab.ui.photo
 
-import io.github.jacobpeterson.trimlab.measure.PhotoCorners
-import io.github.jacobpeterson.trimlab.measure.PhotoPoint
+import io.github.jacobpeterson.trimlab.model.PhotoCorners
+import io.github.jacobpeterson.trimlab.model.PhotoPoint
 
 internal enum class PhotoCorner(
     val description: String,

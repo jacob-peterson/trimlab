@@ -1,4 +1,4 @@
-package io.github.jacobpeterson.trimlab.ui.wallsize
+package io.github.jacobpeterson.trimlab.ui.photo
 
 import androidx.compose.runtime.staticCompositionLocalOf
 import platform.AVFoundation.AVAuthorizationStatusAuthorized

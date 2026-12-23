@@ -51,10 +51,10 @@ import androidx.navigationevent.compose.rememberNavigationEventState
 import io.github.jacobpeterson.tapeline.Length
 import io.github.jacobpeterson.trimlab.data.DEFAULT_DESIGN_NAME
 import io.github.jacobpeterson.trimlab.editor.EditorState
-import io.github.jacobpeterson.trimlab.measure.WallPhoto
 import io.github.jacobpeterson.trimlab.model.LayerId
 import io.github.jacobpeterson.trimlab.model.Measurement
 import io.github.jacobpeterson.trimlab.model.Wall
+import io.github.jacobpeterson.trimlab.model.WallPhoto
 import io.github.jacobpeterson.trimlab.scene.Dimension
 import io.github.jacobpeterson.trimlab.scene.handles.HandleId
 import io.github.jacobpeterson.trimlab.ui.EditorAction
@@ -95,7 +95,6 @@ fun DesignScreen(
     onCloseKeypad: () -> Unit = {},
     onLicences: () -> Unit = {},
     hints: HintStore = remember { InMemoryHints() },
-    onMeasure: (() -> Unit)? = null,
     name: String = DEFAULT_DESIGN_NAME,
     onDesigns: () -> Unit = {},
     photo: WallPhoto? = null,
@@ -174,7 +173,6 @@ fun DesignScreen(
                 onWallSize,
                 onCutList,
                 onLicences,
-                onMeasure = onMeasure,
                 name = name,
                 onDesigns = onDesigns,
                 onClear = {
@@ -237,7 +235,6 @@ fun DesignScreen(
                             if (state.design.layers.isEmpty() && state.design.openings.isEmpty()) {
                                 EmptyWallInvite(
                                     onAdd = { adding = true },
-                                    onMeasure = onMeasure,
                                     modifier = Modifier.align(Alignment.Center).padding(contentPadding),
                                 )
                             }
@@ -430,6 +427,5 @@ private fun DesignScreenPreview(
         modifier = Modifier.fillMaxSize(),
         contentPadding = PaddingValues(horizontal = 16.dp),
         keypad = keypad,
-        onMeasure = {},
     )
 }

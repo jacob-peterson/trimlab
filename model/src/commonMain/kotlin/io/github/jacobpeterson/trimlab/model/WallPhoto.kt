@@ -1,4 +1,4 @@
-package io.github.jacobpeterson.trimlab.measure
+package io.github.jacobpeterson.trimlab.model
 
 class WallPhoto(
     val image: ByteArray,

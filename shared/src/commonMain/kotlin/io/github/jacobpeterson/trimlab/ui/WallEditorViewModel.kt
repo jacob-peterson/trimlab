@@ -10,9 +10,9 @@ import io.github.jacobpeterson.trimlab.editor.EditorState
 import io.github.jacobpeterson.trimlab.editor.WallEditor
 import io.github.jacobpeterson.trimlab.editor.cancelScrub
 import io.github.jacobpeterson.trimlab.editor.endScrub
-import io.github.jacobpeterson.trimlab.measure.PhotoCorners
-import io.github.jacobpeterson.trimlab.measure.WallPhoto
+import io.github.jacobpeterson.trimlab.model.PhotoCorners
 import io.github.jacobpeterson.trimlab.model.WallDesign
+import io.github.jacobpeterson.trimlab.model.WallPhoto
 import io.github.jacobpeterson.trimlab.ui.photo.ForegroundFinder
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
@@ -90,7 +90,6 @@ class WallEditorViewModel(
             is EditorAction.DeleteLayer -> editor.deleteLayer(action.layer)
             EditorAction.ClearDesign -> movingThePhoto { editor.clear(evenIfBlank = _photo.value != null) }
             is EditorAction.SetWall -> editor.setWall(action.width, action.height)
-            is EditorAction.ApplyMeasurement -> editor.applyMeasurement(action.measurement)
             is EditorAction.SetPhoto -> setPhoto(action.photo)
             is EditorAction.SetPhotoCorners -> setPhotoCorners(action.corners)
             is EditorAction.SetPhotoForeground -> setPhotoForeground(action.foreground)

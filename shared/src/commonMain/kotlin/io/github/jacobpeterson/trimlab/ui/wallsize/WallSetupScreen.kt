@@ -4,9 +4,7 @@ import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.padding
-import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
-import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
@@ -31,16 +29,12 @@ import io.github.jacobpeterson.tapeline.compose.MeasurementFieldState
 import io.github.jacobpeterson.tapeline.compose.UnitSwitch
 import io.github.jacobpeterson.tapeline.compose.rememberMeasurementFieldState
 import io.github.jacobpeterson.trimlab.editor.EditorState
-import io.github.jacobpeterson.trimlab.measure.ScanFailure
 import io.github.jacobpeterson.trimlab.scene.Dimension
 import io.github.jacobpeterson.trimlab.ui.EditingScreen
 import io.github.jacobpeterson.trimlab.ui.EditorAction
 import io.github.jacobpeterson.trimlab.ui.SampleDesigns
 import io.github.jacobpeterson.trimlab.ui.canvas.WallCanvas
 import io.github.jacobpeterson.trimlab.ui.canvas.toTapeline
-import io.github.jacobpeterson.trimlab.ui.cutlist.displayName
-import io.github.jacobpeterson.trimlab.ui.design.displayName
-import io.github.jacobpeterson.trimlab.ui.displayName
 import io.github.jacobpeterson.trimlab.ui.theme.NeutralKeys
 import io.github.jacobpeterson.trimlab.ui.theme.TrimLabPreview
 
@@ -53,9 +47,6 @@ fun WallSetupScreen(
     modifier: Modifier = Modifier,
     contentPadding: PaddingValues = PaddingValues(),
     initialFocus: Dimension? = null,
-    onMeasure: (() -> Unit)? = null,
-    scanProblem: ScanFailure? = null,
-    onOpenSettings: (() -> Unit)? = null,
 ) {
     val wall by rememberUpdatedState(state.design.wall)
     val send by rememberUpdatedState(onAction)
@@ -111,28 +102,12 @@ fun WallSetupScreen(
             }
             UnitSwitch(active)
         }
-        if (onMeasure != null) {
-            MeasureButton(onMeasure, Modifier.padding(contentPadding))
-        }
-        scanProblem?.let {
-            Text(
-                it.displayName,
-                style = MaterialTheme.typography.bodyMedium,
-                color = MaterialTheme.colorScheme.error,
-                modifier = Modifier.padding(contentPadding).testTag(SCAN_PROBLEM),
-            )
-            if (it == ScanFailure.CAMERA_BLOCKED && onOpenSettings != null) {
-                TextButton(onClick = onOpenSettings, modifier = Modifier.padding(contentPadding)) {
-                    Text("Open settings")
-                }
-            }
-        }
         NeutralKeys { FractionKeypad(active, contentPadding = contentPadding, unitSwitch = false) }
     }
 }
 
 @Composable
-internal fun WallSideField(
+private fun WallSideField(
     state: MeasurementFieldState,
     current: () -> Length,
     label: String,
@@ -153,7 +128,6 @@ internal fun WallSideField(
 
 internal const val WIDTH_FIELD = "wall-width"
 internal const val HEIGHT_FIELD = "wall-height"
-internal const val SCAN_PROBLEM = "scan-problem"
 
 @Preview(widthDp = 400, heightDp = 800)
 @Composable
@@ -164,7 +138,5 @@ private fun WallSetupScreenPreview() =
             onAction = {},
             onClose = {},
             wallHeight = 240.dp,
-            onMeasure = {},
-            scanProblem = ScanFailure.NO_WALL,
         )
     }

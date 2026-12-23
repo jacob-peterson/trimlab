@@ -15,13 +15,9 @@ import androidx.compose.ui.test.onFirst
 import androidx.compose.ui.test.onNodeWithText
 import androidx.compose.ui.test.performSemanticsAction
 import androidx.compose.ui.test.v2.runComposeUiTest
-import androidx.compose.ui.unit.dp
 import androidx.core.graphics.Insets
 import androidx.core.view.WindowInsetsCompat
-import io.github.jacobpeterson.trimlab.measure.WallGeometry
-import io.github.jacobpeterson.trimlab.measure.WallMeasurement
 import io.github.jacobpeterson.trimlab.ui.layers.AddTrimSheet
-import io.github.jacobpeterson.trimlab.ui.wallsize.MeasuredWallScreen
 import kotlin.test.Test
 import kotlin.test.assertEquals
 import kotlin.test.assertTrue
@@ -39,20 +35,6 @@ class EdgeToEdgeTest : ComposeUiTest() {
     fun theAddSheetScrollsUnderTheHomeBarAndEndsAboveIt() =
         assertEdgeToEdge(last = "Outlet") {
             AddTrimSheet(SampleDesigns.state(), onAction = {}, onClose = {}, Modifier.fillMaxSize())
-        }
-
-    @Test
-    fun theMeasuredWallScrollsUnderTheHomeBarAndEndsAboveIt() =
-        assertEdgeToEdge(last = "0") {
-            MeasuredWallScreen(
-                WallMeasurement(WallGeometry.metres(3.6), WallGeometry.metres(2.44)),
-                SampleDesigns.state(),
-                onUse = {},
-                onScanAgain = {},
-                onClose = {},
-                wallHeight = 160.dp,
-                modifier = Modifier.fillMaxSize(),
-            )
         }
 
     private fun assertEdgeToEdge(

@@ -4,7 +4,6 @@ import io.github.jacobpeterson.tapeline.Length
 import io.github.jacobpeterson.trimlab.cutlist.Surface
 import io.github.jacobpeterson.trimlab.cutlist.cutList
 import io.github.jacobpeterson.trimlab.layout.Rect
-import io.github.jacobpeterson.trimlab.measure.WallMeasurement
 import io.github.jacobpeterson.trimlab.model.LayerId
 import io.github.jacobpeterson.trimlab.model.Measurement
 import io.github.jacobpeterson.trimlab.model.Opening
@@ -122,13 +121,6 @@ class WallEditor(
         height: Length,
     ) {
         edit(design.copy(wall = Wall(width, height)))
-    }
-
-    fun applyMeasurement(measurement: WallMeasurement) {
-        val measured = design.measuredAs(measurement)
-        if (measured.wall.width <= Length.Zero || measured.wall.height <= Length.Zero) return
-        if (selectedOpening?.let(measured::opening) == null) selectedOpening = null
-        edit(measured)
     }
 
     fun setUnits(units: UnitSystem) {

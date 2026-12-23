@@ -4,8 +4,6 @@ import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.rememberUpdatedState
-import io.github.jacobpeterson.trimlab.ui.wallsize.CameraPermission
-import io.github.jacobpeterson.trimlab.ui.wallsize.LocalCameraAccess
 import kotlinx.cinterop.ExperimentalForeignApi
 import kotlinx.cinterop.useContents
 import platform.CoreGraphics.CGRectMake

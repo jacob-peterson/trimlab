@@ -36,7 +36,6 @@ import io.github.jacobpeterson.trimlab.ui.licences.licences
 import io.github.jacobpeterson.trimlab.ui.photo.PhotoPicking
 import io.github.jacobpeterson.trimlab.ui.photo.PhotoPickingDialog
 import io.github.jacobpeterson.trimlab.ui.theme.TrimLabPreview
-import io.github.jacobpeterson.trimlab.ui.wallsize.MEASURE_WITH_CAMERA
 
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
@@ -48,7 +47,6 @@ fun DesignTopBar(
     onLicences: () -> Unit,
     modifier: Modifier = Modifier,
     menuOpen: Boolean = false,
-    onMeasure: (() -> Unit)? = null,
     name: String = DEFAULT_DESIGN_NAME,
     onDesigns: () -> Unit = {},
     onClear: () -> Unit = {},
@@ -70,11 +68,6 @@ fun DesignTopBar(
         },
         modifier = modifier,
         actions = {
-            if (onMeasure != null) {
-                IconButton(onClick = onMeasure) {
-                    AppIcon(AppIcon.MEASURE, MEASURE_WITH_CAMERA, tint = MaterialTheme.colorScheme.primary)
-                }
-            }
             IconButton(
                 onClick = { onAction(EditorAction.Undo) },
                 enabled = state.canUndo,
@@ -189,7 +182,6 @@ private fun DesignTopBarPreview() =
             onWallSize = {},
             onCutList = {},
             onLicences = {},
-            onMeasure = {},
         )
     }
 

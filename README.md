@@ -7,7 +7,7 @@ Design wall trim on your phone, then take a cut list to the saw.
 TrimLab draws a wall to scale with baseboard, chair rail, crown, picture-frame
 wainscoting, board and batten or shiplap on it. Drag the trim until the
 proportions look right, and TrimLab gives you every cut, miter and board to buy.
-It can measure the wall with your phone's camera too.
+Take a photo of the wall to see the trim in your own room, behind the furniture.
 
 It is a Kotlin Multiplatform app with one Compose Multiplatform UI for Android
 and iOS.
@@ -44,37 +44,14 @@ The build plan lives in [docs/PLAN.md](docs/PLAN.md).
 | Version | What it adds |
 | --- | --- |
 | v0.1.0 | Trim canvas with drag-to-resize and cut lists |
-| v0.2.0 | Measure a wall with ARCore and ARKit |
-
-## How measuring works
-
-On a phone with ARCore or ARKit, tap **Measure with the camera** instead of
-typing the wall's size.
-
-1. Point the phone at the wall and move it slowly until the wall is found.
-2. Tap the wall's left and right edges, then the floor line and the ceiling
-   line. Each tap lands on the wall's plane, so it counts even where the phone
-   hasn't covered the wall yet, and it follows the wall as tracking improves.
-3. Tap **Add opening** and the four corners of each door or window, if there
-   are any.
-4. Check the numbers on the next screen, correct them if you need to, and tap
-   **Use**.
-
-The camera code only collects points on the wall. The shared `measure` module
-turns them into a width, a height and openings, so both phones do the same math
-and it is tested without a camera. Phone AR can be off by a little: check with
-a tape before you cut.
-
-Measuring on Android is experimental: it has not yet passed its checklist on a
-real phone. If only the floor is found, the scanner asks for the wall's bottom
-corners instead, and if the phone loses its place it asks you to start over.
+| v0.2.0 | Doors, windows and outlets, paint colors and saved designs |
+| v0.3.0 (next) | Your wall in a photo, with trim drawn behind the furniture; measuring with the camera is removed |
 
 ## Modules
 
 | Module | What it holds |
 | --- | --- |
-| `model` | The wall, its trim layers and design validation. Pure Kotlin, exact lengths from [Tapeline](https://github.com/jacob-peterson/tapeline). |
-| `measure` | Turns the points tapped in an AR scan into the wall's size and its doors and windows. Pure Kotlin, no camera. |
+| `model` | The wall, its trim layers, its photo and design validation. Pure Kotlin, exact lengths from [Tapeline](https://github.com/jacob-peterson/tapeline). |
 | `layout` | Places each trim layer on the wall as pieces with exact bounds. Pure Kotlin, no UI. |
 | `scene` | Turns a layout into a display list of fills, bevels and dimension labels, so drawing is tested without UI. |
 | `editor` | Owns the design being edited: takes actions from the UI and publishes one editor state with the scene and any problems, with undo and redo. Pure Kotlin, no UI. |

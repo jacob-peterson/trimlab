@@ -32,13 +32,9 @@ import io.github.jacobpeterson.trimlab.data.DEFAULT_DESIGN_NAME
 import io.github.jacobpeterson.trimlab.data.DesignStore
 import io.github.jacobpeterson.trimlab.data.SavedDesign
 import io.github.jacobpeterson.trimlab.editor.EditorState
-import io.github.jacobpeterson.trimlab.measure.ScanFailure
-import io.github.jacobpeterson.trimlab.measure.ScanResult
-import io.github.jacobpeterson.trimlab.measure.WallGeometry
-import io.github.jacobpeterson.trimlab.measure.WallMeasurement
-import io.github.jacobpeterson.trimlab.measure.WallPhoto
 import io.github.jacobpeterson.trimlab.model.LayerId
 import io.github.jacobpeterson.trimlab.model.Measurement
+import io.github.jacobpeterson.trimlab.model.WallPhoto
 import io.github.jacobpeterson.trimlab.scene.Dimension
 import io.github.jacobpeterson.trimlab.ui.color.LocalSavedColors
 import io.github.jacobpeterson.trimlab.ui.color.SavedColorStore
@@ -61,14 +57,11 @@ import io.github.jacobpeterson.trimlab.ui.photo.ForegroundScreen
 import io.github.jacobpeterson.trimlab.ui.photo.PhotoPicking
 import io.github.jacobpeterson.trimlab.ui.photo.StartingCorners
 import io.github.jacobpeterson.trimlab.ui.photo.rememberForegroundFinder
+import io.github.jacobpeterson.trimlab.ui.photo.rememberOpenAppSettings
 import io.github.jacobpeterson.trimlab.ui.photo.rememberPhotoPicking
 import io.github.jacobpeterson.trimlab.ui.photo.rememberPhotoSharing
 import io.github.jacobpeterson.trimlab.ui.theme.TrimLabTheme
-import io.github.jacobpeterson.trimlab.ui.wallsize.ArScanning
-import io.github.jacobpeterson.trimlab.ui.wallsize.MeasuredWallScreen
-import io.github.jacobpeterson.trimlab.ui.wallsize.NoArScanning
 import io.github.jacobpeterson.trimlab.ui.wallsize.WallSetupScreen
-import io.github.jacobpeterson.trimlab.ui.wallsize.rememberArScanning
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.emptyFlow
 
@@ -76,7 +69,6 @@ import kotlinx.coroutines.flow.emptyFlow
 fun App(
     hints: HintStore = rememberSavedHints(),
     savedColors: SavedColorStore = rememberSavedColors(),
-    scanning: ArScanning = rememberArScanning(),
     designs: DesignStore = rememberDesignStore(),
 ) {
     val opened by produceState<SavedDesign?>(null, designs) {
@@ -94,13 +86,13 @@ fun App(
         viewModel::onAction,
         hints,
         savedColors,
-        scanning,
         open,
         saved,
         photo,
         ::rememberPhotoPicking,
         rememberPhotoSharing(),
         finder,
+        rememberOpenAppSettings(),
     )
 }
 
@@ -113,7 +105,6 @@ fun TrimLabApp(
     onAction: (EditorAction) -> Unit,
     hints: HintStore = remember { InMemoryHints() },
     savedColors: SavedColorStore = remember { SavedColors() },
-    scanning: ArScanning = NoArScanning,
     open: OpenDesign = OpenDesign(id = 0, name = DEFAULT_DESIGN_NAME),
     saved: Flow<List<SavedDesign>> = emptyFlow(),
     photo: WallPhoto? = null,
@@ -121,12 +112,9 @@ fun TrimLabApp(
         { _, _ -> null },
     onSharePhoto: ((jpeg: ByteArray) -> Unit)? = null,
     finder: ForegroundFinder? = null,
+    openSettings: (() -> Unit)? = null,
 ) {
     var screen by rememberSaveable { mutableStateOf(Screen.DESIGN) }
-    var scanFrom by rememberSaveable { mutableStateOf(Screen.WALL_SIZE) }
-    var measured by remember { mutableStateOf<WallMeasurement?>(null) }
-    var scannedPhoto by remember { mutableStateOf<WallPhoto?>(null) }
-    var scanProblem by remember { mutableStateOf<ScanFailure?>(null) }
     var cameraBlocked by remember { mutableStateOf(false) }
     var inRoom by rememberSaveable(open.id) { mutableStateOf(false) }
     var placing by remember { mutableStateOf<WallPhoto?>(null) }
@@ -150,29 +138,7 @@ fun TrimLabApp(
     LaunchedEffect(editing) { if (editing == null) measurement = null }
     val openWallSize = { focus: Dimension? ->
         wallFocus = focus
-        scanProblem = null
         screen = Screen.WALL_SIZE
-    }
-    val startScan = { from: Screen ->
-        scanFrom = from
-        screen = Screen.SCAN
-    }
-    val scanned = { result: ScanResult ->
-        val wall = (result as? ScanResult.Measured)?.let { runCatching { WallGeometry.measure(it.points) }.getOrNull() }
-        scanProblem =
-            when (result) {
-                is ScanResult.Measured -> if (wall == null) ScanFailure.NO_WALL else null
-                is ScanResult.Failed -> result.reason
-                ScanResult.Cancelled -> null
-            }
-        measured = wall
-        scannedPhoto = (result as? ScanResult.Measured)?.photo
-        screen =
-            when {
-                wall != null -> Screen.MEASURED
-                scanProblem != null -> Screen.WALL_SIZE
-                else -> scanFrom
-            }
     }
     val openMeasurement = { layer: LayerId, edited: Measurement ->
         if (state.selection != layer) onAction(EditorAction.Select(layer))
@@ -186,7 +152,6 @@ fun TrimLabApp(
                 state.selectedOpening != null,
         onBackCompleted = {
             when {
-                screen == Screen.SCAN || screen == Screen.MEASURED -> screen = scanFrom
                 screen != Screen.DESIGN -> screen = Screen.DESIGN
                 editing != null -> measurement = null
                 else -> onAction(EditorAction.Select(null))
@@ -196,12 +161,8 @@ fun TrimLabApp(
 
     TrimLabTheme {
         CompositionLocalProvider(LocalSavedColors provides savedColors) {
-            if (cameraBlocked) CameraBlockedDialog(scanning.openSettings, onDismiss = { cameraBlocked = false })
+            if (cameraBlocked) CameraBlockedDialog(openSettings, onDismiss = { cameraBlocked = false })
             Surface(modifier = Modifier.fillMaxSize()) {
-                if (screen == Screen.SCAN) {
-                    scanning.scanner(scanned, Modifier.fillMaxSize())
-                    return@Surface
-                }
                 BoxWithConstraints(
                     Modifier
                         .windowInsetsPadding(WindowInsets.safeDrawing.only(TopAndSides))
@@ -225,32 +186,8 @@ fun TrimLabApp(
                                 modifier = Modifier.fillMaxSize(),
                                 contentPadding = sides,
                                 initialFocus = wallFocus,
-                                onMeasure = { startScan(Screen.WALL_SIZE) }.takeIf { scanning.canMeasure },
-                                scanProblem = scanProblem,
-                                onOpenSettings = scanning.openSettings,
                             )
                         }
-
-                        Screen.MEASURED -> {
-                            measured?.let { wall ->
-                                MeasuredWallScreen(
-                                    measured = wall,
-                                    state = state,
-                                    onUse = {
-                                        onAction(EditorAction.ApplyMeasurement(it))
-                                        scannedPhoto?.let { onAction(EditorAction.SetPhoto(it)) }
-                                        screen = Screen.DESIGN
-                                    },
-                                    onScanAgain = { screen = Screen.SCAN },
-                                    onClose = { screen = scanFrom },
-                                    wallHeight = wallHeight,
-                                    modifier = Modifier.fillMaxSize(),
-                                    contentPadding = sides,
-                                )
-                            } ?: LaunchedEffect(Unit) { screen = Screen.WALL_SIZE }
-                        }
-
-                        Screen.SCAN -> {}
 
                         Screen.CORNERS -> {
                             val placed = placing
@@ -358,7 +295,6 @@ fun TrimLabApp(
                                     onCloseKeypad = { measurement = null },
                                     onLicences = { screen = Screen.LICENCES },
                                     hints = hints,
-                                    onMeasure = { startScan(Screen.DESIGN) }.takeIf { scanning.canMeasure },
                                     name = open.name,
                                     onDesigns = { screen = Screen.DESIGNS },
                                     photo = photo,
@@ -388,8 +324,6 @@ private fun TrimLabAppPreview() = TrimLabApp(SampleDesigns.state(selection = Sam
 private enum class Screen {
     DESIGN,
     WALL_SIZE,
-    SCAN,
-    MEASURED,
     CORNERS,
     FOREGROUND,
     CUT_LIST,

@@ -2,7 +2,7 @@ package io.github.jacobpeterson.trimlab.ui.photo
 
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.graphics.ImageBitmap
-import io.github.jacobpeterson.trimlab.measure.WallPhoto
+import io.github.jacobpeterson.trimlab.model.WallPhoto
 import io.github.jacobpeterson.trimlab.scene.view.Cover
 import io.github.jacobpeterson.trimlab.scene.view.DepthMap
 import io.github.jacobpeterson.trimlab.scene.view.PhotoPixels

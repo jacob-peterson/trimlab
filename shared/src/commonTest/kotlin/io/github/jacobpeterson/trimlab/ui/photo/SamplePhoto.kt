@@ -1,8 +1,8 @@
 package io.github.jacobpeterson.trimlab.ui.photo
 
-import io.github.jacobpeterson.trimlab.measure.PhotoCorners
-import io.github.jacobpeterson.trimlab.measure.PhotoPoint
-import io.github.jacobpeterson.trimlab.measure.WallPhoto
+import io.github.jacobpeterson.trimlab.model.PhotoCorners
+import io.github.jacobpeterson.trimlab.model.PhotoPoint
+import io.github.jacobpeterson.trimlab.model.WallPhoto
 import kotlin.io.encoding.Base64
 
 internal object SamplePhoto {

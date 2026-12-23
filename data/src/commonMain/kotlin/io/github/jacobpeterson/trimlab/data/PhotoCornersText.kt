@@ -1,7 +1,7 @@
 package io.github.jacobpeterson.trimlab.data
 
-import io.github.jacobpeterson.trimlab.measure.PhotoCorners
-import io.github.jacobpeterson.trimlab.measure.PhotoPoint
+import io.github.jacobpeterson.trimlab.model.PhotoCorners
+import io.github.jacobpeterson.trimlab.model.PhotoPoint
 
 internal fun PhotoCorners.toText(): String =
     listOf(topLeft, topRight, bottomRight, bottomLeft).joinToString(" ") { "${it.across},${it.down}" }
