@@ -23,6 +23,7 @@ roborazzi = "1.82.0"
 aboutlibraries = "15.3.0"
 arcore = "1.58.0"
 sceneview = "4.82.1"
+mlkit-subject-segmentation = "16.0.0-beta1"
 
 android-compileSdk = "37"
 # Compose 1.13 needs the 37.1 SDK in apps that use it.
@@ -60,6 +61,7 @@ roborazzi-compose-desktop = { module = "io.github.takahirom.roborazzi:roborazzi-
 aboutlibraries-compose-m3 = { module = "com.mikepenz:aboutlibraries-compose-m3", version.ref = "aboutlibraries" }
 arcore = { module = "com.google.ar:core", version.ref = "arcore" }
 sceneview-ar = { module = "io.github.sceneview:arsceneview", version.ref = "sceneview" }
+mlkit-subject-segmentation = { module = "com.google.android.gms:play-services-mlkit-subject-segmentation", version.ref = "mlkit-subject-segmentation" }
 kotlin-test = { module = "org.jetbrains.kotlin:kotlin-test", version.ref = "kotlin" }
 
 android-gradlePlugin = { module = "com.android.tools.build:gradle", version.ref = "agp" }

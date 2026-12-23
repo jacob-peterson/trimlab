@@ -54,6 +54,7 @@ kotlin {
         androidMain.dependencies {
             implementation(libs.androidx.activity.compose)
             implementation(libs.arcore)
+            implementation(libs.mlkit.subject.segmentation)
             implementation(libs.sceneview.ar)
         }
         iosMain.dependencies {

@@ -977,6 +977,28 @@
             ]
         },
         {
+            "uniqueId": "androidx.exifinterface:exifinterface",
+            "artifactVersion": "1.0.0",
+            "name": "Support ExifInterface",
+            "description": "Android Support ExifInterface",
+            "website": "http://developer.android.com/tools/extras/support-library.html",
+            "developers": [
+                {
+                    "name": "The Android Open Source Project"
+                }
+            ],
+            "scm": {
+                "connection": "scm:git:https://android.googlesource.com/platform/frameworks/support",
+                "url": "http://source.android.com"
+            },
+            "licenses": [
+                "Apache-2.0"
+            ],
+            "funding": [
+                
+            ]
+        },
+        {
             "uniqueId": "androidx.fragment:fragment",
             "artifactVersion": "1.9.1",
             "name": "fragment",
@@ -1956,6 +1978,51 @@
             ]
         },
         {
+            "uniqueId": "com.google.android.datatransport:transport-api",
+            "artifactVersion": "2.2.1",
+            "name": "transport-api",
+            "description": "",
+            "developers": [
+                
+            ],
+            "licenses": [
+                "Apache-2.0"
+            ],
+            "funding": [
+                
+            ]
+        },
+        {
+            "uniqueId": "com.google.android.datatransport:transport-backend-cct",
+            "artifactVersion": "2.3.3",
+            "name": "transport-backend-cct",
+            "description": "",
+            "developers": [
+                
+            ],
+            "licenses": [
+                "Apache-2.0"
+            ],
+            "funding": [
+                
+            ]
+        },
+        {
+            "uniqueId": "com.google.android.datatransport:transport-runtime",
+            "artifactVersion": "2.2.6",
+            "name": "transport-runtime",
+            "description": "",
+            "developers": [
+                
+            ],
+            "licenses": [
+                "Apache-2.0"
+            ],
+            "funding": [
+                
+            ]
+        },
+        {
             "uniqueId": "com.google.android.filament:filament-android",
             "artifactVersion": "1.77.3",
             "name": "Filament",
@@ -2025,6 +2092,81 @@
             ]
         },
         {
+            "uniqueId": "com.google.android.gms:play-services-base",
+            "artifactVersion": "18.1.0",
+            "name": "play-services-base",
+            "description": "",
+            "developers": [
+                
+            ],
+            "licenses": [
+                "ASDKL"
+            ],
+            "funding": [
+                
+            ]
+        },
+        {
+            "uniqueId": "com.google.android.gms:play-services-basement",
+            "artifactVersion": "18.1.0",
+            "name": "play-services-basement",
+            "description": "",
+            "developers": [
+                
+            ],
+            "licenses": [
+                "ASDKL"
+            ],
+            "funding": [
+                
+            ]
+        },
+        {
+            "uniqueId": "com.google.android.gms:play-services-mlkit-subject-segmentation",
+            "artifactVersion": "16.0.0-beta1",
+            "name": "play-services-mlkit-subject-segmentation",
+            "description": "",
+            "developers": [
+                
+            ],
+            "licenses": [
+                "9962f44671a86e167c028415c7e21548"
+            ],
+            "funding": [
+                
+            ]
+        },
+        {
+            "uniqueId": "com.google.android.gms:play-services-tasks",
+            "artifactVersion": "18.0.2",
+            "name": "play-services-tasks",
+            "description": "",
+            "developers": [
+                
+            ],
+            "licenses": [
+                "ASDKL"
+            ],
+            "funding": [
+                
+            ]
+        },
+        {
+            "uniqueId": "com.google.android.odml:image",
+            "artifactVersion": "1.0.0-beta1",
+            "name": "image",
+            "description": "",
+            "developers": [
+                
+            ],
+            "licenses": [
+                "ASDKL"
+            ],
+            "funding": [
+                
+            ]
+        },
+        {
             "uniqueId": "com.google.ar:core",
             "artifactVersion": "1.58.0",
             "name": "com.google.ar:core",
@@ -2034,6 +2176,66 @@
             ],
             "licenses": [
                 "197eddd39f444907deb276b3318049c2"
+            ],
+            "funding": [
+                
+            ]
+        },
+        {
+            "uniqueId": "com.google.firebase:firebase-annotations",
+            "artifactVersion": "16.0.0",
+            "name": "firebase-annotations",
+            "description": "",
+            "developers": [
+                
+            ],
+            "licenses": [
+                "Apache-2.0"
+            ],
+            "funding": [
+                
+            ]
+        },
+        {
+            "uniqueId": "com.google.firebase:firebase-components",
+            "artifactVersion": "16.1.0",
+            "name": "firebase-components",
+            "description": "",
+            "developers": [
+                
+            ],
+            "licenses": [
+                "Apache-2.0"
+            ],
+            "funding": [
+                
+            ]
+        },
+        {
+            "uniqueId": "com.google.firebase:firebase-encoders",
+            "artifactVersion": "16.1.0",
+            "name": "firebase-encoders",
+            "description": "",
+            "developers": [
+                
+            ],
+            "licenses": [
+                "Apache-2.0"
+            ],
+            "funding": [
+                
+            ]
+        },
+        {
+            "uniqueId": "com.google.firebase:firebase-encoders-json",
+            "artifactVersion": "17.1.0",
+            "name": "firebase-encoders-json",
+            "description": "",
+            "developers": [
+                
+            ],
+            "licenses": [
+                "Apache-2.0"
             ],
             "funding": [
                 
@@ -2058,6 +2260,51 @@
             },
             "licenses": [
                 "Apache-2.0"
+            ],
+            "funding": [
+                
+            ]
+        },
+        {
+            "uniqueId": "com.google.mlkit:common",
+            "artifactVersion": "18.10.0",
+            "name": "common",
+            "description": "",
+            "developers": [
+                
+            ],
+            "licenses": [
+                "9962f44671a86e167c028415c7e21548"
+            ],
+            "funding": [
+                
+            ]
+        },
+        {
+            "uniqueId": "com.google.mlkit:vision-common",
+            "artifactVersion": "17.3.0",
+            "name": "vision-common",
+            "description": "",
+            "developers": [
+                
+            ],
+            "licenses": [
+                "9962f44671a86e167c028415c7e21548"
+            ],
+            "funding": [
+                
+            ]
+        },
+        {
+            "uniqueId": "com.google.mlkit:vision-interfaces",
+            "artifactVersion": "16.3.0",
+            "name": "vision-interfaces",
+            "description": "",
+            "developers": [
+                
+            ],
+            "licenses": [
+                "9962f44671a86e167c028415c7e21548"
             ],
             "funding": [
                 
@@ -2262,6 +2509,25 @@
                 "connection": "scm:git:https://github.com/sceneview/sceneview.git",
                 "developerConnection": "scm:git:ssh://git@github.com/sceneview/sceneview.git",
                 "url": "https://github.com/sceneview/sceneview"
+            },
+            "licenses": [
+                "Apache-2.0"
+            ],
+            "funding": [
+                
+            ]
+        },
+        {
+            "uniqueId": "javax.inject:javax.inject",
+            "artifactVersion": "1",
+            "name": "javax.inject",
+            "description": "The javax.inject API",
+            "website": "http://code.google.com/p/atinject/",
+            "developers": [
+                
+            ],
+            "scm": {
+                "url": "http://code.google.com/p/atinject/source/checkout"
             },
             "licenses": [
                 "Apache-2.0"
@@ -3386,6 +3652,20 @@
             "url": "https://developers.google.com/ar/develop/terms",
             "content": "TrimLab uses the ARCore SDK under the ARCore Additional Terms of Service, which apply alongside the Google APIs Terms of Service. Read them at https://developers.google.com/ar/develop/terms",
             "hash": "b42916d070d7538903f62a7b9403334b"
+        },
+        "9962f44671a86e167c028415c7e21548": {
+            "name": "ML Kit Terms of Service",
+            "url": "https://developers.google.com/ml-kit/terms",
+            "content": "TrimLab uses ML Kit under the ML Kit Terms of Service, which apply alongside the Google APIs Terms of Service. Read them at https://developers.google.com/ml-kit/terms",
+            "hash": "fe842e93993420ef4e632b757e53a0f6"
+        },
+        "ASDKL": {
+            "name": "Android Software Development Kit License",
+            "url": "https://developer.android.com/studio/terms.html",
+            "content": "TrimLab uses Google Play services under the Android Software Development Kit License Agreement. Read it at https://developer.android.com/studio/terms.html",
+            "internalHash": "ASDKL",
+            "spdxId": "ASDKL",
+            "hash": "ASDKL"
         },
         "Apache-2.0": {
             "name": "Apache License 2.0",
