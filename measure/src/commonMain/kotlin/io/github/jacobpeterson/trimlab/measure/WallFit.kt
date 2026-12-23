@@ -35,6 +35,10 @@ fun WallScan.fittedTo(
     sightlines: List<Sightline>,
 ): WallScan? =
     patches
-        .mapNotNull { patch -> patch.pointsAlong(sightlines)?.let { patch to it } }
+        .bestFor(sightlines)
+        ?.let { patch -> patch.pointsAlong(sightlines)?.let { copy(taps = it, wallNormal = patch.normal) } }
+
+fun List<WallPatch>.bestFor(sightlines: List<Sightline>): WallPatch? =
+    mapNotNull { patch -> patch.pointsAlong(sightlines)?.let { patch to it } }
         .minByOrNull { (patch, points) -> points.take(WallTap.entries.size).sumOf(patch::overshoot) }
-        ?.let { (patch, points) -> copy(taps = points, wallNormal = patch.normal) }
+        ?.first

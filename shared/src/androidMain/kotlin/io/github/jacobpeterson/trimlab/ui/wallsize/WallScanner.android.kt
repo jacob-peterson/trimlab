@@ -42,15 +42,13 @@ import com.google.ar.core.Pose
 import com.google.ar.core.Session
 import com.google.ar.core.TrackingFailureReason
 import com.google.ar.core.TrackingState
-import io.github.jacobpeterson.trimlab.measure.OpeningTap
 import io.github.jacobpeterson.trimlab.measure.ScanFailure
 import io.github.jacobpeterson.trimlab.measure.ScanResult
-import io.github.jacobpeterson.trimlab.measure.ScanTap
 import io.github.jacobpeterson.trimlab.measure.Sightline
 import io.github.jacobpeterson.trimlab.measure.Vec3
 import io.github.jacobpeterson.trimlab.measure.WallPatch
 import io.github.jacobpeterson.trimlab.measure.WallScan
-import io.github.jacobpeterson.trimlab.measure.WallTap
+import io.github.jacobpeterson.trimlab.measure.bestFor
 import io.github.jacobpeterson.trimlab.measure.fittedTo
 import io.github.jacobpeterson.trimlab.ui.theme.TrimLabPreview
 import io.github.sceneview.ar.ARSceneView
@@ -92,9 +90,11 @@ private fun WallScan(
     onResult: (ScanResult) -> Unit,
     modifier: Modifier,
 ) {
-    var trouble by remember { mutableStateOf<TrackingFailureReason?>(null) }
+    var trouble by remember { mutableStateOf(TrackingFailureReason.NONE) }
+    var sight by remember { mutableStateOf(WallSight.NOT_TRACKING) }
+    var missed by remember { mutableStateOf(false) }
     var scan by remember { mutableStateOf(WallScan()) }
-    var sightlines by remember { mutableStateOf(emptyList<Sightline>()) }
+    var sightlines by remember { mutableStateOf(emptyList<AnchoredSightline>()) }
     val latest = remember { LatestFrame() }
 
     Box(modifier) {
@@ -108,21 +108,28 @@ private fun WallScan(
             onSessionUpdated = { session, frame ->
                 latest.session = session
                 latest.frame = frame
-                if (sightlines.isNotEmpty() && frame.getUpdatedTrackables(Plane::class.java).isNotEmpty()) {
-                    scan = scan.fittedTo(latest.walls, sightlines) ?: scan
+                sight = latest.sightOf(sightlines)
+                if (sight == WallSight.READY && sightlines.isNotEmpty()) {
+                    val wall = latest.chosenWall
+                    if (wall != null) scan = scan.fittedTo(listOf(wall), sightlines.map { it.sightline }) ?: scan
                 }
             },
-            onTrackingFailureChanged = { trouble = it?.takeIf { reason -> reason != TrackingFailureReason.NONE } },
+            onTrackingFailureChanged = { trouble = it ?: TrackingFailureReason.NONE },
             onSessionFailed = { onResult(ScanResult.Failed(ScanFailure.AR_UNAVAILABLE)) },
             onGestureListener =
                 rememberOnGestureListener(
                     onSingleTapConfirmed = { event, _ ->
-                        if (latest.trackingFrame == null || scan.next == null) return@rememberOnGestureListener
+                        val session = latest.session
+                        val ready = latest.sightOf(sightlines) == WallSight.READY && scan.next != null
+                        if (session == null || !ready) return@rememberOnGestureListener
                         val ray = camera.view?.motionEventToRay(event) ?: return@rememberOnGestureListener
-                        val taken = sightlines + Sightline(ray.origin.toVec3(), ray.direction.toVec3())
-                        val fitted =
-                            WallScan().fittedTo(latest.walls, taken) ?: return@rememberOnGestureListener
-                        sightlines = taken
+                        val tapped = Sightline(ray.origin.toVec3(), ray.direction.toVec3())
+                        val taken = sightlines.map { it.sightline } + tapped
+                        val wall = latest.chooseWall(taken)
+                        val fitted = wall?.let { WallScan().fittedTo(listOf(it), taken) }
+                        missed = fitted == null
+                        if (fitted == null) return@rememberOnGestureListener
+                        sightlines = sightlines + AnchoredSightline(session, tapped)
                         scan = fitted
                     },
                 ),
@@ -136,13 +143,15 @@ private fun WallScan(
             }
         }
         ScannerControls(
-            prompt = trouble?.prompt ?: scan.next?.prompt ?: "Add doors and windows, or tap Done",
+            prompt = scanPrompt(sight, trouble, missed, scan.next),
             canUndo = scan.canUndo,
             canAddOpening = scan.canAddOpening,
             canFinish = scan.points != null,
             onCancel = { onResult(ScanResult.Cancelled) },
             onUndo = {
                 scan = scan.undo()
+                missed = false
+                sightlines.drop(scan.taps.size).forEach { it.forget() }
                 sightlines = sightlines.take(scan.taps.size)
             },
             onAddOpening = { scan = scan.addOpening() },
@@ -154,10 +163,30 @@ private fun WallScan(
 private class LatestFrame {
     var session: Session? = null
     var frame: Frame? = null
+    private var chosen: Plane? = null
 
-    val trackingFrame: Frame? get() = frame?.takeIf { it.camera.trackingState == TrackingState.TRACKING }
+    val chosenWall: WallPatch?
+        get() {
+            chosen = generateSequence(chosen) { it.subsumedBy }.lastOrNull()
+            return chosen?.takeIf { it.trackingState == TrackingState.TRACKING }?.toWallPatch()
+        }
 
-    val walls: List<WallPatch>
+    fun chooseWall(sightlines: List<Sightline>): WallPatch? {
+        val patches = walls.associateBy { it.toWallPatch() }
+        val best = patches.keys.toList().bestFor(sightlines) ?: return null
+        chosen = patches[best]
+        return best
+    }
+
+    fun sightOf(sightlines: List<AnchoredSightline>): WallSight =
+        when {
+            frame?.camera?.trackingState != TrackingState.TRACKING -> WallSight.NOT_TRACKING
+            sightlines.any { !it.isTracking } -> WallSight.LOST_PLACE
+            walls.isEmpty() -> WallSight.NO_WALL
+            else -> WallSight.READY
+        }
+
+    private val walls: List<Plane>
         get() =
             session
                 ?.getAllTrackables(Plane::class.java)
@@ -166,7 +195,22 @@ private class LatestFrame {
                     it.type == Plane.Type.VERTICAL &&
                         it.trackingState == TrackingState.TRACKING &&
                         it.subsumedBy == null
-                }.map { it.toWallPatch() }
+                }
+}
+
+private class AnchoredSightline(
+    session: Session,
+    tapped: Sightline,
+) {
+    private val anchor = session.createAnchor(tapped.origin.toPose())
+    private val direction = anchor.pose.inverse().rotateVector(tapped.direction.toFloats())
+
+    val isTracking: Boolean get() = anchor.trackingState == TrackingState.TRACKING
+
+    val sightline: Sightline
+        get() = anchor.pose.let { Sightline(it.position, it.rotateVector(direction).toVec3()) }
+
+    fun forget() = anchor.detach()
 }
 
 private fun Plane.toWallPatch() =
@@ -182,22 +226,13 @@ private val Pose.position: Vec3 get() = Vec3(tx().toDouble(), ty().toDouble(), t
 
 private fun FloatArray.toVec3() = Vec3(this[0].toDouble(), this[1].toDouble(), this[2].toDouble())
 
+private fun Vec3.toFloats() = floatArrayOf(x.toFloat(), y.toFloat(), z.toFloat())
+
+private fun Vec3.toPose() = Pose.makeTranslation(toFloats())
+
 private fun Vec3.toPosition() = Position(x.toFloat(), y.toFloat(), z.toFloat())
 
 private fun Position.toVec3() = Vec3(x.toDouble(), y.toDouble(), z.toDouble())
-
-private val ScanTap.prompt: String
-    get() =
-        when (this) {
-            WallTap.LEFT -> "Tap the wall's left edge"
-            WallTap.RIGHT -> "Tap the wall's right edge"
-            WallTap.FLOOR -> "Tap where the wall meets the floor"
-            WallTap.CEILING -> "Tap where the wall meets the ceiling"
-            OpeningTap.TOP_LEFT -> "Tap the opening's top left corner"
-            OpeningTap.TOP_RIGHT -> "Tap its top right corner"
-            OpeningTap.BOTTOM_RIGHT -> "Tap its bottom right corner"
-            OpeningTap.BOTTOM_LEFT -> "Tap its bottom left corner"
-        }
 
 @Composable
 private fun ScannerControls(
@@ -236,16 +271,6 @@ private fun ScannerControls(
         }
     }
 }
-
-private val TrackingFailureReason.prompt: String
-    get() =
-        when (this) {
-            TrackingFailureReason.INSUFFICIENT_LIGHT -> "Turn on a light so the camera can see the wall"
-            TrackingFailureReason.EXCESSIVE_MOTION -> "Move your phone more slowly"
-            TrackingFailureReason.INSUFFICIENT_FEATURES -> "Point at a part of the wall with some detail"
-            TrackingFailureReason.CAMERA_UNAVAILABLE -> "Another app is using the camera"
-            TrackingFailureReason.NONE, TrackingFailureReason.BAD_STATE -> "Hold still for a moment"
-        }
 
 private const val PROMPT_ALPHA = 0.85f
 private const val DOT_RADIUS = 0.015f
