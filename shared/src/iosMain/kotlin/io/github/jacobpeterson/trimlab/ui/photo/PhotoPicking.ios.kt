@@ -4,7 +4,6 @@ import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.rememberUpdatedState
-import androidx.compose.ui.uikit.LocalUIViewController
 import io.github.jacobpeterson.trimlab.ui.wallsize.CameraPermission
 import io.github.jacobpeterson.trimlab.ui.wallsize.LocalCameraAccess
 import kotlinx.cinterop.ExperimentalForeignApi
@@ -36,17 +35,17 @@ internal actual fun rememberPhotoPicking(
     onPhoto: (ByteArray) -> Unit,
     onCameraBlocked: () -> Unit,
 ): PhotoPicking {
-    val host = LocalUIViewController.current
+    val host = LocalPhotoHost.current
     val camera = LocalCameraAccess.current
     val picked by rememberUpdatedState(onPhoto)
     val blocked by rememberUpdatedState(onCameraBlocked)
     val library = remember { LibraryPick { picked(it) } }
     val shot = remember { CameraShot { picked(it) } }
-    val openCamera = {
+    val openCamera: () -> Unit = {
         val picker = UIImagePickerController()
         picker.sourceType = UIImagePickerControllerSourceType.UIImagePickerControllerSourceTypeCamera
         picker.delegate = shot
-        host.presentViewController(picker, animated = true, completion = null)
+        host?.presentViewController(picker, animated = true, completion = null)
     }
     val hasCamera =
         remember {
@@ -66,7 +65,7 @@ internal actual fun rememberPhotoPicking(
         choose = {
             val picker = PHPickerViewController(PHPickerConfiguration().apply { filter = PHPickerFilter.imagesFilter })
             picker.delegate = library
-            host.presentViewController(picker, animated = true, completion = null)
+            host?.presentViewController(picker, animated = true, completion = null)
         },
     )
 }
