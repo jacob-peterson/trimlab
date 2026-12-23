@@ -98,7 +98,7 @@ final class WallScannerViewController: UIViewController {
 
     private func finishMeasuring() {
         guard let points = scan.points else { return }
-        finish(ScanResultMeasured(points: points))
+        finish(ScanResultMeasured(points: points, photo: nil))
     }
 
     private func updateControls() {

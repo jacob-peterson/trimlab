@@ -31,6 +31,7 @@ enum class ScanFailure {
 sealed interface ScanResult {
     data class Measured(
         val points: WallPoints,
+        val photo: WallPhoto? = null,
     ) : ScanResult
 
     data object Cancelled : ScanResult
