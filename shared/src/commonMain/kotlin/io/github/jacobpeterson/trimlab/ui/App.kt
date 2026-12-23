@@ -71,12 +71,13 @@ fun App(
     savedColors: SavedColorStore = rememberSavedColors(),
     designs: DesignStore = rememberDesignStore(),
 ) {
-    val opened by produceState<SavedDesign?>(null, designs) {
-        value = designs.openLast(orStartWith = SampleDesigns.emptyWall)
+    val opened by produceState<Pair<SavedDesign, WallPhoto?>?>(null, designs) {
+        val last = designs.openLast(orStartWith = SampleDesigns.emptyWall)
+        value = last to designs.photo(last.id)
     }
-    val design = opened ?: return TrimLabTheme { Surface(Modifier.fillMaxSize()) {} }
+    val (design, savedPhoto) = opened ?: return TrimLabTheme { Surface(Modifier.fillMaxSize()) {} }
     val finder = rememberForegroundFinder()
-    val viewModel = viewModel { WallEditorViewModel(design, designs, finder) }
+    val viewModel = viewModel { WallEditorViewModel(design, designs, finder, savedPhoto) }
     val state by viewModel.state.collectAsStateWithLifecycle()
     val open by viewModel.open.collectAsStateWithLifecycle()
     val photo by viewModel.photo.collectAsStateWithLifecycle()
@@ -116,7 +117,9 @@ fun TrimLabApp(
 ) {
     var screen by rememberSaveable { mutableStateOf(Screen.DESIGN) }
     var cameraBlocked by remember { mutableStateOf(false) }
-    var inRoom by rememberSaveable(open.id) { mutableStateOf(false) }
+    var photoShown by rememberSaveable(open.id) { mutableStateOf(true) }
+    var photoOpen by rememberSaveable(open.id) { mutableStateOf(false) }
+    var drawnWall by rememberSaveable(open.id) { mutableStateOf(!state.design.isBlank) }
     var placing by remember { mutableStateOf<WallPhoto?>(null) }
     val picking =
         photoPicking(
@@ -206,7 +209,9 @@ fun TrimLabApp(
                                                 EditorAction.SetPhoto(WallPhoto(placed.image, it))
                                             },
                                         )
-                                        inRoom = true
+                                        photoShown = true
+                                        photoOpen = true
+                                        onAction(EditorAction.Select(null))
                                         screen = Screen.DESIGN
                                     },
                                     onCancel = close,
@@ -251,7 +256,10 @@ fun TrimLabApp(
                             DesignsScreen(
                                 designs = listed,
                                 open = open.id,
-                                onDelete = { onAction(EditorAction.DeleteDesign(it)) },
+                                onDelete = {
+                                    if (it == open.id) drawnWall = false
+                                    onAction(EditorAction.DeleteDesign(it))
+                                },
                                 onNew = {
                                     onAction(EditorAction.NewDesign(it))
                                     close()
@@ -299,8 +307,12 @@ fun TrimLabApp(
                                     onDesigns = { screen = Screen.DESIGNS },
                                     photo = photo,
                                     picking = picking,
-                                    inRoom = inRoom,
-                                    onRoom = { inRoom = it },
+                                    photoShown = photoShown,
+                                    onPhotoShown = { photoShown = it },
+                                    photoOpen = photoOpen,
+                                    onPhotoOpen = { photoOpen = it },
+                                    drawnWall = drawnWall,
+                                    onDrawnWall = { drawnWall = it },
                                     onSharePhoto = onSharePhoto,
                                     onCorners = {
                                         placing = photo

@@ -159,6 +159,32 @@ class WallEditorViewModelTest {
         }
 
     @Test
+    fun aDeletedPhotoComesBackWithItsLatestCorners() =
+        runTest {
+            Dispatchers.setMain(UnconfinedTestDispatcher(testScheduler))
+            try {
+                val hallway = SavedDesign(1, "Hallway", design)
+                val designs = InMemoryDesigns(hallway)
+                val viewModel = WallEditorViewModel(hallway, designs)
+                viewModel.onAction(EditorAction.SetPhoto(SamplePhoto.photo))
+                viewModel.onAction(EditorAction.SetPhotoCorners(StartingCorners))
+
+                viewModel.onAction(EditorAction.DeletePhoto)
+                assertNull(viewModel.photo.value)
+                assertEquals(emptyMap(), designs.photos)
+
+                viewModel.onAction(EditorAction.Undo)
+                assertEquals(StartingCorners, viewModel.photo.value?.corners)
+                assertEquals(StartingCorners, designs.photos[hallway.id]?.corners)
+
+                viewModel.onAction(EditorAction.Undo)
+                assertNull(viewModel.photo.value)
+            } finally {
+                Dispatchers.resetMain()
+            }
+        }
+
+    @Test
     fun undoingTheClearOfABlankWallBringsBackOnlyItsPhoto() =
         runTest {
             Dispatchers.setMain(UnconfinedTestDispatcher(testScheduler))
@@ -197,7 +223,7 @@ class WallEditorViewModelTest {
                 WallEditorViewModel(hallway, designs, finder).onAction(EditorAction.SetPhoto(SamplePhoto.photo))
                 assertSame(couch, designs.photos[hallway.id]?.foreground)
 
-                val reopened = WallEditorViewModel(hallway, designs, finder)
+                val reopened = WallEditorViewModel(hallway, designs, finder, designs.photo(hallway.id))
                 reopened.onAction(EditorAction.SetPhotoCorners(StartingCorners))
                 assertSame(couch, reopened.photo.value?.foreground)
                 assertEquals(1, searched.size)

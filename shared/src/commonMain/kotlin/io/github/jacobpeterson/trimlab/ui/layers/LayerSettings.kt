@@ -129,12 +129,18 @@ internal fun LayerSettings(
         ColorPicker("Color", layer.color, {
             onAction(EditorAction.SetLayerColor(layer.id, it))
         }, contentPadding = contentPadding)
-        TextButton(onClick = onDelete, modifier = Modifier.align(Alignment.End).padding(contentPadding)) {
-            AppIcon(AppIcon.DELETE, contentDescription = null, modifier = Modifier.size(18.dp))
-            Spacer(Modifier.width(8.dp))
-            Text("Delete")
-        }
+        DeleteButton(onDelete, Modifier.align(Alignment.End).padding(contentPadding))
     }
+}
+
+@Composable
+internal fun DeleteButton(
+    onClick: () -> Unit,
+    modifier: Modifier = Modifier,
+) = TextButton(onClick = onClick, modifier = modifier) {
+    AppIcon(AppIcon.DELETE, contentDescription = null, modifier = Modifier.size(18.dp))
+    Spacer(Modifier.width(8.dp))
+    Text("Delete")
 }
 
 @Composable
@@ -220,3 +226,7 @@ private fun BaseboardSettingsPreview() =
         LayerSettings(state, state.selectedLayer!!, {
         }, { _, _ -> }, {}, Modifier.padding(vertical = 16.dp), PaddingValues(horizontal = 16.dp))
     }
+
+@Preview
+@Composable
+private fun DeleteButtonPreview() = TrimLabPreview { DeleteButton(onClick = {}) }

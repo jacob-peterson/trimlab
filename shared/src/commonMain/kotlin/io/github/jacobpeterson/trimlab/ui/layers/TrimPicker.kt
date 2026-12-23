@@ -13,7 +13,6 @@ import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.verticalScroll
-import androidx.compose.material3.FilledTonalButton
 import androidx.compose.material3.FloatingActionButton
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.OutlinedCard
@@ -208,6 +207,7 @@ internal fun AddTrimSheet(
     onClose: () -> Unit,
     modifier: Modifier = Modifier,
     contentPadding: PaddingValues = PaddingValues(),
+    onPhoto: (() -> Unit)? = null,
 ) {
     Column(
         modifier
@@ -220,7 +220,38 @@ internal fun AddTrimSheet(
             Text("Add", style = MaterialTheme.typography.titleLarge, modifier = Modifier.weight(1f))
             TextButton(onClick = onClose) { Text("Close") }
         }
+        if (onPhoto != null) {
+            PhotoCard(
+                onClick = {
+                    onClose()
+                    onPhoto()
+                },
+                modifier = Modifier.padding(contentPadding).padding(top = 8.dp),
+            )
+        }
         TrimPicker(state, onAction, contentPadding = contentPadding, onAdded = onClose)
+    }
+}
+
+@Composable
+private fun PhotoCard(
+    onClick: () -> Unit,
+    modifier: Modifier = Modifier,
+) = OutlinedCard(onClick = onClick, modifier = modifier.fillMaxWidth()) {
+    Row(
+        Modifier.padding(16.dp),
+        horizontalArrangement = Arrangement.spacedBy(16.dp),
+        verticalAlignment = Alignment.CenterVertically,
+    ) {
+        AppIcon(AppIcon.PHOTO, contentDescription = null, tint = MaterialTheme.colorScheme.primary)
+        Column {
+            Text(ADD_PHOTO, style = MaterialTheme.typography.labelLarge)
+            Text(
+                "Design the trim right on your own wall",
+                style = MaterialTheme.typography.bodySmall,
+                color = MaterialTheme.colorScheme.onSurfaceVariant,
+            )
+        }
     }
 }
 
@@ -239,6 +270,7 @@ internal fun AddButton(
     }
 }
 
+internal const val ADD_PHOTO = "Photo of your wall"
 internal const val ADD_BUTTON = "add"
 internal const val ADD_TRIM_SHEET = "add-trim-sheet"
 
@@ -279,8 +311,18 @@ private fun TrimPickerPreview() =
 @Composable
 private fun AddTrimSheetPreview() =
     TrimLabPreview {
-        AddTrimSheet(SampleDesigns.state(SampleDesigns.emptyWall), onAction = {
-        }, onClose = {}, modifier = Modifier.fillMaxSize(), contentPadding = PaddingValues(horizontal = 16.dp))
+        AddTrimSheet(
+            SampleDesigns.state(SampleDesigns.emptyWall),
+            onAction = {
+            },
+            onClose = {},
+            modifier = Modifier.fillMaxSize(),
+            contentPadding =
+                PaddingValues(
+                    horizontal = 16.dp,
+                ),
+            onPhoto = {},
+        )
     }
 
 @Preview(widthDp = 360)
@@ -289,3 +331,7 @@ private fun AddButtonPreview() =
     TrimLabPreview {
         AddButton(onClick = {}, modifier = Modifier.padding(16.dp))
     }
+
+@Preview(widthDp = 360)
+@Composable
+private fun PhotoCardPreview() = TrimLabPreview { PhotoCard(onClick = {}) }

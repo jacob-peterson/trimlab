@@ -36,6 +36,7 @@ class WallEditorViewModel(
     initial: SavedDesign,
     private val store: DesignStore? = null,
     finder: ForegroundFinder? = null,
+    photo: WallPhoto? = null,
 ) : ViewModel() {
     constructor(design: WallDesign) : this(SavedDesign(id = 0, name = DEFAULT_DESIGN_NAME, design = design))
 
@@ -46,17 +47,16 @@ class WallEditorViewModel(
     private val _open = MutableStateFlow(OpenDesign(initial.id, initial.name))
     val open: StateFlow<OpenDesign> = _open.asStateFlow()
 
-    private val _photo = MutableStateFlow<WallPhoto?>(null)
+    private val _photo = MutableStateFlow(photo)
     val photo: StateFlow<WallPhoto?> = _photo.asStateFlow()
 
     private val saving = Mutex()
     private var saved = initial.design
-    private var photoClear = 0
-    private val photosByClear = mutableMapOf<Int, WallPhoto?>()
+    private var photoVersion = 0
+    private val photosByVersion = mutableMapOf<Int, WallPhoto?>()
 
     init {
         if (store != null) {
-            viewModelScope.launch { saving.withLock { _photo.value = store.photo(initial.id) } }
             viewModelScope.launch {
                 state
                     .filter { it.settled }
@@ -90,7 +90,8 @@ class WallEditorViewModel(
             is EditorAction.DeleteLayer -> editor.deleteLayer(action.layer)
             EditorAction.ClearDesign -> movingThePhoto { editor.clear(evenIfBlank = _photo.value != null) }
             is EditorAction.SetWall -> editor.setWall(action.width, action.height)
-            is EditorAction.SetPhoto -> setPhoto(action.photo)
+            is EditorAction.SetPhoto -> changePhoto(action.photo)
+            EditorAction.DeletePhoto -> changePhoto(null)
             is EditorAction.SetPhotoCorners -> setPhotoCorners(action.corners)
             is EditorAction.SetPhotoForeground -> setPhotoForeground(action.foreground)
             is EditorAction.SetOverPhoto -> editor.setOverPhoto(action.surface, action.shown)
@@ -154,25 +155,22 @@ class WallEditorViewModel(
         move()
         viewModelScope.launch {
             saving.withLock {
-                val clear = state.value.clear
-                if (clear != photoClear) {
-                    photosByClear[photoClear] = _photo.value
-                    photoClear = clear
-                    _photo.value = photosByClear[clear]
+                val version = state.value.photoVersion
+                if (version != photoVersion) {
+                    photosByVersion[photoVersion] = _photo.value
+                    photoVersion = version
+                    _photo.value = photosByVersion[version]
                     store?.setPhoto(_open.value.id, _photo.value)
                 }
             }
         }
     }
 
-    private fun setPhoto(photo: WallPhoto) {
-        viewModelScope.launch {
-            saving.withLock {
-                _photo.value = photo
-                store?.setPhoto(_open.value.id, photo)
-            }
+    private fun changePhoto(photo: WallPhoto?) =
+        movingThePhoto {
+            editor.changePhoto()
+            photosByVersion[state.value.photoVersion] = photo
         }
-    }
 
     private fun setPhotoCorners(corners: PhotoCorners) {
         viewModelScope.launch {
@@ -198,13 +196,13 @@ class WallEditorViewModel(
     }
 
     private suspend fun DesignStore.show(design: SavedDesign) {
+        val photo = photo(design.id)
         saved = design.design
-        _photo.value = null
-        photoClear = 0
-        photosByClear.clear()
+        photoVersion = 0
+        photosByVersion.clear()
         _open.value = OpenDesign(design.id, design.name)
         editor.open(design.design)
-        _photo.value = photo(design.id)
+        _photo.value = photo
     }
 
     private fun blankWall() = SampleDesigns.emptyWall.copy(units = state.value.design.units)

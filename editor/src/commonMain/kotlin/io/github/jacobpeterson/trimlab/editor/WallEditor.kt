@@ -40,7 +40,7 @@ class WallEditor(
     private val sceneBuilder: SceneBuilder = SceneBuilder(),
 ) {
     private var history = UndoStack(Version(initial))
-    private var clears = 0
+    private var photoVersions = 0
     private var drag: Drag? = null
     private val design: WallDesign get() = drag?.design ?: history.present.design
     private var selection: LayerId? = null
@@ -52,7 +52,7 @@ class WallEditor(
     fun open(design: WallDesign) {
         drag = null
         history = UndoStack(Version(design))
-        clears = 0
+        photoVersions = 0
         selection = null
         selectedOpening = null
         publish()
@@ -110,9 +110,14 @@ class WallEditor(
         settleDrag()
         val cleared = design.cleared()
         if (evenIfBlank || cleared != design) {
-            clears++
-            history = history.record(Version(cleared, clears))
+            history = history.record(Version(cleared, ++photoVersions))
         }
+        publish()
+    }
+
+    fun changePhoto() {
+        settleDrag()
+        history = history.record(history.present.copy(photo = ++photoVersions))
         publish()
     }
 
@@ -351,12 +356,12 @@ class WallEditor(
                 } ?: design.wall.bounds,
             canUndo = history.canUndo,
             canRedo = history.canRedo,
-            clear = history.present.clear,
+            photoVersion = history.present.photo,
         )
 
     private data class Version(
         val design: WallDesign,
-        val clear: Int = 0,
+        val photo: Int = 0,
     )
 
     private data class Drag(

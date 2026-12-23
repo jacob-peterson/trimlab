@@ -110,11 +110,29 @@ class WallEditorTest {
         val editor = WallEditor(empty)
 
         editor.clear(evenIfBlank = true)
-        assertEquals(1, editor.state.value.clear)
+        assertEquals(1, editor.state.value.photoVersion)
 
         editor.undo()
-        assertEquals(0, editor.state.value.clear)
+        assertEquals(0, editor.state.value.photoVersion)
         assertEquals(empty, editor.state.value.design)
+    }
+
+    @Test
+    fun changingThePhotoIsAStepOfItsOwn() {
+        val editor = WallEditor(railed)
+
+        editor.changePhoto()
+        editor.addLayer(baseboard)
+        assertEquals(1, editor.state.value.photoVersion)
+
+        editor.undo()
+        assertEquals(1, editor.state.value.photoVersion)
+        editor.undo()
+        assertEquals(0, editor.state.value.photoVersion)
+        assertEquals(railed, editor.state.value.design)
+
+        editor.changePhoto()
+        assertEquals(2, editor.state.value.photoVersion)
     }
 
     @Test

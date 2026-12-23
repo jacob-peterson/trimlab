@@ -66,6 +66,8 @@ sealed interface EditorAction {
         val photo: WallPhoto,
     ) : EditorAction
 
+    data object DeletePhoto : EditorAction
+
     data class SetPhotoCorners(
         val corners: PhotoCorners,
     ) : EditorAction

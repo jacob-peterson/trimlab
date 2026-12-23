@@ -68,9 +68,9 @@ import io.github.jacobpeterson.trimlab.ui.layers.LayerPanel
 import io.github.jacobpeterson.trimlab.ui.layers.WallSection
 import io.github.jacobpeterson.trimlab.ui.layers.selectedLayer
 import io.github.jacobpeterson.trimlab.ui.photo.PhotoPicking
-import io.github.jacobpeterson.trimlab.ui.photo.PhotoWall
-import io.github.jacobpeterson.trimlab.ui.photo.RoomToggle
-import io.github.jacobpeterson.trimlab.ui.photo.RoomToggleHeight
+import io.github.jacobpeterson.trimlab.ui.photo.PhotoPickingDialog
+import io.github.jacobpeterson.trimlab.ui.photo.PhotoSection
+import io.github.jacobpeterson.trimlab.ui.photo.PhotoTools
 import io.github.jacobpeterson.trimlab.ui.photo.photoWithTrim
 import io.github.jacobpeterson.trimlab.ui.photo.rememberImage
 import io.github.jacobpeterson.trimlab.ui.photo.toJpeg
@@ -99,8 +99,12 @@ fun DesignScreen(
     onDesigns: () -> Unit = {},
     photo: WallPhoto? = null,
     picking: PhotoPicking? = null,
-    inRoom: Boolean = false,
-    onRoom: (Boolean) -> Unit = {},
+    photoShown: Boolean = true,
+    onPhotoShown: (Boolean) -> Unit = {},
+    photoOpen: Boolean = false,
+    onPhotoOpen: (Boolean) -> Unit = {},
+    drawnWall: Boolean = true,
+    onDrawnWall: (Boolean) -> Unit = {},
     onCorners: () -> Unit = {},
     onForeground: () -> Unit = {},
     onSharePhoto: ((jpeg: ByteArray) -> Unit)? = null,
@@ -110,9 +114,11 @@ fun DesignScreen(
     val scope = rememberCoroutineScope()
     var wallOpen by rememberSaveable { mutableStateOf(false) }
     var adding by rememberSaveable { mutableStateOf(false) }
+    var pickingPhoto by rememberSaveable { mutableStateOf(false) }
     val image = rememberImage(photo?.image)
     val foreground = rememberImage(photo?.foreground)
-    val room = if (inRoom && photo != null) image else null
+    val inRoom = photo != null && photoShown
+    val starting = picking != null && photo == null && !drawnWall && state.design.isBlank
     var touched by remember { mutableStateOf<Dimension?>(null) }
     NavigationBackHandler(
         state = rememberNavigationEventState(NavigationEventInfo.None),
@@ -120,7 +126,10 @@ fun DesignScreen(
         onBackCompleted = { adding = false },
     )
     LaunchedEffect(state.selection, state.selectedOpening) {
-        if (state.selection != null || state.selectedOpening != null) wallOpen = false
+        if (state.selection != null || state.selectedOpening != null) {
+            wallOpen = false
+            onPhotoOpen(false)
+        }
     }
     val shaping = { action: EditorAction ->
         if (action is EditorAction.DragTo || action is EditorAction.ScrubTo ||
@@ -139,7 +148,7 @@ fun DesignScreen(
     }
     var sharing by remember { mutableStateOf(false) }
     val share: (() -> Unit)? =
-        if (room == null || photo == null || onSharePhoto == null) {
+        if (image == null || photo == null || onSharePhoto == null) {
             null
         } else {
             {
@@ -149,14 +158,23 @@ fun DesignScreen(
                         val picture =
                             withContext(
                                 Dispatchers.Default,
-                            ) { photoWithTrim(state.scene, room, photo.corners, foreground).toJpeg() }
+                            ) { photoWithTrim(state.scene, image, photo.corners, foreground).toJpeg() }
                         sharing = false
                         onSharePhoto(picture)
                     }
                 }
             }
         }
-    val showWall = wallOpen && state.selection == null && state.selectedOpening == null
+    val pickPhoto: (() -> Unit)? =
+        picking?.let { { if (it.take == null) it.choose() else pickingPhoto = true } }
+    val nothingSelected = state.selection == null && state.selectedOpening == null
+    val showWall = wallOpen && !photoOpen && nothingSelected
+    val showPhoto = photoOpen && nothingSelected
+    val openWall = { open: Boolean ->
+        if (open) onAction(EditorAction.Select(null))
+        wallOpen = open
+        onPhotoOpen(false)
+    }
     val typing =
         keypad?.takeIf {
             state.selectedLayer
@@ -164,6 +182,10 @@ fun DesignScreen(
                 ?.measurements
                 ?.containsKey(it) == true
         }
+    val take = picking?.take
+    if (pickingPhoto && take != null) {
+        PhotoPickingDialog(take, picking.choose, onDismiss = { pickingPhoto = false })
+    }
     Scaffold(
         modifier = modifier,
         topBar = {
@@ -176,16 +198,16 @@ fun DesignScreen(
                 name = name,
                 onDesigns = onDesigns,
                 onClear = {
+                    onDrawnWall(photo == null)
                     onAction(EditorAction.ClearDesign)
                     offerUndo("Design cleared")
                 },
-                picking = picking,
                 hasPhoto = photo != null,
             )
         },
         snackbarHost = { SnackbarHost(snackbar) },
         floatingActionButton = {
-            if (typing == null && !adding) {
+            if (typing == null && !adding && !starting) {
                 AddButton(
                     onClick = { adding = true },
                     modifier = Modifier.bottomInsetPadding(),
@@ -194,64 +216,71 @@ fun DesignScreen(
         },
         contentWindowInsets = WindowInsets(0),
     ) { padding ->
+        if (starting) {
+            StartScreen(
+                picking,
+                onDrawnWall = { onDrawnWall(true) },
+                modifier = Modifier.padding(padding).fillMaxSize(),
+                contentPadding = contentPadding,
+            )
+            return@Scaffold
+        }
         BoxWithConstraints(Modifier.padding(padding).fillMaxSize()) {
             val hinting =
-                room == null && !hints.seen(Hint.DRAG) && typing == null && !adding &&
+                !hints.seen(Hint.DRAG) && typing == null && !adding &&
                     state.scene.handles.any {
                         val id = it.id
                         (id.layer != null && id.layer == state.selection) ||
                             (id is HandleId.OfOpening && id.opening == state.selectedOpening)
                     }
-            val toggleHeight = if (image == null) 0.dp else RoomToggleHeight
             val wallArea =
                 minOf(
-                    wallHeight,
-                    (room?.heightToFill(maxWidth) ?: state.design.wall.heightToFill(maxWidth)) + toggleHeight,
+                    if (inRoom) maxHeight * PHOTO_SHARE else wallHeight,
+                    image?.takeIf { inRoom }?.heightToFill(maxWidth) ?: state.design.wall.heightToFill(maxWidth),
                     maxHeight - if (typing == null) MinSheetHeight else KeypadSheetHeight,
                 ).coerceAtLeast(MinWallArea)
             val beside = maxWidth > maxHeight
             val sideWidth = minOf(SidePanelWidth, maxWidth / 2)
             val wallSpot: @Composable (Modifier) -> Unit = { placed ->
-                Column(placed) {
-                    Box(Modifier.fillMaxWidth().weight(1f)) {
-                        if (room != null && photo != null) {
-                            PhotoWall(
-                                scene = state.scene,
-                                units = state.design.units,
-                                photo = room,
+                Box(placed) {
+                    if (photo != null && photoShown) {
+                        if (image != null) {
+                            EditablePhoto(
+                                state = state,
+                                onAction = shaping,
+                                photo = image,
                                 corners = photo.corners,
                                 modifier = Modifier.fillMaxSize().testTag(WALL),
                                 foreground = foreground,
-                            )
-                        } else {
-                            EditableWall(
-                                state = state,
-                                onAction = shaping,
-                                modifier = Modifier.fillMaxSize().testTag(WALL),
-                                wallHandles = showWall,
                                 highlight = touched,
                                 onDimension = onDimension,
                             )
-                            if (state.design.layers.isEmpty() && state.design.openings.isEmpty()) {
-                                EmptyWallInvite(
-                                    onAdd = { adding = true },
-                                    modifier = Modifier.align(Alignment.Center).padding(contentPadding),
-                                )
-                            }
                         }
-                        if (hinting) {
-                            DragHint(
-                                onDismiss = { hints.markSeen(Hint.DRAG) },
-                                modifier =
-                                    Modifier
-                                        .align(Alignment.BottomCenter)
-                                        .padding(bottom = 8.dp)
-                                        .padding(contentPadding),
+                    } else {
+                        EditableWall(
+                            state = state,
+                            onAction = shaping,
+                            modifier = Modifier.fillMaxSize().testTag(WALL),
+                            wallHandles = showWall,
+                            highlight = touched,
+                            onDimension = onDimension,
+                        )
+                        if (state.design.isBlank) {
+                            EmptyWallInvite(
+                                onAdd = { adding = true },
+                                modifier = Modifier.align(Alignment.Center).padding(contentPadding),
                             )
                         }
                     }
-                    if (image != null) {
-                        RoomToggle(inRoom, onRoom, onCorners, onForeground, share, Modifier.padding(contentPadding))
+                    if (hinting) {
+                        DragHint(
+                            onDismiss = { hints.markSeen(Hint.DRAG) },
+                            modifier =
+                                Modifier
+                                    .align(Alignment.BottomCenter)
+                                    .padding(bottom = 8.dp)
+                                    .padding(contentPadding),
+                        )
                     }
                 }
             }
@@ -278,6 +307,7 @@ fun DesignScreen(
                             onClose = { adding = false },
                             modifier = Modifier.fillMaxSize(),
                             contentPadding = contentPadding,
+                            onPhoto = pickPhoto.takeIf { photo == null },
                         )
                     } else {
                         LayerSheet(
@@ -286,16 +316,41 @@ fun DesignScreen(
                             onCustom = onCustom,
                             onDeleted = { name -> offerUndo("$name deleted") },
                             wallOpen = showWall,
-                            onToggleWall = {
-                                if (!showWall) onAction(EditorAction.Select(null))
-                                wallOpen = !showWall
-                            },
+                            onToggleWall = { openWall(!showWall) },
                             onTouchSetting = { touched = it },
                             onDimension = onDimension,
                             scroll = sheetScroll,
-                            inRoom = room != null,
+                            inRoom = inRoom,
                             contentPadding = contentPadding,
-                        )
+                        ) {
+                            if (image != null) {
+                                PhotoSection(
+                                    photo = image,
+                                    shown = photoShown,
+                                    onShown = onPhotoShown,
+                                    open = showPhoto,
+                                    onToggle = {
+                                        if (!showPhoto) onAction(EditorAction.Select(null))
+                                        onPhotoOpen(!showPhoto)
+                                    },
+                                    tools =
+                                        PhotoTools(
+                                            onCorners = onCorners,
+                                            onForeground = onForeground,
+                                            onWallSize = onWallSize,
+                                            onChange = pickPhoto,
+                                            onShare = share,
+                                            onDelete = {
+                                                onDrawnWall(true)
+                                                onPhotoOpen(false)
+                                                onAction(EditorAction.DeletePhoto)
+                                                offerUndo("Photo deleted")
+                                            },
+                                        ),
+                                    contentPadding = contentPadding,
+                                )
+                            }
+                        }
                     }
                 }
             }
@@ -346,6 +401,7 @@ private fun LayerSheet(
     scroll: ScrollState,
     inRoom: Boolean,
     contentPadding: PaddingValues,
+    photoLayer: @Composable () -> Unit,
 ) {
     Column(
         Modifier
@@ -372,17 +428,19 @@ private fun LayerSheet(
             open = wallOpen,
             onToggle = onToggleWall,
             onAction = onAction,
-            modifier = Modifier.padding(top = 2.dp, bottom = 8.dp),
+            modifier = Modifier.padding(vertical = 2.dp),
             contentPadding = contentPadding,
             onDimension = onDimension,
             onTouchSetting = onTouchSetting,
             inRoom = inRoom,
         )
+        photoLayer()
     }
 }
 
 internal const val LAYER_SHEET = "layer-sheet"
 
+private const val PHOTO_SHARE = 0.7f
 private val MinSheetHeight = 160.dp
 private val ClearOfTheAddButton = 88.dp
 private val KeypadSheetHeight = 440.dp

@@ -19,6 +19,8 @@ data class WallDesign(
 
     fun opening(id: OpeningId): Opening? = openings.firstOrNull { it.id == id }
 
+    val isBlank: Boolean get() = layers.isEmpty() && openings.isEmpty()
+
     fun cleared(): WallDesign = WallDesign(wall, emptyList(), units)
 
     companion object {

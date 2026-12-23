@@ -1,6 +1,7 @@
 package io.github.jacobpeterson.trimlab.ui
 
 import androidx.compose.foundation.layout.PaddingValues
+import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.size
 import androidx.compose.material3.Surface
 import androidx.compose.runtime.Composable
@@ -21,6 +22,8 @@ import androidx.compose.ui.unit.dp
 import io.github.jacobpeterson.trimlab.data.SavedDesign
 import io.github.jacobpeterson.trimlab.editor.EditorState
 import io.github.jacobpeterson.trimlab.model.LayerId
+import io.github.jacobpeterson.trimlab.model.PhotoCorners
+import io.github.jacobpeterson.trimlab.model.PhotoPoint
 import io.github.jacobpeterson.trimlab.model.Rgb
 import io.github.jacobpeterson.trimlab.model.TrimLayer
 import io.github.jacobpeterson.trimlab.model.WallDesign
@@ -32,13 +35,17 @@ import io.github.jacobpeterson.trimlab.ui.color.LocalSavedColors
 import io.github.jacobpeterson.trimlab.ui.color.PaintColor
 import io.github.jacobpeterson.trimlab.ui.color.SavedColors
 import io.github.jacobpeterson.trimlab.ui.design.DesignScreen
+import io.github.jacobpeterson.trimlab.ui.design.EditablePhoto
 import io.github.jacobpeterson.trimlab.ui.design.Hint
 import io.github.jacobpeterson.trimlab.ui.design.InMemoryHints
+import io.github.jacobpeterson.trimlab.ui.design.StartScreen
 import io.github.jacobpeterson.trimlab.ui.designs.DesignsScreen
 import io.github.jacobpeterson.trimlab.ui.layers.AddTrimSheet
 import io.github.jacobpeterson.trimlab.ui.licences.LicencesScreen
 import io.github.jacobpeterson.trimlab.ui.licences.licences
 import io.github.jacobpeterson.trimlab.ui.licences.readLicences
+import io.github.jacobpeterson.trimlab.ui.photo.PhotoPicking
+import io.github.jacobpeterson.trimlab.ui.photo.grayPhoto
 import io.github.jacobpeterson.trimlab.ui.theme.TrimLabTheme
 import io.github.takahirom.roborazzi.captureRoboImage
 import kotlinx.coroutines.runBlocking
@@ -77,6 +84,40 @@ class ScreenshotTest {
         capture("landscape-light", Landscape, dark = false) { Design(state, it) }
         capture("landscape-dark", Landscape, dark = true) { Design(state, it) }
     }
+
+    @Test
+    fun startInLightAndDark() {
+        for (dark in listOf(false, true)) {
+            capture("start-${if (dark) "dark" else "light"}", Phone, dark) {
+                Surface(it) {
+                    StartScreen(
+                        PhotoPicking(take = {}, choose = {}),
+                        onDrawnWall = {},
+                        modifier = Modifier.fillMaxSize(),
+                        contentPadding = PaddingValues(horizontal = 16.dp),
+                    )
+                }
+            }
+        }
+    }
+
+    @Test
+    fun framesSelectedOnAPhoto() =
+        capture("photo-frames", DpSize(400.dp, 300.dp), dark = false) {
+            EditablePhoto(
+                selecting(TrimKind.PICTURE_FRAME),
+                onAction = {},
+                photo = grayPhoto(),
+                corners =
+                    PhotoCorners(
+                        PhotoPoint(0.1, 0.07),
+                        PhotoPoint(0.9, 0.22),
+                        PhotoPoint(0.9, 0.78),
+                        PhotoPoint(0.1, 0.93),
+                    ),
+                modifier = it,
+            )
+        }
 
     @Test
     fun designsInLightAndDark() {

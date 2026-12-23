@@ -4,8 +4,8 @@ import androidx.compose.runtime.getValue
 import androidx.compose.ui.test.ExperimentalTestApi
 import androidx.compose.ui.test.assertIsOff
 import androidx.compose.ui.test.assertIsOn
-import androidx.compose.ui.test.assertIsSelected
 import androidx.compose.ui.test.click
+import androidx.compose.ui.test.hasTestTag
 import androidx.compose.ui.test.hasText
 import androidx.compose.ui.test.onNodeWithContentDescription
 import androidx.compose.ui.test.onNodeWithTag
@@ -13,6 +13,7 @@ import androidx.compose.ui.test.onNodeWithText
 import androidx.compose.ui.test.performClick
 import androidx.compose.ui.test.performScrollTo
 import androidx.compose.ui.test.performTouchInput
+import androidx.compose.ui.test.swipeLeft
 import androidx.compose.ui.test.v2.runComposeUiTest
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import io.github.jacobpeterson.trimlab.model.OpeningKind
@@ -21,8 +22,10 @@ import io.github.jacobpeterson.trimlab.ui.EditorAction
 import io.github.jacobpeterson.trimlab.ui.SampleDesigns
 import io.github.jacobpeterson.trimlab.ui.TrimLabApp
 import io.github.jacobpeterson.trimlab.ui.WallEditorViewModel
-import io.github.jacobpeterson.trimlab.ui.design.ADD_PHOTO
-import io.github.jacobpeterson.trimlab.ui.design.CHANGE_PHOTO
+import io.github.jacobpeterson.trimlab.ui.design.GRIP
+import io.github.jacobpeterson.trimlab.ui.design.START
+import io.github.jacobpeterson.trimlab.ui.layers.ADD_BUTTON
+import io.github.jacobpeterson.trimlab.ui.layers.ADD_PHOTO
 import org.jetbrains.compose.resources.decodeToImageBitmap
 import kotlin.test.Test
 import kotlin.test.assertContentEquals
@@ -39,20 +42,39 @@ class PlainPhotoTest : ComposeUiTest() {
     private val image = SamplePhoto.photo.image
 
     @Test
-    fun aTakenPhotoIsShownWithTheWallOnItsCorners() =
+    fun aNewDesignStartsWithAPhotoOfTheWall() =
         runComposeUiTest {
+            viewModel.onAction(EditorAction.ClearDesign)
             show { onPhoto, _ -> PhotoPicking(take = { onPhoto(image) }, choose = {}) }
+            onNodeWithText(START).assertExists()
 
-            openMenu(ADD_PHOTO)
             onNodeWithText("Take a photo").performClick()
             waitUntil(timeoutMillis = LOAD_TIMEOUT) { has("Done") }
             assertNull(viewModel.photo.value)
             onNodeWithText("Done").performClick()
-            waitUntil(timeoutMillis = LOAD_TIMEOUT) { has(SEE_IN_ROOM) }
+            waitForPhoto()
 
-            onNodeWithText(SEE_IN_ROOM).assertIsSelected()
+            onNodeWithText(START).assertDoesNotExist()
+            onNodeWithContentDescription(IN_PHOTO).assertExists()
             assertContentEquals(image, viewModel.photo.value?.image)
-            openMenu(CHANGE_PHOTO)
+        }
+
+    @Test
+    fun theAddButtonPutsAPhotoBehindADrawnWall() =
+        runComposeUiTest {
+            show { onPhoto, _ -> PhotoPicking(take = { onPhoto(image) }, choose = {}) }
+            onNodeWithText(START).assertDoesNotExist()
+
+            onNodeWithTag(ADD_BUTTON).performClick()
+            onNodeWithText(ADD_PHOTO).performClick()
+            onNodeWithText("Take a photo").performClick()
+            waitUntil(timeoutMillis = LOAD_TIMEOUT) { has("Done") }
+            onNodeWithText("Done").performClick()
+            waitForPhoto()
+
+            onNodeWithContentDescription(IN_PHOTO).assertExists()
+            onNodeWithTag(ADD_BUTTON).performClick()
+            onNodeWithText(ADD_PHOTO).assertDoesNotExist()
         }
 
     @Test
@@ -60,21 +82,79 @@ class PlainPhotoTest : ComposeUiTest() {
         runComposeUiTest {
             show { onPhoto, _ -> PhotoPicking(take = null, choose = { onPhoto(image) }) }
 
-            openMenu(ADD_PHOTO)
+            onNodeWithTag(ADD_BUTTON).performClick()
+            onNodeWithText(ADD_PHOTO).performClick()
 
             waitUntil(timeoutMillis = LOAD_TIMEOUT) { has("Place the wall's corners") }
         }
 
     @Test
+    fun deletingThePhotoGoesBackToADrawnWallAndUndoBringsItBack() =
+        runComposeUiTest {
+            showWithPhoto()
+
+            onNodeWithText(PHOTO_LAYER).performScrollTo().performTouchInput { swipeLeft() }
+            waitForIdle()
+
+            assertNull(viewModel.photo.value)
+            onNodeWithContentDescription(IN_PHOTO).assertDoesNotExist()
+            onNodeWithText("Baseboard").assertExists()
+            onNodeWithText("Photo deleted").assertExists()
+
+            onNodeWithText("Undo").performClick()
+            waitForPhoto()
+            onNodeWithContentDescription(IN_PHOTO).assertExists()
+        }
+
+    @Test
+    fun aBlankWallWhosePhotoIsDeletedStaysDrawn() =
+        runComposeUiTest {
+            viewModel.onAction(EditorAction.ClearDesign)
+            showWithPhoto()
+
+            openPhotoLayer()
+            onNodeWithText("Delete").performScrollTo().performClick()
+            waitForIdle()
+
+            onNodeWithText(START).assertDoesNotExist()
+            onNodeWithText("A blank wall").assertExists()
+        }
+
+    @Test
+    fun thePhotoCanBeHiddenForTheDrawingWithoutLosingIt() =
+        runComposeUiTest {
+            showWithPhoto()
+
+            onNodeWithContentDescription(SHOW_PHOTO)
+                .performScrollTo()
+                .assertIsOn()
+                .performClick()
+                .assertIsOff()
+
+            onNodeWithContentDescription(IN_PHOTO).assertDoesNotExist()
+            assertNotNull(viewModel.photo.value)
+        }
+
+    @Test
+    fun trimIsSelectedOnThePhotoAndItsSettingsOpen() =
+        runComposeUiTest {
+            showWithPhoto()
+            openPhotoLayer()
+
+            viewModel.onAction(EditorAction.Select(SampleDesigns.chairRail))
+            waitForIdle()
+
+            onNode(hasTestTag(GRIP)).assertExists()
+            onNodeWithText(WALL_CORNERS).assertDoesNotExist()
+        }
+
+    @Test
     fun theCornersOfAPhotoCanBeCorrectedLater() =
         runComposeUiTest {
-            viewModel.onAction(EditorAction.SetPhoto(SamplePhoto.photo))
-            show { _, _ -> PhotoPicking(take = null, choose = {}) }
-            waitUntil(timeoutMillis = LOAD_TIMEOUT) { has(SEE_IN_ROOM) }
+            showWithPhoto()
 
-            onNodeWithText(SEE_IN_ROOM).performClick()
-            onNodeWithText(ADJUST).performClick()
-            onNodeWithText(WALL_CORNERS).performClick()
+            openPhotoLayer()
+            onNodeWithText(WALL_CORNERS).performScrollTo().performClick()
             waitUntil(timeoutMillis = LOAD_TIMEOUT) { has("Done") }
             onNodeWithContentDescription("Top left corner").nudge("Move right")
             onNodeWithText("Done").performClick()
@@ -88,19 +168,16 @@ class PlainPhotoTest : ComposeUiTest() {
     @Test
     fun whatIsPaintedInFrontIsKeptWithThePhoto() =
         runComposeUiTest {
-            viewModel.onAction(EditorAction.SetPhoto(SamplePhoto.photo))
-            show { _, _ -> PhotoPicking(take = null, choose = {}) }
-            waitUntil(timeoutMillis = LOAD_TIMEOUT) { has(SEE_IN_ROOM) }
+            showWithPhoto()
 
-            onNodeWithText(SEE_IN_ROOM).performClick()
-            onNodeWithText(ADJUST).performClick()
-            onNodeWithText(IN_FRONT).performClick()
+            openPhotoLayer()
+            onNodeWithText(IN_FRONT).performScrollTo().performClick()
             waitUntil(timeoutMillis = LOAD_TIMEOUT) { has("Done") }
             onNodeWithTag(PAINTED_PHOTO).performTouchInput { click() }
             onNodeWithText("Done").performClick()
-            waitForIdle()
+            waitForPhoto()
 
-            onNodeWithText(SEE_IN_ROOM).assertIsSelected()
+            onNodeWithContentDescription(IN_PHOTO).assertExists()
             assertNotNull(viewModel.photo.value?.foreground)
             assertSame(image, viewModel.photo.value?.image)
         }
@@ -108,56 +185,46 @@ class PlainPhotoTest : ComposeUiTest() {
     @Test
     fun aBlockedCameraIsExplained() =
         runComposeUiTest {
+            viewModel.onAction(EditorAction.ClearDesign)
             show { _, onCameraBlocked -> PhotoPicking(take = onCameraBlocked, choose = {}) }
 
-            openMenu(ADD_PHOTO)
             onNodeWithText("Take a photo").performClick()
 
             onNodeWithText("Camera access is off").assertExists()
         }
 
     @Test
-    fun thePhotoIsSharedOnlyFromTheRoom() =
+    fun thePhotoIsSharedFromItsLayer() =
         runComposeUiTest {
-            viewModel.onAction(EditorAction.SetPhoto(SamplePhoto.photo))
             val shared = mutableListOf<ByteArray>()
-            show(onSharePhoto = { shared += it }) { _, _ -> PhotoPicking(take = null, choose = {}) }
-            waitUntil(timeoutMillis = LOAD_TIMEOUT) { has(SEE_IN_ROOM) }
-            onNodeWithContentDescription(SHARE_PHOTO).assertDoesNotExist()
+            showWithPhoto { shared += it }
 
-            onNodeWithText(SEE_IN_ROOM).performClick()
-            onNodeWithContentDescription(SHARE_PHOTO).performClick()
+            openPhotoLayer()
+            onNodeWithText(SHARE_PHOTO).performScrollTo().performClick()
             waitUntil(timeoutMillis = LOAD_TIMEOUT) { shared.isNotEmpty() }
 
             assertEquals(1, shared.single().decodeToImageBitmap().width)
         }
 
     @Test
-    fun aBlankWallWithAPhotoCanBeCleared() =
+    fun clearingABlankWallWithAPhotoStartsOverAndCanBeUndone() =
         runComposeUiTest {
             viewModel.onAction(EditorAction.ClearDesign)
-            viewModel.onAction(EditorAction.SetPhoto(SamplePhoto.photo))
-            show { _, _ -> PhotoPicking(take = null, choose = {}) }
-            waitUntil(timeoutMillis = LOAD_TIMEOUT) { has(SEE_IN_ROOM) }
+            showWithPhoto()
 
             openMenu("Clear design")
-            onNodeWithText(SEE_IN_ROOM).assertDoesNotExist()
+            onNodeWithText(START).assertExists()
 
             onNodeWithText("Undo").performClick()
-            waitUntil(timeoutMillis = LOAD_TIMEOUT) { has(SEE_IN_ROOM) }
+            waitForPhoto()
         }
 
     @Test
-    fun inTheRoomEachLayerHasASwitchAndOnlyTrimStartsOn() =
+    fun onThePhotoEachLayerHasASwitchAndOnlyTrimStartsOn() =
         runComposeUiTest {
             viewModel.onAction(EditorAction.AddOpening(OpeningKind.DOOR))
             viewModel.onAction(EditorAction.Select(null))
-            viewModel.onAction(EditorAction.SetPhoto(SamplePhoto.photo))
-            show { _, _ -> PhotoPicking(take = null, choose = {}) }
-            waitUntil(timeoutMillis = LOAD_TIMEOUT) { has(SEE_IN_ROOM) }
-            onNodeWithContentDescription("Wall on the photo").assertDoesNotExist()
-
-            onNodeWithText(SEE_IN_ROOM).performClick()
+            showWithPhoto()
 
             onNodeWithContentDescription("Baseboard on the photo").assertIsOn()
             onNodeWithContentDescription("Door on the photo").assertIsOff()
@@ -171,6 +238,22 @@ class PlainPhotoTest : ComposeUiTest() {
             assertEquals(listOf(false, true), design.layers.map { it.overPhoto })
             assertNull(viewModel.state.value.selection)
         }
+
+    private fun Ui.showWithPhoto(onSharePhoto: ((ByteArray) -> Unit)? = null) {
+        viewModel.onAction(EditorAction.SetPhoto(SamplePhoto.photo))
+        show(onSharePhoto) { _, _ -> PhotoPicking(take = null, choose = {}) }
+        waitForPhoto()
+    }
+
+    private fun Ui.waitForPhoto() {
+        waitUntil(timeoutMillis = LOAD_TIMEOUT) { has(PHOTO_LAYER) }
+        waitForIdle()
+    }
+
+    private fun Ui.openPhotoLayer() {
+        onNodeWithText(PHOTO_LAYER).performScrollTo().performClick()
+        waitForIdle()
+    }
 
     private fun Ui.has(text: String) = onAllNodes(hasText(text)).fetchSemanticsNodes().isNotEmpty()
 
@@ -199,6 +282,7 @@ class PlainPhotoTest : ComposeUiTest() {
     }
 
     private companion object {
+        const val IN_PHOTO = "Wall 12 feet wide by 8 feet tall, in your photo"
         const val LOAD_TIMEOUT = 5_000L
     }
 }

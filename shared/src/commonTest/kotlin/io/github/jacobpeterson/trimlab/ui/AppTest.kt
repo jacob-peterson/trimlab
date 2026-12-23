@@ -27,9 +27,11 @@ import androidx.navigationevent.compose.LocalNavigationEventDispatcherOwner
 import io.github.jacobpeterson.trimlab.data.SavedDesign
 import io.github.jacobpeterson.trimlab.model.OpeningKind
 import io.github.jacobpeterson.trimlab.model.UnitSystem
+import io.github.jacobpeterson.trimlab.ui.design.DRAWN_WALL
 import io.github.jacobpeterson.trimlab.ui.design.Hint
 import io.github.jacobpeterson.trimlab.ui.design.InMemoryHints
 import io.github.jacobpeterson.trimlab.ui.design.MEASUREMENT_FIELD
+import io.github.jacobpeterson.trimlab.ui.design.START
 import io.github.jacobpeterson.trimlab.ui.design.VALUE_PILL
 import io.github.jacobpeterson.trimlab.ui.designs.DESIGN_NAME_FIELD
 import io.github.jacobpeterson.trimlab.ui.layers.ADD_BUTTON
@@ -204,14 +206,20 @@ class AppTest : ComposeUiTest() {
         }
 
     @Test
-    fun theFirstStartIsABlankWall() =
+    fun theFirstStartAsksForAPhotoOrADrawnWall() =
         runComposeUiTest {
             designs = InMemoryDesigns()
 
             showApp()
 
+            onNodeWithText(START).assertExists()
+            onNodeWithTag(ADD_BUTTON).assertDoesNotExist()
+
+            onNodeWithText(DRAWN_WALL).performClick()
+
+            onNodeWithText(START).assertDoesNotExist()
             onNodeWithText("A blank wall").assertExists()
-            onNodeWithText("Baseboard").assertDoesNotExist()
+            onNodeWithTag(ADD_BUTTON).assertExists()
         }
 
     @Test
@@ -332,7 +340,7 @@ class AppTest : ComposeUiTest() {
             nameNewDesign("Bedroom")
 
             onNodeWithText("Bedroom").assertExists()
-            onNodeWithText("A blank wall").assertExists()
+            onNodeWithText(START).assertExists()
             onNodeWithContentDescription("Undo").assertIsNotEnabled()
 
             openMenu("Designs")
@@ -357,7 +365,7 @@ class AppTest : ComposeUiTest() {
             onNodeWithText("Create").assertIsNotEnabled()
             nameNewDesign("Bedroom")
 
-            onNodeWithText("A blank wall").assertExists()
+            onNodeWithText(START).assertExists()
             assertEquals(listOf("Hallway", "Bedroom"), designs.saved.map { it.name })
             assertEquals(
                 UnitSystem.METRIC,
@@ -444,7 +452,7 @@ class AppTest : ComposeUiTest() {
             deleteDesign("Hallway")
             pressBack()
 
-            onNodeWithText("A blank wall").assertExists()
+            onNodeWithText(START).assertExists()
             assertEquals(listOf(SampleDesigns.emptyWall), designs.saved.map { it.design })
         }
 

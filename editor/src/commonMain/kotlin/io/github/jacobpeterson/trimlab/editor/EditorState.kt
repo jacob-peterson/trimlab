@@ -25,5 +25,5 @@ data class EditorState(
     val frame: Rect,
     val canUndo: Boolean,
     val canRedo: Boolean,
-    val clear: Int,
+    val photoVersion: Int,
 )

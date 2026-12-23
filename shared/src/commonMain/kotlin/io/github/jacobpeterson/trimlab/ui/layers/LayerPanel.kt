@@ -2,6 +2,7 @@ package io.github.jacobpeterson.trimlab.ui.layers
 
 import androidx.compose.animation.AnimatedVisibility
 import androidx.compose.animation.core.animateFloatAsState
+import androidx.compose.foundation.Image
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
 import androidx.compose.foundation.layout.Arrangement
@@ -35,6 +36,8 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.draw.rotate
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.graphics.ImageBitmap
+import androidx.compose.ui.layout.ContentScale
 import androidx.compose.ui.platform.LocalLayoutDirection
 import androidx.compose.ui.semantics.CustomAccessibilityAction
 import androidx.compose.ui.semantics.Role
@@ -160,17 +163,18 @@ fun LayerPanel(
 }
 
 @Composable
-private fun DeletableLayer(
+internal fun DeletableLayer(
     name: String,
     onDelete: () -> Unit,
     contentPadding: PaddingValues,
+    modifier: Modifier = Modifier,
     content: @Composable ColumnScope.() -> Unit,
 ) {
     SwipeToDismissBox(
         state = rememberSwipeToDismissBoxState(),
         backgroundContent = { DeleteBackground(contentPadding) },
         modifier =
-            Modifier.padding(vertical = 2.dp).semantics {
+            modifier.padding(vertical = 2.dp).semantics {
                 customActions =
                     listOf(
                         CustomAccessibilityAction("Delete ${name.lowercase()}") {
@@ -197,7 +201,7 @@ internal fun PaddingValues.plusHorizontal(extra: Dp): PaddingValues {
     return PaddingValues(start = calculateStartPadding(direction) + extra, end = calculateEndPadding(direction) + extra)
 }
 
-private val RowInset = 12.dp
+internal val RowInset = 12.dp
 
 @Composable
 private fun RowScope.DeleteBackground(contentPadding: PaddingValues) {
@@ -229,6 +233,8 @@ internal fun LayerRow(
     onClick: () -> Unit,
     overPhoto: Boolean? = null,
     onOverPhoto: (Boolean) -> Unit = {},
+    switchDescription: String = "$name on the photo",
+    picture: ImageBitmap? = null,
 ) {
     val colors = MaterialTheme.colorScheme
     val turn by animateFloatAsState(if (selected) 180f else 0f)
@@ -249,6 +255,9 @@ internal fun LayerRow(
                 .border(1.dp, colors.outline, RoundedCornerShape(4.dp)),
         ) {
             swatch.forEach { Box(Modifier.fillMaxWidth().weight(1f).background(it)) }
+            if (picture != null) {
+                Image(picture, contentDescription = null, Modifier.fillMaxSize(), contentScale = ContentScale.Crop)
+            }
         }
         Column(Modifier.weight(1f).padding(vertical = 6.dp)) {
             Text(
@@ -268,7 +277,7 @@ internal fun LayerRow(
             Switch(
                 checked = overPhoto,
                 onCheckedChange = onOverPhoto,
-                modifier = Modifier.semantics { contentDescription = "$name on the photo" },
+                modifier = Modifier.semantics { contentDescription = switchDescription },
             )
         }
         AppIcon(AppIcon.EXPAND, contentDescription = null, modifier = Modifier.rotate(turn))
