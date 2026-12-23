@@ -2,6 +2,48 @@
 
 Notable changes to TrimLab, newest first.
 
+## [0.2.0] - unreleased
+
+Measure the wall with your phone's camera, put doors, windows and outlets on
+it, and keep as many designs as you like.
+
+### Measure with the camera
+
+- On phones with ARCore or ARKit, tap the wall's edges, floor and ceiling to
+  get its width and height.
+- Tap the corners of each door and window to place them too.
+- Check and correct everything on a confirm screen before it is used. Phone AR
+  can be off by a little, so check with a tape before you cut.
+
+### Doors, windows and outlets
+
+- Add openings from the Add sheet, drag them into place and resize them, or
+  type their size and position.
+- Baseboard, chair rail and battens stop at openings, picture frames fit
+  around them, and shiplap and bead board are cut and notched to fit.
+- Casing around doors and windows, with mitered corners.
+- Cut lists include the split runs, the casing and the notches.
+
+### Colors
+
+- A full color picker with a hex field.
+- Name a color to save it on the device, and find the colors you used last
+  first.
+- A larger palette, sorted into groups.
+- The cut list names every paint color in the design.
+
+### Saved designs
+
+- Every edit is saved, and the app opens where you left it.
+- Name designs, switch between them, start new ones and delete old ones.
+- Clear a design back to a bare wall, with undo.
+
+### Also new
+
+- An app icon and a splash screen.
+- A quieter look with neutral surfaces and one accent color.
+- Grips stay clear of the screen's edges and Android's back gesture.
+
 ## [0.1.0] - 2026-12-20
 
 The first release: one wall, the trim you put on it, and a cut list. The
@@ -44,4 +86,5 @@ Android APK is attached below; the iOS app builds from source with Xcode.
   and VoiceOver can adjust.
 - An open-source licences screen in the menu.
 
+[0.2.0]: https://github.com/jacob-peterson/trimlab/releases/tag/v0.2.0
 [0.1.0]: https://github.com/jacob-peterson/trimlab/releases/tag/v0.1.0
