@@ -54,6 +54,7 @@ import io.github.jacobpeterson.trimlab.cutlist.Surface
 import io.github.jacobpeterson.trimlab.editor.EditorState
 import io.github.jacobpeterson.trimlab.model.LayerId
 import io.github.jacobpeterson.trimlab.model.Measurement
+import io.github.jacobpeterson.trimlab.model.OpeningKind
 import io.github.jacobpeterson.trimlab.model.TrimLayer
 import io.github.jacobpeterson.trimlab.model.hasRail
 import io.github.jacobpeterson.trimlab.model.trim.Baseboard
@@ -150,7 +151,7 @@ fun LayerPanel(
                         selected = selected,
                         inset = inset,
                         onClick = { onAction(EditorAction.SelectOpening(if (selected) null else opening.id)) },
-                        overPhoto = opening.overPhoto.takeIf { inRoom },
+                        overPhoto = opening.overPhoto.takeIf { inRoom && opening.kind != OpeningKind.DOORWAY },
                         onOverPhoto = { onAction(EditorAction.SetOverPhoto(Surface.Opening(opening.id), it)) },
                     )
                     AnimatedVisibility(visible = selected) {

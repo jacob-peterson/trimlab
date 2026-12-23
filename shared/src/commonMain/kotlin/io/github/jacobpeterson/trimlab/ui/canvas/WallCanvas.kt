@@ -14,6 +14,7 @@ import androidx.compose.ui.graphics.Path
 import androidx.compose.ui.graphics.PathEffect
 import androidx.compose.ui.graphics.drawscope.DrawScope
 import androidx.compose.ui.graphics.drawscope.Stroke
+import androidx.compose.ui.graphics.drawscope.clipPath
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.Density
 import androidx.compose.ui.unit.dp
@@ -29,6 +30,8 @@ import io.github.jacobpeterson.trimlab.scene.Axis
 import io.github.jacobpeterson.trimlab.scene.Point
 import io.github.jacobpeterson.trimlab.scene.Scene
 import io.github.jacobpeterson.trimlab.scene.SceneBuilder
+import io.github.jacobpeterson.trimlab.scene.SceneElement
+import io.github.jacobpeterson.trimlab.scene.SceneElement.Around
 import io.github.jacobpeterson.trimlab.scene.SceneElement.Fill
 import io.github.jacobpeterson.trimlab.scene.SceneElement.Floor
 import io.github.jacobpeterson.trimlab.scene.SceneElement.Light
@@ -121,8 +124,14 @@ internal fun DrawScope.drawScene(
     scene: Scene,
     viewport: Viewport,
     strokeScale: Float = 1f,
+) = drawElements(scene.elements, viewport, strokeScale)
+
+private fun DrawScope.drawElements(
+    elements: List<SceneElement>,
+    viewport: Viewport,
+    strokeScale: Float,
 ) {
-    scene.elements.forEach { element ->
+    elements.forEach { element ->
         when (element) {
             is Fill -> {
                 drawWallRect(viewport, element.rect, element.color)
@@ -150,6 +159,11 @@ internal fun DrawScope.drawScene(
                         Color.Black.copy(alpha = element.darken),
                     ),
                 )
+            }
+
+            is Around -> {
+                val outline = viewport.outlineOf(element.within) - viewport.outlineOf(element.holes)
+                clipPath(outline) { drawElements(element.paint, viewport, strokeScale) }
             }
 
             is Floor -> {
@@ -203,6 +217,11 @@ private fun DrawScope.drawFade(
         Size(screen.width, screen.height),
     )
 }
+
+private fun Viewport.outlineOf(rect: Rect): Path = Path().apply { addRect(toScreen(rect).toComposeRect()) }
+
+private fun Viewport.outlineOf(rects: List<Rect>): Path =
+    rects.fold(Path()) { joined, rect -> joined + outlineOf(rect) }
 
 private fun Viewport.silhouette(
     pieces: List<ScenePiece>,

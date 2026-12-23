@@ -56,8 +56,8 @@ private fun WallDesign.outlineOf(opening: Opening): Rect {
 private val RunSpec.stopsAt: Set<OpeningKind>
     get() =
         when (this) {
-            is Baseboard -> setOf(OpeningKind.DOOR)
-            is ChairRail -> setOf(OpeningKind.DOOR, OpeningKind.WINDOW)
+            is Baseboard -> setOf(OpeningKind.DOOR, OpeningKind.DOORWAY)
+            is ChairRail -> setOf(OpeningKind.DOOR, OpeningKind.DOORWAY, OpeningKind.WINDOW)
             is Crown -> emptySet()
         }
 

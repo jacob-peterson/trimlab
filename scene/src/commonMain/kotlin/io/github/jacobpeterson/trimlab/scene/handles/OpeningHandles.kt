@@ -53,7 +53,7 @@ private fun Opening.sill(
     wallHeight: Length,
     grid: Precision,
 ): Handle? {
-    if (kind == OpeningKind.DOOR) return null
+    if (kind.standsOnFloor) return null
     return Handle(
         id = HandleId.OpeningSill(id),
         axis = Axis.VERTICAL,

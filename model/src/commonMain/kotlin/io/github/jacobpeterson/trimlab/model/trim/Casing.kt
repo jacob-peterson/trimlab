@@ -27,7 +27,7 @@ data class Casing(
         }
 
     companion object {
-        val Cased: Set<OpeningKind> = setOf(OpeningKind.DOOR, OpeningKind.WINDOW)
+        val Cased: Set<OpeningKind> = setOf(OpeningKind.DOOR, OpeningKind.DOORWAY, OpeningKind.WINDOW)
 
         val StockWidths =
             Standard.StockSizes(

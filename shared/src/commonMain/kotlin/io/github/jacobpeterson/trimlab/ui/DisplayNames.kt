@@ -160,6 +160,7 @@ internal val OpeningKind.displayName: String
     get() =
         when (this) {
             OpeningKind.DOOR -> "Door"
+            OpeningKind.DOORWAY -> "Doorway"
             OpeningKind.WINDOW -> "Window"
             OpeningKind.OUTLET -> "Outlet"
         }

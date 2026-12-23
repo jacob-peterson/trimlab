@@ -13,6 +13,7 @@ internal fun Opening.drawn(): List<SceneElement> {
     if (rect.isEmpty) return emptyList()
     return when (kind) {
         OpeningKind.DOOR -> rect.door(color)
+        OpeningKind.DOORWAY -> rect.doorway(color)
         OpeningKind.WINDOW -> rect.window(color)
         OpeningKind.OUTLET -> rect.outlet(color)
     }
@@ -34,6 +35,14 @@ private fun Rect.door(color: Rgb): List<SceneElement> {
         }
     return listOf(Fill(this, color)) + panels + listOfNotNull(knob?.let { Fill(it, KnobColor) }) +
         edges(OpeningEdge)
+}
+
+private fun Rect.doorway(color: Rgb): List<SceneElement> {
+    val jamb = minOf(width / DOOR_STILE_SHARE, DoorStile)
+    return listOf(
+        Fill(this, color.toward(Black, JAMB_SHADE)),
+        Fill(Rect(left + jamb, bottom, right - jamb, top - jamb), color),
+    ).filterNot { it.rect.isEmpty } + edges(OpeningEdge)
 }
 
 private fun Rect.window(color: Rgb): List<SceneElement> {
@@ -74,5 +83,6 @@ private const val DOOR_STILE_SHARE = 6
 private const val LOCK_RAIL_DIVISIONS = 5
 private const val SOCKET_SPACING = 3
 private const val PANEL_SHADE = 15
+private const val JAMB_SHADE = 25
 private const val SASH_SHARE = 16
 private const val OUTLET_SLOT_SHARE = 6

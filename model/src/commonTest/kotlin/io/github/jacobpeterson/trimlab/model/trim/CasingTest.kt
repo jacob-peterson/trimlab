@@ -44,6 +44,6 @@ class CasingTest {
 
     @Test
     fun goesAroundDoorsAndWindowsButNotOutlets() {
-        assertEquals(setOf(OpeningKind.DOOR, OpeningKind.WINDOW), Casing.Cased)
+        assertEquals(setOf(OpeningKind.DOOR, OpeningKind.DOORWAY, OpeningKind.WINDOW), Casing.Cased)
     }
 }

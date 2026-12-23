@@ -99,6 +99,12 @@ sealed interface SceneElement {
         val darken: Float,
     ) : SceneElement
 
+    data class Around(
+        val holes: List<Rect>,
+        val within: Rect,
+        val paint: List<SceneElement>,
+    ) : SceneElement
+
     data class Floor(
         val left: Length,
         val right: Length,

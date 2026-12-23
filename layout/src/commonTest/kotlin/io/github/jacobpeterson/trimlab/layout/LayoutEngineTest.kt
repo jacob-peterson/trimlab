@@ -187,6 +187,20 @@ class LayoutEngineTest {
     }
 
     @Test
+    fun baseboardAndRailStopAtADoorway() {
+        val base = layer("base", Baseboard(Length.inches(5)))
+        val rail = layer("rail", ChairRail(Length.inches(32), Length.inches(3)))
+        val doorway = opening(OpeningKind.DOORWAY, Length.inches(24))
+
+        val pieces = design(base, rail, openings = listOf(doorway)).layout().pieces
+
+        assertEquals(
+            List(2) { listOf(Length.Zero to doorway.left, doorway.right to wall.width) }.flatten(),
+            pieces.map { it.bounds.left to it.bounds.right },
+        )
+    }
+
+    @Test
     fun baseboardRunsUnderWindowsAndPastOutlets() {
         val base = layer("base", Baseboard(Length.inches(5, 1, 4)))
         val openings =

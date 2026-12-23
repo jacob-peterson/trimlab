@@ -9,6 +9,7 @@ import io.github.jacobpeterson.trimlab.layout.Rect
 import io.github.jacobpeterson.trimlab.layout.layout
 import io.github.jacobpeterson.trimlab.model.LowerWall
 import io.github.jacobpeterson.trimlab.model.Measurement
+import io.github.jacobpeterson.trimlab.model.Opening
 import io.github.jacobpeterson.trimlab.model.Rgb
 import io.github.jacobpeterson.trimlab.model.Sheen
 import io.github.jacobpeterson.trimlab.model.Wall
@@ -19,6 +20,7 @@ import io.github.jacobpeterson.trimlab.model.trim.ChairRail
 import io.github.jacobpeterson.trimlab.model.trim.Crown
 import io.github.jacobpeterson.trimlab.model.trim.PictureFrame
 import io.github.jacobpeterson.trimlab.model.trim.TrimSpec
+import io.github.jacobpeterson.trimlab.scene.SceneElement.Around
 import io.github.jacobpeterson.trimlab.scene.SceneElement.Fill
 import io.github.jacobpeterson.trimlab.scene.SceneElement.Floor
 import io.github.jacobpeterson.trimlab.scene.SceneElement.Light
@@ -68,8 +70,9 @@ class SceneBuilder {
                 lowerWall?.let { Fill(bounds.copy(top = it.top), it.color) },
                 Light(bounds, WALL_BRIGHTEN * wallSheen.shine.toFloat(), WALL_DARKEN),
             )
+        val openingsInPhoto = layout.openings.filterNot { it.overPhoto }.map { it.rect }
         val overPhoto =
-            (if (wallOverPhoto) paint else emptyList()) +
+            (if (wallOverPhoto) paint.around(openingsInPhoto, bounds) else emptyList()) +
                 layout
                     .copy(
                         pieces = layout.pieces.filter { it.layer.overPhoto },
@@ -96,9 +99,16 @@ class SceneBuilder {
                     it.notches,
                 )
             }
-        val openings = layout.openings.map { SceneOpening(it.id, Rect(it.left, it.bottom, it.right, it.top)) }
+        val openings = layout.openings.map { SceneOpening(it.id, it.rect) }
         return Scene(bounds, elements, layout.handles(grid), pieces, openings, overPhoto)
     }
+
+    private fun List<SceneElement>.around(
+        holes: List<Rect>,
+        wall: Rect,
+    ): List<SceneElement> = if (holes.isEmpty()) this else listOf(Around(holes, wall, this))
+
+    private val Opening.rect: Rect get() = Rect(left, bottom, right, top)
 
     private fun Layout.drawn(): List<SceneElement> =
         pieces.flatMap { it.shapes() } + openings.flatMap { it.drawn() } + pieces.mapNotNull { it.shadow(bounds) }

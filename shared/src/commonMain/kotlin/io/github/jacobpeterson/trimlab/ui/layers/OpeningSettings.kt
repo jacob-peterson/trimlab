@@ -47,12 +47,14 @@ internal fun OpeningSettings(
             }
             Section("Position") {
                 OpeningValueRow(state, OpeningValue.fromLeft(opening), onAction)
-                if (opening.kind != OpeningKind.DOOR) OpeningValueRow(state, OpeningValue.sill(opening), onAction)
+                if (!opening.kind.standsOnFloor) OpeningValueRow(state, OpeningValue.sill(opening), onAction)
             }
         }
-        ColorPicker(opening.kind.colorLabel, opening.color, {
-            onAction(EditorAction.SetOpeningColor(opening.id, it))
-        }, contentPadding = contentPadding)
+        opening.kind.colorLabel?.let { label ->
+            ColorPicker(label, opening.color, {
+                onAction(EditorAction.SetOpeningColor(opening.id, it))
+            }, contentPadding = contentPadding)
+        }
         TextButton(onClick = onDelete, modifier = Modifier.align(Alignment.End).padding(contentPadding)) {
             AppIcon(AppIcon.DELETE, contentDescription = null, modifier = Modifier.size(18.dp))
             Spacer(Modifier.width(8.dp))
@@ -100,11 +102,12 @@ private class OpeningValue(
     }
 }
 
-private val OpeningKind.colorLabel: String
+private val OpeningKind.colorLabel: String?
     get() =
         when (this) {
             OpeningKind.WINDOW -> "Frame color"
             OpeningKind.DOOR, OpeningKind.OUTLET -> "Color"
+            OpeningKind.DOORWAY -> null
         }
 
 internal const val OPENING_SETTINGS = "opening-settings"

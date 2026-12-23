@@ -20,6 +20,7 @@ import io.github.jacobpeterson.trimlab.model.trim.ChairRail
 import io.github.jacobpeterson.trimlab.model.trim.Crown
 import io.github.jacobpeterson.trimlab.model.trim.Profile
 import io.github.jacobpeterson.trimlab.model.trim.TrimSpec
+import io.github.jacobpeterson.trimlab.scene.SceneElement.Around
 import io.github.jacobpeterson.trimlab.scene.SceneElement.Fill
 import io.github.jacobpeterson.trimlab.scene.SceneElement.Floor
 import io.github.jacobpeterson.trimlab.scene.SceneElement.Light
@@ -95,6 +96,19 @@ class SceneBuilderTest {
             design.copy(wallOverPhoto = true).let { builder.build(it).elements },
             builder.build(design).elements,
         )
+    }
+
+    @Test
+    fun wallPaintOnAPhotoLeavesOutTheOpeningsInIt() {
+        val doorway = Opening(OpeningId("doorway"), OpeningKind.DOORWAY, Length.inches(12))
+        val design =
+            WallDesign(wall, emptyList(), UnitSystem.IMPERIAL, openings = listOf(doorway), wallOverPhoto = true)
+
+        val painted = builder.build(design).overPhoto().elements
+
+        val beyond = Rect(doorway.left, doorway.bottom, doorway.right, doorway.top)
+        val whole = builder.build(design)
+        assertEquals(listOf(Around(listOf(beyond), whole.bounds, whole.elements.take(2))), painted)
     }
 
     private val room =

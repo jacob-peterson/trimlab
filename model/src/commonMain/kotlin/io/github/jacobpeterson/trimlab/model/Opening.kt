@@ -15,11 +15,13 @@ enum class OpeningKind(
     val defaultColor: Rgb,
 ) {
     DOOR(Length.inches(36), Length.inches(80), Length.Zero, Rgb(0xE6E0D4)),
+    DOORWAY(Length.inches(60), Length.inches(82), Length.Zero, Rgb(0xCFC8BC)),
     WINDOW(Length.inches(36), Length.inches(48), Length.inches(36), Rgb(0xF4F2EE)),
     OUTLET(Length.inches(2, 3, 4), Length.inches(4, 1, 2), Length.inches(12), Rgb(0xF2F0EA)),
     ;
 
-    val painted: Boolean get() = this != OUTLET
+    val painted: Boolean get() = this == DOOR || this == WINDOW
+    val standsOnFloor: Boolean get() = this == DOOR || this == DOORWAY
 }
 
 data class Opening(

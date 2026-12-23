@@ -37,6 +37,18 @@ fun Rect.between(
 ): Rect =
     Rect(left.between(to.left, t), bottom.between(to.bottom, t), right.between(to.right, t), top.between(to.top, t))
 
+private fun SceneElement.paintBetween(
+    to: SceneElement,
+    t: Float,
+): SceneElement? {
+    if (this !is SceneElement.Around || to !is SceneElement.Around || holes.size != to.holes.size) return null
+    return SceneElement.Around(
+        holes.zip(to.holes) { from, next -> from.between(next, t) },
+        within.between(to.within, t),
+        paint.between(to.paint, t) ?: return null,
+    )
+}
+
 private fun SceneElement.between(
     to: SceneElement,
     t: Float,
@@ -78,7 +90,7 @@ private fun SceneElement.between(
         }
 
         else -> {
-            null
+            paintBetween(to, t)
         }
     }
 
