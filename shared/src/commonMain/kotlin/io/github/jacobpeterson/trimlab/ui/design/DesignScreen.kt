@@ -67,6 +67,7 @@ import io.github.jacobpeterson.trimlab.ui.layers.AddTrimSheet
 import io.github.jacobpeterson.trimlab.ui.layers.LayerPanel
 import io.github.jacobpeterson.trimlab.ui.layers.WallSection
 import io.github.jacobpeterson.trimlab.ui.layers.selectedLayer
+import io.github.jacobpeterson.trimlab.ui.photo.PhotoPicking
 import io.github.jacobpeterson.trimlab.ui.photo.PhotoWall
 import io.github.jacobpeterson.trimlab.ui.photo.RoomToggle
 import io.github.jacobpeterson.trimlab.ui.photo.RoomToggleHeight
@@ -94,13 +95,15 @@ fun DesignScreen(
     name: String = DEFAULT_DESIGN_NAME,
     onDesigns: () -> Unit = {},
     photo: WallPhoto? = null,
+    picking: PhotoPicking? = null,
+    inRoom: Boolean = false,
+    onRoom: (Boolean) -> Unit = {},
 ) {
     val snackbar = remember { SnackbarHostState() }
     val sheetScroll = rememberScrollState()
     val scope = rememberCoroutineScope()
     var wallOpen by rememberSaveable { mutableStateOf(false) }
     var adding by rememberSaveable { mutableStateOf(false) }
-    var inRoom by rememberSaveable { mutableStateOf(false) }
     val image = rememberImage(photo?.image)
     val room = if (inRoom && photo != null) image else null
     var touched by remember { mutableStateOf<Dimension?>(null) }
@@ -151,6 +154,8 @@ fun DesignScreen(
                     onAction(EditorAction.ClearDesign)
                     offerUndo("Design cleared")
                 },
+                picking = picking,
+                hasPhoto = photo != null,
             )
         },
         snackbarHost = { SnackbarHost(snackbar) },
@@ -221,7 +226,7 @@ fun DesignScreen(
                         }
                     }
                     if (image != null) {
-                        RoomToggle(inRoom, onToggle = { inRoom = it }, modifier = Modifier.padding(contentPadding))
+                        RoomToggle(inRoom, onToggle = onRoom, modifier = Modifier.padding(contentPadding))
                     }
                 }
             }

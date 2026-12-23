@@ -54,6 +54,10 @@ import io.github.jacobpeterson.trimlab.ui.designs.DesignsScreen
 import io.github.jacobpeterson.trimlab.ui.layers.selectedLayer
 import io.github.jacobpeterson.trimlab.ui.licences.LICENCES
 import io.github.jacobpeterson.trimlab.ui.licences.LicencesScreen
+import io.github.jacobpeterson.trimlab.ui.photo.CameraBlockedDialog
+import io.github.jacobpeterson.trimlab.ui.photo.PhotoPicking
+import io.github.jacobpeterson.trimlab.ui.photo.StartingCorners
+import io.github.jacobpeterson.trimlab.ui.photo.rememberPhotoPicking
 import io.github.jacobpeterson.trimlab.ui.theme.TrimLabTheme
 import io.github.jacobpeterson.trimlab.ui.wallsize.ArScanning
 import io.github.jacobpeterson.trimlab.ui.wallsize.MeasuredWallScreen
@@ -79,7 +83,7 @@ fun App(
     val open by viewModel.open.collectAsStateWithLifecycle()
     val photo by viewModel.photo.collectAsStateWithLifecycle()
     val saved = remember(designs) { designs.all() }
-    TrimLabApp(state, viewModel::onAction, hints, savedColors, scanning, open, saved, photo)
+    TrimLabApp(state, viewModel::onAction, hints, savedColors, scanning, open, saved, photo, ::rememberPhotoPicking)
 }
 
 @Composable
@@ -95,12 +99,24 @@ fun TrimLabApp(
     open: OpenDesign = OpenDesign(id = 0, name = DEFAULT_DESIGN_NAME),
     saved: Flow<List<SavedDesign>> = emptyFlow(),
     photo: WallPhoto? = null,
+    photoPicking: @Composable (onPhoto: (ByteArray) -> Unit, onCameraBlocked: () -> Unit) -> PhotoPicking? =
+        { _, _ -> null },
 ) {
     var screen by rememberSaveable { mutableStateOf(Screen.DESIGN) }
     var scanFrom by rememberSaveable { mutableStateOf(Screen.WALL_SIZE) }
     var measured by remember { mutableStateOf<WallMeasurement?>(null) }
     var scannedPhoto by remember { mutableStateOf<WallPhoto?>(null) }
     var scanProblem by remember { mutableStateOf<ScanFailure?>(null) }
+    var cameraBlocked by remember { mutableStateOf(false) }
+    var inRoom by rememberSaveable(open.id) { mutableStateOf(false) }
+    val picking =
+        photoPicking(
+            {
+                onAction(EditorAction.SetPhoto(WallPhoto(it, StartingCorners)))
+                inRoom = true
+            },
+            { cameraBlocked = true },
+        )
     var measurement by rememberSaveable { mutableStateOf<Measurement?>(null) }
     var wallFocus by remember { mutableStateOf<Dimension?>(null) }
     val editing =
@@ -159,6 +175,7 @@ fun TrimLabApp(
 
     TrimLabTheme {
         CompositionLocalProvider(LocalSavedColors provides savedColors) {
+            if (cameraBlocked) CameraBlockedDialog(scanning.openSettings, onDismiss = { cameraBlocked = false })
             Surface(modifier = Modifier.fillMaxSize()) {
                 if (screen == Screen.SCAN) {
                     scanning.scanner(scanned, Modifier.fillMaxSize())
@@ -277,6 +294,9 @@ fun TrimLabApp(
                                     name = open.name,
                                     onDesigns = { screen = Screen.DESIGNS },
                                     photo = photo,
+                                    picking = picking,
+                                    inRoom = inRoom,
+                                    onRoom = { inRoom = it },
                                 )
                             }
                         }

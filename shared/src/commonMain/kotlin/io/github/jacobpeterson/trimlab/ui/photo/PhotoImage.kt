@@ -30,3 +30,11 @@ internal fun PhotoCorners.on(
     fun PhotoPoint.placed() = ScreenPoint((left + across * width).toFloat(), (top + down * height).toFloat())
     return ScreenQuad(topLeft.placed(), topRight.placed(), bottomRight.placed(), bottomLeft.placed())
 }
+
+internal val StartingCorners =
+    PhotoCorners(
+        topLeft = PhotoPoint(0.15, 0.2),
+        topRight = PhotoPoint(0.85, 0.2),
+        bottomRight = PhotoPoint(0.85, 0.8),
+        bottomLeft = PhotoPoint(0.15, 0.8),
+    )

@@ -33,6 +33,8 @@ import io.github.jacobpeterson.trimlab.ui.designs.NameDesignDialog
 import io.github.jacobpeterson.trimlab.ui.designs.NewDesignDialog
 import io.github.jacobpeterson.trimlab.ui.displayName
 import io.github.jacobpeterson.trimlab.ui.licences.licences
+import io.github.jacobpeterson.trimlab.ui.photo.PhotoPicking
+import io.github.jacobpeterson.trimlab.ui.photo.PhotoPickingDialog
 import io.github.jacobpeterson.trimlab.ui.theme.TrimLabPreview
 import io.github.jacobpeterson.trimlab.ui.wallsize.MEASURE_WITH_CAMERA
 
@@ -50,9 +52,12 @@ fun DesignTopBar(
     name: String = DEFAULT_DESIGN_NAME,
     onDesigns: () -> Unit = {},
     onClear: () -> Unit = {},
+    picking: PhotoPicking? = null,
+    hasPhoto: Boolean = false,
 ) {
     var naming by rememberSaveable { mutableStateOf(false) }
     var startingNew by rememberSaveable { mutableStateOf(false) }
+    var pickingPhoto by rememberSaveable { mutableStateOf(false) }
     var menu by remember { mutableStateOf(menuOpen) }
     TopAppBar(
         title = {
@@ -98,6 +103,12 @@ fun DesignTopBar(
                         menu = false
                         onCutList()
                     })
+                    if (picking != null) {
+                        DropdownMenuItem(text = { Text(if (hasPhoto) CHANGE_PHOTO else ADD_PHOTO) }, onClick = {
+                            menu = false
+                            if (picking.take == null) picking.choose() else pickingPhoto = true
+                        })
+                    }
                     DropdownMenuItem(
                         text = { Text("Clear design") },
                         enabled = state.design != state.design.cleared(),
@@ -127,6 +138,10 @@ fun DesignTopBar(
             }
         },
     )
+    val take = picking?.take
+    if (pickingPhoto && take != null) {
+        PhotoPickingDialog(take, picking.choose, onDismiss = { pickingPhoto = false })
+    }
     if (startingNew) {
         NewDesignDialog(
             onDismiss = { startingNew = false },
@@ -149,6 +164,9 @@ fun DesignTopBar(
         )
     }
 }
+
+internal const val ADD_PHOTO = "Add a photo of the wall"
+internal const val CHANGE_PHOTO = "Change the photo of the wall"
 
 internal val UnitSystem.displayName: String
     get() =
@@ -175,7 +193,7 @@ private fun DesignTopBarPreview() =
         )
     }
 
-@Preview(widthDp = 400, heightDp = 510)
+@Preview(widthDp = 400, heightDp = 560)
 @Composable
 private fun DesignTopBarMenuPreview() =
     TrimLabPreview {
@@ -186,5 +204,6 @@ private fun DesignTopBarMenuPreview() =
             onCutList = {},
             onLicences = {},
             menuOpen = true,
+            picking = PhotoPicking(take = {}, choose = {}),
         )
     }
