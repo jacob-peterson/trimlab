@@ -44,6 +44,7 @@ import io.github.jacobpeterson.trimlab.scene.SceneBuilder
 import io.github.jacobpeterson.trimlab.ui.AppIcon
 import io.github.jacobpeterson.trimlab.ui.EditorAction
 import io.github.jacobpeterson.trimlab.ui.SampleDesigns
+import io.github.jacobpeterson.trimlab.ui.bottomInsetPadding
 import io.github.jacobpeterson.trimlab.ui.canvas.WallCanvas
 import io.github.jacobpeterson.trimlab.ui.color.LocalSavedColors
 import io.github.jacobpeterson.trimlab.ui.cutlist.displayName
@@ -208,7 +209,13 @@ internal fun AddTrimSheet(
     modifier: Modifier = Modifier,
     contentPadding: PaddingValues = PaddingValues(),
 ) {
-    Column(modifier.verticalScroll(rememberScrollState()).padding(vertical = 12.dp).testTag(ADD_TRIM_SHEET)) {
+    Column(
+        modifier
+            .verticalScroll(rememberScrollState())
+            .bottomInsetPadding()
+            .padding(vertical = 12.dp)
+            .testTag(ADD_TRIM_SHEET),
+    ) {
         Row(Modifier.padding(contentPadding).fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {
             Text("Add", style = MaterialTheme.typography.titleLarge, modifier = Modifier.weight(1f))
             TextButton(onClick = onClose) { Text("Close") }

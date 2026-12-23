@@ -39,6 +39,7 @@ import io.github.jacobpeterson.trimlab.model.allows
 import io.github.jacobpeterson.trimlab.model.rangeOf
 import io.github.jacobpeterson.trimlab.ui.EditorAction
 import io.github.jacobpeterson.trimlab.ui.SampleDesigns
+import io.github.jacobpeterson.trimlab.ui.bottomInsetPadding
 import io.github.jacobpeterson.trimlab.ui.canvas.toTapeline
 import io.github.jacobpeterson.trimlab.ui.cutlist.displayName
 import io.github.jacobpeterson.trimlab.ui.displayName
@@ -76,7 +77,11 @@ internal fun KeypadSheet(
         }
 
         Column(
-            modifier.verticalScroll(rememberScrollState()).padding(vertical = 12.dp).testTag(KEYPAD_SHEET),
+            modifier
+                .verticalScroll(rememberScrollState())
+                .bottomInsetPadding()
+                .padding(vertical = 12.dp)
+                .testTag(KEYPAD_SHEET),
             verticalArrangement = Arrangement.spacedBy(12.dp),
         ) {
             Row(Modifier.padding(contentPadding).fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {

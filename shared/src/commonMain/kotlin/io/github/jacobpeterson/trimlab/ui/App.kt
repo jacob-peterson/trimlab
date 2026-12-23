@@ -161,20 +161,14 @@ fun TrimLabApp(
                 }
                 BoxWithConstraints(
                     Modifier
-                        .windowInsetsPadding(
-                            if (screen ==
-                                Screen.DESIGN
-                            ) {
-                                WindowInsets.safeDrawing.only(TopAndSides)
-                            } else {
-                                WindowInsets.safeDrawing
-                            },
-                        ).padding(top = 8.dp),
+                        .windowInsetsPadding(WindowInsets.safeDrawing.only(TopAndSides))
+                        .padding(top = 8.dp),
                 ) {
+                    val room = maxHeight - bottomInset
                     val wallHeight =
                         minOf(
-                            maxOf(maxHeight - EditingControlsHeight, MinWallHeight),
-                            maxHeight * MAX_WALL_SHARE,
+                            maxOf(room - EditingControlsHeight, MinWallHeight),
+                            room * MAX_WALL_SHARE,
                         )
                     val close = { screen = Screen.DESIGN }
                     val sides = PaddingValues(horizontal = ScreenPadding)

@@ -42,7 +42,11 @@ internal fun EditingScreen(
         }
         wall(Modifier.fillMaxWidth().height(wallHeight).testTag(WALL))
         Column(
-            Modifier.fillMaxWidth().weight(1f).verticalScroll(rememberScrollState()),
+            Modifier
+                .fillMaxWidth()
+                .weight(1f)
+                .verticalScroll(rememberScrollState())
+                .bottomInsetPadding(),
             verticalArrangement = Arrangement.spacedBy(12.dp),
             content = controls,
         )

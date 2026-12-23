@@ -24,6 +24,7 @@ import com.mikepenz.aboutlibraries.ui.compose.m3.style.m3VariantColors
 import com.mikepenz.aboutlibraries.ui.compose.produceLibraries
 import com.mikepenz.aboutlibraries.ui.compose.style.LicenseHueResolver
 import com.mikepenz.aboutlibraries.ui.compose.variant.LibraryDetailMode
+import io.github.jacobpeterson.trimlab.ui.bottomInset
 import io.github.jacobpeterson.trimlab.ui.resources.Res
 import io.github.jacobpeterson.trimlab.ui.theme.TrimLabPreview
 import org.jetbrains.compose.resources.ExperimentalResourceApi
@@ -60,6 +61,7 @@ internal fun LicencesScreen(
         LibrariesContainer(
             libraries = libraries,
             modifier = Modifier.fillMaxWidth().weight(1f).testTag(LICENCES),
+            contentPadding = PaddingValues(bottom = bottomInset),
             detailMode = LibraryDetailMode.Sheet,
             variantColors =
                 LibraryDefaults.m3VariantColors(

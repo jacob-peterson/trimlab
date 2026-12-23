@@ -58,6 +58,7 @@ import io.github.jacobpeterson.trimlab.scene.handles.HandleId
 import io.github.jacobpeterson.trimlab.ui.EditorAction
 import io.github.jacobpeterson.trimlab.ui.SampleDesigns
 import io.github.jacobpeterson.trimlab.ui.WALL
+import io.github.jacobpeterson.trimlab.ui.bottomInsetPadding
 import io.github.jacobpeterson.trimlab.ui.canvas.WallPadding
 import io.github.jacobpeterson.trimlab.ui.layers.AddButton
 import io.github.jacobpeterson.trimlab.ui.layers.AddTrimSheet
@@ -147,7 +148,7 @@ fun DesignScreen(
             if (typing == null && !adding) {
                 AddButton(
                     onClick = { adding = true },
-                    modifier = Modifier.windowInsetsPadding(WindowInsets.safeDrawing.only(WindowInsetsSides.Bottom)),
+                    modifier = Modifier.bottomInsetPadding(),
                 )
             }
         },
@@ -212,10 +213,7 @@ fun DesignScreen(
                             measurement = typing,
                             onAction = onAction,
                             onClose = onCloseKeypad,
-                            modifier =
-                                Modifier.fillMaxSize().windowInsetsPadding(
-                                    WindowInsets.safeDrawing.only(WindowInsetsSides.Bottom),
-                                ),
+                            modifier = Modifier.fillMaxSize(),
                             contentPadding = contentPadding,
                         )
                     } else if (adding) {
@@ -223,10 +221,7 @@ fun DesignScreen(
                             state = state,
                             onAction = onAction,
                             onClose = { adding = false },
-                            modifier =
-                                Modifier.fillMaxSize().windowInsetsPadding(
-                                    WindowInsets.safeDrawing.only(WindowInsetsSides.Bottom),
-                                ),
+                            modifier = Modifier.fillMaxSize(),
                             contentPadding = contentPadding,
                         )
                     } else {
@@ -297,7 +292,7 @@ private fun LayerSheet(
         Modifier
             .fillMaxSize()
             .verticalScroll(scroll)
-            .windowInsetsPadding(WindowInsets.safeDrawing.only(WindowInsetsSides.Bottom))
+            .bottomInsetPadding()
             .padding(top = 16.dp, bottom = ClearOfTheAddButton)
             .testTag(LAYER_SHEET),
     ) {
