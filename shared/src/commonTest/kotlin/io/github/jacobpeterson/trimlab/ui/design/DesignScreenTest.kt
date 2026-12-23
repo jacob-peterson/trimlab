@@ -145,7 +145,7 @@ class DesignScreenTest : ComposeUiTest() {
             onNodeWithText("Wall above rail").assertDoesNotExist()
             assertEquals(0, onAllNodesWithContentDescription("Wall width").fetchSemanticsNodes().size)
 
-            onNodeWithText("Wall").performScrollTo().performClick()
+            scrollClearOfTheControls(onNodeWithText("Wall")).performClick()
             waitForIdle()
 
             onNodeWithText("Wall above rail").assertExists()
@@ -165,7 +165,7 @@ class DesignScreenTest : ComposeUiTest() {
             runOnIdle { viewModel.onAction(EditorAction.Select(SampleDesigns.chairRail)) }
             waitForIdle()
 
-            onNodeWithText("Wall").performScrollTo().performClick()
+            scrollClearOfTheControls(onNodeWithText("Wall")).performClick()
             waitForIdle()
 
             assertEquals(null, viewModel.state.value.selection)
@@ -272,7 +272,7 @@ class DesignScreenTest : ComposeUiTest() {
             onNodeWithText("Runs").assertExists()
             onNodeWithText("Panels").assertExists()
             onNodeWithContentDescription("Add chair rail").assertIsNotEnabled()
-            onNodeWithContentDescription("Add shiplap").performScrollTo().performClick()
+            scrollClearOfTheControls(onNodeWithContentDescription("Add shiplap")).performClick()
             waitForIdle()
 
             assertEquals(LayerId("shiplap"), viewModel.state.value.selection)

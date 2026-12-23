@@ -6,9 +6,11 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.geometry.Rect
 import androidx.compose.ui.test.ExperimentalTestApi
 import androidx.compose.ui.test.assertIsDisplayed
+import androidx.compose.ui.test.assertIsNotDisplayed
 import androidx.compose.ui.test.hasContentDescription
 import androidx.compose.ui.test.hasTestTag
 import androidx.compose.ui.test.onNodeWithTag
+import androidx.compose.ui.test.onNodeWithText
 import androidx.compose.ui.test.performClick
 import androidx.compose.ui.test.performTouchInput
 import androidx.compose.ui.test.swipeDown
@@ -26,7 +28,6 @@ import io.github.jacobpeterson.trimlab.ui.SampleDesigns
 import io.github.jacobpeterson.trimlab.ui.SystemBack
 import io.github.jacobpeterson.trimlab.ui.WALL
 import io.github.jacobpeterson.trimlab.ui.WallEditorViewModel
-import io.github.jacobpeterson.trimlab.ui.layers.ADD_BUTTON
 import io.github.jacobpeterson.trimlab.ui.layers.stockSizesTag
 import kotlin.test.Test
 import kotlin.test.assertEquals
@@ -51,19 +52,21 @@ class DesignSheetTest : ComposeUiTest() {
         }
 
     @Test
-    fun theSheetPullsDownAsFarAsTheAddButtonAndUpOverTheWall() =
+    fun theSheetPullsDownToTheControlsAndUpOverTheWall() =
         runComposeUiTest {
             show()
             val half = sheet().height
 
             pullDown()
             assertTrue(sheet().height < half / 2)
-            val add = onNodeWithTag(ADD_BUTTON).assertIsDisplayed().fetchSemanticsNode().boundsInRoot
-            assertTrue(add.top >= sheet().top, "$add sits on ${sheet()}")
+            val controls = onNodeWithTag(CONTROLS).assertIsDisplayed().fetchSemanticsNode().boundsInRoot
+            assertTrue(controls.top >= sheet().top, "$controls sits on ${sheet()}")
+            onNodeWithText("Board and batten").assertIsNotDisplayed()
 
             onNodeWithTag(SHEET_HANDLE).performClick()
             waitForIdle()
             assertEquals(half, sheet().height)
+            onNodeWithText("Board and batten").assertIsDisplayed()
 
             onNodeWithTag(SHEET_HANDLE).performTouchInput { swipeUp(bottom, -height * 16f) }
             waitForIdle()

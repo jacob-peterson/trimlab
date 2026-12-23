@@ -34,6 +34,7 @@ import io.github.jacobpeterson.trimlab.ui.design.InMemoryHints
 import io.github.jacobpeterson.trimlab.ui.design.MEASUREMENT_FIELD
 import io.github.jacobpeterson.trimlab.ui.design.START
 import io.github.jacobpeterson.trimlab.ui.design.VALUE_PILL
+import io.github.jacobpeterson.trimlab.ui.design.scrollClearOfTheControls
 import io.github.jacobpeterson.trimlab.ui.designs.DESIGN_NAME_FIELD
 import io.github.jacobpeterson.trimlab.ui.layers.ADD_BUTTON
 import io.github.jacobpeterson.trimlab.ui.layers.stockSizesTag
@@ -55,7 +56,7 @@ class AppTest : ComposeUiTest() {
     private val dispatcher = NavigationEventDispatcher { backFellThrough = true }
     private val systemBack = DirectNavigationEventInput().also(dispatcher::addInput)
 
-    private fun Ui.scrollClearOfTheAddButton(sizes: Measurement) {
+    private fun Ui.scrollToSizes(sizes: Measurement) {
         onNodeWithText("Delete").performScrollTo()
         onNodeWithTag(stockSizesTag(sizes)).performScrollTo()
     }
@@ -66,9 +67,9 @@ class AppTest : ComposeUiTest() {
             showApp()
             val before = onNodeWithTag(WALL).fetchSemanticsNode().boundsInRoot
 
-            onNodeWithText("Baseboard").performScrollTo().performClick()
-            scrollClearOfTheAddButton(Measurement.BASEBOARD_HEIGHT)
-            onNodeWithText("Custom").performScrollTo().performClick()
+            scrollClearOfTheControls(onNodeWithText("Baseboard")).performClick()
+            scrollToSizes(Measurement.BASEBOARD_HEIGHT)
+            scrollClearOfTheControls(onNodeWithText("Custom")).performClick()
             onNodeWithText("Done").assertExists()
 
             assertEquals(before.width, onNodeWithTag(WALL).fetchSemanticsNode().boundsInRoot.width)
@@ -78,10 +79,10 @@ class AppTest : ComposeUiTest() {
     fun customOpensItsOwnScreenInPlaceOfTheLayers() =
         runComposeUiTest {
             showApp()
-            onNodeWithText("Baseboard").performScrollTo().performClick()
+            scrollClearOfTheControls(onNodeWithText("Baseboard")).performClick()
 
-            scrollClearOfTheAddButton(Measurement.BASEBOARD_HEIGHT)
-            onNodeWithText("Custom").performScrollTo().performClick()
+            scrollToSizes(Measurement.BASEBOARD_HEIGHT)
+            scrollClearOfTheControls(onNodeWithText("Custom")).performClick()
 
             onNodeWithText("Baseboard height").assertExists()
             onNodeWithText("Done").assertExists()
@@ -98,9 +99,9 @@ class AppTest : ComposeUiTest() {
     fun backLeavesTheCustomSizeScreenThenClearsTheSelection() =
         runComposeUiTest {
             showApp()
-            onNodeWithText("Baseboard").performScrollTo().performClick()
-            scrollClearOfTheAddButton(Measurement.BASEBOARD_HEIGHT)
-            onNodeWithText("Custom").performScrollTo().performClick()
+            scrollClearOfTheControls(onNodeWithText("Baseboard")).performClick()
+            scrollToSizes(Measurement.BASEBOARD_HEIGHT)
+            scrollClearOfTheControls(onNodeWithText("Custom")).performClick()
 
             pressBack()
 
@@ -160,7 +161,7 @@ class AppTest : ComposeUiTest() {
     fun tappingTheRailsPillOpensItsHeight() =
         runComposeUiTest {
             showApp()
-            onNodeWithText("Chair rail").performScrollTo().performClick()
+            scrollClearOfTheControls(onNodeWithText("Chair rail")).performClick()
 
             tapPill("Chair rail height")
 
@@ -175,7 +176,7 @@ class AppTest : ComposeUiTest() {
     fun tappingTheWallHeightPillOpensWallSizeOnTheHeightField() =
         runComposeUiTest {
             showApp()
-            onNodeWithText("Wall").performScrollTo().performClick()
+            scrollClearOfTheControls(onNodeWithText("Wall")).performClick()
 
             tapPill("Wall height")
 
@@ -189,13 +190,13 @@ class AppTest : ComposeUiTest() {
             showApp()
 
             onNodeWithTag(ADD_BUTTON).performClick()
-            onNodeWithContentDescription("Add crown").performScrollTo().performClick()
+            scrollClearOfTheControls(onNodeWithContentDescription("Add crown")).performClick()
             waitForIdle()
 
             onNodeWithText("Crown").assertIsSelected()
             chip("3 5/8\"").assertIsSelected()
 
-            scrollClearOfTheAddButton(Measurement.CROWN_DROP)
+            scrollToSizes(Measurement.CROWN_DROP)
             chip("5 1/4\"").performScrollTo().performClick()
             waitForIdle()
 
@@ -352,7 +353,7 @@ class AppTest : ComposeUiTest() {
 
             onNodeWithText("Bedroom").assertExists()
             onNodeWithText(START).assertExists()
-            onNodeWithContentDescription("Undo").assertIsNotEnabled()
+            onNodeWithContentDescription("Undo").assertDoesNotExist()
 
             openMenu("Designs")
             onNodeWithText("Bedroom").assertIsSelected()

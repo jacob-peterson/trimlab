@@ -11,7 +11,6 @@ import androidx.compose.ui.test.hasTestTag
 import androidx.compose.ui.test.onNodeWithTag
 import androidx.compose.ui.test.onNodeWithText
 import androidx.compose.ui.test.performClick
-import androidx.compose.ui.test.performScrollTo
 import androidx.compose.ui.test.performTouchInput
 import androidx.compose.ui.test.swipeRight
 import androidx.compose.ui.test.v2.runComposeUiTest
@@ -76,7 +75,7 @@ class DragHintTest : ComposeUiTest() {
         runComposeUiTest {
             val hints = showDesign()
 
-            onNodeWithText("Gap between boxes").performScrollTo().performTouchInput { swipeRight() }
+            scrollClearOfTheControls(onNodeWithText("Gap between boxes")).performTouchInput { swipeRight() }
             waitForIdle()
 
             assertTrue(hints.seen(Hint.DRAG))

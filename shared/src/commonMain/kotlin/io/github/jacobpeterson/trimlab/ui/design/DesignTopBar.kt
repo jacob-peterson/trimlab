@@ -64,14 +64,6 @@ fun DesignTopBar(
         },
         modifier = modifier,
         actions = {
-            IconButton(
-                onClick = { onAction(EditorAction.Undo) },
-                enabled = state.canUndo,
-            ) { AppIcon(AppIcon.UNDO, "Undo") }
-            IconButton(
-                onClick = { onAction(EditorAction.Redo) },
-                enabled = state.canRedo,
-            ) { AppIcon(AppIcon.REDO, "Redo") }
             if (onShare != null) {
                 IconButton(onClick = onShare) { AppIcon(AppIcon.SHARE, SHARE) }
             }

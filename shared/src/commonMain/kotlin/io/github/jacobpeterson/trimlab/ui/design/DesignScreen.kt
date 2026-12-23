@@ -23,6 +23,7 @@ import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material3.BottomSheetDefaults
 import androidx.compose.material3.ExperimentalMaterial3Api
+import androidx.compose.material3.FabPosition
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Scaffold
 import androidx.compose.material3.SnackbarDuration
@@ -44,6 +45,7 @@ import androidx.compose.ui.graphics.ImageBitmap
 import androidx.compose.ui.graphics.Shape
 import androidx.compose.ui.layout.layout
 import androidx.compose.ui.platform.LocalDensity
+import androidx.compose.ui.platform.LocalWindowInfo
 import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.Dp
@@ -67,7 +69,6 @@ import io.github.jacobpeterson.trimlab.ui.WALL
 import io.github.jacobpeterson.trimlab.ui.bottomInset
 import io.github.jacobpeterson.trimlab.ui.bottomInsetPadding
 import io.github.jacobpeterson.trimlab.ui.canvas.WallPadding
-import io.github.jacobpeterson.trimlab.ui.layers.AddButton
 import io.github.jacobpeterson.trimlab.ui.layers.AddTrimSheet
 import io.github.jacobpeterson.trimlab.ui.layers.LayerPanel
 import io.github.jacobpeterson.trimlab.ui.layers.WallSection
@@ -86,6 +87,8 @@ import io.github.jacobpeterson.trimlab.ui.photo.rememberImage
 import io.github.jacobpeterson.trimlab.ui.photo.toJpeg
 import io.github.jacobpeterson.trimlab.ui.photo.wallPicture
 import io.github.jacobpeterson.trimlab.ui.theme.TrimLabPreview
+import io.github.jacobpeterson.trimlab.ui.theme.behindGlass
+import io.github.jacobpeterson.trimlab.ui.theme.rememberBackdrop
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
@@ -211,6 +214,8 @@ fun DesignScreen(
     if (pickingPhoto && take != null) {
         PhotoPickingDialog(take, picking.choose, onDismiss = { pickingPhoto = false })
     }
+    val backdrop = rememberBackdrop()
+    val window = LocalWindowInfo.current.containerSize
     Scaffold(
         modifier = modifier,
         topBar = {
@@ -233,25 +238,30 @@ fun DesignScreen(
         },
         snackbarHost = { SnackbarHost(snackbar) },
         floatingActionButton = {
-            if (typing == null && !adding && !starting) {
-                AddButton(
-                    onClick = { adding = true },
+            val useful = !starting || state.canUndo || state.canRedo
+            if (typing == null && !adding && useful) {
+                DesignControls(
+                    state,
+                    onAction,
+                    onAdd = { adding = true }.takeUnless { starting },
+                    backdrop = backdrop,
                     modifier = Modifier.bottomInsetPadding(),
                 )
             }
         },
+        floatingActionButtonPosition = if (window.width > window.height) FabPosition.End else FabPosition.Center,
         contentWindowInsets = WindowInsets(0),
     ) { padding ->
         if (starting) {
             StartScreen(
                 picking,
                 onDrawnWall = { onDrawnWall(true) },
-                modifier = Modifier.padding(padding).fillMaxSize(),
+                modifier = Modifier.padding(padding).fillMaxSize().behindGlass(backdrop),
                 contentPadding = contentPadding,
             )
             return@Scaffold
         }
-        BoxWithConstraints(Modifier.padding(padding).fillMaxSize()) {
+        BoxWithConstraints(Modifier.padding(padding).fillMaxSize().behindGlass(backdrop)) {
             val hinting =
                 !hints.seen(Hint.DRAG) && typing == null && !adding &&
                     state.scene.handles.any {
@@ -261,7 +271,7 @@ fun DesignScreen(
                     }
             val picture =
                 image?.takeIf { inRoom }?.heightToFill(maxWidth) ?: state.design.wall.heightToFill(maxWidth)
-            val tops = SheetTops(maxHeight, picture, ClearOfTheAddButton + bottomInset)
+            val tops = SheetTops(maxHeight, picture, ClearOfTheControls + bottomInset)
             val settled = sheet.topWithin(tops)
             val keypadTop = with(LocalDensity.current) { (maxHeight - KeypadSheetHeight).roundToPx() }
             val fullTop = with(LocalDensity.current) { tops.full.roundToPx() }
@@ -455,9 +465,10 @@ private fun LayerSheet(
             Modifier
                 .fillMaxWidth()
                 .weight(1f)
+                .then(if (handle == null) Modifier else Modifier.tuckedBelow(handle, ClearOfTheControls))
                 .verticalScroll(scroll)
                 .bottomInsetPadding()
-                .padding(top = if (handle == null) 16.dp else 0.dp, bottom = ClearOfTheAddButton),
+                .padding(top = if (handle == null) 16.dp else 0.dp, bottom = ClearOfTheControls),
         ) {
             LayerPanel(
                 state = state,
@@ -489,7 +500,7 @@ private fun LayerSheet(
 
 internal const val LAYER_SHEET = "layer-sheet"
 
-private val ClearOfTheAddButton = 88.dp
+private val ClearOfTheControls = 96.dp
 private val KeypadSheetHeight = 440.dp
 private val SidePanelWidth = 380.dp
 private val SidePanelShape = RoundedCornerShape(topStart = 28.dp, bottomStart = 28.dp)

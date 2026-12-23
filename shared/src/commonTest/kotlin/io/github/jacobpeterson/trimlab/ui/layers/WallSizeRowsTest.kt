@@ -30,6 +30,7 @@ import io.github.jacobpeterson.trimlab.ui.design.DesignScreen
 import io.github.jacobpeterson.trimlab.ui.design.GRIP
 import io.github.jacobpeterson.trimlab.ui.design.Hint
 import io.github.jacobpeterson.trimlab.ui.design.InMemoryHints
+import io.github.jacobpeterson.trimlab.ui.design.scrollClearOfTheControls
 import kotlin.test.Test
 import kotlin.test.assertEquals
 import kotlin.test.assertFalse
@@ -83,7 +84,7 @@ class WallSizeRowsTest : ComposeUiTest() {
         runComposeUiTest {
             showOpenWall()
 
-            onNodeWithText("Wall height").performScrollTo().performClick()
+            scrollClearOfTheControls(onNodeWithText("Wall height")).performClick()
             waitForIdle()
 
             assertEquals(listOf<Dimension>(Dimension.WallHeight), opened)
@@ -124,7 +125,7 @@ class WallSizeRowsTest : ComposeUiTest() {
             }
         }
         waitForIdle()
-        onNodeWithText("Wall").performScrollTo().performClick()
+        scrollClearOfTheControls(onNodeWithText("Wall")).performClick()
         waitForIdle()
         return viewModel
     }

@@ -27,6 +27,7 @@ import io.github.jacobpeterson.trimlab.ui.design.GRIP
 import io.github.jacobpeterson.trimlab.ui.design.NO_OPENINGS
 import io.github.jacobpeterson.trimlab.ui.design.SHARE
 import io.github.jacobpeterson.trimlab.ui.design.START
+import io.github.jacobpeterson.trimlab.ui.design.scrollClearOfTheControls
 import io.github.jacobpeterson.trimlab.ui.layers.ADD_BUTTON
 import io.github.jacobpeterson.trimlab.ui.layers.ADD_PHOTO
 import org.jetbrains.compose.resources.decodeToImageBitmap
@@ -93,12 +94,12 @@ class PlainPhotoTest : ComposeUiTest() {
             onNodeWithText("Done").performClick()
             waitForPhoto()
 
-            onNodeWithText(FIND_OPENINGS).performScrollTo().performClick()
+            scrollClearOfTheControls(onNodeWithText(FIND_OPENINGS)).performClick()
             waitUntil(timeoutMillis = LOAD_TIMEOUT) { has(NO_OPENINGS) }
             waitUntil(timeoutMillis = LOAD_TIMEOUT) { !has(NO_OPENINGS) }
 
             holes = listOf(WallHole(0.25, 0.0, 0.5, 0.75))
-            onNodeWithText(FIND_OPENINGS).performScrollTo().performClick()
+            scrollClearOfTheControls(onNodeWithText(FIND_OPENINGS)).performClick()
             waitUntil(timeoutMillis = LOAD_TIMEOUT) { has("Doorway") }
 
             assertEquals(
@@ -125,7 +126,7 @@ class PlainPhotoTest : ComposeUiTest() {
         runComposeUiTest {
             showWithPhoto()
 
-            onNodeWithText(PHOTO_LAYER).performScrollTo().performTouchInput { swipeLeft() }
+            scrollClearOfTheControls(onNodeWithText(PHOTO_LAYER)).performTouchInput { swipeLeft() }
             waitForIdle()
 
             assertNull(viewModel.photo.value)
@@ -145,7 +146,7 @@ class PlainPhotoTest : ComposeUiTest() {
             showWithPhoto()
 
             openPhotoLayer()
-            onNodeWithText("Delete").performScrollTo().performClick()
+            scrollClearOfTheControls(onNodeWithText("Delete")).performClick()
             waitForIdle()
 
             onNodeWithText(START).assertDoesNotExist()
@@ -186,7 +187,7 @@ class PlainPhotoTest : ComposeUiTest() {
             showWithPhoto()
 
             openPhotoLayer()
-            onNodeWithText(WALL_CORNERS).performScrollTo().performClick()
+            scrollClearOfTheControls(onNodeWithText(WALL_CORNERS)).performClick()
             waitUntil(timeoutMillis = LOAD_TIMEOUT) { has("Done") }
             onNodeWithContentDescription("Top left corner").nudge("Move right")
             onNodeWithText("Done").performClick()
@@ -203,7 +204,7 @@ class PlainPhotoTest : ComposeUiTest() {
             showWithPhoto()
 
             openPhotoLayer()
-            onNodeWithText(IN_FRONT).performScrollTo().performClick()
+            scrollClearOfTheControls(onNodeWithText(IN_FRONT)).performClick()
             waitUntil(timeoutMillis = LOAD_TIMEOUT) { has("Done") }
             onNodeWithTag(PAINTED_PHOTO).performTouchInput { click() }
             onNodeWithText("Done").performClick()
@@ -236,7 +237,7 @@ class PlainPhotoTest : ComposeUiTest() {
 
             assertEquals(1, shared.single().decodeToImageBitmap().width)
 
-            onNodeWithContentDescription(SHOW_PHOTO).performScrollTo().performClick()
+            scrollClearOfTheControls(onNodeWithContentDescription(SHOW_PHOTO)).performClick()
             onNodeWithContentDescription(SHARE).performClick()
             waitUntil(timeoutMillis = LOAD_TIMEOUT) { shared.size == 2 }
 
@@ -268,7 +269,9 @@ class PlainPhotoTest : ComposeUiTest() {
             onNodeWithContentDescription(
                 "Wall on the photo",
             ).performScrollTo().assertIsOff().performClick().assertIsOn()
-            onNodeWithContentDescription("Baseboard on the photo").performScrollTo().performClick().assertIsOff()
+            scrollClearOfTheControls(
+                onNodeWithContentDescription("Baseboard on the photo"),
+            ).performClick().assertIsOff()
 
             val design = viewModel.state.value.design
             assertTrue(design.wallOverPhoto)
@@ -288,7 +291,7 @@ class PlainPhotoTest : ComposeUiTest() {
     }
 
     private fun Ui.openPhotoLayer() {
-        onNodeWithText(PHOTO_LAYER).performScrollTo().performClick()
+        scrollClearOfTheControls(onNodeWithText(PHOTO_LAYER)).performClick()
         waitForIdle()
     }
 

@@ -11,6 +11,7 @@ import androidx.compose.foundation.gestures.animateTo
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.layout.offset
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.material3.MaterialTheme
@@ -27,6 +28,7 @@ import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.Dp
+import androidx.compose.ui.unit.IntOffset
 import androidx.compose.ui.unit.dp
 import io.github.jacobpeterson.trimlab.ui.theme.TrimLabPreview
 import kotlinx.coroutines.launch
@@ -64,6 +66,15 @@ internal fun AnchoredDraggableState<SheetStop>.topWithin(tops: SheetTops): () ->
     SideEffect { if (anchors != stops) updateAnchors(stops, targetValue) }
     return { (if (offset.isNaN()) stops.positionOf(currentValue) else offset).roundToInt() }
 }
+
+internal fun Modifier.tuckedBelow(
+    sheet: AnchoredDraggableState<SheetStop>,
+    distance: Dp,
+): Modifier =
+    offset {
+        val raised = sheet.anchors.positionOf(SheetStop.LOW) - sheet.offset
+        IntOffset(0, if (raised.isNaN()) 0 else (distance.toPx() - raised).roundToInt().coerceAtLeast(0))
+    }
 
 @Composable
 internal fun SheetHandle(
