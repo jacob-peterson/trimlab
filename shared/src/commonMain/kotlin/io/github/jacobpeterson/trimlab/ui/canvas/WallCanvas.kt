@@ -73,50 +73,7 @@ fun WallCanvas(
 
     Canvas(modifier.clipToBounds(), contentDescription = description) {
         val viewport = wallViewport(frame, size.width, size.height) ?: return@Canvas
-        scene.elements.forEach { element ->
-            when (element) {
-                is Fill -> {
-                    drawWallRect(viewport, element.rect, element.color)
-                }
-
-                is Polygon -> {
-                    drawPolygon(viewport, element)
-                }
-
-                is Shadow -> {
-                    drawFade(
-                        viewport,
-                        element.rect,
-                        listOf(Color.Black.copy(alpha = element.opacity), Color.Transparent),
-                    )
-                }
-
-                is Light -> {
-                    drawFade(
-                        viewport,
-                        element.rect,
-                        listOf(
-                            Color.White.copy(alpha = element.brighten),
-                            Color.Transparent,
-                            Color.Black.copy(alpha = element.darken),
-                        ),
-                    )
-                }
-
-                is Floor -> {
-                    drawFloor(viewport, element)
-                }
-
-                is Line -> {
-                    drawLine(
-                        element.color.toColor(),
-                        viewport.toScreen(element.start).toOffset(),
-                        viewport.toScreen(element.end).toOffset(),
-                        RevealStroke.toPx() * strokeScale,
-                    )
-                }
-            }
-        }
+        drawScene(scene, viewport, strokeScale)
         val outline = OutlineStroke.toPx() * strokeScale
         val halo = HaloStroke.toPx() * strokeScale
         scene.pieces.filter { it.layer in warnings }.groupBy { it.layer }.values.forEach {
@@ -140,6 +97,57 @@ internal fun Density.wallViewport(
     width: Float,
     height: Float,
 ): Viewport? = Viewport.fitting(bounds, width, height, WallPadding.toPx())
+
+internal fun DrawScope.drawScene(
+    scene: Scene,
+    viewport: Viewport,
+    strokeScale: Float = 1f,
+) {
+    scene.elements.forEach { element ->
+        when (element) {
+            is Fill -> {
+                drawWallRect(viewport, element.rect, element.color)
+            }
+
+            is Polygon -> {
+                drawPolygon(viewport, element)
+            }
+
+            is Shadow -> {
+                drawFade(
+                    viewport,
+                    element.rect,
+                    listOf(Color.Black.copy(alpha = element.opacity), Color.Transparent),
+                )
+            }
+
+            is Light -> {
+                drawFade(
+                    viewport,
+                    element.rect,
+                    listOf(
+                        Color.White.copy(alpha = element.brighten),
+                        Color.Transparent,
+                        Color.Black.copy(alpha = element.darken),
+                    ),
+                )
+            }
+
+            is Floor -> {
+                drawFloor(viewport, element)
+            }
+
+            is Line -> {
+                drawLine(
+                    element.color.toColor(),
+                    viewport.toScreen(element.start).toOffset(),
+                    viewport.toScreen(element.end).toOffset(),
+                    RevealStroke.toPx() * strokeScale,
+                )
+            }
+        }
+    }
+}
 
 private fun DrawScope.drawWallRect(
     viewport: Viewport,
