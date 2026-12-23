@@ -46,6 +46,8 @@ class WallEditorViewModel(
 
     private val saving = Mutex()
     private var saved = initial.design
+    private var photoClear = 0
+    private val photosByClear = mutableMapOf<Int, WallPhoto?>()
 
     init {
         if (store != null) {
@@ -71,7 +73,7 @@ class WallEditorViewModel(
             is EditorAction.AddOpening -> editor.addOpening(action.kind, action.color)
             is EditorAction.DeleteOpening -> editor.deleteOpening(action.opening)
             is EditorAction.DeleteLayer -> editor.deleteLayer(action.layer)
-            EditorAction.ClearDesign -> editor.clear()
+            EditorAction.ClearDesign -> movingThePhoto { editor.clear(evenIfBlank = _photo.value != null) }
             is EditorAction.SetWall -> editor.setWall(action.width, action.height)
             is EditorAction.ApplyMeasurement -> editor.applyMeasurement(action.measurement)
             is EditorAction.SetPhoto -> setPhoto(action.photo)
@@ -97,8 +99,8 @@ class WallEditorViewModel(
             is EditorAction.ScrubTo -> editor.scrubTo(action.value)
             EditorAction.EndScrub -> editor.endScrub()
             EditorAction.CancelScrub -> editor.cancelScrub()
-            EditorAction.Undo -> editor.undo()
-            EditorAction.Redo -> editor.redo()
+            EditorAction.Undo -> movingThePhoto { editor.undo() }
+            EditorAction.Redo -> movingThePhoto { editor.redo() }
         }
     }
 
@@ -132,6 +134,21 @@ class WallEditorViewModel(
         }
     }
 
+    private fun movingThePhoto(move: () -> Unit) {
+        move()
+        viewModelScope.launch {
+            saving.withLock {
+                val clear = state.value.clear
+                if (clear != photoClear) {
+                    photosByClear[photoClear] = _photo.value
+                    photoClear = clear
+                    _photo.value = photosByClear[clear]
+                    store?.setPhoto(_open.value.id, _photo.value)
+                }
+            }
+        }
+    }
+
     private fun setPhoto(photo: WallPhoto) {
         viewModelScope.launch {
             saving.withLock {
@@ -153,6 +170,8 @@ class WallEditorViewModel(
     private suspend fun DesignStore.show(design: SavedDesign) {
         saved = design.design
         _photo.value = null
+        photoClear = 0
+        photosByClear.clear()
         _open.value = OpenDesign(design.id, design.name)
         editor.open(design.design)
         _photo.value = photo(design.id)

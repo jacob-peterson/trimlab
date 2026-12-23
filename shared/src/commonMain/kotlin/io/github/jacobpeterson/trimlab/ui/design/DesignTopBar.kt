@@ -111,7 +111,7 @@ fun DesignTopBar(
                     }
                     DropdownMenuItem(
                         text = { Text("Clear design") },
-                        enabled = state.design != state.design.cleared(),
+                        enabled = hasPhoto || state.design != state.design.cleared(),
                         onClick = {
                             menu = false
                             onClear()

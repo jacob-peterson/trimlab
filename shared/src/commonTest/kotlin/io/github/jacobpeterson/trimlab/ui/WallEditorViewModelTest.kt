@@ -128,6 +128,55 @@ class WallEditorViewModelTest {
         }
 
     @Test
+    fun clearingTakesThePhotoAndUndoBringsItBack() =
+        runTest {
+            Dispatchers.setMain(UnconfinedTestDispatcher(testScheduler))
+            try {
+                val hallway = SavedDesign(1, "Hallway", design)
+                val designs = InMemoryDesigns(hallway)
+                val viewModel = WallEditorViewModel(hallway, designs)
+                viewModel.onAction(EditorAction.AddLayer(Baseboard(Length.inches(5)), TrimLayer.DefaultColor))
+                viewModel.onAction(EditorAction.SetPhoto(SamplePhoto.photo))
+
+                viewModel.onAction(EditorAction.ClearDesign)
+                assertNull(viewModel.photo.value)
+                assertEquals(emptyMap(), designs.photos)
+
+                viewModel.onAction(EditorAction.Undo)
+                assertSame(SamplePhoto.photo, viewModel.photo.value)
+                assertSame(SamplePhoto.photo, designs.photos[hallway.id])
+                assertEquals(1, viewModel.state.value.design.layers.size)
+
+                viewModel.onAction(EditorAction.Redo)
+                assertNull(viewModel.photo.value)
+                assertEquals(emptyMap(), designs.photos)
+            } finally {
+                Dispatchers.resetMain()
+            }
+        }
+
+    @Test
+    fun undoingTheClearOfABlankWallBringsBackOnlyItsPhoto() =
+        runTest {
+            Dispatchers.setMain(UnconfinedTestDispatcher(testScheduler))
+            try {
+                val viewModel = WallEditorViewModel(design)
+                val wider = design.wall.width + Length.inches(6)
+                viewModel.onAction(EditorAction.SetWall(wider, design.wall.height))
+                viewModel.onAction(EditorAction.SetPhoto(SamplePhoto.photo))
+
+                viewModel.onAction(EditorAction.ClearDesign)
+                assertNull(viewModel.photo.value)
+
+                viewModel.onAction(EditorAction.Undo)
+                assertSame(SamplePhoto.photo, viewModel.photo.value)
+                assertEquals(wider, viewModel.state.value.design.wall.width)
+            } finally {
+                Dispatchers.resetMain()
+            }
+        }
+
+    @Test
     fun aClearedStoreStartsAFreshEditor() {
         val first = viewModel()
 

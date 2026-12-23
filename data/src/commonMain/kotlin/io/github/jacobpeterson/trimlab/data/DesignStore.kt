@@ -45,7 +45,7 @@ interface DesignStore {
 
     suspend fun setPhoto(
         id: Long,
-        photo: WallPhoto,
+        photo: WallPhoto?,
     )
 
     suspend fun setPhotoCorners(
@@ -92,12 +92,11 @@ class RoomDesignStore(
 
     override suspend fun setPhoto(
         id: Long,
-        photo: WallPhoto,
+        photo: WallPhoto?,
     ) {
         val before = designs.byId(id) ?: return
-        val file = "wall-$id-${now()}.jpg"
-        photos.write(file, photo.image)
-        designs.setPhoto(id, file, photo.corners.toText())
+        val file = photo?.let { "wall-$id-${now()}.jpg".also { file -> photos.write(file, it.image) } }
+        designs.setPhoto(id, file, photo?.corners?.toText())
         before.photoFile?.takeIf { it != file }?.let { photos.delete(it) }
     }
 

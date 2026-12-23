@@ -59,9 +59,9 @@ class InMemoryDesigns(
 
     override suspend fun setPhoto(
         id: Long,
-        photo: WallPhoto,
+        photo: WallPhoto?,
     ) {
-        photos[id] = photo
+        if (photo == null) photos -= id else photos[id] = photo
     }
 
     override suspend fun setPhotoCorners(

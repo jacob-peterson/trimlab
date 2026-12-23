@@ -84,8 +84,8 @@ interface DesignDao {
     @Query("UPDATE designs SET photoFile = :file, photoCorners = :corners WHERE id = :id")
     suspend fun setPhoto(
         id: Long,
-        file: String,
-        corners: String,
+        file: String?,
+        corners: String?,
     )
 }
 

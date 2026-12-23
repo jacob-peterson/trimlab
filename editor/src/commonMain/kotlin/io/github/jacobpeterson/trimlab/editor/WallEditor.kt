@@ -40,9 +40,10 @@ class WallEditor(
     initial: WallDesign,
     private val sceneBuilder: SceneBuilder = SceneBuilder(),
 ) {
-    private var history = UndoStack(initial)
+    private var history = UndoStack(Version(initial))
+    private var clears = 0
     private var drag: Drag? = null
-    private val design: WallDesign get() = drag?.design ?: history.present
+    private val design: WallDesign get() = drag?.design ?: history.present.design
     private var selection: LayerId? = null
     private var selectedOpening: OpeningId? = null
 
@@ -51,7 +52,8 @@ class WallEditor(
 
     fun open(design: WallDesign) {
         drag = null
-        history = UndoStack(design)
+        history = UndoStack(Version(design))
+        clears = 0
         selection = null
         selectedOpening = null
         publish()
@@ -103,10 +105,16 @@ class WallEditor(
         edit(design.copy(layers = design.layers.filterNot { it.id == layer }))
     }
 
-    fun clear() {
+    fun clear(evenIfBlank: Boolean = false) {
         selection = null
         selectedOpening = null
-        edit(design.cleared())
+        settleDrag()
+        val cleared = design.cleared()
+        if (evenIfBlank || cleared != design) {
+            clears++
+            history = history.record(Version(cleared, clears))
+        }
+        publish()
     }
 
     fun setWall(
@@ -306,11 +314,15 @@ class WallEditor(
 
     private fun edit(next: WallDesign) {
         settleDrag()
-        history = history.record(next.withRowsRefittedFrom(design))
+        record(next.withRowsRefittedFrom(design))
         publish()
     }
 
-    private fun move(step: UndoStack<WallDesign>.() -> UndoStack<WallDesign>) {
+    private fun record(next: WallDesign) {
+        history = history.record(history.present.copy(design = next))
+    }
+
+    private fun move(step: UndoStack<Version>.() -> UndoStack<Version>) {
         settleDrag()
         history = history.step()
         if (selection?.let(design::layer) == null) selection = null
@@ -319,7 +331,7 @@ class WallEditor(
     }
 
     private fun settleDrag() {
-        drag?.let { history = history.record(it.design) }
+        drag?.let { record(it.design) }
         drag = null
     }
 
@@ -346,7 +358,13 @@ class WallEditor(
                 } ?: design.wall.bounds,
             canUndo = history.canUndo,
             canRedo = history.canRedo,
+            clear = history.present.clear,
         )
+
+    private data class Version(
+        val design: WallDesign,
+        val clear: Int = 0,
+    )
 
     private data class Drag(
         val handle: HandleId?,

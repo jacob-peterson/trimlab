@@ -106,6 +106,18 @@ class WallEditorTest {
     }
 
     @Test
+    fun aBlankWallIsClearedWhenAsked() {
+        val editor = WallEditor(empty)
+
+        editor.clear(evenIfBlank = true)
+        assertEquals(1, editor.state.value.clear)
+
+        editor.undo()
+        assertEquals(0, editor.state.value.clear)
+        assertEquals(empty, editor.state.value.design)
+    }
+
+    @Test
     fun theCutListFollowsTheDesign() {
         val editor = WallEditor(railed)
 

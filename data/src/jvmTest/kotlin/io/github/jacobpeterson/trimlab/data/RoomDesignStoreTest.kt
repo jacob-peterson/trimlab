@@ -188,6 +188,19 @@ class RoomDesignStoreTest {
         }
 
     @Test
+    fun takingAPhotoAwayDeletesItsFileAndKeepsTheDesign() =
+        runTest {
+            val hallway = store().create("Hallway", wide)
+            store().setPhoto(hallway.id, WallPhoto(byteArrayOf(1), corners))
+
+            store().setPhoto(hallway.id, null)
+
+            assertNull(store().photo(hallway.id))
+            assertEquals(0, folder.list()?.size)
+            assertEquals(hallway, store().open(hallway.id))
+        }
+
+    @Test
     fun deletingADesignDeletesItsPhotoFile() =
         runTest {
             val id = store().create("Hallway", wide).id

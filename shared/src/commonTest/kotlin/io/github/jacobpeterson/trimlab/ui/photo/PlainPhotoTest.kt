@@ -102,6 +102,21 @@ class PlainPhotoTest : ComposeUiTest() {
             assertEquals(1, shared.single().decodeToImageBitmap().width)
         }
 
+    @Test
+    fun aBlankWallWithAPhotoCanBeCleared() =
+        runComposeUiTest {
+            viewModel.onAction(EditorAction.ClearDesign)
+            viewModel.onAction(EditorAction.SetPhoto(SamplePhoto.photo))
+            show { _, _ -> PhotoPicking(take = null, choose = {}) }
+            waitUntil(timeoutMillis = LOAD_TIMEOUT) { has(SEE_IN_ROOM) }
+
+            openMenu("Clear design")
+            onNodeWithText(SEE_IN_ROOM).assertDoesNotExist()
+
+            onNodeWithText("Undo").performClick()
+            waitUntil(timeoutMillis = LOAD_TIMEOUT) { has(SEE_IN_ROOM) }
+        }
+
     private fun Ui.has(text: String) = onAllNodes(hasText(text)).fetchSemanticsNodes().isNotEmpty()
 
     private fun Ui.openMenu(item: String) {
