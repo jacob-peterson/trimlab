@@ -30,8 +30,8 @@ android {
             libs.versions.android.targetSdk
                 .get()
                 .toInt()
-        versionCode = 1
-        versionName = providers.gradleProperty("trimlabVersionName").getOrElse("0.1.0-dev")
+        versionCode = 2
+        versionName = providers.gradleProperty("trimlabVersionName").getOrElse("0.2.0-dev")
     }
 
     val uploadKeystore = providers.gradleProperty("trimlabUploadKeystore").orNull
