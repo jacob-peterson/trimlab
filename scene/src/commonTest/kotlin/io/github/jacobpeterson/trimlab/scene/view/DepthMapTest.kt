@@ -49,6 +49,20 @@ class DepthMapTest {
     }
 
     @Test
+    fun specksAreNotFurniture() {
+        val depths =
+            FloatArray(200 * 100) {
+                val down = (it / 200 + 0.5) / 100
+                val speck = if (it % 37 == 0) 0.05 else 0.0
+                (if (down > 0.85) down else slantedWall((it % 200 + 0.5) / 200, down) + speck).toFloat()
+            }
+
+        val cover = assertNotNull(DepthMap(200, 100, depths).withoutSpecks().coverInFrontOf(wall))
+
+        for (y in 25..65) for (x in 25..175) assertEquals(0f, cover.at(x, y), "at $x, $y")
+    }
+
+    @Test
     fun aBareWallHasNothingInFront() {
         val cover = coverOf { across, down -> if (down > 0.85) down else slantedWall(across, down) }
 

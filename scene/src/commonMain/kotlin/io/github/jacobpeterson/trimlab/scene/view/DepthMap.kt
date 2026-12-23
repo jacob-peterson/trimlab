@@ -19,6 +19,23 @@ class DepthMap(
         levels = if (isFlat) nearness else FloatArray(nearness.size) { (nearness[it] - farthest) / range }
     }
 
+    fun withoutSpecks(): DepthMap {
+        val near = FloatArray(SPECK_REACH * SPECK_REACH)
+        val calm =
+            FloatArray(levels.size) { index ->
+                val column = index % width
+                val row = index / width
+                for (place in near.indices) {
+                    val x = (column + place % SPECK_REACH - SPECK_REACH / 2).coerceIn(0, width - 1)
+                    val y = (row + place / SPECK_REACH - SPECK_REACH / 2).coerceIn(0, height - 1)
+                    near[place] = levels[y * width + x]
+                }
+                near.sort()
+                near[near.size / 2]
+            }
+        return DepthMap(width, height, calm)
+    }
+
     fun coverInFrontOf(wall: ScreenQuad): Cover? {
         val plane = planeOf(wall) ?: return null
         val cover =
@@ -65,6 +82,7 @@ class DepthMap(
         )
 
     private companion object {
+        const val SPECK_REACH = 5
         const val SAMPLE_STEP = 4
         const val PLANE_POINTS = 3
         const val TRIES = 400

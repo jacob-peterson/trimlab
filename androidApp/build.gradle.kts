@@ -32,6 +32,7 @@ android {
                 .toInt()
         versionCode = 2
         versionName = providers.gradleProperty("trimlabVersionName").getOrElse("0.2.0-dev")
+        ndk { abiFilters += listOf("arm64-v8a", "armeabi-v7a") }
     }
 
     val uploadKeystore = providers.gradleProperty("trimlabUploadKeystore").orNull
@@ -58,6 +59,7 @@ android {
 
     lint {
         warningsAsErrors = true
+        disable += "ChromeOsAbiSupport"
     }
 }
 
