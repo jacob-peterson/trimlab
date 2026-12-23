@@ -66,8 +66,7 @@ import io.github.jacobpeterson.trimlab.scene.view.WallHole
 import io.github.jacobpeterson.trimlab.ui.EditorAction
 import io.github.jacobpeterson.trimlab.ui.SampleDesigns
 import io.github.jacobpeterson.trimlab.ui.WALL
-import io.github.jacobpeterson.trimlab.ui.bottomInset
-import io.github.jacobpeterson.trimlab.ui.bottomInsetPadding
+import io.github.jacobpeterson.trimlab.ui.bottomControlsLift
 import io.github.jacobpeterson.trimlab.ui.canvas.WallPadding
 import io.github.jacobpeterson.trimlab.ui.layers.AddTrimSheet
 import io.github.jacobpeterson.trimlab.ui.layers.LayerPanel
@@ -245,7 +244,7 @@ fun DesignScreen(
                     onAction,
                     onAdd = { adding = true }.takeUnless { starting },
                     backdrop = backdrop,
-                    modifier = Modifier.bottomInsetPadding(),
+                    modifier = Modifier.padding(bottom = bottomControlsLift),
                 )
             }
         },
@@ -271,7 +270,7 @@ fun DesignScreen(
                     }
             val picture =
                 image?.takeIf { inRoom }?.heightToFill(maxWidth) ?: state.design.wall.heightToFill(maxWidth)
-            val tops = SheetTops(maxHeight, picture, ClearOfTheControls + bottomInset)
+            val tops = SheetTops(maxHeight, picture, ClearOfTheControls + bottomControlsLift)
             val settled = sheet.topWithin(tops)
             val keypadTop = with(LocalDensity.current) { (maxHeight - KeypadSheetHeight).roundToPx() }
             val fullTop = with(LocalDensity.current) { tops.full.roundToPx() }
@@ -459,16 +458,16 @@ private fun LayerSheet(
     handle: AnchoredDraggableState<SheetStop>?,
     photoLayer: @Composable () -> Unit,
 ) {
+    val clearOfTheControls = ClearOfTheControls + bottomControlsLift
     Column(Modifier.fillMaxSize().testTag(LAYER_SHEET)) {
         if (handle != null) SheetHandle(handle)
         Column(
             Modifier
                 .fillMaxWidth()
                 .weight(1f)
-                .then(if (handle == null) Modifier else Modifier.tuckedBelow(handle, ClearOfTheControls))
+                .then(if (handle == null) Modifier else Modifier.tuckedBelow(handle, clearOfTheControls))
                 .verticalScroll(scroll)
-                .bottomInsetPadding()
-                .padding(top = if (handle == null) 16.dp else 0.dp, bottom = ClearOfTheControls),
+                .padding(top = if (handle == null) 16.dp else 0.dp, bottom = clearOfTheControls),
         ) {
             LayerPanel(
                 state = state,
