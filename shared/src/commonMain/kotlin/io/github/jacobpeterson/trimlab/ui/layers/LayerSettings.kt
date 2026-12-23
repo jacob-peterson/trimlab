@@ -60,45 +60,6 @@ internal fun LayerSettings(
     val stocks = layer.stockSizes
     Column(modifier.fillMaxWidth().testTag(LAYER_SETTINGS), verticalArrangement = Arrangement.spacedBy(12.dp)) {
         Column(Modifier.padding(contentPadding), verticalArrangement = Arrangement.spacedBy(12.dp)) {
-            if (stocks.isNotEmpty()) {
-                Section("Size") {
-                    stocks.forEach { stock ->
-                        if (stocks.size > 1) {
-                            Text(
-                                stock.measurement.displayName,
-                                style = MaterialTheme.typography.bodySmall,
-                                color = MaterialTheme.colorScheme.onSurfaceVariant,
-                            )
-                        }
-                        StockSizeSelector(
-                            state,
-                            onAction,
-                            onEditMeasurement,
-                            Modifier.touching(stock.measurement, onTouchSetting),
-                            stock = stock,
-                        )
-                    }
-                }
-            }
-            BoxRowsStepper(state, onAction)
-            if (spec is PanelSpec && state.design.hasRail()) {
-                Section("Covers") {
-                    Segmented(
-                        Region.entries,
-                        spec.region,
-                        { it.label },
-                    ) { onAction(EditorAction.SetRegion(layer.id, it)) }
-                }
-            }
-            if (spec is Shiplap) {
-                Section("Ripped board") {
-                    Segmented(
-                        Balance.entries,
-                        spec.balance,
-                        { it.label },
-                    ) { onAction(EditorAction.SetBalance(layer.id, it)) }
-                }
-            }
             val values =
                 state.design.measurementsOf(layer).filterKeys { measurement ->
                     stocks.none { it.measurement == measurement }
@@ -124,6 +85,45 @@ internal fun LayerSettings(
                             onScrub = { onAction(EditorAction.ScrubTo(it)) },
                             onScrubEnd = { onAction(EditorAction.EndScrub) },
                             modifier = Modifier.touching(measurement, onTouchSetting),
+                        )
+                    }
+                }
+            }
+            BoxRowsStepper(state, onAction)
+            if (spec is PanelSpec && state.design.hasRail()) {
+                Section("Covers") {
+                    Segmented(
+                        Region.entries,
+                        spec.region,
+                        { it.label },
+                    ) { onAction(EditorAction.SetRegion(layer.id, it)) }
+                }
+            }
+            if (spec is Shiplap) {
+                Section("Ripped board") {
+                    Segmented(
+                        Balance.entries,
+                        spec.balance,
+                        { it.label },
+                    ) { onAction(EditorAction.SetBalance(layer.id, it)) }
+                }
+            }
+            if (stocks.isNotEmpty()) {
+                Section("Size") {
+                    stocks.forEach { stock ->
+                        if (stocks.size > 1) {
+                            Text(
+                                stock.measurement.displayName,
+                                style = MaterialTheme.typography.bodySmall,
+                                color = MaterialTheme.colorScheme.onSurfaceVariant,
+                            )
+                        }
+                        StockSizeSelector(
+                            state,
+                            onAction,
+                            onEditMeasurement,
+                            Modifier.touching(stock.measurement, onTouchSetting),
+                            stock = stock,
                         )
                     }
                 }

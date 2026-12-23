@@ -8,6 +8,7 @@ import androidx.compose.ui.test.assertIsNotSelected
 import androidx.compose.ui.test.assertIsSelected
 import androidx.compose.ui.test.onNodeWithText
 import androidx.compose.ui.test.performClick
+import androidx.compose.ui.test.performScrollTo
 import androidx.compose.ui.test.v2.runComposeUiTest
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import io.github.jacobpeterson.tapeline.Length
@@ -52,7 +53,7 @@ class StockSizeSelectorTest : ComposeUiTest() {
             val viewModel = showSelector(LayerId("baseboard"))
             onNodeWithText("Custom").assertIsNotSelected()
 
-            onNodeWithText("Custom").performClick()
+            onNodeWithText("Custom").performScrollTo().performClick()
 
             assertEquals(listOf(LayerId("baseboard") to Measurement.BASEBOARD_HEIGHT), customTaps)
             assertFalse(viewModel.state.value.canUndo)
@@ -114,7 +115,7 @@ class StockSizeSelectorTest : ComposeUiTest() {
                 )
             onNodeWithText("1×3 · 2 1/2\"").assertIsSelected()
 
-            onNodeWithText("1×4 · 3 1/2\"").performClick()
+            onNodeWithText("1×4 · 3 1/2\"").performScrollTo().performClick()
             waitForIdle()
 
             assertEquals(
@@ -125,7 +126,7 @@ class StockSizeSelectorTest : ComposeUiTest() {
                         ?.spec as BoardAndBatten
                 ).battenWidth,
             )
-            onNodeWithText("Custom").performClick()
+            onNodeWithText("Custom").performScrollTo().performClick()
             assertEquals(listOf(SampleDesigns.boardAndBatten to Measurement.BATTEN_WIDTH), customTaps)
         }
 

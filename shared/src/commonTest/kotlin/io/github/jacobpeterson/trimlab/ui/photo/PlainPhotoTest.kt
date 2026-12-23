@@ -94,6 +94,7 @@ class PlainPhotoTest : ComposeUiTest() {
 
             onNodeWithText(FIND_OPENINGS).performScrollTo().performClick()
             waitUntil(timeoutMillis = LOAD_TIMEOUT) { has(NO_OPENINGS) }
+            waitUntil(timeoutMillis = LOAD_TIMEOUT) { !has(NO_OPENINGS) }
 
             holes = listOf(WallHole(0.25, 0.0, 0.5, 0.75))
             onNodeWithText(FIND_OPENINGS).performScrollTo().performClick()

@@ -36,6 +36,7 @@ import io.github.jacobpeterson.trimlab.scene.handles.HandleId
 import io.github.jacobpeterson.trimlab.scene.handles.withRoomFor
 import io.github.jacobpeterson.trimlab.scene.view.between
 import io.github.jacobpeterson.trimlab.scene.view.covers
+import io.github.jacobpeterson.trimlab.scene.view.croppedAround
 import io.github.jacobpeterson.trimlab.scene.view.focusedOn
 import io.github.jacobpeterson.trimlab.scene.view.keptInside
 import io.github.jacobpeterson.trimlab.scene.view.shiftedBy
@@ -64,17 +65,21 @@ fun EditableWall(
     val density = LocalDensity.current
     var size by remember { mutableStateOf(IntSize.Zero) }
     var pinched by remember { mutableStateOf<Rect?>(null) }
-    LaunchedEffect(state.selection) { pinched = null }
+    LaunchedEffect(state.selection, state.selectedOpening) { if (state.still) pinched = null }
 
     val bounds = state.scene.bounds
-    val focus = remember(state.selection, state.design.wall, size, density) { density.focusFrame(state, size) }
+    val area = state.selectedArea
+    val focus =
+        rememberFraming(
+            subject = listOf(state.selection, state.selectedOpening, state.design.wall, size, density),
+            still = state.still,
+            shows = { area == null || (it.bottom <= area.bottom && it.top >= area.top) },
+        ) { density.focusFrame(state, size) ?: density.croppedFrame(state, size) }
     val target =
-        if (state.dragging != null &&
-            state.dragging?.layer == null
-        ) {
+        if (state.dragging?.resizesWall == true) {
             state.frame
         } else {
-            pinched?.keptInside(bounds) ?: focus ?: state.frame
+            pinched?.keptInside(bounds) ?: focus
         }
     val frame =
         rememberTweened(target, state.still && pinched == null) { a, b, t -> a.between(b, t) }.let {
@@ -100,7 +105,7 @@ fun EditableWall(
                 .onSizeChanged { size = it }
                 .pointerInput(Unit) { pinchToZoom({ shown }, { latest.scene.bounds }) { pinched = it } },
         viewWhileDragging = { handle, space ->
-            viewOf(if (handle.layer == null) state.scene.bounds.withRoomFor(handle) else frame, space)
+            viewOf(if (handle.resizesWall) state.scene.bounds.withRoomFor(handle) else frame, space)
         },
         handles = drawn.handles,
         wallHandles = wallHandles,
@@ -131,7 +136,9 @@ fun EditableWall(
 internal fun rememberTweenedScene(state: EditorState): Tweened<Scene> =
     rememberTweened(state.scene, state.still) { a, b, t -> a.between(b, t) ?: if (t < 0.5f) a else b }
 
-private val EditorState.still: Boolean get() = dragging == null && scrubbing == null
+private val HandleId.resizesWall: Boolean get() = this == HandleId.WallWidth || this == HandleId.WallHeight
+
+internal val EditorState.still: Boolean get() = dragging == null && scrubbing == null
 
 internal val EditorState.draggedHandle: Handle? get() = scene.handles.firstOrNull { it.id == dragging }
 
@@ -182,6 +189,17 @@ private fun Density.focusFrame(
 
     fun across(pixels: Float) = Length(((pixels - room) * ticksPerPixel).roundToLong())
     return state.scene.bounds.focusedOn(target, across(size.width.toFloat()), across(size.height.toFloat()))
+}
+
+private fun Density.croppedFrame(
+    state: EditorState,
+    size: IntSize,
+): Rect {
+    val bounds = state.scene.bounds
+    val area = state.selectedArea ?: return bounds
+    val room = WallPadding.toPx() * 2
+    if (size.width <= room || size.height <= room) return bounds
+    return bounds.croppedAround(area, (size.width - room).toDouble() / (size.height - room))
 }
 
 private val InchOnScreen = 20.dp

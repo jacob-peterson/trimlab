@@ -1,16 +1,25 @@
 package io.github.jacobpeterson.trimlab.ui.layers
 
+import androidx.compose.foundation.horizontalScroll
 import androidx.compose.foundation.layout.Arrangement
-import androidx.compose.foundation.layout.FlowRow
 import androidx.compose.foundation.layout.PaddingValues
+import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.selection.selectableGroup
 import androidx.compose.material3.FilterChip
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.LaunchedEffect
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
+import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.layout.onPlaced
+import androidx.compose.ui.layout.positionInParent
+import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
@@ -30,6 +39,7 @@ import io.github.jacobpeterson.trimlab.ui.EditorAction
 import io.github.jacobpeterson.trimlab.ui.SampleDesigns
 import io.github.jacobpeterson.trimlab.ui.canvas.toTapeline
 import io.github.jacobpeterson.trimlab.ui.theme.TrimLabPreview
+import kotlin.math.roundToInt
 
 @Composable
 fun StockSizeSelector(
@@ -47,12 +57,22 @@ fun StockSizeSelector(
     val current = layer.spec.measurements.getValue(stock.measurement)
     val format = remember(design.units) { MeasurementFormat(system = design.units.toTapeline()) }
 
-    FlowRow(
+    val scroll = rememberScrollState()
+    val lead = with(LocalDensity.current) { ChipLead.roundToPx() }
+    var selectedEnd by remember { mutableStateOf<Int?>(null) }
+    LaunchedEffect(selectedEnd) { selectedEnd?.let { scroll.scrollTo(it + lead - scroll.viewportSize) } }
+    val shownFirst =
+        Modifier.onPlaced {
+            if (selectedEnd == null) selectedEnd = it.positionInParent().x.roundToInt() + it.size.width
+        }
+
+    Row(
         modifier
-            .padding(contentPadding)
             .fillMaxWidth()
-            .selectableGroup()
-            .testTag(stockSizesTag(stock.measurement)),
+            .testTag(stockSizesTag(stock.measurement))
+            .horizontalScroll(scroll)
+            .padding(contentPadding)
+            .selectableGroup(),
         horizontalArrangement = Arrangement.spacedBy(8.dp),
     ) {
         for (size in stock.sizes) {
@@ -63,12 +83,14 @@ fun StockSizeSelector(
                 },
                 label = { Text(stock.labelFor(size, format)) },
                 enabled = design.allows(layer.id, stock.measurement, size),
+                modifier = if (size == current) shownFirst else Modifier,
             )
         }
         FilterChip(
             selected = current !in stock.sizes,
             onClick = { onCustom(layer.id, stock.measurement) },
             label = { Text("Custom") },
+            modifier = if (current !in stock.sizes) shownFirst else Modifier,
         )
     }
 }
@@ -90,6 +112,8 @@ private fun Standard.StockSizes.labelFor(
 }
 
 internal fun stockSizesTag(measurement: Measurement): String = "stock-sizes-${measurement.name}"
+
+private val ChipLead = 32.dp
 
 private val BoughtAsLumber = setOf(Measurement.BATTEN_WIDTH, Measurement.TOP_RAIL_HEIGHT, Measurement.CAP_HEIGHT)
 

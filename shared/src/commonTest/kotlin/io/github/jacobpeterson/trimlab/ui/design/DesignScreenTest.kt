@@ -241,7 +241,6 @@ class DesignScreenTest : ComposeUiTest() {
                     DesignScreen(
                         state = state,
                         onAction = viewModel::onAction,
-                        wallHeight = 360.dp,
                         onWallSize = {},
                         onCutList = {},
                         onDimension = {},

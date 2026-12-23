@@ -19,6 +19,7 @@ import androidx.compose.ui.unit.Density
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.DpSize
 import androidx.compose.ui.unit.dp
+import io.github.jacobpeterson.tapeline.Length
 import io.github.jacobpeterson.trimlab.data.SavedDesign
 import io.github.jacobpeterson.trimlab.editor.EditorState
 import io.github.jacobpeterson.trimlab.model.LayerId
@@ -26,6 +27,7 @@ import io.github.jacobpeterson.trimlab.model.PhotoCorners
 import io.github.jacobpeterson.trimlab.model.PhotoPoint
 import io.github.jacobpeterson.trimlab.model.Rgb
 import io.github.jacobpeterson.trimlab.model.TrimLayer
+import io.github.jacobpeterson.trimlab.model.Wall
 import io.github.jacobpeterson.trimlab.model.WallDesign
 import io.github.jacobpeterson.trimlab.model.trim.Crown
 import io.github.jacobpeterson.trimlab.model.trim.TrimKind
@@ -67,6 +69,17 @@ class ScreenshotTest {
         capture("board-and-batten-alone", Phone, dark = false) {
             Design(SampleDesigns.state(SampleDesigns.boardAndBattenAloneWall, SampleDesigns.boardAndBatten), it)
         }
+
+    @Test
+    fun aTallWall() {
+        val tall =
+            SampleDesigns.boardAndBattenAloneWall.copy(
+                wall = Wall(Length.feetAndInches(8), Length.feetAndInches(16)),
+            )
+        capture("tall-wall", Phone, dark = false) {
+            Design(SampleDesigns.state(tall, SampleDesigns.boardAndBatten), it)
+        }
+    }
 
     @Test
     fun addSheetInLightAndDark() {
@@ -242,7 +255,6 @@ private fun Design(
 ) = DesignScreen(
     state = state,
     onAction = {},
-    wallHeight = 360.dp,
     onWallSize = {},
     onCutList = {},
     onDimension = {},

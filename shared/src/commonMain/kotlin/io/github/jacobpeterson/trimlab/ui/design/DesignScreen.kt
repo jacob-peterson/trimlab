@@ -1,6 +1,7 @@
 package io.github.jacobpeterson.trimlab.ui.design
 
 import androidx.compose.foundation.ScrollState
+import androidx.compose.foundation.gestures.animateTo
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.BoxWithConstraints
 import androidx.compose.foundation.layout.Column
@@ -11,7 +12,6 @@ import androidx.compose.foundation.layout.WindowInsetsSides
 import androidx.compose.foundation.layout.fillMaxHeight
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
-import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.only
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.safeDrawing
@@ -41,6 +41,8 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.ImageBitmap
 import androidx.compose.ui.graphics.Shape
+import androidx.compose.ui.layout.layout
+import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.Dp
@@ -62,9 +64,9 @@ import io.github.jacobpeterson.trimlab.ui.AppIcon
 import io.github.jacobpeterson.trimlab.ui.EditorAction
 import io.github.jacobpeterson.trimlab.ui.SampleDesigns
 import io.github.jacobpeterson.trimlab.ui.WALL
+import io.github.jacobpeterson.trimlab.ui.bottomInset
 import io.github.jacobpeterson.trimlab.ui.bottomInsetPadding
 import io.github.jacobpeterson.trimlab.ui.canvas.WallPadding
-import io.github.jacobpeterson.trimlab.ui.layers.AddButton
 import io.github.jacobpeterson.trimlab.ui.layers.AddTrimSheet
 import io.github.jacobpeterson.trimlab.ui.layers.LayerPanel
 import io.github.jacobpeterson.trimlab.ui.layers.WallSection
@@ -92,7 +94,6 @@ import kotlinx.coroutines.withContext
 fun DesignScreen(
     state: EditorState,
     onAction: (EditorAction) -> Unit,
-    wallHeight: Dp,
     onWallSize: () -> Unit,
     onCutList: () -> Unit,
     onDimension: (Dimension) -> Unit,
@@ -120,6 +121,7 @@ fun DesignScreen(
 ) {
     val snackbar = remember { SnackbarHostState() }
     val sheetScroll = rememberScrollState()
+    val sheet = rememberSheet()
     val scope = rememberCoroutineScope()
     var wallOpen by rememberSaveable { mutableStateOf(false) }
     var adding by rememberSaveable { mutableStateOf(false) }
@@ -138,6 +140,7 @@ fun DesignScreen(
         if (state.selection != null || state.selectedOpening != null) {
             wallOpen = false
             onPhotoOpen(false)
+            if (state.still && sheet.targetValue == SheetStop.LOW) sheet.animateTo(SheetStop.HALF)
         }
     }
     val shaping = { action: EditorAction ->
@@ -225,14 +228,6 @@ fun DesignScreen(
             )
         },
         snackbarHost = { SnackbarHost(snackbar) },
-        floatingActionButton = {
-            if (typing == null && !adding && !starting) {
-                AddButton(
-                    onClick = { adding = true },
-                    modifier = Modifier.bottomInsetPadding(),
-                )
-            }
-        },
         contentWindowInsets = WindowInsets(0),
     ) { padding ->
         if (starting) {
@@ -252,12 +247,19 @@ fun DesignScreen(
                         (id.layer != null && id.layer == state.selection) ||
                             (id is HandleId.OfOpening && id.opening == state.selectedOpening)
                     }
-            val wallArea =
-                minOf(
-                    if (inRoom) maxHeight * PHOTO_SHARE else wallHeight,
-                    image?.takeIf { inRoom }?.heightToFill(maxWidth) ?: state.design.wall.heightToFill(maxWidth),
-                    maxHeight - if (typing == null) MinSheetHeight else KeypadSheetHeight,
-                ).coerceAtLeast(MinWallArea)
+            val picture =
+                image?.takeIf { inRoom }?.heightToFill(maxWidth) ?: state.design.wall.heightToFill(maxWidth)
+            val tops = SheetTops(maxHeight, picture, SheetHeaderHeight + bottomInset)
+            val settled = sheet.topWithin(tops)
+            val keypadTop = with(LocalDensity.current) { (maxHeight - KeypadSheetHeight).roundToPx() }
+            val fullTop = with(LocalDensity.current) { tops.full.roundToPx() }
+            val top = {
+                when {
+                    typing != null -> maxOf(keypadTop, fullTop)
+                    adding -> fullTop
+                    else -> settled()
+                }
+            }
             val beside = maxWidth > maxHeight
             val sideWidth = minOf(SidePanelWidth, maxWidth / 2)
             val wallSpot: @Composable (Modifier) -> Unit = { placed ->
@@ -341,6 +343,15 @@ fun DesignScreen(
                             scroll = sheetScroll,
                             inRoom = inRoom,
                             contentPadding = contentPadding,
+                            header = {
+                                val low = !beside && sheet.targetValue == SheetStop.LOW
+                                SheetHeader(
+                                    title = state.selectedName?.takeIf { low } ?: "Layers",
+                                    onAdd = { adding = true },
+                                    sheet = sheet.takeUnless { beside },
+                                    contentPadding = contentPadding,
+                                )
+                            },
                         ) {
                             if (image != null) {
                                 PhotoSection(
@@ -387,14 +398,25 @@ fun DesignScreen(
                     )
                 }
             } else {
-                Column(Modifier.fillMaxSize()) {
-                    wallSpot(Modifier.fillMaxWidth().height(wallArea))
-                    panel(Modifier.fillMaxWidth().weight(1f), BottomSheetDefaults.ExpandedShape)
+                Box(Modifier.fillMaxSize()) {
+                    wallSpot(Modifier.fillMaxWidth().between({ 0 }) { top() })
+                    panel(Modifier.fillMaxWidth().between(top) { it }, BottomSheetDefaults.ExpandedShape)
                 }
             }
         }
     }
 }
+
+private fun Modifier.between(
+    top: () -> Int,
+    bottom: (height: Int) -> Int,
+): Modifier =
+    layout { measurable, constraints ->
+        val start = top()
+        val height = (bottom(constraints.maxHeight) - start).coerceAtLeast(0)
+        val placeable = measurable.measure(constraints.copy(minHeight = height, maxHeight = height))
+        layout(placeable.width, constraints.maxHeight) { placeable.place(0, start) }
+    }
 
 private fun Wall.heightToFill(width: Dp): Dp =
     if (this.width <=
@@ -421,50 +443,50 @@ private fun LayerSheet(
     scroll: ScrollState,
     inRoom: Boolean,
     contentPadding: PaddingValues,
+    header: @Composable () -> Unit,
     photoLayer: @Composable () -> Unit,
 ) {
-    Column(
-        Modifier
-            .fillMaxSize()
-            .verticalScroll(scroll)
-            .bottomInsetPadding()
-            .padding(top = 16.dp, bottom = ClearOfTheAddButton)
-            .testTag(LAYER_SHEET),
-    ) {
-        LayerPanel(
-            state = state,
-            onAction = onAction,
-            modifier = Modifier.fillMaxWidth(),
-            onEditMeasurement = onCustom,
-            onDeleted = onDeleted,
-            inRoom = inRoom,
-            contentPadding = contentPadding,
-            onTouchSetting = { measurement ->
-                onTouchSetting(measurement?.let { m -> state.selection?.let { Dimension.Of(it, m) } })
-            },
-        )
-        WallSection(
-            state = state,
-            open = wallOpen,
-            onToggle = onToggleWall,
-            onAction = onAction,
-            modifier = Modifier.padding(vertical = 2.dp),
-            contentPadding = contentPadding,
-            onDimension = onDimension,
-            onTouchSetting = onTouchSetting,
-            inRoom = inRoom,
-        )
-        photoLayer()
+    Column(Modifier.fillMaxSize().testTag(LAYER_SHEET)) {
+        header()
+        Column(
+            Modifier
+                .fillMaxWidth()
+                .weight(1f)
+                .verticalScroll(scroll)
+                .bottomInsetPadding()
+                .padding(bottom = 16.dp),
+        ) {
+            LayerPanel(
+                state = state,
+                onAction = onAction,
+                modifier = Modifier.fillMaxWidth(),
+                onEditMeasurement = onCustom,
+                onDeleted = onDeleted,
+                inRoom = inRoom,
+                contentPadding = contentPadding,
+                onTouchSetting = { measurement ->
+                    onTouchSetting(measurement?.let { m -> state.selection?.let { Dimension.Of(it, m) } })
+                },
+            )
+            WallSection(
+                state = state,
+                open = wallOpen,
+                onToggle = onToggleWall,
+                onAction = onAction,
+                modifier = Modifier.padding(vertical = 2.dp),
+                contentPadding = contentPadding,
+                onDimension = onDimension,
+                onTouchSetting = onTouchSetting,
+                inRoom = inRoom,
+            )
+            photoLayer()
+        }
     }
 }
 
 internal const val LAYER_SHEET = "layer-sheet"
 
-private const val PHOTO_SHARE = 0.7f
-private val MinSheetHeight = 160.dp
-private val ClearOfTheAddButton = 88.dp
 private val KeypadSheetHeight = 440.dp
-private val MinWallArea = 120.dp
 private val SidePanelWidth = 380.dp
 private val SidePanelShape = RoundedCornerShape(topStart = 28.dp, bottomStart = 28.dp)
 
@@ -497,7 +519,6 @@ private fun DesignScreenPreview(
     DesignScreen(
         state = state,
         onAction = {},
-        wallHeight = 360.dp,
         onWallSize = {},
         onCutList = {},
         onDimension = {},

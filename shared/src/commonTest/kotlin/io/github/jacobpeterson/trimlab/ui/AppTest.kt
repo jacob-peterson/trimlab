@@ -25,6 +25,7 @@ import androidx.navigationevent.NavigationEventDispatcher
 import androidx.navigationevent.NavigationEventDispatcherOwner
 import androidx.navigationevent.compose.LocalNavigationEventDispatcherOwner
 import io.github.jacobpeterson.trimlab.data.SavedDesign
+import io.github.jacobpeterson.trimlab.model.Measurement
 import io.github.jacobpeterson.trimlab.model.OpeningKind
 import io.github.jacobpeterson.trimlab.model.UnitSystem
 import io.github.jacobpeterson.trimlab.ui.design.DRAWN_WALL
@@ -35,6 +36,7 @@ import io.github.jacobpeterson.trimlab.ui.design.START
 import io.github.jacobpeterson.trimlab.ui.design.VALUE_PILL
 import io.github.jacobpeterson.trimlab.ui.designs.DESIGN_NAME_FIELD
 import io.github.jacobpeterson.trimlab.ui.layers.ADD_BUTTON
+import io.github.jacobpeterson.trimlab.ui.layers.stockSizesTag
 import io.github.jacobpeterson.trimlab.ui.licences.LICENCES
 import io.github.jacobpeterson.trimlab.ui.licences.licences
 import io.github.jacobpeterson.trimlab.ui.wallsize.HEIGHT_FIELD
@@ -60,6 +62,7 @@ class AppTest : ComposeUiTest() {
             val before = onNodeWithTag(WALL).fetchSemanticsNode().boundsInRoot
 
             onNodeWithText("Baseboard").performScrollTo().performClick()
+            onNodeWithTag(stockSizesTag(Measurement.BASEBOARD_HEIGHT)).performScrollTo()
             onNodeWithText("Custom").performScrollTo().performClick()
             onNodeWithText("Done").assertExists()
 
@@ -72,6 +75,7 @@ class AppTest : ComposeUiTest() {
             showApp()
             onNodeWithText("Baseboard").performScrollTo().performClick()
 
+            onNodeWithTag(stockSizesTag(Measurement.BASEBOARD_HEIGHT)).performScrollTo()
             onNodeWithText("Custom").performScrollTo().performClick()
 
             onNodeWithText("Baseboard height").assertExists()
@@ -90,6 +94,7 @@ class AppTest : ComposeUiTest() {
         runComposeUiTest {
             showApp()
             onNodeWithText("Baseboard").performScrollTo().performClick()
+            onNodeWithTag(stockSizesTag(Measurement.BASEBOARD_HEIGHT)).performScrollTo()
             onNodeWithText("Custom").performScrollTo().performClick()
 
             pressBack()

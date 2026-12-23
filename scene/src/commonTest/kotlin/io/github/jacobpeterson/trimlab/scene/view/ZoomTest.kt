@@ -61,4 +61,31 @@ class ZoomTest {
         Length.inches(right.toLong()),
         Length.inches(top.toLong()),
     )
+
+    @Test
+    fun aTallWallIsCroppedAroundTheTrimAndKeepsItsWidth() {
+        val wall = Rect(Length.Zero, Length.Zero, Length.inches(96), Length.inches(192))
+        val trim = Rect(Length.Zero, Length.inches(80), Length.inches(96), Length.inches(100))
+
+        assertEquals(
+            Rect(Length.Zero, Length.inches(42), Length.inches(96), Length.inches(138)),
+            wall.croppedAround(trim, aspect = 1.0),
+        )
+    }
+
+    @Test
+    fun aWallThatFitsIsNotCropped() {
+        val wall = Rect(Length.Zero, Length.Zero, Length.inches(144), Length.inches(96))
+        val trim = Rect(Length.Zero, Length.Zero, Length.inches(144), Length.inches(40))
+
+        assertEquals(wall, wall.croppedAround(trim, aspect = 1.5))
+    }
+
+    @Test
+    fun trimTallerThanTheCropStaysWhole() {
+        val wall = Rect(Length.Zero, Length.Zero, Length.inches(96), Length.inches(192))
+        val trim = Rect(Length.Zero, Length.Zero, Length.inches(96), Length.inches(120))
+
+        assertEquals(Length.inches(144), wall.croppedAround(trim, aspect = 1.0).height)
+    }
 }

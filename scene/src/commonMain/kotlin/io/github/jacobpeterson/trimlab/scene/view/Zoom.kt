@@ -20,6 +20,14 @@ fun Rect.focusedOn(
     ).keptInside(this)
 }
 
+fun Rect.croppedAround(
+    target: Rect,
+    aspect: Double,
+): Rect {
+    val height = maxOf(Length((width.ticks / aspect).roundToLong()), target.height * ROOM_PERCENT / 100)
+    return if (height >= this.height) this else focusedOn(target, width, height)
+}
+
 fun Rect.keptInside(outer: Rect): Rect {
     val width = minOf(width, outer.width)
     val height = minOf(height, outer.height)
@@ -45,3 +53,5 @@ fun Rect.shiftedBy(
 ): Rect = Rect(left + x, bottom + y, right + x, top + y)
 
 fun Rect.covers(other: Rect): Boolean = width >= other.width && height >= other.height
+
+private const val ROOM_PERCENT = 120

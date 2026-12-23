@@ -14,6 +14,7 @@ import androidx.compose.ui.test.hasContentDescription
 import androidx.compose.ui.test.hasTestTag
 import androidx.compose.ui.test.hasText
 import androidx.compose.ui.test.isEnabled
+import androidx.compose.ui.test.onNodeWithTag
 import androidx.compose.ui.test.performClick
 import androidx.compose.ui.test.performScrollTo
 import androidx.compose.ui.test.v2.runComposeUiTest
@@ -91,6 +92,7 @@ class WithoutTheKeypadTest : ComposeUiTest() {
                         val chip =
                             hasText(chipLabel(measurement, other)) and
                                 hasAnyAncestor(hasTestTag(stockSizesTag(measurement)))
+                        onNodeWithTag(stockSizesTag(measurement)).performScrollTo()
                         onNode(chip).performScrollTo().performClick()
                     } else {
                         val noun = measurement.displayName.lowercase()

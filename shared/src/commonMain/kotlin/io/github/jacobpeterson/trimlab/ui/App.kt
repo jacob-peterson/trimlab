@@ -282,7 +282,6 @@ fun TrimLabApp(
                                 DesignScreen(
                                     state = state,
                                     onAction = onAction,
-                                    wallHeight = maxHeight * DESIGN_WALL_SHARE,
                                     onWallSize = { openWallSize(null) },
                                     onCutList = { screen = Screen.CUT_LIST },
                                     onDimension = { dimension ->
@@ -350,4 +349,3 @@ private val TopAndSides = WindowInsetsSides.Top + WindowInsetsSides.Horizontal
 private val EditingControlsHeight = 440.dp
 private val MinWallHeight = 160.dp
 private const val MAX_WALL_SHARE = 0.45f
-private const val DESIGN_WALL_SHARE = 0.6f

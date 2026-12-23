@@ -103,7 +103,6 @@ class DragHintTest : ComposeUiTest() {
                     DesignScreen(
                         state = state,
                         onAction = viewModel::onAction,
-                        wallHeight = 360.dp,
                         onWallSize = {},
                         onCutList = {},
                         onDimension = {},
@@ -132,7 +131,6 @@ class DragHintTest : ComposeUiTest() {
                 DesignScreen(
                     state = state,
                     onAction = viewModel::onAction,
-                    wallHeight = 360.dp,
                     onWallSize = {},
                     onCutList = {},
                     onDimension = {},
