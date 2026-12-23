@@ -22,6 +22,7 @@ import io.github.jacobpeterson.trimlab.model.LayerId
 import io.github.jacobpeterson.trimlab.model.Measurement
 import io.github.jacobpeterson.trimlab.model.TrimLayer
 import io.github.jacobpeterson.trimlab.model.allows
+import io.github.jacobpeterson.trimlab.model.measurementsOf
 import io.github.jacobpeterson.trimlab.model.trim.BoardAndBatten
 import io.github.jacobpeterson.trimlab.model.trim.Lumber
 import io.github.jacobpeterson.trimlab.model.trim.Standard
@@ -73,6 +74,9 @@ fun StockSizeSelector(
 }
 
 internal val EditorState.selectedLayer: TrimLayer? get() = selection?.let(design::layer)
+
+internal fun EditorState.measuresSelected(measurement: Measurement): Boolean =
+    selectedLayer?.let { measurement in design.measurementsOf(it) } == true
 
 internal val TrimLayer.stockSizes: List<Standard.StockSizes>
     get() = spec.standards.filterIsInstance<Standard.StockSizes>()

@@ -12,6 +12,7 @@ data class BoardAndBatten(
     val capHeight: Length,
     override val region: Region = Region.BELOW_RAIL,
     override val profile: Profile = Profile.FLAT,
+    val top: Length? = null,
 ) : PanelSpec {
     override val kind: TrimKind get() = TrimKind.BOARD_AND_BATTEN
 
@@ -33,12 +34,15 @@ data class BoardAndBatten(
         value: Length,
     ): BoardAndBatten? =
         when (measurement) {
+            Measurement.PANEL_HEIGHT -> copy(top = value)
             Measurement.BATTEN_WIDTH -> copy(battenWidth = value)
             Measurement.BATTEN_SPACING -> copy(targetSpacing = value)
             Measurement.TOP_RAIL_HEIGHT -> copy(topRailHeight = value)
             Measurement.CAP_HEIGHT -> copy(capHeight = value)
             else -> null
         }
+
+    val lowestBoard: Length get() = topRailHeight + capHeight + battenWidth
 
     fun battenCountIn(width: Length): Int {
         if (battenWidth <= Length.Zero) return 0

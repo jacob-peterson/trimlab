@@ -52,6 +52,23 @@ class BoardAndBattenLayoutTest {
     ) = Rect(Length.inches(left), Length.inches(bottom), Length.inches(right), Length.inches(top))
 
     @Test
+    fun withoutARailItsOwnHeightSetsTheTop() {
+        val low = battens.copy(top = Length.inches(60))
+
+        assertEquals(rect(0, 59, 144, 60), parts(design(base, low), Part.RAIL).last())
+        assertEquals(rect(0, 95, 144, 96), parts(design(base, battens), Part.RAIL).last())
+        assertEquals(rect(0, 38, 144, 39), parts(design(base, rail, low), Part.RAIL).last())
+    }
+
+    @Test
+    fun itsHeightStaysBetweenTheBaseboardAndTheCeiling() {
+        fun top(height: Long) = parts(design(base, battens.copy(top = Length.inches(height))), Part.RAIL).last().top
+
+        assertEquals(Length.inches(4 + 3 + 4 + 1), top(2))
+        assertEquals(wall.height, top(200))
+    }
+
+    @Test
     fun battensStandOnTheBaseboardUnderATopRailAndCap() {
         val design = design(base, rail, battens)
 

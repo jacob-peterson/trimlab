@@ -28,6 +28,7 @@ import io.github.jacobpeterson.trimlab.model.LayerId
 import io.github.jacobpeterson.trimlab.model.Measurement
 import io.github.jacobpeterson.trimlab.model.TrimLayer
 import io.github.jacobpeterson.trimlab.model.hasRail
+import io.github.jacobpeterson.trimlab.model.measurementsOf
 import io.github.jacobpeterson.trimlab.model.rangeOf
 import io.github.jacobpeterson.trimlab.model.trim.Balance
 import io.github.jacobpeterson.trimlab.model.trim.PanelSpec
@@ -98,7 +99,10 @@ internal fun LayerSettings(
                     ) { onAction(EditorAction.SetBalance(layer.id, it)) }
                 }
             }
-            val values = spec.measurements.filterKeys { measurement -> stocks.none { it.measurement == measurement } }
+            val values =
+                state.design.measurementsOf(layer).filterKeys { measurement ->
+                    stocks.none { it.measurement == measurement }
+                }
             if (values.isNotEmpty()) {
                 Section("Layout") {
                     val step = state.design.units.nudge
@@ -214,6 +218,15 @@ private fun ShiplapSettingsPreview() =
 private fun BoardAndBattenSettingsPreview() =
     TrimLabPreview {
         val state = SampleDesigns.state(SampleDesigns.boardAndBattenWall, selection = SampleDesigns.boardAndBatten)
+        LayerSettings(state, state.selectedLayer!!, {
+        }, { _, _ -> }, {}, Modifier.padding(vertical = 16.dp), PaddingValues(horizontal = 16.dp))
+    }
+
+@Preview(widthDp = 360, heightDp = 720)
+@Composable
+private fun BoardAndBattenAloneSettingsPreview() =
+    TrimLabPreview {
+        val state = SampleDesigns.state(SampleDesigns.boardAndBattenAloneWall, selection = SampleDesigns.boardAndBatten)
         LayerSettings(state, state.selectedLayer!!, {
         }, { _, _ -> }, {}, Modifier.padding(vertical = 16.dp), PaddingValues(horizontal = 16.dp))
     }

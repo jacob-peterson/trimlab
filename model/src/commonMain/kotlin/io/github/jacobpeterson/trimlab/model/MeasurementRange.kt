@@ -2,6 +2,7 @@ package io.github.jacobpeterson.trimlab.model
 
 import io.github.jacobpeterson.tapeline.Length
 import io.github.jacobpeterson.trimlab.model.trim.Baseboard
+import io.github.jacobpeterson.trimlab.model.trim.BoardAndBatten
 import io.github.jacobpeterson.trimlab.model.trim.Casing
 import io.github.jacobpeterson.trimlab.model.trim.ChairRail
 import io.github.jacobpeterson.trimlab.model.trim.Crown
@@ -11,8 +12,9 @@ fun WallDesign.rangeOf(
     layer: LayerId,
     measurement: Measurement,
 ): ClosedRange<Length>? {
-    val spec = layer(layer)?.spec ?: return null
-    if (measurement !in spec.measurements) return null
+    val trim = layer(layer) ?: return null
+    val spec = trim.spec
+    if (measurement !in measurementsOf(trim)) return null
     return when (spec) {
         is Baseboard -> {
             Length.Zero..minOf(ceiling(), lowestRailBottom() ?: wall.height)
@@ -41,10 +43,20 @@ fun WallDesign.rangeOf(
         }
 
         is PanelSpec -> {
-            val span = spanOf(spec.region) ?: return null
-            Length.Zero..if (measurement.runsAcross) wall.width else span.endInclusive - span.start
+            panelRangeOf(spec, measurement)
         }
     }
+}
+
+private fun WallDesign.panelRangeOf(
+    spec: PanelSpec,
+    measurement: Measurement,
+): ClosedRange<Length>? {
+    if (spec is BoardAndBatten && measurement == Measurement.PANEL_HEIGHT) {
+        return spanOf(spec.region)?.let { topRangeOf(spec, it) }
+    }
+    val span = spanOf(spec) ?: return null
+    return Length.Zero..if (measurement.runsAcross) wall.width else span.endInclusive - span.start
 }
 
 fun WallDesign.allows(

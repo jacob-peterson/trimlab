@@ -36,6 +36,7 @@ import io.github.jacobpeterson.trimlab.scene.handles.battenSpacingHandles
 import io.github.jacobpeterson.trimlab.scene.handles.beadSpacingHandles
 import io.github.jacobpeterson.trimlab.scene.handles.boardFaceHandles
 import io.github.jacobpeterson.trimlab.scene.handles.openingHandles
+import io.github.jacobpeterson.trimlab.scene.handles.panelTopHandles
 import io.github.jacobpeterson.trimlab.scene.handles.pictureFrameHandles
 import io.github.jacobpeterson.trimlab.scene.handles.runEdgeHandles
 import io.github.jacobpeterson.trimlab.scene.handles.snapGrid
@@ -135,6 +136,7 @@ class SceneBuilder {
             } +
             runEdgeHandles(railFloor, railCeiling, grid) +
             pictureFrameHandles(grid) +
+            panelTopHandles(railFloor, railCeiling, grid) +
             battenSpacingHandles(grid) +
             boardFaceHandles(grid) +
             beadSpacingHandles(grid) +

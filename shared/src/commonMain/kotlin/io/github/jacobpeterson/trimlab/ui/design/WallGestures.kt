@@ -133,7 +133,7 @@ internal fun HandleId.grabbable(
         HandleId.WallWidth, HandleId.WallHeight -> grabsWall
         is HandleId.OpeningPosition -> true
         is HandleId.OfOpening -> opening == selectedOpening
-        is HandleId.BaseboardHeight, is HandleId.CrownDrop -> layer == selected
+        is HandleId.BaseboardHeight, is HandleId.CrownDrop, is HandleId.PanelTop -> layer == selected
         else -> true
     }
 

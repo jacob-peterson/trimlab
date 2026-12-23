@@ -15,9 +15,12 @@ import io.github.jacobpeterson.trimlab.model.UnitSystem
 import io.github.jacobpeterson.trimlab.model.Wall
 import io.github.jacobpeterson.trimlab.model.WallDesign
 import io.github.jacobpeterson.trimlab.model.allows
+import io.github.jacobpeterson.trimlab.model.ceiling
+import io.github.jacobpeterson.trimlab.model.measurementsOf
 import io.github.jacobpeterson.trimlab.model.newOpening
 import io.github.jacobpeterson.trimlab.model.spanOf
 import io.github.jacobpeterson.trimlab.model.trim.Balance
+import io.github.jacobpeterson.trimlab.model.trim.BoardAndBatten
 import io.github.jacobpeterson.trimlab.model.trim.MoldingSpec
 import io.github.jacobpeterson.trimlab.model.trim.PanelSpec
 import io.github.jacobpeterson.trimlab.model.trim.PictureFrame
@@ -277,12 +280,7 @@ class WallEditor(
         measurement: Measurement,
     ) {
         settleDrag()
-        if (design
-                .layer(layer)
-                ?.spec
-                ?.measurements
-                ?.containsKey(measurement) != true
-        ) {
+        if (design.layer(layer)?.let { measurement in design.measurementsOf(it) } != true) {
             return
         }
         drag =
@@ -411,6 +409,7 @@ private fun WallDesign.moved(
         is HandleId.CrownDrop -> withMeasurement(handle.layer, Measurement.CROWN_DROP, wall.height - to)
         is HandleId.SideMargin -> withMeasurement(handle.layer, Measurement.SIDE_MARGIN, to)
         is HandleId.BoxGap -> withMeasurement(handle.layer, Measurement.BOX_GAP, to)
+        is HandleId.PanelTop -> withMeasurement(handle.layer, Measurement.PANEL_HEIGHT, to)
         is HandleId.BattenSpacing -> withMeasurement(handle.layer, Measurement.BATTEN_SPACING, to)
         is HandleId.BoardFace -> withMeasurement(handle.layer, Measurement.BOARD_FACE, to)
         is HandleId.BeadSpacing -> withMeasurement(handle.layer, Measurement.BEAD_SPACING, to)
@@ -475,7 +474,11 @@ private fun WallDesign.withMeasurement(
     layer: LayerId,
     measurement: Measurement,
     value: Length,
-): WallDesign? = withSpec(layer) { it.withMeasurement(measurement, value) }
+): WallDesign? =
+    withSpec(layer) {
+        val fillsTheWall = measurement == Measurement.PANEL_HEIGHT && value >= ceiling()
+        if (fillsTheWall && it is BoardAndBatten) it.copy(top = null) else it.withMeasurement(measurement, value)
+    }
 
 private fun WallDesign.withSpec(
     layer: LayerId,

@@ -57,6 +57,7 @@ import io.github.jacobpeterson.trimlab.model.Measurement
 import io.github.jacobpeterson.trimlab.model.OpeningKind
 import io.github.jacobpeterson.trimlab.model.TrimLayer
 import io.github.jacobpeterson.trimlab.model.hasRail
+import io.github.jacobpeterson.trimlab.model.measurementsOf
 import io.github.jacobpeterson.trimlab.model.trim.Baseboard
 import io.github.jacobpeterson.trimlab.model.trim.BeadBoard
 import io.github.jacobpeterson.trimlab.model.trim.BoardAndBatten
@@ -296,6 +297,12 @@ internal fun TrimLayer.summary(
             ?.takeIf { state.design.hasRail() }
             ?.let { " · ${it.displayName}" }
             .orEmpty()
+    val tall =
+        (spec as? BoardAndBatten)
+            ?.top
+            ?.let { state.design.measurementsOf(this)[Measurement.PANEL_HEIGHT] }
+            ?.let { " · ${it.format(format)} tall" }
+            .orEmpty()
     return when (val spec = spec) {
         is Baseboard -> {
             "${spec.height.format(format)} tall"
@@ -315,7 +322,7 @@ internal fun TrimLayer.summary(
         }
 
         is BoardAndBatten -> {
-            "${count(spec.battenCountIn(state.design.wall.width), "batten", "battens")}$where"
+            "${count(spec.battenCountIn(state.design.wall.width), "batten", "battens")}$where$tall"
         }
 
         is Shiplap -> {

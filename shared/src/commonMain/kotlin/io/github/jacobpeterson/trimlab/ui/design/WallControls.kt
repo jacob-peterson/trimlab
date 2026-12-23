@@ -339,6 +339,7 @@ internal val HandleId.dimension: Dimension?
             is HandleId.BoxGap -> Dimension.Of(layer, Measurement.BOX_GAP)
             is HandleId.TopMargin -> Dimension.Of(layer, Measurement.TOP_MARGIN)
             is HandleId.BottomMargin -> Dimension.Of(layer, Measurement.BOTTOM_MARGIN)
+            is HandleId.PanelTop -> Dimension.Of(layer, Measurement.PANEL_HEIGHT)
             is HandleId.BattenSpacing -> Dimension.Of(layer, Measurement.BATTEN_SPACING)
             is HandleId.BoardFace -> Dimension.Of(layer, Measurement.BOARD_FACE)
             is HandleId.BeadSpacing -> Dimension.Of(layer, Measurement.BEAD_SPACING)

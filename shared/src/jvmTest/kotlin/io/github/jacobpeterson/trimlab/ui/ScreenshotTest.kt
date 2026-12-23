@@ -63,6 +63,12 @@ class ScreenshotTest {
     }
 
     @Test
+    fun boardAndBattenWithoutARail() =
+        capture("board-and-batten-alone", Phone, dark = false) {
+            Design(SampleDesigns.state(SampleDesigns.boardAndBattenAloneWall, SampleDesigns.boardAndBatten), it)
+        }
+
+    @Test
     fun addSheetInLightAndDark() {
         for (dark in listOf(false, true)) {
             capture("add-sheet-${if (dark) "dark" else "light"}", AddSheet, dark) {

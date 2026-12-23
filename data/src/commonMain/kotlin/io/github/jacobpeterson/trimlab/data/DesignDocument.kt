@@ -140,6 +140,7 @@ private sealed interface SpecDocument {
         val capHeight: Long,
         val region: Region,
         override val profile: Profile,
+        val top: Long? = null,
     ) : SpecDocument
 
     @Serializable
@@ -255,6 +256,7 @@ private fun TrimSpec.document(): SpecDocument =
                 capHeight.ticks,
                 region,
                 profile,
+                top?.ticks,
             )
         }
 
@@ -307,6 +309,7 @@ private fun SpecDocument.spec(): TrimSpec =
                 Length(capHeight),
                 region,
                 profile,
+                top?.let(::Length),
             )
         }
 

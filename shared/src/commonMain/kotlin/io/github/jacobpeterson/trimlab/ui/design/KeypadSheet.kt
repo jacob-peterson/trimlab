@@ -36,6 +36,7 @@ import io.github.jacobpeterson.tapeline.format
 import io.github.jacobpeterson.trimlab.editor.EditorState
 import io.github.jacobpeterson.trimlab.model.Measurement
 import io.github.jacobpeterson.trimlab.model.allows
+import io.github.jacobpeterson.trimlab.model.measurementsOf
 import io.github.jacobpeterson.trimlab.model.rangeOf
 import io.github.jacobpeterson.trimlab.ui.EditorAction
 import io.github.jacobpeterson.trimlab.ui.SampleDesigns
@@ -57,7 +58,7 @@ internal fun KeypadSheet(
     contentPadding: PaddingValues = PaddingValues(),
 ) {
     val layer = state.selectedLayer ?: return
-    val current = layer.spec.measurements[measurement] ?: return
+    val current = state.design.measurementsOf(layer)[measurement] ?: return
     key(layer.id, measurement) {
         val original = remember { current }
         var accepted by remember { mutableStateOf(true) }

@@ -56,6 +56,7 @@ class DesignDocumentTest {
                         Length.inches(16),
                         Length.inches(60),
                         Length.inches(1, 1, 2),
+                        top = Length.inches(70),
                     ),
                     BeadBoard(Length.inches(2), Length.inches(4), Length.inches(1, 1, 2), Region.FULL_HEIGHT),
                     Shiplap(Length.inches(5, 1, 2), Length.inches(0, 1, 8), Balance.TOP, Region.ABOVE_RAIL),
@@ -103,6 +104,13 @@ class DesignDocumentTest {
         assertTrue(design.layers.all { it.overPhoto })
         assertTrue(design.openings.none { it.overPhoto })
         assertFalse(design.wallOverPhoto)
+    }
+
+    @Test
+    fun boardAndBattenSavedBeforeItHadAHeightFillsTheWall() {
+        val design = assertNotNull(designFromDocument(everything.toDocument().replace(Regex(",\"top\":\\d+"), "")))
+
+        assertNull(design.layers.firstNotNullOf { it.spec as? BoardAndBatten }.top)
     }
 
     @Test

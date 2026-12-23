@@ -88,6 +88,19 @@ internal object SampleDesigns {
                 chairRailWall.layers + TrimLayer(boardAndBatten, BoardAndBatten.forWall(wall), TrimLayer.DefaultColor),
         )
 
+    val boardAndBattenAloneWall =
+        emptyWall.copy(
+            layers =
+                listOf(
+                    TrimLayer(baseboard, Baseboard.forWall(wall), TrimLayer.DefaultColor),
+                    TrimLayer(
+                        boardAndBatten,
+                        BoardAndBatten.forWall(wall).copy(top = Length.inches(60)),
+                        TrimLayer.DefaultColor,
+                    ),
+                ),
+        )
+
     val shiplap = LayerId("shiplap")
 
     val shiplapWall =

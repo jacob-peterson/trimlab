@@ -65,7 +65,7 @@ private val Opening.bounds: Rect get() = Rect(left, bottom, right, top)
 
 private fun WallDesign.regionOf(spec: PanelSpec): Rect? {
     if (wall.bounds.isEmpty) return null
-    val span = spanOf(spec.region) ?: return null
+    val span = spanOf(spec) ?: return null
     return Rect(wall.bounds.left, span.start, wall.bounds.right, span.endInclusive)
 }
 

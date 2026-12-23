@@ -47,7 +47,7 @@ import io.github.jacobpeterson.trimlab.ui.design.InMemoryHints
 import io.github.jacobpeterson.trimlab.ui.design.dimension
 import io.github.jacobpeterson.trimlab.ui.design.rememberSavedHints
 import io.github.jacobpeterson.trimlab.ui.designs.DesignsScreen
-import io.github.jacobpeterson.trimlab.ui.layers.selectedLayer
+import io.github.jacobpeterson.trimlab.ui.layers.measuresSelected
 import io.github.jacobpeterson.trimlab.ui.licences.LICENCES
 import io.github.jacobpeterson.trimlab.ui.licences.LicencesScreen
 import io.github.jacobpeterson.trimlab.ui.photo.CameraBlockedDialog
@@ -132,12 +132,7 @@ fun TrimLabApp(
     var measurement by rememberSaveable { mutableStateOf<Measurement?>(null) }
     var wallFocus by remember { mutableStateOf<Dimension?>(null) }
     val editing =
-        measurement?.takeIf {
-            state.selectedLayer
-                ?.spec
-                ?.measurements
-                ?.containsKey(it) == true
-        }
+        measurement?.takeIf { state.measuresSelected(it) }
     LaunchedEffect(editing) { if (editing == null) measurement = null }
     val openWallSize = { focus: Dimension? ->
         wallFocus = focus

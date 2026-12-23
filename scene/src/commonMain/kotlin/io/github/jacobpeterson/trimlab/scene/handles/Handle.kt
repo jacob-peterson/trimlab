@@ -54,6 +54,10 @@ sealed interface HandleId {
         val split: Int,
     ) : HandleId
 
+    data class PanelTop(
+        override val layer: LayerId,
+    ) : HandleId
+
     data class BattenSpacing(
         override val layer: LayerId,
     ) : HandleId

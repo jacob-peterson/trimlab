@@ -68,7 +68,7 @@ import io.github.jacobpeterson.trimlab.ui.layers.AddButton
 import io.github.jacobpeterson.trimlab.ui.layers.AddTrimSheet
 import io.github.jacobpeterson.trimlab.ui.layers.LayerPanel
 import io.github.jacobpeterson.trimlab.ui.layers.WallSection
-import io.github.jacobpeterson.trimlab.ui.layers.selectedLayer
+import io.github.jacobpeterson.trimlab.ui.layers.measuresSelected
 import io.github.jacobpeterson.trimlab.ui.photo.CHANGE_PHOTO
 import io.github.jacobpeterson.trimlab.ui.photo.FIND_OPENINGS
 import io.github.jacobpeterson.trimlab.ui.photo.IN_FRONT
@@ -200,12 +200,7 @@ fun DesignScreen(
         onPhotoOpen(false)
     }
     val typing =
-        keypad?.takeIf {
-            state.selectedLayer
-                ?.spec
-                ?.measurements
-                ?.containsKey(it) == true
-        }
+        keypad?.takeIf { state.measuresSelected(it) }
     val take = picking?.take
     if (pickingPhoto && take != null) {
         PhotoPickingDialog(take, picking.choose, onDismiss = { pickingPhoto = false })

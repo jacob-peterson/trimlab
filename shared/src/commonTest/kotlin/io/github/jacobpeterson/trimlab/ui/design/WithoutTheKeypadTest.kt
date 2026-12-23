@@ -25,6 +25,7 @@ import io.github.jacobpeterson.trimlab.model.LayerId
 import io.github.jacobpeterson.trimlab.model.Measurement
 import io.github.jacobpeterson.trimlab.model.TrimLayer
 import io.github.jacobpeterson.trimlab.model.allows
+import io.github.jacobpeterson.trimlab.model.measurementsOf
 import io.github.jacobpeterson.trimlab.model.trim.Crown
 import io.github.jacobpeterson.trimlab.model.trim.Lumber
 import io.github.jacobpeterson.trimlab.model.trim.TrimKind
@@ -55,6 +56,7 @@ class WithoutTheKeypadTest : ComposeUiTest() {
             ) to crown,
             SampleDesigns.pictureFrameWall to SampleDesigns.pictureFrames,
             SampleDesigns.boardAndBattenWall to SampleDesigns.boardAndBatten,
+            SampleDesigns.boardAndBattenAloneWall to SampleDesigns.boardAndBatten,
             SampleDesigns.shiplapWall to SampleDesigns.shiplap,
             SampleDesigns.beadBoardWall to SampleDesigns.beadBoard,
             SampleDesigns.casingWall to SampleDesigns.casing,
@@ -80,7 +82,7 @@ class WithoutTheKeypadTest : ComposeUiTest() {
                 viewModel = WallEditorViewModel(design).apply { onAction(EditorAction.Select(layer)) }
                 waitForIdle()
                 val spec = design.layer(layer)!!.spec
-                for (measurement in spec.measurements.keys) {
+                for (measurement in design.measurementsOf(design.layer(layer)!!).keys) {
                     val before = viewModel.measured(layer, measurement)
                     val stock = design.layer(layer)!!.stockSizes.firstOrNull { it.measurement == measurement }
                     if (stock != null) {
@@ -125,10 +127,5 @@ class WithoutTheKeypadTest : ComposeUiTest() {
     private fun WallEditorViewModel.measured(
         layer: LayerId,
         measurement: Measurement,
-    ): Length? =
-        state.value.design
-            .layer(layer)
-            ?.spec
-            ?.measurements
-            ?.get(measurement)
+    ): Length? = state.value.design.run { layer(layer)?.let { measurementsOf(it)[measurement] } }
 }
