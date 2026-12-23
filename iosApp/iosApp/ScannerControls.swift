@@ -5,17 +5,28 @@ final class ScannerControls: UIView {
     var onUndo: () -> Void = {}
     var onAddOpening: () -> Void = {}
     var onDone: () -> Void = {}
+    var onBack: () -> Void = {}
+    var onSkip: () -> Void = {}
+    var onShoot: () -> Void = {}
 
     var canUndo = false {
         didSet { undoButton.isEnabled = canUndo }
     }
 
     var canAddOpening = false {
-        didSet { addOpeningButton.isHidden = !canAddOpening }
+        didSet { showButtons() }
     }
 
     var canFinish = false {
         didSet { doneButton.isEnabled = canFinish }
+    }
+
+    var isTakingPhoto = false {
+        didSet { showButtons() }
+    }
+
+    var canShoot = false {
+        didSet { shootButton.isEnabled = canShoot }
     }
 
     var prompt: String? {
@@ -31,6 +42,19 @@ final class ScannerControls: UIView {
     private lazy var undoButton = button("Undo", .overCamera) { [weak self] in self?.onUndo() }
     private lazy var addOpeningButton = button("Add opening", .overCamera) { [weak self] in self?.onAddOpening() }
     private lazy var doneButton = button("Done", .filled()) { [weak self] in self?.onDone() }
+
+    private lazy var shootButton = button("Take photo", .filled()) { [weak self] in self?.onShoot() }
+
+    private lazy var tapButtons = row(
+        button("Cancel", .overCamera) { [weak self] in self?.onCancel() },
+        undoButton,
+        doneButton
+    )
+    private lazy var photoButtons = row(
+        button("Back", .overCamera) { [weak self] in self?.onBack() },
+        button("Skip", .overCamera) { [weak self] in self?.onSkip() },
+        shootButton
+    )
 
     override init(frame: CGRect) {
         super.init(frame: frame)
@@ -71,11 +95,7 @@ final class ScannerControls: UIView {
     }
 
     private func layOutButtons() {
-        let cancel = button("Cancel", .overCamera) { [weak self] in self?.onCancel() }
-        let row = UIStackView(arrangedSubviews: [cancel, undoButton, doneButton])
-        row.spacing = 12
-        addOpeningButton.isHidden = true
-        let stack = UIStackView(arrangedSubviews: [addOpeningButton, row])
+        let stack = UIStackView(arrangedSubviews: [addOpeningButton, tapButtons, photoButtons])
         stack.axis = .vertical
         stack.alignment = .center
         stack.spacing = 12
@@ -85,6 +105,19 @@ final class ScannerControls: UIView {
             stack.centerXAnchor.constraint(equalTo: centerXAnchor),
             stack.bottomAnchor.constraint(equalTo: safeAreaLayoutGuide.bottomAnchor, constant: -16),
         ])
+        showButtons()
+    }
+
+    private func showButtons() {
+        addOpeningButton.isHidden = !canAddOpening || isTakingPhoto
+        tapButtons.isHidden = isTakingPhoto
+        photoButtons.isHidden = !isTakingPhoto
+    }
+
+    private func row(_ buttons: UIButton...) -> UIStackView {
+        let row = UIStackView(arrangedSubviews: buttons)
+        row.spacing = 12
+        return row
     }
 
     private func button(

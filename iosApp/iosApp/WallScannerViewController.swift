@@ -15,6 +15,8 @@ final class WallScannerViewController: UIViewController {
             updateControls()
         }
     }
+    private var measured: WallPoints?
+    private var isWallInView = false
     private var onResult: ((any ScanResult) -> Void)?
 
     init(onResult: @escaping (any ScanResult) -> Void) {
@@ -42,7 +44,10 @@ final class WallScannerViewController: UIViewController {
         controls.onCancel = { [weak self] in self?.finish(ScanResultCancelled.shared) }
         controls.onUndo = { [weak self] in self?.undo() }
         controls.onAddOpening = { [weak self] in self?.addOpening() }
-        controls.onDone = { [weak self] in self?.finishMeasuring() }
+        controls.onDone = { [weak self] in self?.offerPhoto() }
+        controls.onBack = { [weak self] in self?.returnToTaps() }
+        controls.onSkip = { [weak self] in self?.finishMeasuring(with: nil) }
+        controls.onShoot = { [weak self] in self?.takePhoto() }
         updateControls()
     }
 
@@ -96,18 +101,58 @@ final class WallScannerViewController: UIViewController {
         (sceneView.session.currentFrame?.anchors ?? []).compactMap { $0 as? ARPlaneAnchor }
     }
 
-    private func finishMeasuring() {
-        guard let points = scan.points else { return }
-        finish(ScanResultMeasured(points: points, photo: nil))
+    private func offerPhoto() {
+        measured = scan.points
+        isWallInView = false
+        updateControls()
+    }
+
+    private func returnToTaps() {
+        measured = nil
+        updateControls()
+    }
+
+    private func takePhoto() {
+        guard let photo = photographer?.takePhoto() else { return }
+        finishMeasuring(with: photo)
+    }
+
+    private func finishMeasuring(with photo: WallPhoto?) {
+        guard let measured else { return }
+        finish(ScanResultMeasured(points: measured, photo: photo))
+    }
+
+    private var photographer: WallPhotographer? {
+        guard let frame = sceneView.session.currentFrame,
+              case .normal = frame.camera.trackingState,
+              let points = scan.points
+        else { return nil }
+        return WallPhotographer(frame: frame, wall: points)
+    }
+
+    private func checkWallIsInView() {
+        guard measured != nil else { return }
+        let inView = photographer?.isWallInView == true
+        guard inView != isWallInView else { return }
+        isWallInView = inView
+        updateControls()
     }
 
     private func updateControls() {
         let trouble = sceneView.session.currentFrame?.camera.trackingState.prompt
-        let step = travel.isEnough ? scan.prompt : "Step to the left, then to the right, facing the wall"
+        let step = if measured != nil {
+            isWallInView
+                ? "Take a photo to see your trim in the room"
+                : "For a photo of the wall, step back until all four corners are in view"
+        } else {
+            travel.isEnough ? scan.prompt : "Step to the left, then to the right, facing the wall"
+        }
         controls.prompt = coaching.isActive ? nil : trouble ?? step
         controls.canUndo = scan.canUndo
         controls.canAddOpening = scan.canAddOpening
         controls.canFinish = scan.points != nil
+        controls.isTakingPhoto = measured != nil
+        controls.canShoot = isWallInView
     }
 
     private func finish(_ result: any ScanResult) {
@@ -134,6 +179,7 @@ extension WallScannerViewController: ARSessionDelegate {
     }
 
     func session(_ session: ARSession, didUpdate frame: ARFrame) {
+        checkWallIsInView()
         guard !travel.isEnough, case .normal = frame.camera.trackingState else { return }
         travel.visit(frame.camera.transform)
         if travel.isEnough { updateControls() }
