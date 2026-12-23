@@ -12,6 +12,7 @@ import androidx.compose.ui.geometry.Size
 import androidx.compose.ui.geometry.toRect
 import androidx.compose.ui.graphics.Canvas
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.graphics.FilterQuality
 import androidx.compose.ui.graphics.ImageBitmap
 import androidx.compose.ui.graphics.Matrix
 import androidx.compose.ui.graphics.Paint
@@ -28,12 +29,15 @@ import io.github.jacobpeterson.trimlab.model.UnitSystem
 import io.github.jacobpeterson.trimlab.scene.Scene
 import io.github.jacobpeterson.trimlab.scene.view.Homography
 import io.github.jacobpeterson.trimlab.scene.view.ScreenQuad
+import io.github.jacobpeterson.trimlab.scene.view.ScreenRect
 import io.github.jacobpeterson.trimlab.scene.view.Viewport
 import io.github.jacobpeterson.trimlab.ui.SampleDesigns
 import io.github.jacobpeterson.trimlab.ui.canvas.drawScene
 import io.github.jacobpeterson.trimlab.ui.canvas.spokenSize
 import io.github.jacobpeterson.trimlab.ui.canvas.toTapeline
 import io.github.jacobpeterson.trimlab.ui.theme.TrimLabPreview
+import kotlin.math.ceil
+import kotlin.math.floor
 import kotlin.math.min
 import kotlin.math.roundToInt
 
@@ -49,15 +53,28 @@ internal fun PhotoWall(
     val format = remember(units) { MeasurementFormat(system = units.toTapeline()) }
     val description = remember(scene, format) { "${scene.spokenSize(format)}, in your photo" }
 
+    val pixels = remember(photo) { photo.thumbnail() }
+    val shade = remember(pixels, corners) { pixels.shadeWithin(corners) }
+
     Canvas(modifier.clipToBounds(), contentDescription = description) {
-        val shown = photo.fittedIn(size)
-        drawImage(
-            photo,
-            dstOffset = IntOffset(shown.left.roundToInt(), shown.top.roundToInt()),
-            dstSize = IntSize(shown.width.roundToInt(), shown.height.roundToInt()),
-        )
-        fadedTo(opacity) { drawWarped(scene, corners.on(shown.left, shown.top, shown.width, shown.height)) }
+        drawPhotoWall(scene, photo, corners, shade, opacity)
     }
+}
+
+internal fun DrawScope.drawPhotoWall(
+    scene: Scene,
+    photo: ImageBitmap,
+    corners: PhotoCorners,
+    shade: ImageBitmap?,
+    opacity: Float = 1f,
+) {
+    val shown = photo.fittedIn(size)
+    drawImage(
+        photo,
+        dstOffset = IntOffset(shown.left.roundToInt(), shown.top.roundToInt()),
+        dstSize = IntSize(shown.width.roundToInt(), shown.height.roundToInt()),
+    )
+    fadedTo(opacity) { drawWarped(scene, corners.on(shown.left, shown.top, shown.width, shown.height), shade) }
 }
 
 internal fun ImageBitmap.fittedIn(space: Size): Rect {
@@ -69,14 +86,28 @@ internal fun ImageBitmap.fittedIn(space: Size): Rect {
 private fun DrawScope.drawWarped(
     scene: Scene,
     corners: ScreenQuad,
+    shade: ImageBitmap?,
 ) {
     val viewport = Viewport.fitting(scene.bounds, size.width, size.height) ?: return
     val wall = viewport.toScreen(scene.bounds)
     val warp = Homography.between(wall, corners) ?: return
     withTransform({ transform(warp.toMatrix()) }) {
-        clipRect(wall.left, wall.top, wall.right, wall.bottom) { drawScene(scene, viewport) }
+        clipRect(wall.left, wall.top, wall.right, wall.bottom) {
+            drawScene(scene, viewport)
+            if (shade != null) drawShade(shade, wall)
+        }
     }
 }
+
+private fun DrawScope.drawShade(
+    shade: ImageBitmap,
+    wall: ScreenRect,
+) = drawImage(
+    shade,
+    dstOffset = IntOffset(floor(wall.left).toInt(), floor(wall.top).toInt()),
+    dstSize = IntSize(ceil(wall.width).toInt() + 1, ceil(wall.height).toInt() + 1),
+    filterQuality = FilterQuality.Low,
+)
 
 private fun DrawScope.fadedTo(
     opacity: Float,

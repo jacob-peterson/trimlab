@@ -37,17 +37,18 @@ class PhotoWallTest : ComposeUiTest() {
         )
     private val wallColor = WallDesign.DefaultWallColor.toColor()
 
-    private fun magentaPhoto() =
+    private fun photoOf(color: Color) =
         ImageBitmap(400, 300).also {
-            Canvas(it).drawRect(0f, 0f, 400f, 300f, Paint().apply { color = Color.Magenta })
+            Canvas(it).drawRect(0f, 0f, 400f, 300f, Paint().apply { this.color = color })
         }
 
     private fun pixelsOf(
         corners: PhotoCorners,
+        photoColor: Color = Color.White,
         check: (PixelMap) -> Unit,
     ) = runComposeUiTest {
         val design = SampleDesigns.emptyWall
-        val photo = magentaPhoto()
+        val photo = photoOf(photoColor)
         setContent {
             PhotoWall(
                 SceneBuilder().build(design),
@@ -71,16 +72,24 @@ class PhotoWallTest : ComposeUiTest() {
     fun theWallFillsItsCornersInThePhotoAndNothingElse() =
         pixelsOf(corners) { pixels ->
             assertEquals(wallColor, pixels.atPhoto(200f, 150f))
-            assertEquals(Color.Magenta, pixels.atPhoto(350f, 60f))
-            assertEquals(Color.Magenta, pixels.atPhoto(350f, 240f))
-            assertEquals(Color.Magenta, pixels.atPhoto(20f, 150f))
-            assertEquals(Color.Magenta, pixels.atPhoto(380f, 150f))
+            assertEquals(Color.White, pixels.atPhoto(350f, 60f))
+            assertEquals(Color.White, pixels.atPhoto(350f, 240f))
+            assertEquals(Color.White, pixels.atPhoto(20f, 150f))
+            assertEquals(Color.White, pixels.atPhoto(380f, 150f))
         }
 
     @Test
     fun crossedCornersShowThePhotoAlone() =
         pixelsOf(corners.copy(topLeft = corners.topRight, topRight = corners.topLeft)) { pixels ->
-            assertEquals(Color.Magenta, pixels.atPhoto(200f, 150f))
+            assertEquals(Color.White, pixels.atPhoto(200f, 150f))
+        }
+
+    @Test
+    fun aDimPhotoDimsTheWall() =
+        pixelsOf(corners, photoColor = Color(0.72f, 0.72f, 0.72f)) { pixels ->
+            val shown = pixels.atPhoto(200f, 150f)
+            assertEquals(wallColor.red * 0.8f, shown.red, 0.02f)
+            assertEquals(wallColor.blue * 0.8f, shown.blue, 0.02f)
         }
 
     private companion object {
