@@ -14,7 +14,7 @@ Defaults chosen in this plan (each can be changed later):
 - **UI:** Compose Multiplatform on both phones. Very little Swift is left, so the earlier Swift export question drops out; the classic framework export is enough.
 - **AR measuring:** a full-screen scan step, not Compose drawn over the camera. Android uses SceneView's Compose `ARSceneView` on ARCore. iOS uses an ARKit scanner written in Swift and hosted in Compose with `UIKitViewController`. Both return a measured width and height to the shared editor.
 - **Units:** one integer length type that is exact for both 1/64 inch and 1 mm, so cut lists never drift.
-- **Order:** the trim canvas ships first as v0.1.0 at the end of week 9; openings follow in week 10, paint colours in week 11, AR measuring in weeks 12 and 13, and saved designs from the end of week 13 into week 14, with v0.2.0 at the end of week 14; your wall in a photo follows in week 15 as v0.3.0.
+- **Order:** the trim canvas ships first as v0.1.0 at the end of week 9; openings follow in week 10, paint colours in week 11, AR measuring in weeks 12 and 13, and saved designs from the end of week 13 into week 14, with v0.2.0 at the end of week 14; your wall in a photo follows in weeks 15 and 16 as v0.3.0.
 - Tapeline: length input (an exact length type, a fraction parser, a field, a fraction keypad and a ruler) is its own Compose Multiplatform library in its own repo, github.com/jacob-peterson/tapeline, published to Maven Central under `io.github.jacob-peterson`.
 
 ## Product scope
@@ -57,6 +57,7 @@ Version 0.1 shows a single wall with trim on it, lets you drag the trim into the
 
 - The AR scan also takes a photo of the wall, and the design is warped onto it in perspective, so "See it in my room" shows your real room with the new trim.
 - Phones without AR take a plain photo and you drag its four corners onto the wall's corners.
+- Trim goes behind what stands in front of the wall, like a couch: the phone finds it in the photo, and you paint in what it missed or rub out what it got wrong.
 - Editing stays on the exact flat drawing; the photo view is for seeing and sharing it.
 
 **Later**
@@ -578,7 +579,7 @@ Public repos get GitHub-hosted runners free, macOS included. Add Renovate and a 
 
 ## Milestones
 
-The trim canvas ships as v0.1.0 at the end of week 9 and openings, paint colours, AR measuring and saved designs as v0.2.0 at the end of week 14, and the photo view as v0.3.0 at the end of week 15. Tapeline's first Maven Central release, 0.1.0, goes out with TrimLab v0.1.0 in week 9. The first draft had v0.1.0 in week 6, but scheduling every 0.1 feature day by day came to about 21 TrimLab days, so weeks 6 and 7 became TrimLab weeks and Tapeline's release moved to week 8. On Dec 19 a drag-first design screen added a week, so both releases moved to week 9. Openings then got week 10 and paint colours week 11, ahead of AR, which moved to weeks 12 and 13. On Dec 21 saved designs moved up from the Later band as days 86 to 90, which pushed the rest of the iOS scanner and v0.2.0 into week 14 and the photo view to week 15.
+The trim canvas ships as v0.1.0 at the end of week 9 and openings, paint colours, AR measuring and saved designs as v0.2.0 at the end of week 14, and the photo view as v0.3.0 at the end of week 16. Tapeline's first Maven Central release, 0.1.0, goes out with TrimLab v0.1.0 in week 9. The first draft had v0.1.0 in week 6, but scheduling every 0.1 feature day by day came to about 21 TrimLab days, so weeks 6 and 7 became TrimLab weeks and Tapeline's release moved to week 8. On Dec 19 a drag-first design screen added a week, so both releases moved to week 9. Openings then got week 10 and paint colours week 11, ahead of AR, which moved to weeks 12 and 13. On Dec 21 saved designs moved up from the Later band as days 86 to 90, which pushed the rest of the iOS scanner and v0.2.0 into week 14 and the photo view to week 15. On Dec 22 trim behind furniture joined v0.3.0 as days 101 to 104, which moved its release from day 101 in week 15 to day 105 in week 16.
 
 ```mermaid
 gantt
@@ -599,7 +600,8 @@ gantt
   Saved designs, AR finish (weeks 13-14)       :12, 14
   v0.2.0 openings, paint, AR, saved designs    :milestone, 14, 0
   Your wall in a photo (week 15)               :14, 15
-  v0.3.0 photo view                            :milestone, 15, 0
+  Trim behind furniture (week 16)              :15, 16
+  v0.3.0 photo view                            :milestone, 16, 0
   section Tapeline
   Compose module (week 3)                      :2, 3
   RulerPicker, docs, publishing (week 5)       :4, 5
@@ -759,7 +761,7 @@ Saved designs build on what is there: the editor already saves every finished ed
 
 **Week 15: your wall in a photo, all in trimlab**
 
-The warp comes first, because everything else draws with it and it needs no phone. The scan's photo follows, then the photo view, and phones without AR get the same view from a plain photo. Days 97 and 101 need real phones.
+The warp comes first, because everything else draws with it and it needs no phone. The scan's photo follows, then the photo view, and phones without AR get the same view from a plain photo. Days 97 and 105 need real phones.
 
 - [x] Day 95, the warp: `feat(scene): perspective warp from the flat wall onto a photo's corners` (a homography from the flat drawing to four points in the photo and back again, with none for corners that cross, fold or mirror the wall), `feat(ui): draw the wall warped onto a photo` (the same scene `WallCanvas` draws, cut to the wall's edges, so the photo shows all around it).
 - [x] Day 96, the wall's corners in the photo: `feat(measure): the wall's four corners from its taps` (where the left and right edges meet the floor and ceiling lines on the wall's plane), `feat(measure): a camera puts a point in the room onto its photo` (the camera's place and lens at the moment of the photo, with nothing for a point behind it), `feat(measure): a scan carries its photo and corners` (optional, so a scan without a photo still measures).
@@ -767,7 +769,16 @@ The warp comes first, because everything else draws with it and it needs no phon
 - [x] Day 98, see it in my room: `feat(data): a photo and its corners for each design` (the photo as a file in the app's own storage, deleted with its design), `feat(ui): See it in my room on the design screen` (a toggle between the flat drawing and the photo, shown once the design has a photo; editing stays on the flat drawing).
 - [x] Day 99, a plain photo: `feat(ui): take or pick a photo of the wall`, `feat(ui): drag the photo's four corners onto the wall` (with a magnified view under the finger, the wall drawn live and Done disabled while the corners cross; it also corrects the corners of a scan's photo).
 - [x] Day 100, light and sharing: `feat(scene): match the drawing's brightness to the photo` (from the photo's own light inside the wall's corners), `feat(ui): share the photo with the new trim` (at the photo's full size, through the system share sheet).
-- [ ] Day 101, real phones and release: `docs: photo checklist in docs/testing-ar.md`, run on both phones with fixes for what it turns up, `docs: the photo view in the README`, `docs: changelog for 0.3.0`, version numbers, tag `v0.3.0`.
+
+**Week 16: trim behind furniture and v0.3.0, all in trimlab**
+
+Added on Dec 22, ahead of the release that was day 101 and is now day 105. The phone finds what stands in front of the wall with a model that runs on the phone: Vision on iPhone, ML Kit on Android. Neither knows a couch from a picture frame, so the result can always be corrected by hand, and the hand tools come first: they work on every phone and need no model. What stands in front is kept as a picture the shape of the photo, clear where the wall shows, so the finders, the brush and the drawing all share one format.
+
+- [ ] Day 101, trim behind a couch: `feat(ui): draw the trim behind what stands in front of the wall` (in the photo view and the shared photo, with the couch left out when the photo's light is read), `feat(data): keep what stands in front with each photo` (as a file beside the photo, deleted with it, and kept when the corners move).
+- [ ] Day 102, by hand: `feat(ui): paint what stands in front of the wall` (In front, beside Adjust corners: one finger paints or erases, two fingers zoom and move the photo so a brush can follow an edge, with undo and clear).
+- [ ] Day 103, found on iPhone: `feat(ui): look for what stands in front of a new photo` (once for each photo, including those saved before this, never over what was painted by hand), `feat(ios): find what stands in front with Vision`. Vision's model doesn't run in the simulator, so there the photo stays as it was.
+- [ ] Day 104, found on Android: `feat(android): find what stands in front with ML Kit` (its subject segmentation, still a beta, with a model Google Play downloads; until it arrives, or on a phone without Google Play, the brush does the job).
+- [ ] Day 105, real phones and release: `docs: photo checklist in docs/testing-ar.md` (with a couch in front of the wall: found by the phone, then corrected by hand), run on both phones with fixes for what it turns up, `docs: the photo view in the README`, `docs: changelog for 0.3.0`, version numbers, tag `v0.3.0`.
 
 ## Decided choices
 
@@ -787,6 +798,8 @@ Checked December 11, 2026, and crown sizes on December 18.
 - [New KMP default structure](https://blog.jetbrains.com/kotlin/2026/05/new-kmp-default-structure/): why the Android entry point moved to its own module.
 - [Android Gradle plugin 9.5 release notes](https://developer.android.com/r/tools/api-level-support): Gradle 9.6 and JDK 17 minimums.
 - [UIKit integration](https://kotlinlang.org/docs/multiplatform/compose-uikit-integration.html) and [SwiftUI integration](https://kotlinlang.org/docs/multiplatform/compose-swiftui-integration.html): `UIKitView`, `UIKitViewController` and passing a Swift factory into Kotlin.
+- [Subject segmentation with ML Kit](https://developers.google.com/ml-kit/vision/subject-segmentation/android), checked December 22: beta, with the model downloaded by Google Play services.
+- [Vision's foreground mask in the simulator](https://developer.apple.com/forums/thread/764948), checked December 22: it needs a real device.
 - [SceneView](https://github.com/sceneview/sceneview): Compose `ARSceneView` on ARCore, Android marked stable, hit-result nodes.
 - [Central Portal namespaces](https://central.sonatype.org/register/namespace/): signing in with GitHub gives a verified io.github.username namespace; hyphens are fine in group ids.
 - [Gradle Maven Publish Plugin, Central Portal](https://vanniktech.github.io/gradle-maven-publish-plugin/central): version 0.37.0, user tokens, in-memory signing, publishAndReleaseToMavenCentral.
