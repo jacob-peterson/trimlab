@@ -149,6 +149,19 @@ class WallEditor(
         edit(next)
     }
 
+    fun setOverPhoto(
+        surface: Surface,
+        shown: Boolean,
+    ) {
+        val next =
+            when (surface) {
+                Surface.Wall, Surface.LowerWall -> design.copy(wallOverPhoto = shown)
+                is Surface.Layer -> design.withLayer(surface.id) { it.copy(overPhoto = shown) }
+                is Surface.Opening -> design.withOpening(surface.id) { it.copy(overPhoto = shown) }
+            } ?: return
+        edit(next)
+    }
+
     fun setMeasurement(
         layer: LayerId,
         measurement: Measurement,
@@ -288,14 +301,6 @@ class WallEditor(
         publish()
     }
 
-    fun endScrub() {
-        if (drag?.scrub != null) endDrag()
-    }
-
-    fun cancelScrub() {
-        if (drag?.scrub != null) cancelDrag()
-    }
-
     fun endDrag() {
         if (drag == null) return
         settleDrag()
@@ -314,12 +319,8 @@ class WallEditor(
 
     private fun edit(next: WallDesign) {
         settleDrag()
-        record(next.withRowsRefittedFrom(design))
+        history = history.record(history.present.copy(design = next.withRowsRefittedFrom(design)))
         publish()
-    }
-
-    private fun record(next: WallDesign) {
-        history = history.record(history.present.copy(design = next))
     }
 
     private fun move(step: UndoStack<Version>.() -> UndoStack<Version>) {
@@ -331,7 +332,7 @@ class WallEditor(
     }
 
     private fun settleDrag() {
-        drag?.let { record(it.design) }
+        drag?.let { history = history.record(history.present.copy(design = it.design)) }
         drag = null
     }
 
@@ -380,6 +381,14 @@ class WallEditor(
         val layer: LayerId,
         val measurement: Measurement,
     )
+}
+
+fun WallEditor.endScrub() {
+    if (state.value.scrubbing != null) endDrag()
+}
+
+fun WallEditor.cancelScrub() {
+    if (state.value.scrubbing != null) cancelDrag()
 }
 
 private fun WallDesign.moved(

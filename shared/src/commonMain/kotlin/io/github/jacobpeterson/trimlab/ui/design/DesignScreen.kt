@@ -293,6 +293,7 @@ fun DesignScreen(
                             onTouchSetting = { touched = it },
                             onDimension = onDimension,
                             scroll = sheetScroll,
+                            inRoom = room != null,
                             contentPadding = contentPadding,
                         )
                     }
@@ -343,6 +344,7 @@ private fun LayerSheet(
     onTouchSetting: (Dimension?) -> Unit,
     onDimension: (Dimension) -> Unit,
     scroll: ScrollState,
+    inRoom: Boolean,
     contentPadding: PaddingValues,
 ) {
     Column(
@@ -359,6 +361,7 @@ private fun LayerSheet(
             modifier = Modifier.fillMaxWidth(),
             onEditMeasurement = onCustom,
             onDeleted = onDeleted,
+            inRoom = inRoom,
             contentPadding = contentPadding,
             onTouchSetting = { measurement ->
                 onTouchSetting(measurement?.let { m -> state.selection?.let { Dimension.Of(it, m) } })
@@ -373,6 +376,7 @@ private fun LayerSheet(
             contentPadding = contentPadding,
             onDimension = onDimension,
             onTouchSetting = onTouchSetting,
+            inRoom = inRoom,
         )
     }
 }

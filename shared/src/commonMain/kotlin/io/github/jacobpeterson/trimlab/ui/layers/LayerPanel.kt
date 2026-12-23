@@ -23,6 +23,7 @@ import androidx.compose.foundation.selection.selectableGroup
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.SwipeToDismissBox
+import androidx.compose.material3.Switch
 import androidx.compose.material3.Text
 import androidx.compose.material3.rememberSwipeToDismissBoxState
 import androidx.compose.runtime.Composable
@@ -37,6 +38,7 @@ import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.platform.LocalLayoutDirection
 import androidx.compose.ui.semantics.CustomAccessibilityAction
 import androidx.compose.ui.semantics.Role
+import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.customActions
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.style.TextOverflow
@@ -45,6 +47,7 @@ import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 import io.github.jacobpeterson.tapeline.MeasurementFormat
 import io.github.jacobpeterson.tapeline.format
+import io.github.jacobpeterson.trimlab.cutlist.Surface
 import io.github.jacobpeterson.trimlab.editor.EditorState
 import io.github.jacobpeterson.trimlab.model.LayerId
 import io.github.jacobpeterson.trimlab.model.Measurement
@@ -80,6 +83,7 @@ fun LayerPanel(
     onTouchSetting: (Measurement?) -> Unit = {},
     onDeleted: (String) -> Unit = {},
     contentPadding: PaddingValues = PaddingValues(),
+    inRoom: Boolean = false,
 ) {
     val layers = state.design.layers
     val inset = contentPadding.plusHorizontal(RowInset)
@@ -109,6 +113,8 @@ fun LayerPanel(
                         selected = selected,
                         inset = inset,
                         onClick = { onAction(EditorAction.Select(if (selected) null else layer.id)) },
+                        overPhoto = layer.overPhoto.takeIf { inRoom },
+                        onOverPhoto = { onAction(EditorAction.SetOverPhoto(Surface.Layer(layer.id), it)) },
                     )
                     AnimatedVisibility(visible = selected) {
                         LayerSettings(
@@ -141,6 +147,8 @@ fun LayerPanel(
                         selected = selected,
                         inset = inset,
                         onClick = { onAction(EditorAction.SelectOpening(if (selected) null else opening.id)) },
+                        overPhoto = opening.overPhoto.takeIf { inRoom },
+                        onOverPhoto = { onAction(EditorAction.SetOverPhoto(Surface.Opening(opening.id), it)) },
                     )
                     AnimatedVisibility(visible = selected) {
                         OpeningSettings(state, opening, onAction, delete, Modifier.padding(bottom = 12.dp), inset)
@@ -219,6 +227,8 @@ internal fun LayerRow(
     selected: Boolean,
     inset: PaddingValues,
     onClick: () -> Unit,
+    overPhoto: Boolean? = null,
+    onOverPhoto: (Boolean) -> Unit = {},
 ) {
     val colors = MaterialTheme.colorScheme
     val turn by animateFloatAsState(if (selected) 180f else 0f)
@@ -252,6 +262,13 @@ internal fun LayerRow(
                 color = if (selected) colors.onSecondaryContainer else colors.onSurfaceVariant,
                 maxLines = 1,
                 overflow = TextOverflow.Ellipsis,
+            )
+        }
+        if (overPhoto != null) {
+            Switch(
+                checked = overPhoto,
+                onCheckedChange = onOverPhoto,
+                modifier = Modifier.semantics { contentDescription = "$name on the photo" },
             )
         }
         AppIcon(AppIcon.EXPAND, contentDescription = null, modifier = Modifier.rotate(turn))
@@ -316,6 +333,13 @@ private fun count(
 private fun LayerPanelPreview() =
     TrimLabPreview {
         LayerPanel(SampleDesigns.state(selection = SampleDesigns.baseboard), onAction = {})
+    }
+
+@Preview(widthDp = 360)
+@Composable
+private fun LayerPanelInRoomPreview() =
+    TrimLabPreview {
+        LayerPanel(SampleDesigns.state(), onAction = {}, inRoom = true)
     }
 
 @Preview(widthDp = 360)

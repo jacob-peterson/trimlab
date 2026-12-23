@@ -42,7 +42,14 @@ import io.github.jacobpeterson.trimlab.scene.handles.widestOfEachLayer
 
 class SceneBuilder {
     fun build(design: WallDesign): Scene =
-        build(design.layout(), design.units.snapGrid, design.wallColor, design.lowerWall(), design.wallSheen)
+        build(
+            design.layout(),
+            design.units.snapGrid,
+            design.wallColor,
+            design.lowerWall(),
+            design.wallSheen,
+            design.wallOverPhoto,
+        )
 
     fun build(
         layout: Layout,
@@ -50,18 +57,28 @@ class SceneBuilder {
         wallColor: Rgb = WallDesign.DefaultWallColor,
         lowerWall: LowerWall? = null,
         wallSheen: Sheen = Sheen.EGGSHELL,
+        wallOverPhoto: Boolean = false,
     ): Scene {
         val bounds = layout.bounds
         if (bounds.isEmpty) return Scene(bounds, emptyList())
 
+        val paint =
+            listOfNotNull(
+                Fill(bounds, wallColor),
+                lowerWall?.let { Fill(bounds.copy(top = it.top), it.color) },
+                Light(bounds, WALL_BRIGHTEN * wallSheen.shine.toFloat(), WALL_DARKEN),
+            )
+        val overPhoto =
+            (if (wallOverPhoto) paint else emptyList()) +
+                layout
+                    .copy(
+                        pieces = layout.pieces.filter { it.layer.overPhoto },
+                        openings = layout.openings.filter { it.overPhoto },
+                    ).drawn()
         val elements =
             buildList {
-                add(Fill(bounds, wallColor))
-                lowerWall?.let { add(Fill(bounds.copy(top = it.top), it.color)) }
-                add(Light(bounds, WALL_BRIGHTEN * wallSheen.shine.toFloat(), WALL_DARKEN))
-                layout.pieces.forEach { addAll(it.shapes()) }
-                layout.openings.forEach { addAll(it.drawn()) }
-                layout.pieces.forEach { piece -> piece.shadow(bounds)?.let(::add) }
+                addAll(paint)
+                addAll(layout.drawn())
                 add(bounds.floor())
                 add(
                     Line(
@@ -71,32 +88,6 @@ class SceneBuilder {
                     ),
                 )
             }
-        val railFloor =
-            layout.pieces
-                .filter { it.layer.spec is Baseboard }
-                .maxOfOrNull { it.bounds.top }
-                ?: bounds.bottom
-        val railCeiling =
-            layout.pieces
-                .filter { it.layer.spec is Crown }
-                .minOfOrNull { it.bounds.bottom }
-                ?: bounds.top
-        val handles =
-            bounds.wallHandles(grid) +
-                layout.pieces.widestOfEachLayer().mapNotNull {
-                    it.heightHandle(
-                        layout.wall,
-                        railFloor,
-                        railCeiling,
-                        grid,
-                    )
-                } +
-                layout.runEdgeHandles(railFloor, railCeiling, grid) +
-                layout.pictureFrameHandles(grid) +
-                layout.battenSpacingHandles(grid) +
-                layout.boardFaceHandles(grid) +
-                layout.beadSpacingHandles(grid) +
-                layout.openingHandles(grid)
         val pieces =
             layout.pieces.filter { it.part != Part.BEAD }.map {
                 ScenePiece(
@@ -106,7 +97,38 @@ class SceneBuilder {
                 )
             }
         val openings = layout.openings.map { SceneOpening(it.id, Rect(it.left, it.bottom, it.right, it.top)) }
-        return Scene(bounds, elements, handles, pieces, openings)
+        return Scene(bounds, elements, layout.handles(grid), pieces, openings, overPhoto)
+    }
+
+    private fun Layout.drawn(): List<SceneElement> =
+        pieces.flatMap { it.shapes() } + openings.flatMap { it.drawn() } + pieces.mapNotNull { it.shadow(bounds) }
+
+    private fun Layout.handles(grid: Precision): List<Handle> {
+        val railFloor =
+            pieces
+                .filter { it.layer.spec is Baseboard }
+                .maxOfOrNull { it.bounds.top }
+                ?: bounds.bottom
+        val railCeiling =
+            pieces
+                .filter { it.layer.spec is Crown }
+                .minOfOrNull { it.bounds.bottom }
+                ?: bounds.top
+        return bounds.wallHandles(grid) +
+            pieces.widestOfEachLayer().mapNotNull {
+                it.heightHandle(
+                    wall,
+                    railFloor,
+                    railCeiling,
+                    grid,
+                )
+            } +
+            runEdgeHandles(railFloor, railCeiling, grid) +
+            pictureFrameHandles(grid) +
+            battenSpacingHandles(grid) +
+            boardFaceHandles(grid) +
+            beadSpacingHandles(grid) +
+            openingHandles(grid)
     }
 
     private fun Piece.heightHandle(

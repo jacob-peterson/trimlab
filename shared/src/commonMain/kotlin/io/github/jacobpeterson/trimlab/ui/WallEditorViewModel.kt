@@ -8,6 +8,8 @@ import io.github.jacobpeterson.trimlab.data.DesignStore
 import io.github.jacobpeterson.trimlab.data.SavedDesign
 import io.github.jacobpeterson.trimlab.editor.EditorState
 import io.github.jacobpeterson.trimlab.editor.WallEditor
+import io.github.jacobpeterson.trimlab.editor.cancelScrub
+import io.github.jacobpeterson.trimlab.editor.endScrub
 import io.github.jacobpeterson.trimlab.measure.PhotoCorners
 import io.github.jacobpeterson.trimlab.measure.WallPhoto
 import io.github.jacobpeterson.trimlab.model.WallDesign
@@ -78,6 +80,7 @@ class WallEditorViewModel(
             is EditorAction.ApplyMeasurement -> editor.applyMeasurement(action.measurement)
             is EditorAction.SetPhoto -> setPhoto(action.photo)
             is EditorAction.SetPhotoCorners -> setPhotoCorners(action.corners)
+            is EditorAction.SetOverPhoto -> editor.setOverPhoto(action.surface, action.shown)
             is EditorAction.SetUnits -> editor.setUnits(action.units)
             is EditorAction.SetWallColor -> editor.setColor(Surface.Wall, action.color)
             is EditorAction.SetLowerWallColor -> editor.setColor(Surface.LowerWall, action.color)

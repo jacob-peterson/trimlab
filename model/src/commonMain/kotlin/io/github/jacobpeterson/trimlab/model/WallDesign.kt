@@ -13,6 +13,7 @@ data class WallDesign(
     val lowerWallColor: Rgb? = null,
     val wallSheen: Sheen = Sheen.EGGSHELL,
     val openings: List<Opening> = emptyList(),
+    val wallOverPhoto: Boolean = false,
 ) {
     fun layer(id: LayerId): TrimLayer? = layers.firstOrNull { it.id == id }
 

@@ -1,6 +1,7 @@
 package io.github.jacobpeterson.trimlab.ui
 
 import io.github.jacobpeterson.tapeline.Length
+import io.github.jacobpeterson.trimlab.cutlist.Surface
 import io.github.jacobpeterson.trimlab.measure.PhotoCorners
 import io.github.jacobpeterson.trimlab.measure.WallMeasurement
 import io.github.jacobpeterson.trimlab.measure.WallPhoto
@@ -72,6 +73,11 @@ sealed interface EditorAction {
 
     data class SetPhotoCorners(
         val corners: PhotoCorners,
+    ) : EditorAction
+
+    data class SetOverPhoto(
+        val surface: Surface,
+        val shown: Boolean,
     ) : EditorAction
 
     data class SetUnits(

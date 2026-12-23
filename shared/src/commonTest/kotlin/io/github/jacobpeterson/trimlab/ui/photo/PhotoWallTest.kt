@@ -17,15 +17,16 @@ import androidx.compose.ui.test.v2.runComposeUiTest
 import androidx.compose.ui.unit.dp
 import io.github.jacobpeterson.trimlab.measure.PhotoCorners
 import io.github.jacobpeterson.trimlab.measure.PhotoPoint
+import io.github.jacobpeterson.trimlab.model.Rgb
 import io.github.jacobpeterson.trimlab.model.WallDesign
 import io.github.jacobpeterson.trimlab.scene.SceneBuilder
 import io.github.jacobpeterson.trimlab.ui.ComposeUiTest
 import io.github.jacobpeterson.trimlab.ui.SampleDesigns
-import io.github.jacobpeterson.trimlab.ui.color.toColor
 import org.jetbrains.compose.resources.decodeToImageBitmap
 import kotlin.math.roundToInt
 import kotlin.test.Test
 import kotlin.test.assertEquals
+import kotlin.test.assertTrue
 
 @OptIn(ExperimentalTestApi::class)
 class PhotoWallTest : ComposeUiTest() {
@@ -36,7 +37,10 @@ class PhotoWallTest : ComposeUiTest() {
             PhotoPoint(0.9, 200.0 / 300),
             PhotoPoint(0.1, 280.0 / 300),
         )
-    private val wallColor = WallDesign.DefaultWallColor.toColor()
+    private val boarded =
+        SampleDesigns.shiplapWall.copy(
+            layers = SampleDesigns.shiplapWall.layers.map { it.copy(color = Rgb(0xFF0000)) },
+        )
 
     private fun photoOf(color: Color) =
         ImageBitmap(400, 300).also {
@@ -46,9 +50,9 @@ class PhotoWallTest : ComposeUiTest() {
     private fun pixelsOf(
         corners: PhotoCorners,
         photoColor: Color = Color.White,
+        design: WallDesign = boarded,
         check: (PixelMap) -> Unit,
     ) = runComposeUiTest {
-        val design = SampleDesigns.emptyWall
         val photo = photoOf(photoColor)
         setContent {
             PhotoWall(
@@ -70,9 +74,9 @@ class PhotoWallTest : ComposeUiTest() {
     ): Color = this[(x / 400 * width).roundToInt(), ((y + 50) / 400 * height).roundToInt()]
 
     @Test
-    fun theWallFillsItsCornersInThePhotoAndNothingElse() =
+    fun theBoardsFillTheCornersInThePhotoAndNothingElse() =
         pixelsOf(corners) { pixels ->
-            assertEquals(wallColor, pixels.atPhoto(200f, 150f))
+            assertBoard(pixels.atPhoto(200f, 150f))
             assertEquals(Color.White, pixels.atPhoto(350f, 60f))
             assertEquals(Color.White, pixels.atPhoto(350f, 240f))
             assertEquals(Color.White, pixels.atPhoto(20f, 150f))
@@ -86,27 +90,40 @@ class PhotoWallTest : ComposeUiTest() {
         }
 
     @Test
-    fun aDimPhotoDimsTheWall() =
-        pixelsOf(corners, photoColor = Color(0.72f, 0.72f, 0.72f)) { pixels ->
-            val shown = pixels.atPhoto(200f, 150f)
-            assertEquals(wallColor.red * 0.8f, shown.red, 0.02f)
-            assertEquals(wallColor.blue * 0.8f, shown.blue, 0.02f)
+    fun theWallItselfIsLeftToThePhoto() =
+        pixelsOf(corners, photoColor = dim, design = SampleDesigns.chairRailWall) { pixels ->
+            assertEquals(dim.red, pixels.atPhoto(200f, 100f).red, 0.01f)
+            assertEquals(dim.blue, pixels.atPhoto(200f, 100f).blue, 0.01f)
         }
 
     @Test
+    fun aDimPhotoDimsTheTrim() {
+        var lit = Color.Unspecified
+        pixelsOf(corners) { lit = it.atPhoto(200f, 150f) }
+        pixelsOf(corners, photoColor = dim) { pixels ->
+            assertEquals(lit.red * 0.8f, pixels.atPhoto(200f, 150f).red, 0.02f)
+        }
+    }
+
+    @Test
     fun theSharedPhotoIsFullSizeWithTheTrimInIt() {
-        val scene = SceneBuilder().build(SampleDesigns.emptyWall)
+        val scene = SceneBuilder().build(boarded)
 
         val jpeg = photoWithTrim(scene, photoOf(Color.White), corners).toJpeg()
 
         val shared = jpeg.decodeToImageBitmap()
         assertEquals(400 to 300, shared.width to shared.height)
         val pixels = shared.toPixelMap()
-        assertEquals(wallColor.blue, pixels[200, 150].blue, 0.03f)
+        assertBoard(pixels[200, 150])
         assertEquals(1f, pixels[20, 150].blue, 0.03f)
     }
 
+    private fun assertBoard(color: Color) {
+        assertTrue(color.red > 0.5f && color.blue < 0.3f, "not a board: $color")
+    }
+
     private companion object {
+        val dim = Color(0.72f, 0.72f, 0.72f)
         const val PHOTO = "photo"
     }
 }

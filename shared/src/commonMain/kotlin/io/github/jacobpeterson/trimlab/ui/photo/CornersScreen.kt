@@ -33,6 +33,7 @@ import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.geometry.Size
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.ImageBitmap
+import androidx.compose.ui.graphics.drawscope.DrawScope
 import androidx.compose.ui.input.pointer.pointerInput
 import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.semantics.CustomAccessibilityAction
@@ -47,6 +48,7 @@ import io.github.jacobpeterson.trimlab.measure.PhotoCorners
 import io.github.jacobpeterson.trimlab.measure.WallPhoto
 import io.github.jacobpeterson.trimlab.model.UnitSystem
 import io.github.jacobpeterson.trimlab.scene.Scene
+import io.github.jacobpeterson.trimlab.scene.view.ScreenQuad
 import io.github.jacobpeterson.trimlab.ui.SampleDesigns
 import io.github.jacobpeterson.trimlab.ui.bottomInsetPadding
 import io.github.jacobpeterson.trimlab.ui.canvas.toOffset
@@ -92,7 +94,7 @@ private fun CornersScreen(
             if (corners.holdAWall) {
                 "Drag each dot onto a corner of the wall, where it meets the ceiling and the floor."
             } else {
-                "The corners cross. Drag them apart until the wall comes back."
+                "The corners cross. Drag them apart until the outline comes back."
             },
             style = MaterialTheme.typography.bodyMedium,
             color = MaterialTheme.colorScheme.onSurfaceVariant,
@@ -100,6 +102,7 @@ private fun CornersScreen(
         )
         Box(Modifier.fillMaxWidth().weight(1f)) {
             PhotoWall(scene, units, photo, corners, Modifier.fillMaxSize(), opacity = SEE_THROUGH)
+            if (corners.holdAWall) WallOutline(photo, corners)
             CornerDots(
                 photo = photo,
                 corners = corners,
@@ -120,6 +123,15 @@ private fun CornersScreen(
             Button(onClick = { onDone(corners) }, enabled = corners.holdAWall) { Text("Done") }
         }
     }
+}
+
+@Composable
+private fun WallOutline(
+    photo: ImageBitmap,
+    corners: PhotoCorners,
+) = Canvas(Modifier.fillMaxSize()) {
+    val shown = photo.fittedIn(size)
+    drawOutline(corners.on(shown.left, shown.top, shown.width, shown.height))
 }
 
 @Composable
@@ -212,10 +224,14 @@ private fun Loupe(
             dstOffset = IntOffset(origin.x.roundToInt(), origin.y.roundToInt()),
             dstSize = IntSize(magnified.width.roundToInt(), magnified.height.roundToInt()),
         )
-        val edges = corners.on(origin.x, origin.y, magnified.width, magnified.height).corners.map { it.toOffset() }
-        (edges + edges.first()).zipWithNext().forEach { (from, to) ->
-            drawLine(OnWallColors.accent, from, to, 2.dp.toPx())
-        }
+        drawOutline(corners.on(origin.x, origin.y, magnified.width, magnified.height))
+    }
+}
+
+private fun DrawScope.drawOutline(wall: ScreenQuad) {
+    val edges = wall.corners.map { it.toOffset() }
+    (edges + edges.first()).zipWithNext().forEach { (from, to) ->
+        drawLine(OnWallColors.accent, from, to, 2.dp.toPx())
     }
 }
 
@@ -249,6 +265,10 @@ private fun CornersScreenPreview() =
             contentPadding = PaddingValues(horizontal = 16.dp),
         )
     }
+
+@Preview
+@Composable
+private fun WallOutlinePreview() = TrimLabPreview { WallOutline(grayPhoto(), StartingCorners) }
 
 @Preview
 @Composable

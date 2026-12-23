@@ -59,6 +59,7 @@ private data class DesignDocument(
     val wallSheen: Sheen,
     val layers: List<LayerDocument>,
     val openings: List<OpeningDocument>,
+    val wallOverPhoto: Boolean = false,
 )
 
 @Serializable
@@ -67,6 +68,7 @@ private data class LayerDocument(
     val color: String,
     val sheen: Sheen,
     val spec: SpecDocument,
+    val overPhoto: Boolean = true,
 )
 
 @Serializable
@@ -79,6 +81,7 @@ private data class OpeningDocument(
     val height: Long,
     val color: String,
     val sheen: Sheen,
+    val overPhoto: Boolean = false,
 )
 
 @Serializable
@@ -169,7 +172,7 @@ private fun WallDesign.document() =
         wallColor = wallColor.text,
         lowerWallColor = lowerWallColor?.text,
         wallSheen = wallSheen,
-        layers = layers.map { LayerDocument(it.id.value, it.color.text, it.sheen, it.spec.document()) },
+        layers = layers.map { LayerDocument(it.id.value, it.color.text, it.sheen, it.spec.document(), it.overPhoto) },
         openings =
             openings.map {
                 OpeningDocument(
@@ -181,14 +184,16 @@ private fun WallDesign.document() =
                     it.height.ticks,
                     it.color.text,
                     it.sheen,
+                    it.overPhoto,
                 )
             },
+        wallOverPhoto = wallOverPhoto,
     )
 
 private fun DesignDocument.design() =
     WallDesign(
         wall = Wall(Length(width), Length(height)),
-        layers = layers.map { TrimLayer(LayerId(it.id), it.spec.spec(), rgb(it.color), it.sheen) },
+        layers = layers.map { TrimLayer(LayerId(it.id), it.spec.spec(), rgb(it.color), it.sheen, it.overPhoto) },
         units = units,
         wallColor = rgb(wallColor),
         lowerWallColor = lowerWallColor?.let(::rgb),
@@ -204,8 +209,10 @@ private fun DesignDocument.design() =
                     bottom = Length(it.bottom),
                     color = rgb(it.color),
                     sheen = it.sheen,
+                    overPhoto = it.overPhoto,
                 )
             },
+        wallOverPhoto = wallOverPhoto,
     )
 
 private fun TrimSpec.document(): SpecDocument =

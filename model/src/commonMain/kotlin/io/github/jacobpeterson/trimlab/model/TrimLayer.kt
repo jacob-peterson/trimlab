@@ -13,6 +13,7 @@ data class TrimLayer(
     val spec: TrimSpec,
     val color: Rgb,
     val sheen: Sheen = Sheen.SEMI_GLOSS,
+    val overPhoto: Boolean = true,
 ) {
     companion object {
         val DefaultColor = Rgb(0xFAF8F4)

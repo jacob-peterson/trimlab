@@ -2,13 +2,17 @@ package io.github.jacobpeterson.trimlab.ui.photo
 
 import androidx.compose.runtime.getValue
 import androidx.compose.ui.test.ExperimentalTestApi
+import androidx.compose.ui.test.assertIsOff
+import androidx.compose.ui.test.assertIsOn
 import androidx.compose.ui.test.assertIsSelected
 import androidx.compose.ui.test.hasText
 import androidx.compose.ui.test.onNodeWithContentDescription
 import androidx.compose.ui.test.onNodeWithText
 import androidx.compose.ui.test.performClick
+import androidx.compose.ui.test.performScrollTo
 import androidx.compose.ui.test.v2.runComposeUiTest
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
+import io.github.jacobpeterson.trimlab.model.OpeningKind
 import io.github.jacobpeterson.trimlab.ui.ComposeUiTest
 import io.github.jacobpeterson.trimlab.ui.EditorAction
 import io.github.jacobpeterson.trimlab.ui.SampleDesigns
@@ -22,6 +26,7 @@ import kotlin.test.assertContentEquals
 import kotlin.test.assertEquals
 import kotlin.test.assertNull
 import kotlin.test.assertSame
+import kotlin.test.assertTrue
 import androidx.compose.ui.test.ComposeUiTest as Ui
 
 @OptIn(ExperimentalTestApi::class)
@@ -115,6 +120,31 @@ class PlainPhotoTest : ComposeUiTest() {
 
             onNodeWithText("Undo").performClick()
             waitUntil(timeoutMillis = LOAD_TIMEOUT) { has(SEE_IN_ROOM) }
+        }
+
+    @Test
+    fun inTheRoomEachLayerHasASwitchAndOnlyTrimStartsOn() =
+        runComposeUiTest {
+            viewModel.onAction(EditorAction.AddOpening(OpeningKind.DOOR))
+            viewModel.onAction(EditorAction.Select(null))
+            viewModel.onAction(EditorAction.SetPhoto(SamplePhoto.photo))
+            show { _, _ -> PhotoPicking(take = null, choose = {}) }
+            waitUntil(timeoutMillis = LOAD_TIMEOUT) { has(SEE_IN_ROOM) }
+            onNodeWithContentDescription("Wall on the photo").assertDoesNotExist()
+
+            onNodeWithText(SEE_IN_ROOM).performClick()
+
+            onNodeWithContentDescription("Baseboard on the photo").assertIsOn()
+            onNodeWithContentDescription("Door on the photo").assertIsOff()
+            onNodeWithContentDescription(
+                "Wall on the photo",
+            ).performScrollTo().assertIsOff().performClick().assertIsOn()
+            onNodeWithContentDescription("Baseboard on the photo").performScrollTo().performClick().assertIsOff()
+
+            val design = viewModel.state.value.design
+            assertTrue(design.wallOverPhoto)
+            assertEquals(listOf(false, true), design.layers.map { it.overPhoto })
+            assertNull(viewModel.state.value.selection)
         }
 
     private fun Ui.has(text: String) = onAllNodes(hasText(text)).fetchSemanticsNodes().isNotEmpty()

@@ -10,6 +10,7 @@ import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.geometry.Rect
 import androidx.compose.ui.geometry.Size
 import androidx.compose.ui.geometry.toRect
+import androidx.compose.ui.graphics.BlendMode
 import androidx.compose.ui.graphics.Canvas
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.FilterQuality
@@ -93,7 +94,7 @@ private fun DrawScope.drawWarped(
     val warp = Homography.between(wall, corners) ?: return
     withTransform({ transform(warp.toMatrix()) }) {
         clipRect(wall.left, wall.top, wall.right, wall.bottom) {
-            drawScene(scene, viewport)
+            drawScene(scene.overPhoto(), viewport)
             if (shade != null) drawShade(shade, wall)
         }
     }
@@ -107,6 +108,7 @@ private fun DrawScope.drawShade(
     dstOffset = IntOffset(floor(wall.left).toInt(), floor(wall.top).toInt()),
     dstSize = IntSize(ceil(wall.width).toInt() + 1, ceil(wall.height).toInt() + 1),
     filterQuality = FilterQuality.Low,
+    blendMode = BlendMode.SrcAtop,
 )
 
 private fun DrawScope.fadedTo(

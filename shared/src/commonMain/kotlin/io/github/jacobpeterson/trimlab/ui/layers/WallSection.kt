@@ -14,6 +14,7 @@ import androidx.compose.ui.unit.dp
 import io.github.jacobpeterson.tapeline.Length
 import io.github.jacobpeterson.tapeline.MeasurementFormat
 import io.github.jacobpeterson.tapeline.format
+import io.github.jacobpeterson.trimlab.cutlist.Surface
 import io.github.jacobpeterson.trimlab.editor.EditorState
 import io.github.jacobpeterson.trimlab.model.Rgb
 import io.github.jacobpeterson.trimlab.model.lowerWall
@@ -40,6 +41,7 @@ internal fun WallSection(
     contentPadding: PaddingValues = PaddingValues(),
     onDimension: (Dimension) -> Unit = {},
     onTouchSetting: (Dimension?) -> Unit = {},
+    inRoom: Boolean = false,
 ) {
     val design = state.design
     val format = remember(design.units) { MeasurementFormat(system = design.units.toTapeline()) }
@@ -52,6 +54,8 @@ internal fun WallSection(
             selected = open,
             inset = inset,
             onClick = onToggle,
+            overPhoto = design.wallOverPhoto.takeIf { inRoom },
+            onOverPhoto = { onAction(EditorAction.SetOverPhoto(Surface.Wall, it)) },
         )
         AnimatedVisibility(visible = open) {
             Column {

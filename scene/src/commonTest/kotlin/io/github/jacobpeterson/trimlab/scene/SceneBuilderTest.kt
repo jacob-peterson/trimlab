@@ -7,6 +7,9 @@ import io.github.jacobpeterson.trimlab.layout.Rect
 import io.github.jacobpeterson.trimlab.layout.layout
 import io.github.jacobpeterson.trimlab.model.LayerId
 import io.github.jacobpeterson.trimlab.model.LowerWall
+import io.github.jacobpeterson.trimlab.model.Opening
+import io.github.jacobpeterson.trimlab.model.OpeningId
+import io.github.jacobpeterson.trimlab.model.OpeningKind
 import io.github.jacobpeterson.trimlab.model.Rgb
 import io.github.jacobpeterson.trimlab.model.TrimLayer
 import io.github.jacobpeterson.trimlab.model.UnitSystem
@@ -64,6 +67,35 @@ class SceneBuilderTest {
             front = SceneBuilder.FloorColor,
             seam = SceneBuilder.FloorColor.toward(Black, SceneBuilder.FLOOR_SEAM_SHADE),
         )
+
+    @Test
+    fun onlyTheTrimGoesOverAPhotoUntilTheRestIsSwitchedOn() {
+        val base = layer("base", Baseboard(Length.inches(5)))
+        val rail = layer("rail", ChairRail(Length.inches(32), Length.inches(3)))
+        val door = Opening(OpeningId("door"), OpeningKind.DOOR, Length.inches(12))
+        val design = WallDesign(wall, listOf(base, rail), UnitSystem.IMPERIAL, openings = listOf(door))
+
+        fun overPhoto(design: WallDesign) = builder.build(design).overPhoto().elements
+
+        val trimAlone = overPhoto(design)
+        assertEquals(
+            builder
+                .build(design.layout().copy(openings = emptyList()))
+                .elements
+                .drop(2)
+                .dropLast(2),
+            trimAlone,
+        )
+        assertEquals(
+            builder.build(design).elements.dropLast(2),
+            overPhoto(design.copy(wallOverPhoto = true, openings = listOf(door.copy(overPhoto = true)))),
+        )
+        assertEquals(emptyList(), overPhoto(design.copy(layers = listOf(base.copy(overPhoto = false)))))
+        assertEquals(
+            design.copy(wallOverPhoto = true).let { builder.build(it).elements },
+            builder.build(design).elements,
+        )
+    }
 
     private val room =
         listOf(

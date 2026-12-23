@@ -24,7 +24,10 @@ import io.github.jacobpeterson.trimlab.model.trim.Region
 import io.github.jacobpeterson.trimlab.model.trim.Shiplap
 import kotlin.test.Test
 import kotlin.test.assertEquals
+import kotlin.test.assertFalse
+import kotlin.test.assertNotNull
 import kotlin.test.assertNull
+import kotlin.test.assertTrue
 
 class DesignDocumentTest {
     private val wall = Wall(Length.feetAndInches(12, 3), Length.feetAndInches(8, 1))
@@ -56,17 +59,27 @@ class DesignDocumentTest {
                     ),
                     BeadBoard(Length.inches(2), Length.inches(4), Length.inches(1, 1, 2), Region.FULL_HEIGHT),
                     Shiplap(Length.inches(5, 1, 2), Length.inches(0, 1, 8), Balance.TOP, Region.ABOVE_RAIL),
-                ).mapIndexed { index, spec -> TrimLayer(LayerId("layer-$index"), spec, navy, Sheen.SATIN) },
+                ).mapIndexed { index, spec ->
+                    TrimLayer(
+                        LayerId("layer-$index"),
+                        spec,
+                        navy,
+                        Sheen.SATIN,
+                        overPhoto =
+                            index > 0,
+                    )
+                },
             units = UnitSystem.METRIC,
             wallColor = Rgb(0x95978A),
             lowerWallColor = Rgb(0x54504A),
             wallSheen = Sheen.FLAT,
             openings =
                 listOf(
-                    Opening(OpeningId("door"), OpeningKind.DOOR, Length.inches(12), color = navy),
+                    Opening(OpeningId("door"), OpeningKind.DOOR, Length.inches(12), color = navy, overPhoto = true),
                     Opening(OpeningId("window"), OpeningKind.WINDOW, Length.inches(80), height = Length.inches(40)),
                     Opening(OpeningId("outlet"), OpeningKind.OUTLET, Length.inches(60), bottom = Length.inches(14)),
                 ),
+            wallOverPhoto = true,
         )
 
     @Test
@@ -79,6 +92,17 @@ class DesignDocumentTest {
         val bare = WallDesign(wall, emptyList(), UnitSystem.IMPERIAL)
 
         assertEquals(bare, designFromDocument(bare.toDocument()))
+    }
+
+    @Test
+    fun aDesignSavedBeforeThePhotoSwitchesShowsOnlyItsTrim() {
+        val saved = everything.toDocument().replace(Regex(",\"(overPhoto|wallOverPhoto)\":(true|false)"), "")
+
+        val design = assertNotNull(designFromDocument(saved))
+
+        assertTrue(design.layers.all { it.overPhoto })
+        assertTrue(design.openings.none { it.overPhoto })
+        assertFalse(design.wallOverPhoto)
     }
 
     @Test

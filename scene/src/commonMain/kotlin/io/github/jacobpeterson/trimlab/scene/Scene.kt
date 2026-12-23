@@ -14,7 +14,10 @@ data class Scene(
     val handles: List<Handle> = emptyList(),
     val pieces: List<ScenePiece> = emptyList(),
     val openings: List<SceneOpening> = emptyList(),
+    private val overPhoto: List<SceneElement> = emptyList(),
 ) {
+    fun overPhoto(): Scene = copy(elements = overPhoto)
+
     fun openingAt(point: Point): OpeningId? = openings.lastOrNull { it.rect.distanceTo(point) == Length.Zero }?.id
 
     fun layerAt(

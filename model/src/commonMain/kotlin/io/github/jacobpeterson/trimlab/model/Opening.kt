@@ -31,6 +31,7 @@ data class Opening(
     val bottom: Length = kind.defaultBottom,
     val color: Rgb = kind.defaultColor,
     val sheen: Sheen = Sheen.SEMI_GLOSS,
+    val overPhoto: Boolean = false,
 ) {
     val right: Length get() = left + width
     val top: Length get() = bottom + height
