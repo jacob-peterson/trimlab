@@ -7,7 +7,7 @@ Design wall trim on your phone, then take a cut list to the saw.
 TrimLab draws a wall to scale with baseboard, chair rail, crown, picture-frame
 wainscoting, board and batten or shiplap on it. Drag the trim until the
 proportions look right, and TrimLab gives you every cut, miter and board to buy.
-Later versions measure the wall with your phone's camera.
+It can measure the wall with your phone's camera too.
 
 It is a Kotlin Multiplatform app with one Compose Multiplatform UI for Android
 and iOS.
@@ -46,15 +46,35 @@ The build plan lives in [docs/PLAN.md](docs/PLAN.md).
 | v0.1.0 | Trim canvas with drag-to-resize and cut lists |
 | v0.2.0 | Measure a wall with ARCore and ARKit |
 
+## How measuring works
+
+On a phone with ARCore or ARKit, tap **Measure with the camera** instead of
+typing the wall's size.
+
+1. Point the phone at the wall and move it slowly until the wall is found.
+2. Tap the wall's left and right edges, then the floor line and the ceiling
+   line. Each tap lands on the wall's plane, so it counts even where the phone
+   hasn't covered the wall yet, and it follows the wall as tracking improves.
+3. Tap **Add opening** and the four corners of each door or window, if there
+   are any.
+4. Check the numbers on the next screen, correct them if you need to, and tap
+   **Use**.
+
+The camera code only collects points on the wall. The shared `measure` module
+turns them into a width, a height and openings, so both phones do the same math
+and it is tested without a camera. Phone AR can be off by a little: check with
+a tape before you cut.
+
 ## Modules
 
 | Module | What it holds |
 | --- | --- |
 | `model` | The wall, its trim layers and design validation. Pure Kotlin, exact lengths from [Tapeline](https://github.com/jacob-peterson/tapeline). |
+| `measure` | Turns the points tapped in an AR scan into the wall's size and its doors and windows. Pure Kotlin, no camera. |
 | `layout` | Places each trim layer on the wall as pieces with exact bounds. Pure Kotlin, no UI. |
 | `scene` | Turns a layout into a display list of fills, bevels and dimension labels, so drawing is tested without UI. |
 | `editor` | Owns the design being edited: takes actions from the UI and publishes one editor state with the scene and any problems, with undo and redo. Pure Kotlin, no UI. |
-| `data` | Saving and loading designs. Empty for now. |
+| `data` | Saves every design on the device with Room. |
 | `shared` | The Compose Multiplatform UI shared by Android and iOS, and the ViewModel that keeps the edit and its history across Android configuration changes. |
 | `androidApp`, `iosApp` | Thin platform shells that host the shared UI. |
 | `build-logic` | The Gradle convention plugin every Kotlin Multiplatform module applies. |
