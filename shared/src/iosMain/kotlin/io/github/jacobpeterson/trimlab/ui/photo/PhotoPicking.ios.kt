@@ -104,17 +104,18 @@ private class CameraShot(
         picker.dismissViewControllerAnimated(true, completion = null)
 }
 
+internal fun UIImage.uprightJpeg(): ByteArray? =
+    UIImageJPEGRepresentation(shrunkTo(MAX_SIDE), JPEG_QUALITY)?.toByteArray()
+
 @OptIn(ExperimentalForeignApi::class)
-internal fun UIImage.uprightJpeg(): ByteArray? {
+internal fun UIImage.shrunkTo(longSide: Double): UIImage {
     val (width, height) = size.useContents { width * scale to height * scale }
-    val shrink = min(1.0, MAX_SIDE / max(width, height))
+    val shrink = min(1.0, longSide / max(width, height))
     val pixels = CGSizeMake(width * shrink, height * shrink)
     val format = UIGraphicsImageRendererFormat().apply { scale = 1.0 }
-    val upright =
-        UIGraphicsImageRenderer(size = pixels, format = format).imageWithActions {
-            drawInRect(CGRectMake(0.0, 0.0, width * shrink, height * shrink))
-        }
-    return UIImageJPEGRepresentation(upright, JPEG_QUALITY)?.toByteArray()
+    return UIGraphicsImageRenderer(size = pixels, format = format).imageWithActions {
+        drawInRect(CGRectMake(0.0, 0.0, width * shrink, height * shrink))
+    }
 }
 
 private const val MAX_SIDE = 4096.0
