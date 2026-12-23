@@ -17,7 +17,26 @@ data class SavedDesign(
     val design: WallDesign,
 )
 
-interface DesignStore {
+interface DesignPhotos {
+    suspend fun photo(id: Long): WallPhoto?
+
+    suspend fun setPhoto(
+        id: Long,
+        photo: WallPhoto?,
+    )
+
+    suspend fun setPhotoCorners(
+        id: Long,
+        corners: PhotoCorners,
+    )
+
+    suspend fun setPhotoForeground(
+        id: Long,
+        foreground: ByteArray,
+    )
+}
+
+interface DesignStore : DesignPhotos {
     fun all(): Flow<List<SavedDesign>>
 
     suspend fun openLast(orStartWith: WallDesign): SavedDesign
@@ -40,18 +59,6 @@ interface DesignStore {
     )
 
     suspend fun delete(id: Long)
-
-    suspend fun photo(id: Long): WallPhoto?
-
-    suspend fun setPhoto(
-        id: Long,
-        photo: WallPhoto?,
-    )
-
-    suspend fun setPhotoCorners(
-        id: Long,
-        corners: PhotoCorners,
-    )
 }
 
 class RoomDesignStore(
@@ -79,15 +86,16 @@ class RoomDesignStore(
     ) = designs.setName(id, name)
 
     override suspend fun delete(id: Long) {
-        val photo = designs.byId(id)?.photoFile
+        val files = designs.byId(id)?.files.orEmpty()
         designs.delete(id)
-        if (photo != null) photos.delete(photo)
+        files.forEach { photos.delete(it) }
     }
 
     override suspend fun photo(id: Long): WallPhoto? {
         val row = designs.byId(id)
         val corners = row?.photoCorners?.let(::photoCornersFromText) ?: return null
-        return row.photoFile?.let { photos.read(it) }?.let { WallPhoto(it, corners) }
+        val image = row.photoFile?.let { photos.read(it) } ?: return null
+        return WallPhoto(image, corners, row.photoForeground?.let { photos.read(it) })
     }
 
     override suspend fun setPhoto(
@@ -96,15 +104,28 @@ class RoomDesignStore(
     ) {
         val before = designs.byId(id) ?: return
         val file = photo?.let { "wall-$id-${now()}.jpg".also { file -> photos.write(file, it.image) } }
-        designs.setPhoto(id, file, photo?.corners?.toText())
-        before.photoFile?.takeIf { it != file }?.let { photos.delete(it) }
+        val foreground = photo?.foreground?.let { writeForeground(id, it) }
+        designs.setPhoto(id, file, photo?.corners?.toText(), foreground)
+        (before.files - setOfNotNull(file, foreground)).forEach { photos.delete(it) }
     }
 
     override suspend fun setPhotoCorners(
         id: Long,
         corners: PhotoCorners,
     ) {
-        designs.byId(id)?.photoFile?.let { designs.setPhoto(id, it, corners.toText()) }
+        designs.byId(id)?.takeIf { it.photoFile != null }?.let {
+            designs.setPhoto(id, it.photoFile, corners.toText(), it.photoForeground)
+        }
+    }
+
+    override suspend fun setPhotoForeground(
+        id: Long,
+        foreground: ByteArray,
+    ) {
+        val before = designs.byId(id)?.takeIf { it.photoFile != null } ?: return
+        val file = writeForeground(id, foreground)
+        designs.setPhoto(id, before.photoFile, before.photoCorners, file)
+        before.photoForeground?.takeIf { it != file }?.let { photos.delete(it) }
     }
 
     override suspend fun create(
@@ -114,6 +135,13 @@ class RoomDesignStore(
         val row = DesignRow(name = name, document = design.toDocument(), updatedAt = now(), openedAt = now())
         return SavedDesign(designs.insert(row), name, design)
     }
+
+    private suspend fun writeForeground(
+        id: Long,
+        foreground: ByteArray,
+    ): String = "front-$id-${now()}.png".also { photos.write(it, foreground) }
+
+    private val DesignRow.files: Set<String> get() = setOfNotNull(photoFile, photoForeground)
 
     private fun DesignRow.saved(): SavedDesign? = designFromDocument(document)?.let { SavedDesign(id, name, it) }
 }

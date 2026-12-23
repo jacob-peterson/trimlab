@@ -18,8 +18,13 @@ import kotlinx.coroutines.flow.Flow
 
 @Database(
     entities = [DesignRow::class],
-    version = 3,
-    autoMigrations = [AutoMigration(from = 1, to = 2), AutoMigration(from = 2, to = 3)],
+    version = 4,
+    autoMigrations =
+        [
+            AutoMigration(from = 1, to = 2),
+            AutoMigration(from = 2, to = 3),
+            AutoMigration(from = 3, to = 4),
+        ],
 )
 @ConstructedBy(TrimLabDatabaseConstructor::class)
 abstract class TrimLabDatabase : RoomDatabase() {
@@ -40,6 +45,7 @@ data class DesignRow(
     @ColumnInfo(defaultValue = "0") val openedAt: Long = 0,
     val photoFile: String? = null,
     val photoCorners: String? = null,
+    val photoForeground: String? = null,
 )
 
 @Dao
@@ -81,11 +87,14 @@ interface DesignDao {
         name: String,
     )
 
-    @Query("UPDATE designs SET photoFile = :file, photoCorners = :corners WHERE id = :id")
+    @Query(
+        "UPDATE designs SET photoFile = :file, photoCorners = :corners, photoForeground = :foreground WHERE id = :id",
+    )
     suspend fun setPhoto(
         id: Long,
         file: String?,
         corners: String?,
+        foreground: String?,
     )
 }
 

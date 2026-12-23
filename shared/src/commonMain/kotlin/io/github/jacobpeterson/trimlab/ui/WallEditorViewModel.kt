@@ -164,7 +164,7 @@ class WallEditorViewModel(
     private fun setPhotoCorners(corners: PhotoCorners) {
         viewModelScope.launch {
             saving.withLock {
-                _photo.update { photo -> photo?.let { WallPhoto(it.image, corners) } }
+                _photo.update { photo -> photo?.copy(corners = corners) }
                 store?.setPhotoCorners(_open.value.id, corners)
             }
         }

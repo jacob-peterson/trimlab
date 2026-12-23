@@ -188,6 +188,33 @@ class RoomDesignStoreTest {
         }
 
     @Test
+    fun whatStandsInFrontStaysWithThePhotoWhenItsCornersMove() =
+        runTest {
+            val id = store().create("Hallway", wide).id
+            store().setPhoto(id, WallPhoto(byteArrayOf(1), corners, foreground = byteArrayOf(2)))
+
+            store().setPhotoCorners(id, corners.copy(topLeft = PhotoPoint(0.0, 0.0)))
+            assertContentEquals(byteArrayOf(2), store().photo(id)?.foreground)
+
+            store().setPhotoForeground(id, byteArrayOf(3))
+            assertContentEquals(byteArrayOf(3), store().photo(id)?.foreground)
+            assertContentEquals(byteArrayOf(1), store().photo(id)?.image)
+            assertEquals(2, folder.list()?.size)
+        }
+
+    @Test
+    fun aNewPhotoStartsWithNothingInFront() =
+        runTest {
+            val id = store().create("Hallway", wide).id
+            store().setPhoto(id, WallPhoto(byteArrayOf(1), corners, foreground = byteArrayOf(2)))
+
+            store().setPhoto(id, WallPhoto(byteArrayOf(3), corners))
+
+            assertNull(store().photo(id)?.foreground)
+            assertEquals(1, folder.list()?.size)
+        }
+
+    @Test
     fun takingAPhotoAwayDeletesItsFileAndKeepsTheDesign() =
         runTest {
             val hallway = store().create("Hallway", wide)
@@ -201,10 +228,10 @@ class RoomDesignStoreTest {
         }
 
     @Test
-    fun deletingADesignDeletesItsPhotoFile() =
+    fun deletingADesignDeletesItsPhotoFiles() =
         runTest {
             val id = store().create("Hallway", wide).id
-            store().setPhoto(id, WallPhoto(byteArrayOf(1), corners))
+            store().setPhoto(id, WallPhoto(byteArrayOf(1), corners, foreground = byteArrayOf(2)))
 
             store().delete(id)
 

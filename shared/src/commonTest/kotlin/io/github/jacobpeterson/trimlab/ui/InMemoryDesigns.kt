@@ -68,6 +68,13 @@ class InMemoryDesigns(
         id: Long,
         corners: PhotoCorners,
     ) {
-        photos[id]?.let { photos[id] = WallPhoto(it.image, corners) }
+        photos[id]?.let { photos[id] = it.copy(corners = corners) }
+    }
+
+    override suspend fun setPhotoForeground(
+        id: Long,
+        foreground: ByteArray,
+    ) {
+        photos[id]?.let { photos[id] = it.copy(foreground = foreground) }
     }
 }
