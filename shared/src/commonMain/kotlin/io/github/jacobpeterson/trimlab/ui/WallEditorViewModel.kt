@@ -8,6 +8,7 @@ import io.github.jacobpeterson.trimlab.data.DesignStore
 import io.github.jacobpeterson.trimlab.data.SavedDesign
 import io.github.jacobpeterson.trimlab.editor.EditorState
 import io.github.jacobpeterson.trimlab.editor.WallEditor
+import io.github.jacobpeterson.trimlab.measure.WallPhoto
 import io.github.jacobpeterson.trimlab.model.WallDesign
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
@@ -38,11 +39,15 @@ class WallEditorViewModel(
     private val _open = MutableStateFlow(OpenDesign(initial.id, initial.name))
     val open: StateFlow<OpenDesign> = _open.asStateFlow()
 
+    private val _photo = MutableStateFlow<WallPhoto?>(null)
+    val photo: StateFlow<WallPhoto?> = _photo.asStateFlow()
+
     private val saving = Mutex()
     private var saved = initial.design
 
     init {
         if (store != null) {
+            viewModelScope.launch { saving.withLock { _photo.value = store.photo(initial.id) } }
             viewModelScope.launch {
                 state
                     .filter { it.settled }
@@ -67,6 +72,7 @@ class WallEditorViewModel(
             EditorAction.ClearDesign -> editor.clear()
             is EditorAction.SetWall -> editor.setWall(action.width, action.height)
             is EditorAction.ApplyMeasurement -> editor.applyMeasurement(action.measurement)
+            is EditorAction.SetPhoto -> setPhoto(action.photo)
             is EditorAction.SetUnits -> editor.setUnits(action.units)
             is EditorAction.SetWallColor -> editor.setColor(Surface.Wall, action.color)
             is EditorAction.SetLowerWallColor -> editor.setColor(Surface.LowerWall, action.color)
@@ -110,7 +116,7 @@ class WallEditorViewModel(
     ) = saving.withLock {
         editor.endDrag()
         store.saveEdit()
-        next()?.let(::show)
+        next()?.let { store.show(it) }
     }
 
     private fun delete(id: Long) {
@@ -118,15 +124,26 @@ class WallEditorViewModel(
         viewModelScope.launch {
             saving.withLock {
                 store.delete(id)
-                if (id == _open.value.id) show(store.openLast(orStartWith = blankWall()))
+                if (id == _open.value.id) store.show(store.openLast(orStartWith = blankWall()))
             }
         }
     }
 
-    private fun show(design: SavedDesign) {
+    private fun setPhoto(photo: WallPhoto) {
+        viewModelScope.launch {
+            saving.withLock {
+                _photo.value = photo
+                store?.setPhoto(_open.value.id, photo)
+            }
+        }
+    }
+
+    private suspend fun DesignStore.show(design: SavedDesign) {
         saved = design.design
+        _photo.value = null
         _open.value = OpenDesign(design.id, design.name)
         editor.open(design.design)
+        _photo.value = photo(design.id)
     }
 
     private fun blankWall() = SampleDesigns.emptyWall.copy(units = state.value.design.units)

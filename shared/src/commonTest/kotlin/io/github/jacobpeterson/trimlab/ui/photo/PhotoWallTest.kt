@@ -1,4 +1,4 @@
-package io.github.jacobpeterson.trimlab.ui.canvas
+package io.github.jacobpeterson.trimlab.ui.photo
 
 import androidx.compose.foundation.layout.size
 import androidx.compose.ui.Modifier
@@ -15,10 +15,10 @@ import androidx.compose.ui.test.captureToImage
 import androidx.compose.ui.test.onNodeWithTag
 import androidx.compose.ui.test.v2.runComposeUiTest
 import androidx.compose.ui.unit.dp
+import io.github.jacobpeterson.trimlab.measure.PhotoCorners
+import io.github.jacobpeterson.trimlab.measure.PhotoPoint
 import io.github.jacobpeterson.trimlab.model.WallDesign
 import io.github.jacobpeterson.trimlab.scene.SceneBuilder
-import io.github.jacobpeterson.trimlab.scene.view.ScreenPoint
-import io.github.jacobpeterson.trimlab.scene.view.ScreenQuad
 import io.github.jacobpeterson.trimlab.ui.ComposeUiTest
 import io.github.jacobpeterson.trimlab.ui.SampleDesigns
 import io.github.jacobpeterson.trimlab.ui.color.toColor
@@ -29,7 +29,12 @@ import kotlin.test.assertEquals
 @OptIn(ExperimentalTestApi::class)
 class PhotoWallTest : ComposeUiTest() {
     private val corners =
-        ScreenQuad(ScreenPoint(40f, 20f), ScreenPoint(360f, 100f), ScreenPoint(360f, 200f), ScreenPoint(40f, 280f))
+        PhotoCorners(
+            PhotoPoint(0.1, 20.0 / 300),
+            PhotoPoint(0.9, 100.0 / 300),
+            PhotoPoint(0.9, 200.0 / 300),
+            PhotoPoint(0.1, 280.0 / 300),
+        )
     private val wallColor = WallDesign.DefaultWallColor.toColor()
 
     private fun magentaPhoto() =
@@ -38,7 +43,7 @@ class PhotoWallTest : ComposeUiTest() {
         }
 
     private fun pixelsOf(
-        corners: ScreenQuad,
+        corners: PhotoCorners,
         check: (PixelMap) -> Unit,
     ) = runComposeUiTest {
         val design = SampleDesigns.emptyWall

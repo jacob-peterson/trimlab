@@ -36,6 +36,7 @@ import io.github.jacobpeterson.trimlab.measure.ScanFailure
 import io.github.jacobpeterson.trimlab.measure.ScanResult
 import io.github.jacobpeterson.trimlab.measure.WallGeometry
 import io.github.jacobpeterson.trimlab.measure.WallMeasurement
+import io.github.jacobpeterson.trimlab.measure.WallPhoto
 import io.github.jacobpeterson.trimlab.model.LayerId
 import io.github.jacobpeterson.trimlab.model.Measurement
 import io.github.jacobpeterson.trimlab.scene.Dimension
@@ -76,8 +77,9 @@ fun App(
     val viewModel = viewModel { WallEditorViewModel(design, designs) }
     val state by viewModel.state.collectAsStateWithLifecycle()
     val open by viewModel.open.collectAsStateWithLifecycle()
+    val photo by viewModel.photo.collectAsStateWithLifecycle()
     val saved = remember(designs) { designs.all() }
-    TrimLabApp(state, viewModel::onAction, hints, savedColors, scanning, open, saved)
+    TrimLabApp(state, viewModel::onAction, hints, savedColors, scanning, open, saved, photo)
 }
 
 @Composable
@@ -92,10 +94,12 @@ fun TrimLabApp(
     scanning: ArScanning = NoArScanning,
     open: OpenDesign = OpenDesign(id = 0, name = DEFAULT_DESIGN_NAME),
     saved: Flow<List<SavedDesign>> = emptyFlow(),
+    photo: WallPhoto? = null,
 ) {
     var screen by rememberSaveable { mutableStateOf(Screen.DESIGN) }
     var scanFrom by rememberSaveable { mutableStateOf(Screen.WALL_SIZE) }
     var measured by remember { mutableStateOf<WallMeasurement?>(null) }
+    var scannedPhoto by remember { mutableStateOf<WallPhoto?>(null) }
     var scanProblem by remember { mutableStateOf<ScanFailure?>(null) }
     var measurement by rememberSaveable { mutableStateOf<Measurement?>(null) }
     var wallFocus by remember { mutableStateOf<Dimension?>(null) }
@@ -125,6 +129,7 @@ fun TrimLabApp(
                 ScanResult.Cancelled -> null
             }
         measured = wall
+        scannedPhoto = (result as? ScanResult.Measured)?.photo
         screen =
             when {
                 wall != null -> Screen.MEASURED
@@ -195,6 +200,7 @@ fun TrimLabApp(
                                     state = state,
                                     onUse = {
                                         onAction(EditorAction.ApplyMeasurement(it))
+                                        scannedPhoto?.let { onAction(EditorAction.SetPhoto(it)) }
                                         screen = Screen.DESIGN
                                     },
                                     onScanAgain = { screen = Screen.SCAN },
@@ -270,6 +276,7 @@ fun TrimLabApp(
                                     onMeasure = { startScan(Screen.DESIGN) }.takeIf { scanning.canMeasure },
                                     name = open.name,
                                     onDesigns = { screen = Screen.DESIGNS },
+                                    photo = photo,
                                 )
                             }
                         }

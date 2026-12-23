@@ -1,4 +1,4 @@
-package io.github.jacobpeterson.trimlab.ui.canvas
+package io.github.jacobpeterson.trimlab.ui.photo
 
 import androidx.compose.foundation.Canvas
 import androidx.compose.foundation.layout.fillMaxSize
@@ -19,13 +19,16 @@ import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.IntOffset
 import androidx.compose.ui.unit.IntSize
 import io.github.jacobpeterson.tapeline.MeasurementFormat
+import io.github.jacobpeterson.trimlab.measure.PhotoCorners
+import io.github.jacobpeterson.trimlab.measure.PhotoPoint
 import io.github.jacobpeterson.trimlab.model.UnitSystem
 import io.github.jacobpeterson.trimlab.scene.Scene
 import io.github.jacobpeterson.trimlab.scene.view.Homography
-import io.github.jacobpeterson.trimlab.scene.view.ScreenPoint
-import io.github.jacobpeterson.trimlab.scene.view.ScreenQuad
 import io.github.jacobpeterson.trimlab.scene.view.Viewport
 import io.github.jacobpeterson.trimlab.ui.SampleDesigns
+import io.github.jacobpeterson.trimlab.ui.canvas.drawScene
+import io.github.jacobpeterson.trimlab.ui.canvas.spokenSize
+import io.github.jacobpeterson.trimlab.ui.canvas.toTapeline
 import io.github.jacobpeterson.trimlab.ui.theme.TrimLabPreview
 import kotlin.math.min
 import kotlin.math.roundToInt
@@ -35,7 +38,7 @@ internal fun PhotoWall(
     scene: Scene,
     units: UnitSystem,
     photo: ImageBitmap,
-    corners: ScreenQuad,
+    corners: PhotoCorners,
     modifier: Modifier = Modifier,
 ) {
     val format = remember(units) { MeasurementFormat(system = units.toTapeline()) }
@@ -53,7 +56,7 @@ internal fun PhotoWall(
 
         val viewport = Viewport.fitting(scene.bounds, size.width, size.height) ?: return@Canvas
         val wall = viewport.toScreen(scene.bounds)
-        val onScreen = corners.map { ScreenPoint(origin.x + it.x * scale, origin.y + it.y * scale) }
+        val onScreen = corners.on(origin.x, origin.y, shown.width, shown.height)
         val warp = Homography.between(wall, onScreen) ?: return@Canvas
         withTransform({ transform(warp.toMatrix()) }) {
             clipRect(wall.left, wall.top, wall.right, wall.bottom) { drawScene(scene, viewport) }
@@ -89,11 +92,11 @@ private fun PhotoWallPreview() =
             SampleDesigns.state(SampleDesigns.pictureFrameWall).scene,
             UnitSystem.IMPERIAL,
             photo,
-            ScreenQuad(
-                ScreenPoint(80f, 40f),
-                ScreenPoint(720f, 130f),
-                ScreenPoint(720f, 470f),
-                ScreenPoint(80f, 560f),
+            PhotoCorners(
+                PhotoPoint(0.1, 0.07),
+                PhotoPoint(0.9, 0.22),
+                PhotoPoint(0.9, 0.78),
+                PhotoPoint(0.1, 0.93),
             ),
             Modifier.fillMaxSize(),
         )

@@ -39,6 +39,7 @@ import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.graphics.ImageBitmap
 import androidx.compose.ui.graphics.Shape
 import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.tooling.preview.Preview
@@ -50,6 +51,7 @@ import androidx.navigationevent.compose.rememberNavigationEventState
 import io.github.jacobpeterson.tapeline.Length
 import io.github.jacobpeterson.trimlab.data.DEFAULT_DESIGN_NAME
 import io.github.jacobpeterson.trimlab.editor.EditorState
+import io.github.jacobpeterson.trimlab.measure.WallPhoto
 import io.github.jacobpeterson.trimlab.model.LayerId
 import io.github.jacobpeterson.trimlab.model.Measurement
 import io.github.jacobpeterson.trimlab.model.Wall
@@ -65,6 +67,10 @@ import io.github.jacobpeterson.trimlab.ui.layers.AddTrimSheet
 import io.github.jacobpeterson.trimlab.ui.layers.LayerPanel
 import io.github.jacobpeterson.trimlab.ui.layers.WallSection
 import io.github.jacobpeterson.trimlab.ui.layers.selectedLayer
+import io.github.jacobpeterson.trimlab.ui.photo.PhotoWall
+import io.github.jacobpeterson.trimlab.ui.photo.RoomToggle
+import io.github.jacobpeterson.trimlab.ui.photo.RoomToggleHeight
+import io.github.jacobpeterson.trimlab.ui.photo.rememberImage
 import io.github.jacobpeterson.trimlab.ui.theme.TrimLabPreview
 import kotlinx.coroutines.launch
 
@@ -87,12 +93,16 @@ fun DesignScreen(
     onMeasure: (() -> Unit)? = null,
     name: String = DEFAULT_DESIGN_NAME,
     onDesigns: () -> Unit = {},
+    photo: WallPhoto? = null,
 ) {
     val snackbar = remember { SnackbarHostState() }
     val sheetScroll = rememberScrollState()
     val scope = rememberCoroutineScope()
     var wallOpen by rememberSaveable { mutableStateOf(false) }
     var adding by rememberSaveable { mutableStateOf(false) }
+    var inRoom by rememberSaveable { mutableStateOf(false) }
+    val image = rememberImage(photo?.image)
+    val room = if (inRoom && photo != null) image else null
     var touched by remember { mutableStateOf<Dimension?>(null) }
     NavigationBackHandler(
         state = rememberNavigationEventState(NavigationEventInfo.None),
@@ -156,47 +166,62 @@ fun DesignScreen(
     ) { padding ->
         BoxWithConstraints(Modifier.padding(padding).fillMaxSize()) {
             val hinting =
-                !hints.seen(Hint.DRAG) && typing == null && !adding &&
+                room == null && !hints.seen(Hint.DRAG) && typing == null && !adding &&
                     state.scene.handles.any {
                         val id = it.id
                         (id.layer != null && id.layer == state.selection) ||
                             (id is HandleId.OfOpening && id.opening == state.selectedOpening)
                     }
+            val toggleHeight = if (image == null) 0.dp else RoomToggleHeight
             val wallArea =
                 minOf(
                     wallHeight,
-                    state.design.wall.heightToFill(maxWidth),
+                    (room?.heightToFill(maxWidth) ?: state.design.wall.heightToFill(maxWidth)) + toggleHeight,
                     maxHeight - if (typing == null) MinSheetHeight else KeypadSheetHeight,
                 ).coerceAtLeast(MinWallArea)
             val beside = maxWidth > maxHeight
             val sideWidth = minOf(SidePanelWidth, maxWidth / 2)
             val wallSpot: @Composable (Modifier) -> Unit = { placed ->
-                Box(placed) {
-                    EditableWall(
-                        state = state,
-                        onAction = shaping,
-                        modifier = Modifier.fillMaxSize().testTag(WALL),
-                        wallHandles = showWall,
-                        highlight = touched,
-                        onDimension = onDimension,
-                    )
-                    if (state.design.layers.isEmpty() && state.design.openings.isEmpty()) {
-                        EmptyWallInvite(
-                            onAdd = { adding = true },
-                            onMeasure = onMeasure,
-                            modifier = Modifier.align(Alignment.Center).padding(contentPadding),
-                        )
+                Column(placed) {
+                    Box(Modifier.fillMaxWidth().weight(1f)) {
+                        if (room != null && photo != null) {
+                            PhotoWall(
+                                scene = state.scene,
+                                units = state.design.units,
+                                photo = room,
+                                corners = photo.corners,
+                                modifier = Modifier.fillMaxSize().testTag(WALL),
+                            )
+                        } else {
+                            EditableWall(
+                                state = state,
+                                onAction = shaping,
+                                modifier = Modifier.fillMaxSize().testTag(WALL),
+                                wallHandles = showWall,
+                                highlight = touched,
+                                onDimension = onDimension,
+                            )
+                            if (state.design.layers.isEmpty() && state.design.openings.isEmpty()) {
+                                EmptyWallInvite(
+                                    onAdd = { adding = true },
+                                    onMeasure = onMeasure,
+                                    modifier = Modifier.align(Alignment.Center).padding(contentPadding),
+                                )
+                            }
+                        }
+                        if (hinting) {
+                            DragHint(
+                                onDismiss = { hints.markSeen(Hint.DRAG) },
+                                modifier =
+                                    Modifier
+                                        .align(Alignment.BottomCenter)
+                                        .padding(bottom = 8.dp)
+                                        .padding(contentPadding),
+                            )
+                        }
                     }
-                    if (hinting) {
-                        DragHint(
-                            onDismiss = { hints.markSeen(Hint.DRAG) },
-                            modifier =
-                                Modifier
-                                    .align(
-                                        Alignment.BottomCenter,
-                                    ).padding(bottom = 8.dp)
-                                    .padding(contentPadding),
-                        )
+                    if (image != null) {
+                        RoomToggle(inRoom, onToggle = { inRoom = it }, modifier = Modifier.padding(contentPadding))
                     }
                 }
             }
@@ -274,6 +299,8 @@ private fun Wall.heightToFill(width: Dp): Dp =
         (width - WallPadding * 2) * (height.ticks.toFloat() / this.width.ticks) +
             WallPadding * 2
     }
+
+private fun ImageBitmap.heightToFill(width: Dp): Dp = width * (height.toFloat() / this.width)
 
 @Composable
 private fun LayerSheet(

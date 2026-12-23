@@ -14,6 +14,7 @@ import io.github.jacobpeterson.trimlab.model.Wall
 import io.github.jacobpeterson.trimlab.model.WallDesign
 import io.github.jacobpeterson.trimlab.model.trim.Baseboard
 import io.github.jacobpeterson.trimlab.scene.handles.HandleId
+import io.github.jacobpeterson.trimlab.ui.photo.SamplePhoto
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.ExperimentalCoroutinesApi
 import kotlinx.coroutines.test.UnconfinedTestDispatcher
@@ -23,6 +24,7 @@ import kotlinx.coroutines.test.setMain
 import kotlin.test.Test
 import kotlin.test.assertEquals
 import kotlin.test.assertNotSame
+import kotlin.test.assertNull
 import kotlin.test.assertSame
 import kotlin.test.assertTrue
 
@@ -96,6 +98,30 @@ class WallEditorViewModelTest {
                 assertEquals(dining.design, viewModel.state.value.design)
                 assertEquals(listOf(wider), designs.saves.map { it.wall.width })
                 assertEquals(dining, designs.saved.first())
+            } finally {
+                Dispatchers.resetMain()
+            }
+        }
+
+    @Test
+    fun eachDesignKeepsItsOwnPhoto() =
+        runTest {
+            Dispatchers.setMain(UnconfinedTestDispatcher(testScheduler))
+            try {
+                val hallway = SavedDesign(1, "Hallway", design)
+                val dining = SavedDesign(2, "Dining room", design)
+                val designs = InMemoryDesigns(dining, hallway)
+                val viewModel = WallEditorViewModel(hallway, designs)
+
+                viewModel.onAction(EditorAction.SetPhoto(SamplePhoto.photo))
+                assertSame(SamplePhoto.photo, viewModel.photo.value)
+
+                viewModel.onAction(EditorAction.OpenDesign(dining.id))
+                assertNull(viewModel.photo.value)
+
+                viewModel.onAction(EditorAction.OpenDesign(hallway.id))
+                assertSame(SamplePhoto.photo, viewModel.photo.value)
+                assertEquals(setOf(hallway.id), designs.photos.keys)
             } finally {
                 Dispatchers.resetMain()
             }
