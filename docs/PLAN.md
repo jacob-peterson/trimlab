@@ -53,9 +53,10 @@ Measuring with the camera also shipped in 0.2. It leaves the app in 0.3.
 
 **In 0.3: your wall in a photo**
 
-- Take or choose a photo of the wall and drag its four corners onto the wall's corners. The design is warped onto it in perspective, so "See it in my room" shows your real room with the new trim.
+- Take or choose a photo of the wall and drag its four corners onto the wall's corners. The design is warped onto it in perspective, so you see your real room with the new trim.
 - Trim goes behind what stands in front of the wall, like a couch: the phone finds it in the photo, and you paint in what it missed or rub out what it got wrong.
-- Editing stays on the exact flat drawing; the photo view is for seeing and sharing it.
+- The photo is where you design: a new design asks for a photo first, with a drawn wall as the other choice, and trim is selected and dragged right on it.
+- The photo is a layer like any other. Hide it to see the flat drawing, delete it to go back to a drawn wall, and add one later from the Add sheet.
 
 **Later**
 
@@ -534,7 +535,7 @@ Public repos get GitHub-hosted runners free, macOS included. Add Renovate and a 
 
 ## Milestones
 
-The trim canvas ships as v0.1.0 at the end of week 9 and openings, paint colours, AR measuring and saved designs as v0.2.0 at the end of week 14, and the photo view as v0.3.0 at the end of week 16. Tapeline's first Maven Central release, 0.1.0, goes out with TrimLab v0.1.0 in week 9. The first draft had v0.1.0 in week 6, but scheduling every 0.1 feature day by day came to about 21 TrimLab days, so weeks 6 and 7 became TrimLab weeks and Tapeline's release moved to week 8. On Dec 19 a drag-first design screen added a week, so both releases moved to week 9. Openings then got week 10 and paint colours week 11, ahead of AR, which moved to weeks 12 and 13. On Dec 21 saved designs moved up from the Later band as days 86 to 90, which pushed the rest of the iOS scanner and v0.2.0 into week 14 and the photo view to week 15. On Dec 22 trim behind furniture joined v0.3.0 as days 101 to 107, and AR's removal as day 108, which moved its release from day 101 in week 15 to day 109 in week 16.
+The trim canvas ships as v0.1.0 at the end of week 9 and openings, paint colours, AR measuring and saved designs as v0.2.0 at the end of week 14, and the photo view as v0.3.0 at the end of week 16. Tapeline's first Maven Central release, 0.1.0, goes out with TrimLab v0.1.0 in week 9. The first draft had v0.1.0 in week 6, but scheduling every 0.1 feature day by day came to about 21 TrimLab days, so weeks 6 and 7 became TrimLab weeks and Tapeline's release moved to week 8. On Dec 19 a drag-first design screen added a week, so both releases moved to week 9. Openings then got week 10 and paint colours week 11, ahead of AR, which moved to weeks 12 and 13. On Dec 21 saved designs moved up from the Later band as days 86 to 90, which pushed the rest of the iOS scanner and v0.2.0 into week 14 and the photo view to week 15. On Dec 22 trim behind furniture joined v0.3.0 as days 101 to 107, AR's removal as day 108, and the photo as the place to design as days 109 to 111, which moved its release from day 101 in week 15 to day 112 in week 16.
 
 ```mermaid
 gantt
@@ -716,7 +717,7 @@ Saved designs build on what is there: the editor already saves every finished ed
 
 **Week 15: your wall in a photo, all in trimlab**
 
-The warp comes first, because everything else draws with it and it needs no phone. The scan's photo follows, then the photo view, and phones without AR get the same view from a plain photo. Days 97 and 109 need real phones.
+The warp comes first, because everything else draws with it and it needs no phone. The scan's photo follows, then the photo view, and phones without AR get the same view from a plain photo. Days 97 and 112 need real phones.
 
 - [x] Day 95, the warp: `feat(scene): perspective warp from the flat wall onto a photo's corners` (a homography from the flat drawing to four points in the photo and back again, with none for corners that cross, fold or mirror the wall), `feat(ui): draw the wall warped onto a photo` (the same scene `WallCanvas` draws, cut to the wall's edges, so the photo shows all around it).
 - [x] Day 96, the wall's corners in the photo: `feat(measure): the wall's four corners from its taps` (where the left and right edges meet the floor and ceiling lines on the wall's plane), `feat(measure): a camera puts a point in the room onto its photo` (the camera's place and lens at the moment of the photo, with nothing for a point behind it), `feat(measure): a scan carries its photo and corners` (optional, so a scan without a photo still measures).
@@ -727,7 +728,7 @@ The warp comes first, because everything else draws with it and it needs no phon
 
 **Week 16: trim behind furniture and v0.3.0, all in trimlab**
 
-Added on Dec 22, ahead of the release that was day 101 and is now day 109. The phone finds what stands in front of the wall with a model that runs on the phone: the same depth model on both, which took the place of Vision on day 105 and of ML Kit on day 107. Either can be wrong, so the result can always be corrected by hand, and the hand tools come first: they work on every phone and need no model. What stands in front is kept as a picture the shape of the photo, clear where the wall shows, so the finders, the brush and the drawing all share one format.
+Added on Dec 22, ahead of the release that was day 101 and is now day 112. The phone finds what stands in front of the wall with a model that runs on the phone: the same depth model on both, which took the place of Vision on day 105 and of ML Kit on day 107. Either can be wrong, so the result can always be corrected by hand, and the hand tools come first: they work on every phone and need no model. What stands in front is kept as a picture the shape of the photo, clear where the wall shows, so the finders, the brush and the drawing all share one format.
 
 - [x] Day 101, trim behind a couch: `feat(ui): draw the trim behind what stands in front of the wall` (in the photo view and the shared photo, with the couch left out when the photo's light is read), `feat(data): keep what stands in front with each photo` (as a file beside the photo, deleted with it, and kept when the corners move).
 - [x] Day 102, by hand: `feat(ui): paint what stands in front of the wall` (an Adjust menu in the photo view holds the wall's corners and this: one finger paints or erases, two fingers zoom and move the photo so a brush can follow an edge, with undo and clear).
@@ -737,7 +738,10 @@ Added on Dec 22, ahead of the release that was day 101 and is now day 109. The p
 - [x] Day 106, tighter edges: `feat(photo): follow the photo's own edges around what stands in front` (the depth map is coarse and left a rim of bare wall around everything, so near an edge each pixel of the photo goes with the neighbours whose colour it shares; where the colours are too alike to tell, the depth map's edge stays, smoothed).
 - [x] Day 107, depth on Android: `feat(android): find what stands in front with the depth model` (the same model as on iPhone, in ONNX with 8-bit weights, 22 MB in the APK, run by ONNX Runtime; it replaces ML Kit, which needed a download from Google Play and sent usage data, and a median filter clears the specks its rounding leaves). The APK is built for ARM only.
 - [x] Day 108, no more AR: `feat!: remove measuring with the camera` (the scanners, the confirm screen, the `measure` module, ARCore, SceneView and ARKit go; the photo and its corners move to `model`). You type the wall's size, and a photo shows the design in the room. The app no longer asks for the internet permission.
-- [ ] Day 109, real phones and release: `docs: photo checklist in docs/testing-photo.md` (with a couch in front of the wall: found by the phone, then corrected by hand), run on both phones with fixes for what it turns up, `docs: the photo view in the README`, `docs: changelog for 0.3.0` (AR's removal included), version numbers, tag `v0.3.0`.
+- [x] Day 109, edit on the photo: `feat(ui): select and drag trim on a photo of the wall` (a `WallView` turns a touch into a place on the wall and back; the flat drawing and the photo each bring their own, so both have the same handles, values and snapping, through the photo's perspective, with two fingers to zoom; an opening shows its outline, so it can be laid over the real one). The wall's own size is typed, since its corners are fixed in the photo.
+- [x] Day 110, the photo is a layer: `feat(ui): start with a photo and keep it as a layer` (at the bottom of the list, with its corners, what stands in front, sharing and changing it; swipe or Delete goes back to a drawn wall, with undo) and a photo card in the Add sheet. It takes the place of the See it in my room chip and the menu item.
+- [x] Day 111, start with your wall: in the same commit (a new or blank design opens on Take a photo, Choose a photo, or a drawn wall).
+- [ ] Day 112, real phones and release: `docs: photo checklist in docs/testing-photo.md` (with a couch in front of the wall: found by the phone, then corrected by hand, and trim dragged on the photo), run on both phones with fixes for what it turns up, `docs: the photo view in the README`, `docs: changelog for 0.3.0` (AR's removal included), version numbers, tag `v0.3.0`.
 
 ## Decided choices
 
