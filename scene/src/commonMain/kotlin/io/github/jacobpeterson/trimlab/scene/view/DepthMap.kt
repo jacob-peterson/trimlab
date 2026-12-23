@@ -1,0 +1,132 @@
+package io.github.jacobpeterson.trimlab.scene.view
+
+import kotlin.math.abs
+import kotlin.random.Random
+
+class DepthMap(
+    val width: Int,
+    val height: Int,
+    nearness: FloatArray,
+) {
+    private val levels: FloatArray
+    private val isFlat: Boolean
+
+    init {
+        require(nearness.size == width * height) { "$width by $height needs ${width * height} levels" }
+        val farthest = nearness.min()
+        val range = nearness.max() - farthest
+        isFlat = range <= 0
+        levels = if (isFlat) nearness else FloatArray(nearness.size) { (nearness[it] - farthest) / range }
+    }
+
+    fun coverInFrontOf(wall: ScreenQuad): FloatArray? {
+        val plane = planeOf(wall) ?: return null
+        val cover =
+            FloatArray(levels.size) { index ->
+                ((pointAt(index).above(plane) - NEARER) / (CLEARLY_NEARER - NEARER)).toFloat().coerceIn(0f, 1f)
+            }
+        return grown(cover)
+    }
+
+    private fun planeOf(wall: ScreenQuad): Plane? {
+        if (isFlat || !wall.isUpright) return null
+        val points =
+            (0 until height step SAMPLE_STEP).flatMap { row ->
+                (0 until width step SAMPLE_STEP).map { pointAt(row * width + it) }
+            }
+        val inside = points.filter { wall.holds(it) }
+        if (inside.size < PLANE_POINTS) return null
+        val random = Random(SEED)
+        val best =
+            List(TRIES) { Plane.through(List(PLANE_POINTS) { inside.random(random) }) }
+                .filterNotNull()
+                .maxByOrNull { plane ->
+                    inside.sumOf { point ->
+                        val above = point.above(plane)
+                        val score =
+                            if (abs(above) < ON_THE_WALL) {
+                                1
+                            } else if (above < 0) {
+                                -1
+                            } else {
+                                0
+                            }
+                        score
+                    }
+                } ?: return null
+        return Plane.through(inside.filter { abs(it.above(best)) < ON_THE_WALL }) ?: best
+    }
+
+    private fun pointAt(index: Int) =
+        DepthPoint(
+            across = (index % width + 0.5) / width,
+            down = (index / width + 0.5) / height,
+            near = levels[index].toDouble(),
+        )
+
+    private fun grown(cover: FloatArray) =
+        FloatArray(cover.size) { index ->
+            val column = index % width
+            val row = index / width
+            var most = 0f
+            for (y in maxOf(row - 1, 0)..minOf(row + 1, height - 1)) {
+                for (x in maxOf(column - 1, 0)..minOf(column + 1, width - 1)) most = maxOf(most, cover[y * width + x])
+            }
+            most
+        }
+
+    private companion object {
+        const val SAMPLE_STEP = 4
+        const val PLANE_POINTS = 3
+        const val TRIES = 400
+        const val SEED = 1
+        const val ON_THE_WALL = 0.008
+        const val NEARER = 0.008
+        const val CLEARLY_NEARER = 0.016
+    }
+}
+
+private class DepthPoint(
+    val across: Double,
+    val down: Double,
+    val near: Double,
+) {
+    fun above(plane: Plane): Double = near - (plane.perAcross * across + plane.perDown * down + plane.start)
+}
+
+private class Plane(
+    val perAcross: Double,
+    val perDown: Double,
+    val start: Double,
+) {
+    companion object {
+        private const val TOO_THIN = 1e-9
+
+        fun through(points: List<DepthPoint>): Plane? {
+            if (points.isEmpty()) return null
+            val across = points.sumOf { it.across } / points.size
+            val down = points.sumOf { it.down } / points.size
+            val near = points.sumOf { it.near } / points.size
+
+            fun spread(
+                one: (DepthPoint) -> Double,
+                other: (DepthPoint) -> Double,
+            ) = points.sumOf { one(it) * other(it) }
+            val x = { point: DepthPoint -> point.across - across }
+            val y = { point: DepthPoint -> point.down - down }
+            val z = { point: DepthPoint -> point.near - near }
+            val size = spread(x, x) * spread(y, y) - spread(x, y) * spread(x, y)
+            if (size < TOO_THIN) return null
+            val perAcross = (spread(x, z) * spread(y, y) - spread(y, z) * spread(x, y)) / size
+            val perDown = (spread(y, z) * spread(x, x) - spread(x, z) * spread(x, y)) / size
+            return Plane(perAcross, perDown, near - perAcross * across - perDown * down)
+        }
+    }
+}
+
+private fun ScreenQuad.holds(point: DepthPoint): Boolean =
+    corners.indices.all { index ->
+        val from = corners[index]
+        val to = corners[(index + 1) % corners.size]
+        (to.x - from.x) * (point.down - from.y) - (to.y - from.y) * (point.across - from.x) >= 0
+    }
