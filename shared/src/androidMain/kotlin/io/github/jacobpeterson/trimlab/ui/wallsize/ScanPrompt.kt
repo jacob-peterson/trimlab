@@ -7,7 +7,7 @@ import io.github.jacobpeterson.trimlab.measure.WallTap
 
 internal enum class WallSight {
     NOT_TRACKING,
-    LOST_PLACE,
+    UNRELIABLE,
     NO_WALL,
     ON_WALL,
     ON_FLOOR,
@@ -24,7 +24,7 @@ internal fun scanPrompt(
 ): String =
     when (sight) {
         WallSight.NOT_TRACKING -> trouble.prompt
-        WallSight.LOST_PLACE -> "Point at the part of the wall you tapped before"
+        WallSight.UNRELIABLE -> "This scan may be off. Start over, or cancel and type the size in"
         WallSight.NO_WALL -> "Step slowly from side to side, with the wall and the floor in view"
         WallSight.ON_WALL -> if (missed) MISSED else next.prompt
         WallSight.ON_FLOOR -> if (missed) MISSED else next.promptFromFloor

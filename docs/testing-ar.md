@@ -90,6 +90,12 @@ Real phone only for the out-of-date case; uninstall works on both.
 - [ ] Home, then reopen the app while scanning: the scan resumes or restarts without a crash, and the dots don't float in the wrong place.
 - [ ] Rotate the phone while scanning: no crash.
 
+#### Losing its place
+
+- [ ] Cover the camera after the first tap until tracking stops: the prompt says the scan may be off, **Done** and **Add opening** go away, and it stays that way once the camera can see again.
+- [ ] **Start over** clears the dots and asks for the first tap again. **Cancel** leaves the size unchanged.
+- [ ] A whole scan of a wall with plenty of detail, in good light, finishes without that prompt.
+
 ## iPhone
 
 ARKit's world tracking only runs on a real iPhone; a simulator never shows the Measure button. Run through this list before a release that touches the Swift files in `iosApp/iosApp`, `ArScanning.ios.kt` or the measure flow.

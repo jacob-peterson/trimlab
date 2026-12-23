@@ -47,6 +47,7 @@ import com.google.ar.core.Pose
 import com.google.ar.core.Session
 import com.google.ar.core.TrackingFailureReason
 import com.google.ar.core.TrackingState
+import io.github.jacobpeterson.trimlab.measure.FlatSurface
 import io.github.jacobpeterson.trimlab.measure.ScanFailure
 import io.github.jacobpeterson.trimlab.measure.ScanResult
 import io.github.jacobpeterson.trimlab.measure.Sightline
@@ -55,6 +56,7 @@ import io.github.jacobpeterson.trimlab.measure.WallPatch
 import io.github.jacobpeterson.trimlab.measure.WallScan
 import io.github.jacobpeterson.trimlab.measure.bestFor
 import io.github.jacobpeterson.trimlab.measure.fittedTo
+import io.github.jacobpeterson.trimlab.measure.hasDrifted
 import io.github.jacobpeterson.trimlab.measure.wallStandingOn
 import io.github.jacobpeterson.trimlab.ui.theme.TrimLabPreview
 import io.github.sceneview.ar.ARSceneView
@@ -120,7 +122,7 @@ private fun WallScan(
             onSessionUpdated = { session, frame ->
                 latest.session = session
                 latest.frame = frame
-                sight = latest.sightOf(sightlines)
+                sight = if (sight == WallSight.UNRELIABLE) sight else latest.sightOf(sightlines)
                 picture = session.cameraConfig.textureSize
                 if (sight.canTap && sightlines.isNotEmpty()) {
                     val taken = sightlines.map { it.sightline }
@@ -134,7 +136,7 @@ private fun WallScan(
                 rememberOnGestureListener(
                     onSingleTapConfirmed = { event, _ ->
                         val session = latest.session
-                        val ready = latest.sightOf(sightlines).canTap && scan.next != null
+                        val ready = sight.canTap && latest.sightOf(sightlines).canTap && scan.next != null
                         if (session == null || !ready) return@rememberOnGestureListener
                         val ray = camera.view?.motionEventToRay(event) ?: return@rememberOnGestureListener
                         val tapped = Sightline(ray.origin.toVec3(), ray.direction.toVec3())
@@ -158,6 +160,7 @@ private fun WallScan(
         }
         ScannerControls(
             prompt = scanPrompt(sight, trouble, missed, scan.next),
+            unreliable = sight == WallSight.UNRELIABLE,
             canUndo = scan.canUndo,
             canAddOpening = scan.canAddOpening,
             canFinish = scan.points != null,
@@ -167,6 +170,13 @@ private fun WallScan(
                 missed = false
                 sightlines.drop(scan.taps.size).forEach { it.forget() }
                 sightlines = sightlines.take(scan.taps.size)
+            },
+            onStartOver = {
+                sightlines.forEach { it.forget() }
+                sightlines = emptyList()
+                scan = WallScan()
+                missed = false
+                sight = WallSight.NOT_TRACKING
             },
             onAddOpening = { scan = scan.addOpening() },
             onDone = { scan.points?.let { onResult(ScanResult.Measured(it)) } },
@@ -190,6 +200,7 @@ private class LatestFrame {
     var session: Session? = null
     var frame: Frame? = null
     private var chosen: Plane? = null
+    private var distanceWhenChosen = 0.0
 
     private val current: Plane?
         get() {
@@ -200,21 +211,32 @@ private class LatestFrame {
     fun wallAlong(sightlines: List<Sightline>): WallPatch? =
         current?.let { if (it.isWall) it.toWallPatch() else wallStandingOn(it.centerPose.position, sightlines) }
 
+    private fun distanceFrom(sightline: Sightline): Double? =
+        current?.centerPose?.let { FlatSurface(it.position, it.yAxis.toVec3()).distanceTo(sightline.origin) }
+
+    private fun hasDriftedFrom(sightlines: List<AnchoredSightline>): Boolean =
+        sightlines.firstOrNull()?.let { distanceFrom(it.sightline) }?.let { hasDrifted(distanceWhenChosen, it) }
+            ?: false
+
     fun chooseWall(sightlines: List<Sightline>): WallPatch? {
+        val before = current
         val first = sightlines.size == 1
         if (first || current?.isWall == true) {
             val patches = walls.associateBy { it.toWallPatch() }
             val best = patches.keys.toList().bestFor(sightlines)
             chosen = patches[best] ?: if (first) floor else chosen
         }
+        if (first || current != before) distanceWhenChosen = distanceFrom(sightlines.first()) ?: 0.0
         return wallAlong(sightlines)
     }
 
     fun sightOf(sightlines: List<AnchoredSightline>): WallSight {
         val surface = if (sightlines.isEmpty()) walls.firstOrNull() ?: floor else current
+        val tracking = frame?.camera?.trackingState == TrackingState.TRACKING
+        val lost = !tracking || surface == null || sightlines.any { !it.isTracking }
         return when {
-            frame?.camera?.trackingState != TrackingState.TRACKING -> WallSight.NOT_TRACKING
-            sightlines.any { !it.isTracking } -> WallSight.LOST_PLACE
+            sightlines.isNotEmpty() && (lost || hasDriftedFrom(sightlines)) -> WallSight.UNRELIABLE
+            !tracking -> WallSight.NOT_TRACKING
             surface == null -> WallSight.NO_WALL
             surface.isWall -> WallSight.ON_WALL
             else -> WallSight.ON_FLOOR
@@ -281,11 +303,13 @@ private fun Position.toVec3() = Vec3(x.toDouble(), y.toDouble(), z.toDouble())
 @Composable
 private fun ScannerControls(
     prompt: String,
+    unreliable: Boolean,
     canUndo: Boolean,
     canAddOpening: Boolean,
     canFinish: Boolean,
     onCancel: () -> Unit,
     onUndo: () -> Unit,
+    onStartOver: () -> Unit,
     onAddOpening: () -> Unit,
     onDone: () -> Unit,
 ) {
@@ -306,11 +330,15 @@ private fun ScannerControls(
             )
         }
         Column(Modifier.fillMaxWidth(), horizontalAlignment = Alignment.CenterHorizontally) {
-            if (canAddOpening) FilledTonalButton(onClick = onAddOpening) { Text("Add opening") }
+            if (canAddOpening && !unreliable) FilledTonalButton(onClick = onAddOpening) { Text("Add opening") }
             Row(horizontalArrangement = Arrangement.spacedBy(12.dp)) {
                 FilledTonalButton(onClick = onCancel) { Text("Cancel") }
-                FilledTonalButton(onClick = onUndo, enabled = canUndo) { Text("Undo") }
-                Button(onClick = onDone, enabled = canFinish) { Text("Done") }
+                if (unreliable) {
+                    Button(onClick = onStartOver) { Text("Start over") }
+                } else {
+                    FilledTonalButton(onClick = onUndo, enabled = canUndo) { Text("Undo") }
+                    Button(onClick = onDone, enabled = canFinish) { Text("Done") }
+                }
             }
         }
     }
@@ -325,16 +353,25 @@ private val DotColor = Color(0xFFFFB300)
 
 @Preview(widthDp = 400, heightDp = 800)
 @Composable
-private fun ScannerControlsPreview() =
+private fun ScannerControlsPreview() = ScannerControlsPreview(WallSight.ON_WALL)
+
+@Preview(widthDp = 400, heightDp = 800)
+@Composable
+private fun UnreliableScanPreview() = ScannerControlsPreview(WallSight.UNRELIABLE)
+
+@Composable
+private fun ScannerControlsPreview(sight: WallSight) =
     TrimLabPreview {
         Box(Modifier.fillMaxSize()) {
             ScannerControls(
-                prompt = "Add doors and windows, or tap Done",
+                prompt = scanPrompt(sight, TrackingFailureReason.NONE, missed = false, next = null),
+                unreliable = sight == WallSight.UNRELIABLE,
                 canUndo = true,
                 canAddOpening = true,
                 canFinish = true,
                 onCancel = {},
                 onUndo = {},
+                onStartOver = {},
                 onAddOpening = {},
                 onDone = {},
             )
