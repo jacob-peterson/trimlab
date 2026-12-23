@@ -10,6 +10,7 @@ import androidx.compose.ui.test.ExperimentalTestApi
 import androidx.compose.ui.test.assertIsEnabled
 import androidx.compose.ui.test.assertIsNotEnabled
 import androidx.compose.ui.test.hasText
+import androidx.compose.ui.test.isEnabled
 import androidx.compose.ui.test.onNodeWithContentDescription
 import androidx.compose.ui.test.onNodeWithTag
 import androidx.compose.ui.test.onNodeWithText
@@ -73,6 +74,23 @@ class ForegroundScreenTest : ComposeUiTest() {
         }
 
     @Test
+    fun findingAgainReplacesWhatWasThereAndCanBeUndone() =
+        runComposeUiTest {
+            show(photo.copy(foreground = nothing()), finder = { everything() })
+
+            onNodeWithText(FIND).performClick()
+            waitUntil(timeoutMillis = 5_000) {
+                onAllNodes(hasText("Done") and isEnabled()).fetchSemanticsNodes().isNotEmpty()
+            }
+            onNodeWithText("Done").performClick()
+            waitForIdle()
+            assertEquals(listOf(1f, 1f, 1f), coverDownTheMiddle())
+
+            onNodeWithContentDescription("Undo").performClick()
+            onNodeWithText("Done").assertIsNotEnabled()
+        }
+
+    @Test
     fun twoFingersZoomWithoutPainting() =
         runComposeUiTest {
             show(photo)
@@ -118,12 +136,17 @@ class ForegroundScreenTest : ComposeUiTest() {
                 listOf(PaintingStep.Stroke(Brush.PAINT, 4f, listOf(Offset(0.5f, 0.5f)))),
             ).toPng()
 
+    private fun nothing(): ByteArray = null.paintedOver(ImageBitmap(300, 300), emptyList()).toPng()
+
     private fun coverDownTheMiddle(): List<Float> {
         val cover = assertNotNull(done).decodeToImageBitmap().toPixelMap()
         return listOf(0.2f, 0.5f, 0.8f).map { cover[cover.width / 2, (it * cover.height).toInt()].alpha }
     }
 
-    private fun Ui.show(photo: WallPhoto) {
+    private fun Ui.show(
+        photo: WallPhoto,
+        finder: ForegroundFinder? = null,
+    ) {
         val state = SampleDesigns.state()
         setContent {
             ForegroundScreen(
@@ -133,6 +156,7 @@ class ForegroundScreenTest : ComposeUiTest() {
                 onDone = { done = it },
                 onCancel = {},
                 modifier = Modifier.size(400.dp, 800.dp),
+                finder = finder,
             )
         }
         waitUntil(timeoutMillis = 5_000) { onAllNodes(hasText("Done")).fetchSemanticsNodes().isNotEmpty() }

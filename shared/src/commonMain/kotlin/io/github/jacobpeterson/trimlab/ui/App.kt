@@ -56,6 +56,7 @@ import io.github.jacobpeterson.trimlab.ui.licences.LICENCES
 import io.github.jacobpeterson.trimlab.ui.licences.LicencesScreen
 import io.github.jacobpeterson.trimlab.ui.photo.CameraBlockedDialog
 import io.github.jacobpeterson.trimlab.ui.photo.CornersScreen
+import io.github.jacobpeterson.trimlab.ui.photo.ForegroundFinder
 import io.github.jacobpeterson.trimlab.ui.photo.ForegroundScreen
 import io.github.jacobpeterson.trimlab.ui.photo.PhotoPicking
 import io.github.jacobpeterson.trimlab.ui.photo.StartingCorners
@@ -99,6 +100,7 @@ fun App(
         photo,
         ::rememberPhotoPicking,
         rememberPhotoSharing(),
+        finder,
     )
 }
 
@@ -118,6 +120,7 @@ fun TrimLabApp(
     photoPicking: @Composable (onPhoto: (ByteArray) -> Unit, onCameraBlocked: () -> Unit) -> PhotoPicking? =
         { _, _ -> null },
     onSharePhoto: ((jpeg: ByteArray) -> Unit)? = null,
+    finder: ForegroundFinder? = null,
 ) {
     var screen by rememberSaveable { mutableStateOf(Screen.DESIGN) }
     var scanFrom by rememberSaveable { mutableStateOf(Screen.WALL_SIZE) }
@@ -291,6 +294,7 @@ fun TrimLabApp(
                                     onCancel = close,
                                     modifier = Modifier.fillMaxSize(),
                                     contentPadding = sides,
+                                    finder = finder,
                                 )
                             }
                         }

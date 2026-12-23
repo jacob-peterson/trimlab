@@ -3,16 +3,15 @@ package io.github.jacobpeterson.trimlab.ui.photo
 import android.graphics.BitmapFactory
 import android.graphics.Color
 import io.github.jacobpeterson.trimlab.ui.ComposeUiTest
-import java.nio.FloatBuffer
 import kotlin.test.Test
 import kotlin.test.assertEquals
 
-class MlKitForegroundTest : ComposeUiTest() {
+class CoverImageTest : ComposeUiTest() {
     @Test
     fun aMaskIsSolidWhereSomethingStandsInFront() {
         val cover = floatArrayOf(0f, 1f, 0f, 1f, 0.6f, 0f)
 
-        val png = FloatBuffer.wrap(cover).toForeground(width = 3, height = 2)
+        val png = coverImage(width = 3, height = 2, cover).toPng()
 
         val foreground = BitmapFactory.decodeByteArray(png, 0, png.size)
         assertEquals(3 to 2, foreground.width to foreground.height)

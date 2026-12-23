@@ -1,0 +1,9 @@
+{
+  "uniqueId": "depth-anything:v2-small",
+  "artifactVersion": "2",
+  "name": "Depth Anything V2 Small",
+  "description": "The model that tells what stands in front of the wall in a photo, in Apple's Core ML version.",
+  "website": "https://huggingface.co/apple/coreml-depth-anything-v2-small",
+  "developers": [{ "name": "Lihe Yang and the Depth Anything V2 authors" }],
+  "licenses": ["Apache-2.0"]
+}

@@ -25,6 +25,7 @@ import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
+import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.runtime.rememberUpdatedState
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
@@ -33,7 +34,9 @@ import androidx.compose.ui.draw.clipToBounds
 import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.graphics.ColorFilter
 import androidx.compose.ui.graphics.ImageBitmap
+import androidx.compose.ui.graphics.Path
 import androidx.compose.ui.graphics.TransformOrigin
+import androidx.compose.ui.graphics.drawscope.clipPath
 import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.input.pointer.PointerInputScope
 import androidx.compose.ui.input.pointer.pointerInput
@@ -46,11 +49,14 @@ import io.github.jacobpeterson.trimlab.measure.PhotoCorners
 import io.github.jacobpeterson.trimlab.measure.WallPhoto
 import io.github.jacobpeterson.trimlab.model.UnitSystem
 import io.github.jacobpeterson.trimlab.scene.Scene
+import io.github.jacobpeterson.trimlab.scene.view.ScreenQuad
 import io.github.jacobpeterson.trimlab.ui.AppIcon
 import io.github.jacobpeterson.trimlab.ui.SampleDesigns
 import io.github.jacobpeterson.trimlab.ui.bottomInsetPadding
 import io.github.jacobpeterson.trimlab.ui.theme.OnWallColors
 import io.github.jacobpeterson.trimlab.ui.theme.TrimLabPreview
+import kotlinx.coroutines.launch
+import org.jetbrains.compose.resources.decodeToImageBitmap
 
 @Composable
 internal fun ForegroundScreen(
@@ -61,6 +67,7 @@ internal fun ForegroundScreen(
     onCancel: () -> Unit,
     modifier: Modifier = Modifier,
     contentPadding: PaddingValues = PaddingValues(),
+    finder: ForegroundFinder? = null,
 ) {
     val image = rememberImage(photo.image)
     val found = rememberImage(photo.foreground)
@@ -78,6 +85,7 @@ internal fun ForegroundScreen(
         onCancel,
         modifier,
         contentPadding,
+        finder?.let { { it.find(photo)?.decodeToImageBitmap() } },
     )
 }
 
@@ -92,7 +100,10 @@ private fun ForegroundScreen(
     onCancel: () -> Unit,
     modifier: Modifier,
     contentPadding: PaddingValues,
+    find: (suspend () -> ImageBitmap?)? = null,
 ) {
+    val scope = rememberCoroutineScope()
+    var finding by remember { mutableStateOf(false) }
     var steps by remember { mutableStateOf(emptyList<PaintingStep>()) }
     var brush by remember { mutableStateOf(Brush.PAINT) }
     val foreground = remember(photo, found, steps) { found.paintedOver(photo, steps) }
@@ -109,6 +120,7 @@ private fun ForegroundScreen(
         PaintedPhoto(
             photo = photo,
             foreground = foreground,
+            corners = corners,
             brush = brush,
             onStroke = { steps += it },
             modifier = Modifier.fillMaxWidth().weight(1f),
@@ -127,12 +139,25 @@ private fun ForegroundScreen(
             IconButton(onClick = { steps = steps.dropLast(1) }, enabled = steps.isNotEmpty()) {
                 AppIcon(AppIcon.UNDO, "Undo")
             }
-            TextButton(onClick = { steps += PaintingStep.Clear }) { Text("Clear") }
+            TextButton(onClick = { steps += PaintingStep.StartOver() }) { Text("Clear") }
         }
         Row(
             sides.fillMaxWidth().padding(bottom = 12.dp),
-            horizontalArrangement = Arrangement.spacedBy(12.dp, Alignment.End),
+            horizontalArrangement = Arrangement.spacedBy(8.dp),
         ) {
+            if (find != null) {
+                TextButton(
+                    onClick = {
+                        finding = true
+                        scope.launch {
+                            find()?.let { steps += PaintingStep.StartOver(it) }
+                            finding = false
+                        }
+                    },
+                    enabled = !finding,
+                ) { Text(if (finding) "Looking…" else FIND) }
+            }
+            Spacer(Modifier.weight(1f))
             TextButton(onClick = onCancel) { Text("Cancel") }
             Button(onClick = { onDone(foreground) }, enabled = steps.isNotEmpty()) { Text("Done") }
         }
@@ -143,6 +168,7 @@ private fun ForegroundScreen(
 private fun PaintedPhoto(
     photo: ImageBitmap,
     foreground: ImageBitmap,
+    corners: PhotoCorners,
     brush: Brush,
     onStroke: (PaintingStep.Stroke) -> Unit,
     modifier: Modifier = Modifier,
@@ -190,7 +216,10 @@ private fun PaintedPhoto(
             wall()
             Canvas(Modifier.fillMaxSize()) {
                 val shown = photo.fittedIn(size)
-                drawFilling(shown, foreground, alpha = TINT, colorFilter = ColorFilter.tint(OnWallColors.accent))
+                val wall = corners.on(shown.left, shown.top, shown.width, shown.height).toPath()
+                clipPath(wall) {
+                    drawFilling(shown, foreground, alpha = TINT, colorFilter = ColorFilter.tint(OnWallColors.accent))
+                }
                 painting?.let {
                     val color = if (it.brush == Brush.ERASE) OnWallColors.surface else OnWallColors.accent
                     drawStroke(it, shown, color.copy(alpha = TINT))
@@ -227,6 +256,15 @@ private suspend fun PointerInputScope.paintOrZoom(
     if (!zooming) onEnd()
 }
 
+private fun ScreenQuad.toPath() =
+    Path().apply {
+        corners.forEachIndexed { index, corner ->
+            if (index == 0) moveTo(corner.x, corner.y) else lineTo(corner.x, corner.y)
+        }
+        close()
+    }
+
+internal const val FIND = "Find for me"
 internal const val PAINTED_PHOTO = "painted photo"
 
 private const val TINT = 0.45f
@@ -255,5 +293,6 @@ private fun ForegroundScreenPreview() =
             onCancel = {},
             modifier = Modifier.fillMaxSize(),
             contentPadding = PaddingValues(horizontal = 16.dp),
+            find = { couch },
         )
     }

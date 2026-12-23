@@ -26,7 +26,9 @@ internal enum class Brush(
 }
 
 internal sealed interface PaintingStep {
-    data object Clear : PaintingStep
+    data class StartOver(
+        val found: ImageBitmap? = null,
+    ) : PaintingStep
 
     data class Stroke(
         val brush: Brush,
@@ -48,9 +50,10 @@ internal fun ImageBitmap?.paintedOver(
     val size = Size(painted.width.toFloat(), painted.height.toFloat())
     CanvasDrawScope().draw(Density(1f), LayoutDirection.Ltr, Canvas(painted), size) {
         val area = size.toRect()
-        val cleared = steps.lastIndexOf(PaintingStep.Clear)
-        if (cleared < 0 && this@paintedOver != null) drawFilling(area, this@paintedOver)
-        steps.drop(cleared + 1).filterIsInstance<PaintingStep.Stroke>().forEach { stroke ->
+        val restart = steps.indexOfLast { it is PaintingStep.StartOver }
+        val base = if (restart < 0) this@paintedOver else (steps[restart] as PaintingStep.StartOver).found
+        if (base != null) drawFilling(area, base)
+        steps.drop(restart + 1).filterIsInstance<PaintingStep.Stroke>().forEach { stroke ->
             val blendMode = if (stroke.brush == Brush.ERASE) BlendMode.Clear else BlendMode.SrcOver
             drawStroke(stroke, area, Color.Black, blendMode)
         }

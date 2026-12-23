@@ -5,6 +5,7 @@ import android.graphics.Bitmap
 import android.graphics.BitmapFactory
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.remember
+import androidx.compose.ui.graphics.ImageBitmap
 import androidx.compose.ui.graphics.asImageBitmap
 import androidx.compose.ui.platform.LocalContext
 import androidx.core.graphics.scale
@@ -16,6 +17,7 @@ import com.google.mlkit.vision.common.InputImage
 import com.google.mlkit.vision.segmentation.subject.SubjectSegmentation
 import com.google.mlkit.vision.segmentation.subject.SubjectSegmenter
 import com.google.mlkit.vision.segmentation.subject.SubjectSegmenterOptions
+import io.github.jacobpeterson.trimlab.measure.WallPhoto
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.suspendCancellableCoroutine
 import kotlinx.coroutines.withContext
@@ -32,9 +34,10 @@ internal actual fun rememberForegroundFinder(): ForegroundFinder? {
 private class MlKitForegroundFinder(
     private val context: Context,
 ) : ForegroundFinder {
-    override suspend fun find(photo: ByteArray): ByteArray? =
+    override suspend fun find(photo: WallPhoto): ByteArray? =
         withContext(Dispatchers.Default) {
-            val image = BitmapFactory.decodeByteArray(photo, 0, photo.size)?.shrunk() ?: return@withContext null
+            val image =
+                photo.image.toBitmap()?.shrunk() ?: return@withContext null
             val options = SubjectSegmenterOptions.Builder().enableForegroundConfidenceMask().build()
             SubjectSegmentation.getClient(options).use { segmenter ->
                 if (!context.hasModelFor(segmenter)) return@withContext null
@@ -42,6 +45,8 @@ private class MlKitForegroundFinder(
             }
         }
 }
+
+private fun ByteArray.toBitmap(): Bitmap? = BitmapFactory.decodeByteArray(this, 0, size)
 
 private fun Bitmap.shrunk(): Bitmap {
     val shrink = FOREGROUND_SIDE / maxOf(width, height)
@@ -83,12 +88,18 @@ private suspend fun SubjectSegmenter.coverOf(image: Bitmap): FloatBuffer? =
         }
     }
 
-internal fun FloatBuffer.toForeground(
+private fun FloatBuffer.toForeground(
     width: Int,
     height: Int,
-): ByteArray {
-    val pixels = IntArray(width * height) { (get(it).coerceIn(0f, 1f) * 0xFF).roundToInt() shl ALPHA_SHIFT }
-    return Bitmap.createBitmap(pixels, width, height, Bitmap.Config.ARGB_8888).asImageBitmap().toPng()
+): ByteArray = coverImage(width, height, FloatArray(width * height) { get(it).coerceIn(0f, 1f) }).toPng()
+
+internal actual fun coverImage(
+    width: Int,
+    height: Int,
+    cover: FloatArray,
+): ImageBitmap {
+    val pixels = IntArray(cover.size) { (cover[it] * 0xFF).roundToInt() shl ALPHA_SHIFT }
+    return Bitmap.createBitmap(pixels, width, height, Bitmap.Config.ARGB_8888).asImageBitmap()
 }
 
 private const val ALPHA_SHIFT = 24

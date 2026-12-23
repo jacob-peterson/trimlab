@@ -190,7 +190,7 @@ class WallEditorViewModelTest {
                 val searched = mutableListOf<ByteArray>()
                 val finder =
                     ForegroundFinder {
-                        searched += it
+                        searched += it.image
                         couch
                     }
 

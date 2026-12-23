@@ -68,10 +68,10 @@ class WallEditorViewModel(
         if (finder != null) {
             viewModelScope.launch {
                 _photo
-                    .map { photo -> photo?.takeIf { it.foreground == null }?.image }
-                    .distinctUntilChanged { before, after -> before === after }
-                    .collectLatest { image ->
-                        if (image != null) finder.find(image)?.let { setPhotoForeground(it, foundIn = image) }
+                    .map { photo -> photo?.takeIf { it.foreground == null } }
+                    .distinctUntilChanged { before, after -> before?.image === after?.image }
+                    .collectLatest { photo ->
+                        if (photo != null) finder.find(photo)?.let { setPhotoForeground(it, foundIn = photo.image) }
                     }
             }
         }
