@@ -37,5 +37,8 @@ internal actual fun rememberPhotoSharing(): (jpeg: ByteArray) -> Unit {
 internal actual fun ImageBitmap.toJpeg(): ByteArray =
     checkNotNull(Image.makeFromBitmap(asSkiaBitmap()).encodeToData(EncodedImageFormat.JPEG, SHARED_QUALITY)).bytes
 
+internal actual fun ImageBitmap.toPng(): ByteArray =
+    checkNotNull(Image.makeFromBitmap(asSkiaBitmap()).encodeToData(EncodedImageFormat.PNG)).bytes
+
 @OptIn(ExperimentalForeignApi::class, BetaInteropApi::class)
 private fun ByteArray.toNSData(): NSData = usePinned { NSData.create(bytes = it.addressOf(0), length = size.toULong()) }

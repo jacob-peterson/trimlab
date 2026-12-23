@@ -80,6 +80,7 @@ class WallEditorViewModel(
             is EditorAction.ApplyMeasurement -> editor.applyMeasurement(action.measurement)
             is EditorAction.SetPhoto -> setPhoto(action.photo)
             is EditorAction.SetPhotoCorners -> setPhotoCorners(action.corners)
+            is EditorAction.SetPhotoForeground -> setPhotoForeground(action.foreground)
             is EditorAction.SetOverPhoto -> editor.setOverPhoto(action.surface, action.shown)
             is EditorAction.SetUnits -> editor.setUnits(action.units)
             is EditorAction.SetWallColor -> editor.setColor(Surface.Wall, action.color)
@@ -166,6 +167,15 @@ class WallEditorViewModel(
             saving.withLock {
                 _photo.update { photo -> photo?.copy(corners = corners) }
                 store?.setPhotoCorners(_open.value.id, corners)
+            }
+        }
+    }
+
+    private fun setPhotoForeground(foreground: ByteArray) {
+        viewModelScope.launch {
+            saving.withLock {
+                _photo.update { photo -> photo?.copy(foreground = foreground) }
+                store?.setPhotoForeground(_open.value.id, foreground)
             }
         }
     }

@@ -103,6 +103,7 @@ fun DesignScreen(
     inRoom: Boolean = false,
     onRoom: (Boolean) -> Unit = {},
     onCorners: () -> Unit = {},
+    onForeground: () -> Unit = {},
     onSharePhoto: ((jpeg: ByteArray) -> Unit)? = null,
 ) {
     val snackbar = remember { SnackbarHostState() }
@@ -253,7 +254,7 @@ fun DesignScreen(
                         }
                     }
                     if (image != null) {
-                        RoomToggle(inRoom, onRoom, onCorners, share, modifier = Modifier.padding(contentPadding))
+                        RoomToggle(inRoom, onRoom, onCorners, onForeground, share, Modifier.padding(contentPadding))
                     }
                 }
             }

@@ -27,7 +27,16 @@ internal actual fun rememberPhotoSharing(): (jpeg: ByteArray) -> Unit {
     }
 }
 
-internal actual fun ImageBitmap.toJpeg(): ByteArray =
+internal actual fun ImageBitmap.toJpeg(): ByteArray = compressed(Bitmap.CompressFormat.JPEG, SHARED_QUALITY)
+
+internal actual fun ImageBitmap.toPng(): ByteArray = compressed(Bitmap.CompressFormat.PNG, LOSSLESS)
+
+private fun ImageBitmap.compressed(
+    format: Bitmap.CompressFormat,
+    quality: Int,
+): ByteArray =
     ByteArrayOutputStream()
-        .also { asAndroidBitmap().compress(Bitmap.CompressFormat.JPEG, SHARED_QUALITY, it) }
+        .also { asAndroidBitmap().compress(format, quality, it) }
         .toByteArray()
+
+private const val LOSSLESS = 100

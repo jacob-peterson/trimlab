@@ -13,6 +13,7 @@ import androidx.compose.ui.geometry.toRect
 import androidx.compose.ui.graphics.BlendMode
 import androidx.compose.ui.graphics.Canvas
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.graphics.ColorFilter
 import androidx.compose.ui.graphics.FilterQuality
 import androidx.compose.ui.graphics.ImageBitmap
 import androidx.compose.ui.graphics.Matrix
@@ -79,14 +80,18 @@ internal fun DrawScope.drawPhotoWall(
     }
 }
 
-private fun DrawScope.drawFilling(
+internal fun DrawScope.drawFilling(
     space: Rect,
     image: ImageBitmap,
     blendMode: BlendMode = BlendMode.SrcOver,
+    alpha: Float = 1f,
+    colorFilter: ColorFilter? = null,
 ) = drawImage(
     image,
     dstOffset = IntOffset(space.left.roundToInt(), space.top.roundToInt()),
     dstSize = IntSize(space.width.roundToInt(), space.height.roundToInt()),
+    alpha = alpha,
+    colorFilter = colorFilter,
     blendMode = blendMode,
 )
 

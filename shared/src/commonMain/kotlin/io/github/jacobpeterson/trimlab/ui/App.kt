@@ -56,6 +56,7 @@ import io.github.jacobpeterson.trimlab.ui.licences.LICENCES
 import io.github.jacobpeterson.trimlab.ui.licences.LicencesScreen
 import io.github.jacobpeterson.trimlab.ui.photo.CameraBlockedDialog
 import io.github.jacobpeterson.trimlab.ui.photo.CornersScreen
+import io.github.jacobpeterson.trimlab.ui.photo.ForegroundScreen
 import io.github.jacobpeterson.trimlab.ui.photo.PhotoPicking
 import io.github.jacobpeterson.trimlab.ui.photo.StartingCorners
 import io.github.jacobpeterson.trimlab.ui.photo.rememberPhotoPicking
@@ -273,6 +274,25 @@ fun TrimLabApp(
                             }
                         }
 
+                        Screen.FOREGROUND -> {
+                            if (photo == null) {
+                                LaunchedEffect(Unit) { screen = Screen.DESIGN }
+                            } else {
+                                ForegroundScreen(
+                                    scene = state.scene,
+                                    units = state.design.units,
+                                    photo = photo,
+                                    onDone = {
+                                        onAction(EditorAction.SetPhotoForeground(it))
+                                        screen = Screen.DESIGN
+                                    },
+                                    onCancel = close,
+                                    modifier = Modifier.fillMaxSize(),
+                                    contentPadding = sides,
+                                )
+                            }
+                        }
+
                         Screen.CUT_LIST -> {
                             CutListScreen(
                                 state = state,
@@ -344,6 +364,7 @@ fun TrimLabApp(
                                         placing = photo
                                         screen = Screen.CORNERS
                                     },
+                                    onForeground = { screen = Screen.FOREGROUND },
                                 )
                             }
                         }
@@ -364,6 +385,7 @@ private enum class Screen {
     SCAN,
     MEASURED,
     CORNERS,
+    FOREGROUND,
     CUT_LIST,
     DESIGNS,
     LICENCES,

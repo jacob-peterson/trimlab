@@ -15,6 +15,8 @@ internal expect fun rememberPhotoSharing(): (jpeg: ByteArray) -> Unit
 
 internal expect fun ImageBitmap.toJpeg(): ByteArray
 
+internal expect fun ImageBitmap.toPng(): ByteArray
+
 internal fun photoWithTrim(
     scene: Scene,
     photo: ImageBitmap,

@@ -75,6 +75,10 @@ sealed interface EditorAction {
         val corners: PhotoCorners,
     ) : EditorAction
 
+    class SetPhotoForeground(
+        val foreground: ByteArray,
+    ) : EditorAction
+
     data class SetOverPhoto(
         val surface: Surface,
         val shown: Boolean,

@@ -19,3 +19,6 @@ internal actual fun rememberPhotoSharing(): (jpeg: ByteArray) -> Unit =
 
 internal actual fun ImageBitmap.toJpeg(): ByteArray =
     checkNotNull(Image.makeFromBitmap(asSkiaBitmap()).encodeToData(EncodedImageFormat.JPEG, SHARED_QUALITY)).bytes
+
+internal actual fun ImageBitmap.toPng(): ByteArray =
+    checkNotNull(Image.makeFromBitmap(asSkiaBitmap()).encodeToData(EncodedImageFormat.PNG)).bytes

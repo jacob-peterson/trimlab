@@ -5,11 +5,14 @@ import androidx.compose.ui.test.ExperimentalTestApi
 import androidx.compose.ui.test.assertIsOff
 import androidx.compose.ui.test.assertIsOn
 import androidx.compose.ui.test.assertIsSelected
+import androidx.compose.ui.test.click
 import androidx.compose.ui.test.hasText
 import androidx.compose.ui.test.onNodeWithContentDescription
+import androidx.compose.ui.test.onNodeWithTag
 import androidx.compose.ui.test.onNodeWithText
 import androidx.compose.ui.test.performClick
 import androidx.compose.ui.test.performScrollTo
+import androidx.compose.ui.test.performTouchInput
 import androidx.compose.ui.test.v2.runComposeUiTest
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import io.github.jacobpeterson.trimlab.model.OpeningKind
@@ -24,6 +27,7 @@ import org.jetbrains.compose.resources.decodeToImageBitmap
 import kotlin.test.Test
 import kotlin.test.assertContentEquals
 import kotlin.test.assertEquals
+import kotlin.test.assertNotNull
 import kotlin.test.assertNull
 import kotlin.test.assertSame
 import kotlin.test.assertTrue
@@ -69,7 +73,8 @@ class PlainPhotoTest : ComposeUiTest() {
             waitUntil(timeoutMillis = LOAD_TIMEOUT) { has(SEE_IN_ROOM) }
 
             onNodeWithText(SEE_IN_ROOM).performClick()
-            onNodeWithText(ADJUST_CORNERS).performClick()
+            onNodeWithText(ADJUST).performClick()
+            onNodeWithText(WALL_CORNERS).performClick()
             waitUntil(timeoutMillis = LOAD_TIMEOUT) { has("Done") }
             onNodeWithContentDescription("Top left corner").nudge("Move right")
             onNodeWithText("Done").performClick()
@@ -78,6 +83,26 @@ class PlainPhotoTest : ComposeUiTest() {
             val kept = viewModel.photo.value
             assertSame(image, kept?.image)
             assertEquals(SamplePhoto.corners.moved(PhotoCorner.TOP_LEFT, 0.01, 0.0), kept?.corners)
+        }
+
+    @Test
+    fun whatIsPaintedInFrontIsKeptWithThePhoto() =
+        runComposeUiTest {
+            viewModel.onAction(EditorAction.SetPhoto(SamplePhoto.photo))
+            show { _, _ -> PhotoPicking(take = null, choose = {}) }
+            waitUntil(timeoutMillis = LOAD_TIMEOUT) { has(SEE_IN_ROOM) }
+
+            onNodeWithText(SEE_IN_ROOM).performClick()
+            onNodeWithText(ADJUST).performClick()
+            onNodeWithText(IN_FRONT).performClick()
+            waitUntil(timeoutMillis = LOAD_TIMEOUT) { has("Done") }
+            onNodeWithTag(PAINTED_PHOTO).performTouchInput { click() }
+            onNodeWithText("Done").performClick()
+            waitForIdle()
+
+            onNodeWithText(SEE_IN_ROOM).assertIsSelected()
+            assertNotNull(viewModel.photo.value?.foreground)
+            assertSame(image, viewModel.photo.value?.image)
         }
 
     @Test
