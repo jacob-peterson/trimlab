@@ -17,7 +17,7 @@ class DepthMapTest {
     private fun coverOf(near: (across: Double, down: Double) -> Double): (Double, Double) -> Float {
         val depths = FloatArray(200 * 100) { near((it % 200 + 0.5) / 200, (it / 200 + 0.5) / 100).toFloat() }
         val cover = assertNotNull(DepthMap(200, 100, depths).coverInFrontOf(wall))
-        return { across, down -> cover[(down * 100).toInt() * 200 + (across * 200).toInt()] }
+        return { across, down -> cover.at((across * 200).toInt(), (down * 100).toInt()) }
     }
 
     @Test

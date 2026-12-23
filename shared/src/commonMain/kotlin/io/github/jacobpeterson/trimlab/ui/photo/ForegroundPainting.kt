@@ -61,6 +61,8 @@ internal fun ImageBitmap?.paintedOver(
     return painted
 }
 
+internal fun ImageBitmap.shrunk(): ImageBitmap = paintedOver(photo = this, steps = emptyList())
+
 internal fun DrawScope.drawStroke(
     stroke: PaintingStep.Stroke,
     photo: Rect,

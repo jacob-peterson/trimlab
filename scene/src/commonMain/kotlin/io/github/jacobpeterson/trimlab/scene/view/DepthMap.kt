@@ -19,13 +19,13 @@ class DepthMap(
         levels = if (isFlat) nearness else FloatArray(nearness.size) { (nearness[it] - farthest) / range }
     }
 
-    fun coverInFrontOf(wall: ScreenQuad): FloatArray? {
+    fun coverInFrontOf(wall: ScreenQuad): Cover? {
         val plane = planeOf(wall) ?: return null
         val cover =
             FloatArray(levels.size) { index ->
                 ((pointAt(index).above(plane) - NEARER) / (CLEARLY_NEARER - NEARER)).toFloat().coerceIn(0f, 1f)
             }
-        return grown(cover)
+        return Cover(width, height, cover)
     }
 
     private fun planeOf(wall: ScreenQuad): Plane? {
@@ -63,17 +63,6 @@ class DepthMap(
             down = (index / width + 0.5) / height,
             near = levels[index].toDouble(),
         )
-
-    private fun grown(cover: FloatArray) =
-        FloatArray(cover.size) { index ->
-            val column = index % width
-            val row = index / width
-            var most = 0f
-            for (y in maxOf(row - 1, 0)..minOf(row + 1, height - 1)) {
-                for (x in maxOf(column - 1, 0)..minOf(column + 1, width - 1)) most = maxOf(most, cover[y * width + x])
-            }
-            most
-        }
 
     private companion object {
         const val SAMPLE_STEP = 4

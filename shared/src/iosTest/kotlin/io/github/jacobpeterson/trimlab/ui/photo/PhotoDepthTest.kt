@@ -42,9 +42,9 @@ class PhotoDepthTest {
         val cover = assertNotNull(depth.coverInFrontOf(StartingCorners.on(0f, 0f, 1f, 0.8f)))
 
         assertEquals(60 to 60, depth.width to depth.height)
-        assertEquals(0f, cover[25 * 60 + 12])
-        assertEquals(1f, cover[25 * 60 + 30])
-        assertEquals(1f, cover[50 * 60 + 12])
+        assertEquals(0f, cover.at(12, 25))
+        assertEquals(1f, cover.at(30, 25))
+        assertEquals(1f, cover.at(12, 50))
     }
 
     private fun depthMapFrom(

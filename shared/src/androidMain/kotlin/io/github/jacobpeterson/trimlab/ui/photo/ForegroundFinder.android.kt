@@ -18,6 +18,7 @@ import com.google.mlkit.vision.segmentation.subject.SubjectSegmentation
 import com.google.mlkit.vision.segmentation.subject.SubjectSegmenter
 import com.google.mlkit.vision.segmentation.subject.SubjectSegmenterOptions
 import io.github.jacobpeterson.trimlab.measure.WallPhoto
+import io.github.jacobpeterson.trimlab.scene.view.Cover
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.suspendCancellableCoroutine
 import kotlinx.coroutines.withContext
@@ -36,8 +37,7 @@ private class MlKitForegroundFinder(
 ) : ForegroundFinder {
     override suspend fun find(photo: WallPhoto): ByteArray? =
         withContext(Dispatchers.Default) {
-            val image =
-                photo.image.toBitmap()?.shrunk() ?: return@withContext null
+            val image = photo.image.toBitmap()?.shrunk() ?: return@withContext null
             val options = SubjectSegmenterOptions.Builder().enableForegroundConfidenceMask().build()
             SubjectSegmentation.getClient(options).use { segmenter ->
                 if (!context.hasModelFor(segmenter)) return@withContext null
@@ -91,15 +91,15 @@ private suspend fun SubjectSegmenter.coverOf(image: Bitmap): FloatBuffer? =
 private fun FloatBuffer.toForeground(
     width: Int,
     height: Int,
-): ByteArray = coverImage(width, height, FloatArray(width * height) { get(it).coerceIn(0f, 1f) }).toPng()
+): ByteArray = coverImage(Cover(width, height, FloatArray(width * height) { get(it).coerceIn(0f, 1f) })).toPng()
 
-internal actual fun coverImage(
-    width: Int,
-    height: Int,
-    cover: FloatArray,
-): ImageBitmap {
-    val pixels = IntArray(cover.size) { (cover[it] * 0xFF).roundToInt() shl ALPHA_SHIFT }
-    return Bitmap.createBitmap(pixels, width, height, Bitmap.Config.ARGB_8888).asImageBitmap()
+internal actual fun coverImage(cover: Cover): ImageBitmap {
+    val pixels =
+        IntArray(cover.width * cover.height) {
+            (cover.at(it % cover.width, it / cover.width) * 0xFF).roundToInt() shl
+                ALPHA_SHIFT
+        }
+    return Bitmap.createBitmap(pixels, cover.width, cover.height, Bitmap.Config.ARGB_8888).asImageBitmap()
 }
 
 private const val ALPHA_SHIFT = 24
