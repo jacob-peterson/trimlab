@@ -36,5 +36,5 @@ fun WallScan.fittedTo(
 ): WallScan? =
     patches
         .mapNotNull { patch -> patch.pointsAlong(sightlines)?.let { patch to it } }
-        .minByOrNull { (patch, points) -> points.sumOf(patch::overshoot) }
+        .minByOrNull { (patch, points) -> points.take(WallTap.entries.size).sumOf(patch::overshoot) }
         ?.let { (patch, points) -> copy(taps = points, wallNormal = patch.normal) }

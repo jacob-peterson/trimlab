@@ -33,6 +33,18 @@ class WallFitTest {
     }
 
     @Test
+    fun aDoorSetBackFromTheWallDoesNotBecomeTheWall() {
+        val found = wall.copy(width = 2.0, height = 1.4)
+        val door = WallPatch(Vec3(1.0, 1.0, -0.1), wall.normal, wall.across, 1.0, 2.0)
+        val corners = listOf(Vec3(0.5, 2.0, 0.0), Vec3(1.5, 2.0, 0.0), Vec3(1.5, 0.0, 0.0), Vec3(0.5, 0.0, 0.0))
+        val taps = sightlines + corners.map { Sightline(eye, it - eye) }
+
+        val fitted = assertNotNull(WallScan().fittedTo(listOf(door, found), taps))
+
+        (edges + corners).zip(fitted.taps).forEach { (expected, tap) -> assertNear(expected, tap) }
+    }
+
+    @Test
     fun tapsMoveWithTheWallAsItIsRefined() {
         val further = wall.copy(center = Vec3(0.0, 1.2, -2.0))
         val scan = assertNotNull(WallScan().fittedTo(listOf(wall), sightlines))
