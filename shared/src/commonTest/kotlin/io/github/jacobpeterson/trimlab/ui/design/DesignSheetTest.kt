@@ -6,10 +6,8 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.geometry.Rect
 import androidx.compose.ui.test.ExperimentalTestApi
 import androidx.compose.ui.test.assertIsDisplayed
-import androidx.compose.ui.test.hasAnyAncestor
 import androidx.compose.ui.test.hasContentDescription
 import androidx.compose.ui.test.hasTestTag
-import androidx.compose.ui.test.hasText
 import androidx.compose.ui.test.onNodeWithTag
 import androidx.compose.ui.test.performClick
 import androidx.compose.ui.test.performTouchInput
@@ -53,7 +51,7 @@ class DesignSheetTest : ComposeUiTest() {
         }
 
     @Test
-    fun theSheetPullsDownToItsHeaderAndUpOverTheWall() =
+    fun theSheetPullsDownToItsHandleAndUpOverTheWall() =
         runComposeUiTest {
             show()
             val half = sheet().height
@@ -62,11 +60,11 @@ class DesignSheetTest : ComposeUiTest() {
             assertTrue(sheet().height < half / 2)
             onNodeWithTag(ADD_BUTTON).assertIsDisplayed()
 
-            onNodeWithTag(SHEET_HEADER).performClick()
+            onNodeWithTag(SHEET_HANDLE).performClick()
             waitForIdle()
             assertEquals(half, sheet().height)
 
-            onNodeWithTag(SHEET_HEADER).performTouchInput { swipeUp(bottom, -height * 6f) }
+            onNodeWithTag(SHEET_HANDLE).performTouchInput { swipeUp(bottom, -height * 16f) }
             waitForIdle()
             assertTrue(sheet().height > half)
             assertTrue(wall().height > 0f)
@@ -83,19 +81,6 @@ class DesignSheetTest : ComposeUiTest() {
             waitForIdle()
 
             assertEquals(half, sheet().height)
-        }
-
-    @Test
-    fun aLoweredSheetNamesTheSelectedLayer() =
-        runComposeUiTest {
-            val viewModel = show()
-            runOnIdle { viewModel.onAction(EditorAction.Select(SampleDesigns.boardAndBatten)) }
-            waitForIdle()
-
-            pullDown()
-
-            onNode(hasText("Board and batten") and hasAnyAncestor(hasTestTag(SHEET_HEADER)), useUnmergedTree = true)
-                .assertIsDisplayed()
         }
 
     @Test
@@ -119,7 +104,7 @@ class DesignSheetTest : ComposeUiTest() {
             val viewModel = show()
             runOnIdle { viewModel.onAction(EditorAction.Select(SampleDesigns.boardAndBatten)) }
             waitForIdle()
-            onNodeWithTag(SHEET_HEADER).performTouchInput { swipeUp(bottom, -height * 6f) }
+            onNodeWithTag(SHEET_HANDLE).performTouchInput { swipeUp(bottom, -height * 16f) }
             waitForIdle()
 
             repeat(3) {
@@ -134,7 +119,7 @@ class DesignSheetTest : ComposeUiTest() {
         }
 
     private fun Ui.pullDown() {
-        onNodeWithTag(SHEET_HEADER).performTouchInput { swipeDown(top, height * 8f) }
+        onNodeWithTag(SHEET_HANDLE).performTouchInput { swipeDown(top, height * 20f) }
         waitForIdle()
     }
 

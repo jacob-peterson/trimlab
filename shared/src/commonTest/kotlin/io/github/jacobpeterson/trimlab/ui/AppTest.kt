@@ -55,6 +55,11 @@ class AppTest : ComposeUiTest() {
     private val dispatcher = NavigationEventDispatcher { backFellThrough = true }
     private val systemBack = DirectNavigationEventInput().also(dispatcher::addInput)
 
+    private fun Ui.scrollClearOfTheAddButton(sizes: Measurement) {
+        onNodeWithText("Delete").performScrollTo()
+        onNodeWithTag(stockSizesTag(sizes)).performScrollTo()
+    }
+
     @Test
     fun theWallKeepsItsWidthWhenTheKeypadOpens() =
         runComposeUiTest {
@@ -62,7 +67,7 @@ class AppTest : ComposeUiTest() {
             val before = onNodeWithTag(WALL).fetchSemanticsNode().boundsInRoot
 
             onNodeWithText("Baseboard").performScrollTo().performClick()
-            onNodeWithTag(stockSizesTag(Measurement.BASEBOARD_HEIGHT)).performScrollTo()
+            scrollClearOfTheAddButton(Measurement.BASEBOARD_HEIGHT)
             onNodeWithText("Custom").performScrollTo().performClick()
             onNodeWithText("Done").assertExists()
 
@@ -75,7 +80,7 @@ class AppTest : ComposeUiTest() {
             showApp()
             onNodeWithText("Baseboard").performScrollTo().performClick()
 
-            onNodeWithTag(stockSizesTag(Measurement.BASEBOARD_HEIGHT)).performScrollTo()
+            scrollClearOfTheAddButton(Measurement.BASEBOARD_HEIGHT)
             onNodeWithText("Custom").performScrollTo().performClick()
 
             onNodeWithText("Baseboard height").assertExists()
@@ -94,7 +99,7 @@ class AppTest : ComposeUiTest() {
         runComposeUiTest {
             showApp()
             onNodeWithText("Baseboard").performScrollTo().performClick()
-            onNodeWithTag(stockSizesTag(Measurement.BASEBOARD_HEIGHT)).performScrollTo()
+            scrollClearOfTheAddButton(Measurement.BASEBOARD_HEIGHT)
             onNodeWithText("Custom").performScrollTo().performClick()
 
             pressBack()
@@ -190,6 +195,7 @@ class AppTest : ComposeUiTest() {
             onNodeWithText("Crown").assertIsSelected()
             chip("3 5/8\"").assertIsSelected()
 
+            scrollClearOfTheAddButton(Measurement.CROWN_DROP)
             chip("5 1/4\"").performScrollTo().performClick()
             waitForIdle()
 
