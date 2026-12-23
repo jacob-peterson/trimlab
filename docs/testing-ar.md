@@ -90,7 +90,7 @@ Real phone only for the out-of-date case; uninstall works on both.
 
 ## iPhone
 
-ARKit's world tracking only runs on a real iPhone; a simulator never shows the Measure button. Run through this list before a release that touches the Swift files in `iosApp/iosApp`, `WallScanner.ios.kt` or the measure flow.
+ARKit's world tracking only runs on a real iPhone; a simulator never shows the Measure button. Run through this list before a release that touches the Swift files in `iosApp/iosApp`, `ArScanning.ios.kt` or the measure flow.
 
 ### Setup
 
