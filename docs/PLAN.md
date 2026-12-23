@@ -6,15 +6,14 @@ Dec 11, 2026 · Jacob Peterson
 
 ## Summary
 
-TrimLab is a Kotlin Multiplatform app in one public repo, with its UI written once in Compose Multiplatform: the wall canvas, drag handles, trim picker and cut list are the same code on Android and iOS. Native code is kept for one job, measuring a real wall with the camera, where ARCore and ARKit do the work and hand the size back to shared code.
+TrimLab is a Kotlin Multiplatform app in one public repo, with its UI written once in Compose Multiplatform: the wall canvas, drag handles, trim picker and cut list are the same code on Android and iOS. Native code is kept for one job, running the depth model that tells what stands in front of the wall in a photo. Measuring with ARCore and ARKit shipped in v0.2.0 and was removed on Dec 22: a photo of the wall turned out to be the better direction.
 
 Defaults chosen in this plan (each can be changed later):
 
 - **Shared code:** one `shared` module holds the logic and the Compose UI, per JetBrains' current layout for apps that share UI on every platform. `androidApp` and `iosApp` are thin entry points.
-- **UI:** Compose Multiplatform on both phones. Very little Swift is left, so the earlier Swift export question drops out; the classic framework export is enough.
-- **AR measuring:** a full-screen scan step, not Compose drawn over the camera. Android uses SceneView's Compose `ARSceneView` on ARCore. iOS uses an ARKit scanner written in Swift and hosted in Compose with `UIKitViewController`. Both return a measured width and height to the shared editor.
+- **UI:** Compose Multiplatform on both phones. The only Swift left starts the app, so the earlier Swift export question drops out; the classic framework export is enough.
 - **Units:** one integer length type that is exact for both 1/64 inch and 1 mm, so cut lists never drift.
-- **Order:** the trim canvas ships first as v0.1.0 at the end of week 9; openings follow in week 10, paint colours in week 11, AR measuring in weeks 12 and 13, and saved designs from the end of week 13 into week 14, with v0.2.0 at the end of week 14; your wall in a photo follows in weeks 15 and 16 as v0.3.0.
+- **Order:** the trim canvas ships first as v0.1.0 at the end of week 9; openings follow in week 10, paint colours in week 11, AR measuring (since removed) in weeks 12 and 13, and saved designs from the end of week 13 into week 14, with v0.2.0 at the end of week 14; your wall in a photo follows in weeks 15 and 16 as v0.3.0.
 - Tapeline: length input (an exact length type, a fraction parser, a field, a fraction keypad and a ruler) is its own Compose Multiplatform library in its own repo, github.com/jacob-peterson/tapeline, published to Maven Central under `io.github.jacob-peterson`.
 
 ## Product scope
@@ -33,12 +32,11 @@ Version 0.1 shows a single wall with trim on it, lets you drag the trim into the
 - Undo and redo.
 - Read the licence of every open-source library the app ships, from the menu.
 
-**In 0.2: measure with the camera, and openings**
+**In 0.2: openings**
 
-- Tap Measure, point the phone at the wall, and tap the left and right edges, then the floor and ceiling lines.
-- See the measured width and height on a confirm screen, edit them if needed, and apply them to the design.
-- The Measure button only appears on phones that support ARCore or ARKit; everyone else types the numbers.
-- Add windows, doors and outlets as rectangular openings that trim stops at or flows around. Type their size and position, or pick them out in the AR scan.
+- Add windows, doors and outlets as rectangular openings that trim stops at or flows around. Type their size and position, or drag them.
+
+Measuring with the camera also shipped in 0.2. It leaves the app in 0.3.
 
 **In 0.2: paint colours**
 
@@ -55,8 +53,7 @@ Version 0.1 shows a single wall with trim on it, lets you drag the trim into the
 
 **In 0.3: your wall in a photo**
 
-- The AR scan also takes a photo of the wall, and the design is warped onto it in perspective, so "See it in my room" shows your real room with the new trim.
-- Phones without AR take a plain photo and you drag its four corners onto the wall's corners.
+- Take or choose a photo of the wall and drag its four corners onto the wall's corners. The design is warped onto it in perspective, so "See it in my room" shows your real room with the new trim.
 - Trim goes behind what stands in front of the wall, like a couch: the phone finds it in the photo, and you paint in what it missed or rub out what it got wrong.
 - Editing stays on the exact flat drawing; the photo view is for seeing and sharing it.
 
@@ -79,10 +76,9 @@ Start on the newest stable toolchain and let Renovate keep it current. Versions 
 | Shared targets | `androidLibrary`, `iosArm64`, `iosSimulatorArm64`, `jvm` | `jvm` gives fast tests on Linux CI and a desktop window for Compose Hot Reload while you build the canvas |
 | Shared libraries | kotlinx.coroutines, kotlinx.serialization, AndroidX lifecycle ViewModel (multiplatform), Material 3 | State, saved designs, screens |
 | Storage | Room 3 (`androidx.room3`) with the bundled SQLite driver, through KSP | Designs are rows holding a versioned JSON document, so saved designs are a list query and the trim model can change without table migrations |
-| Android AR | ARCore through SceneView `arsceneview` 4.x (Compose `ARSceneView`) | Android support is stable and it is Compose-native |
-| iOS AR | ARKit with `ARSCNView`, written in Swift, hosted with `UIKitViewController` | Plane detection and raycasts are all ARKit needs to measure a wall |
-| Platform minimums | Android 8.0 (API 26) with ARCore marked optional; iOS 17 | AR is a feature, not a requirement, so the app still installs everywhere |
-| iOS interop | Classic framework (`embedAndSignAppleFrameworkForXcode`) | Swift only starts the app and builds the scanner, so Swift export brings little |
+| Depth model | Depth Anything V2 Small: Core ML on iPhone, ONNX Runtime 1.23.2 on Android | Finds what stands in front of the wall, on the phone. ONNX Runtime stays at 1.23.2, because from 1.29 on its Android library sends telemetry and asks for the internet permission |
+| Platform minimums | Android 8.0 (API 26); iOS 17 | Old enough for nearly every phone in use |
+| iOS interop | Classic framework (`embedAndSignAppleFrameworkForXcode`) | Swift only starts the app, so Swift export brings little |
 | Quality | ktlint (Spotless), detekt, SwiftLint, Kover for coverage | Consistent style and measured test coverage in CI |
 | Library publishing | com.vanniktech.maven.publish 0.37.0 to the Sonatype Central Portal, built-in ABI validation, Dokka | Signed, checked releases of Tapeline from its own repo's CI |
 
@@ -102,24 +98,23 @@ trimlab/
 │       │   ├── scene/     display list, Viewport, handles, snapping
 │       │   ├── cutlist/   cut list and stock fitting
 │       │   ├── editor/    WallEditor, undo
-│       │   ├── measure/   WallMeasurement, AR point math, expect ARWallScanner
 │       │   └── ui/        App, WallEditorViewModel, WallCanvas, trim picker, cut list screen
-│       ├── androidMain/   actual ARWallScanner (SceneView, ARCore)
-│       ├── iosMain/       MainViewController, actual ARWallScanner (UIKitViewController)
+│       ├── androidMain/   photo picking and sharing, the depth model on ONNX Runtime
+│       ├── iosMain/       MainViewController, photo picking and sharing, the depth model on Core ML
 │       └── jvmMain/       desktop window for Hot Reload while building the canvas
 ├── androidApp/                    MainActivity: setContent { App() }
-├── iosApp/                        Xcode project: app entry + Swift ARKit scanner
+├── iosApp/                        Xcode project: Swift app entry and the Core ML model
 ├── docs/                          screenshots, diagrams
 └── .github/workflows/             ci.yml, release.yml
 ```
 
-The dependency rule is one-way: `tapeline-core` ← `model` ← `layout` ← `scene` and `cutlist` ← `editor` ← `ui`, and only `ui` uses `tapeline-compose`. AR code only produces a `WallMeasurement`, which the editor accepts like any other edit.
+The dependency rule is one-way: `tapeline-core` ← `model` ← `layout` ← `scene` and `cutlist` ← `editor` ← `ui`, and only `ui` uses `tapeline-compose`.
 
 ```mermaid
 flowchart TB
   subgraph apps[Thin app entry points]
     androidApp["androidApp<br/>MainActivity"]
-    iosApp["iosApp<br/>Swift entry + ARKit scanner"]
+    iosApp["iosApp<br/>Swift entry"]
   end
   subgraph shared[shared: Compose Multiplatform]
     ui --> editor
@@ -128,17 +123,14 @@ flowchart TB
     scene --> layout
     cutlist --> layout
     layout --> model
-    measure["measure<br/>expect ARWallScanner"] -->|WallMeasurement| editor
   end
   androidApp --> ui
   iosApp --> ui
   model --> core[tapeline-core]
   ui --> compose[tapeline-compose]
-  arcore["androidMain: SceneView / ARCore"] -.actual.-> measure
-  iosApp -.ARKit scanner.-> measure
 ```
 
-Everything you see is shared Compose; the only platform code is the camera scan, and it hands back two numbers.
+Everything you see is shared Compose; the only platform code takes and shares photos and runs the depth model.
 
 ## Shared domain model
 
@@ -257,7 +249,6 @@ class WallEditor(initial: WallDesign, private val sceneBuilder: SceneBuilder = S
     fun endDrag()
     fun setWall(width: Length, height: Length)
     fun setMeasurement(layer: LayerId, measurement: Measurement, value: Length)
-    fun applyMeasurement(m: WallMeasurement)
     fun undo(); fun redo()
 }
 
@@ -274,41 +265,6 @@ data class EditorState(
 - **ViewModel:** a shared `WallEditorViewModel` in the `ui` module's `commonMain` uses the multiplatform AndroidX lifecycle library, so `viewModelScope` and `collectAsStateWithLifecycle()` work the same on both phones. It keeps the editor private and is the screen's one entry point: composables take `EditorState` and an `onAction` callback, never the editor. Living in `ui` keeps `editor` pure Kotlin.
 - **Undo** records one entry per finished drag or edit, including an applied measurement, not one per frame.
 - **No Swift bridge for state.** Swift never reads the editor, so there is no `StateFlow` to expose to Swift and no Swift export or KMP-NativeCoroutines to set up.
-
-## AR wall measuring
-
-Measuring is its own full-screen step that returns two numbers, so nothing in Compose is drawn over the camera and the touch and layering problems of mixing the two never come up.
-
-**The flow**
-
-1. The wall setup screen shows a Measure button only when the phone supports AR (`ArCoreApk.checkAvailability` on Android, `ARWorldTrackingConfiguration.isSupported` on iOS).
-2. The scanner opens full screen and detects the wall (a vertical plane) and the floor. Its prompts and dots are drawn by the native AR view itself.
-3. You tap the wall's left and right edges, then the floor line and the ceiling line. Each tap is a raycast onto the detected plane.
-4. The scanner returns four points in metres. Shared code works out the width along the wall plane and the height, and converts them to `Length` (1 m is 320,000 ticks).
-5. A shared confirm screen shows the numbers, lets you correct them, and calls `editor.applyMeasurement`. The README says to check with a tape before cutting, since phone AR has small errors.
-
-**The shared contract** (in `measure/`):
-
-```kotlin
-data class Vec3(val x: Double, val y: Double, val z: Double) // metres, AR world space
-
-data class WallPoints(val left: Vec3, val right: Vec3, val floor: Vec3, val ceiling: Vec3, val wallNormal: Vec3)
-
-sealed interface ScanResult {
-    data class Measured(val points: WallPoints) : ScanResult
-    data object Cancelled : ScanResult
-    data class Failed(val reason: ScanFailure) : ScanResult
-}
-
-@Composable expect fun rememberArSupport(): ArSupport   // Supported, NeedsInstall, Unsupported
-@Composable expect fun ARWallScanner(onResult: (ScanResult) -> Unit, modifier: Modifier = Modifier)
-
-object WallGeometry { fun measure(points: WallPoints): WallMeasurement }  // pure, unit-tested
-```
-
-**Android actual** (`androidMain`): SceneView's `ARSceneView` composable on ARCore, with vertical and horizontal plane finding. Taps hit-test the current frame, drop an anchor dot, and draw a line between dots. It asks for camera permission with the Activity Result API. The manifest marks AR optional (`com.google.ar.core` set to `optional` and the `camera.ar` feature not required), so the app still installs on phones without ARCore. SceneView is Compose-native, so no `AndroidView` wrapper is needed.
-
-**iOS actual** (`iosMain` + `iosApp`): the scanner is a small Swift view controller using `ARSCNView`, `ARWorldTrackingConfiguration` with vertical and horizontal plane detection, `ARCoachingOverlayView` for setup prompts, and raycasts from taps. Kotlin declares a `WallScannerFactory` interface; the Swift app implements it and passes it into `MainViewController(scannerFactory:)`. The iOS `ARWallScanner` hosts the result with `UIKitViewController` at full screen. Writing it in Swift keeps the ARKit code idiomatic and gives the repo a real piece of iOS work. It needs `NSCameraUsageDescription` in `Info.plist`.
 
 ## Tapeline: the measurement library
 
@@ -510,7 +466,6 @@ Formatting rules:
 
 - **Days 6 and 7:** core's `Length`, parser and formatter take the place of the planned `units` package.
 - **Weeks 3 and 4:** the wall setup screen's width and height use `MeasurementField` and `FractionKeypad`. Live dimension bubbles and handle labels use `format()` and `spoken()`, and tapping a dimension lets you type an exact value. The baseboard's size selector uses the same field for its Custom option.
-- **Week 12:** the AR confirm screen edits the measured width and height with the same field.
 - **Ruler picker:** chair rail height in the trim sheet, if it earns its place there.
 
 ## Publishing Tapeline
@@ -556,22 +511,22 @@ These need you, not the daily build. Everything else in this section can be done
 
 ## Testing and CI
 
-Most tests live in `shared/commonTest` and run on the JVM in seconds, UI tests included; only the AR scanners need a real phone.
+Most tests live in `shared/commonTest` and run on the JVM in seconds, UI tests included; only the camera needs a real phone.
 
 | Layer | Tool | What it checks |
 | --- | --- | --- |
-| Units, layout, cut list, snapping, AR geometry | kotlin.test in `commonTest`, run on `jvm` and `iosSimulatorArm64` | Pieces fill the wall exactly, snap results, parsing round-trips, wall size from tilted or off-plane AR points |
+| Units, layout, cut list, snapping, depth | kotlin.test in `commonTest`, run on `jvm` and `iosSimulatorArm64` | Pieces fill the wall exactly, snap results, parsing round-trips, what is nearer than the wall in a depth map |
 | Tapeline, in its repo | kotlin.test in Tapeline's commonTest on JVM, JS, Wasm and iosSimulatorArm64; runComposeUiTest; checkKotlinAbi | Parsing rules, round trips over every 1/64" to 20 ft, keypad and field behaviour, public API unchanged |
-| Editor and ViewModel | kotlinx-coroutines-test, Turbine | Actions produce the right states, undo and redo, applied measurements |
+| Editor and ViewModel | kotlinx-coroutines-test, Turbine | Actions produce the right states, undo and redo |
 | Shared UI | Compose Multiplatform `runComposeUiTest` in `commonTest` | Each trim type renders; dragging a handle moves it and snaps |
 | Screenshots | Roborazzi on the JVM or Android target | Canvas renders match committed images |
-| AR scanners | Manual checklist in `docs/testing-ar.md`; the Android Emulator's ARCore virtual scene for smoke tests | Plane detection, taps, cancel and permission paths on real phones |
+| Photo view | Manual checklist in `docs/testing-photo.md` | Taking a photo, what stands in front, and permission paths on real phones |
 | Static checks | detekt, ktlint (Spotless), Android Lint, SwiftLint | Style and common bugs |
 
 **GitHub Actions** (`.github/workflows/ci.yml`), on every push and pull request:
 
 1. **Linux job:** JDK 17 and the Gradle cache, Spotless and detekt, a check that the licences file matches the dependencies, `:shared:jvmTest` (logic and UI tests), Roborazzi verify, Android Lint, `:androidApp:assembleDebug`. Upload the debug APK and Kover report.
-2. **macOS job:** a pinned Xcode, `:shared:iosSimulatorArm64Test`, then `xcodebuild build` for `iosApp` so the Swift scanner and framework link stay green.
+2. **macOS job:** a pinned Xcode, `:shared:iosSimulatorArm64Test`, then `xcodebuild build` for `iosApp` so the framework link stays green.
 3. **Release workflow** on tags `v*`: build a signed release APK and attach it to the GitHub release.
 4. **Tapeline** tests and releases in its own repo, as described under Publishing Tapeline, so TrimLab's workflows build the app only.
 
@@ -579,7 +534,7 @@ Public repos get GitHub-hosted runners free, macOS included. Add Renovate and a 
 
 ## Milestones
 
-The trim canvas ships as v0.1.0 at the end of week 9 and openings, paint colours, AR measuring and saved designs as v0.2.0 at the end of week 14, and the photo view as v0.3.0 at the end of week 16. Tapeline's first Maven Central release, 0.1.0, goes out with TrimLab v0.1.0 in week 9. The first draft had v0.1.0 in week 6, but scheduling every 0.1 feature day by day came to about 21 TrimLab days, so weeks 6 and 7 became TrimLab weeks and Tapeline's release moved to week 8. On Dec 19 a drag-first design screen added a week, so both releases moved to week 9. Openings then got week 10 and paint colours week 11, ahead of AR, which moved to weeks 12 and 13. On Dec 21 saved designs moved up from the Later band as days 86 to 90, which pushed the rest of the iOS scanner and v0.2.0 into week 14 and the photo view to week 15. On Dec 22 trim behind furniture joined v0.3.0 as days 101 to 106, which moved its release from day 101 in week 15 to day 107 in week 16.
+The trim canvas ships as v0.1.0 at the end of week 9 and openings, paint colours, AR measuring and saved designs as v0.2.0 at the end of week 14, and the photo view as v0.3.0 at the end of week 16. Tapeline's first Maven Central release, 0.1.0, goes out with TrimLab v0.1.0 in week 9. The first draft had v0.1.0 in week 6, but scheduling every 0.1 feature day by day came to about 21 TrimLab days, so weeks 6 and 7 became TrimLab weeks and Tapeline's release moved to week 8. On Dec 19 a drag-first design screen added a week, so both releases moved to week 9. Openings then got week 10 and paint colours week 11, ahead of AR, which moved to weeks 12 and 13. On Dec 21 saved designs moved up from the Later band as days 86 to 90, which pushed the rest of the iOS scanner and v0.2.0 into week 14 and the photo view to week 15. On Dec 22 trim behind furniture joined v0.3.0 as days 101 to 107, and AR's removal as day 108, which moved its release from day 101 in week 15 to day 109 in week 16.
 
 ```mermaid
 gantt
@@ -753,7 +708,7 @@ Saved designs build on what is there: the editor already saves every finished ed
 
 - [x] Day 90, clearing: `feat(editor): clear the design` (takes off every trim layer and opening and puts the wall paint back to the default, keeping the name, wall size and units, as one undo entry), `feat(ui): Clear design button in the menu` (with an undo snackbar, and disabled when there is nothing to clear), `test(ui): undo brings a cleared design back`.
 - [x] Day 91, openings in the scanner: `feat(ios): tap a door or window's corners after the wall` (the same Add opening flow as Android, each corner placed by `WallScan.onWall` from the raycast query's ray).
-- [ ] Day 92, real iPhone: `docs: iOS AR checklist in docs/testing-ar.md`, then run both checklists on real phones and fix what they turn up. Check that Open settings lands on TrimLab's own page: the iOS 27.2 simulator stops at the front page of Settings. The iPhone checklist passed on Dec 22, after fixes for openings that landed off the wall and screens clipped at the bottom; the Android one failed the same day on a Galaxy Z Fold3 (tracking kept restarting, no wall found, sizes about 18" short), so v0.2.0 calls Android measuring experimental and this day stays open until it passes on a real phone.
+- [x] Day 92, real iPhone: `docs: iOS AR checklist in docs/testing-ar.md`, then run both checklists on real phones and fix what they turn up. Check that Open settings lands on TrimLab's own page: the iOS 27.2 simulator stops at the front page of Settings. The iPhone checklist passed on Dec 22, after fixes for openings that landed off the wall and screens clipped at the bottom; the Android one failed the same day on a Galaxy Z Fold3 (tracking kept restarting, no wall found, sizes about 18" short), so v0.2.0 calls Android measuring experimental and this day stayed open. It was closed without that pass when AR was removed on day 108.
 - [x] Day 93, README: `docs: how measuring works`. A GIF of a scan was planned too, but dropped on Dec 22: it would show the inside of a home.
 - [x] Day 94, release: `docs: changelog for 0.2.0`, version numbers, tag `v0.2.0`.
 
@@ -761,7 +716,7 @@ Saved designs build on what is there: the editor already saves every finished ed
 
 **Week 15: your wall in a photo, all in trimlab**
 
-The warp comes first, because everything else draws with it and it needs no phone. The scan's photo follows, then the photo view, and phones without AR get the same view from a plain photo. Days 97 and 107 need real phones.
+The warp comes first, because everything else draws with it and it needs no phone. The scan's photo follows, then the photo view, and phones without AR get the same view from a plain photo. Days 97 and 109 need real phones.
 
 - [x] Day 95, the warp: `feat(scene): perspective warp from the flat wall onto a photo's corners` (a homography from the flat drawing to four points in the photo and back again, with none for corners that cross, fold or mirror the wall), `feat(ui): draw the wall warped onto a photo` (the same scene `WallCanvas` draws, cut to the wall's edges, so the photo shows all around it).
 - [x] Day 96, the wall's corners in the photo: `feat(measure): the wall's four corners from its taps` (where the left and right edges meet the floor and ceiling lines on the wall's plane), `feat(measure): a camera puts a point in the room onto its photo` (the camera's place and lens at the moment of the photo, with nothing for a point behind it), `feat(measure): a scan carries its photo and corners` (optional, so a scan without a photo still measures).
@@ -772,7 +727,7 @@ The warp comes first, because everything else draws with it and it needs no phon
 
 **Week 16: trim behind furniture and v0.3.0, all in trimlab**
 
-Added on Dec 22, ahead of the release that was day 101 and is now day 107. The phone finds what stands in front of the wall with a model that runs on the phone: a depth model on iPhone, which took Vision's place on day 105, and ML Kit on Android. Either can be wrong, so the result can always be corrected by hand, and the hand tools come first: they work on every phone and need no model. What stands in front is kept as a picture the shape of the photo, clear where the wall shows, so the finders, the brush and the drawing all share one format.
+Added on Dec 22, ahead of the release that was day 101 and is now day 109. The phone finds what stands in front of the wall with a model that runs on the phone: the same depth model on both, which took the place of Vision on day 105 and of ML Kit on day 107. Either can be wrong, so the result can always be corrected by hand, and the hand tools come first: they work on every phone and need no model. What stands in front is kept as a picture the shape of the photo, clear where the wall shows, so the finders, the brush and the drawing all share one format.
 
 - [x] Day 101, trim behind a couch: `feat(ui): draw the trim behind what stands in front of the wall` (in the photo view and the shared photo, with the couch left out when the photo's light is read), `feat(data): keep what stands in front with each photo` (as a file beside the photo, deleted with it, and kept when the corners move).
 - [x] Day 102, by hand: `feat(ui): paint what stands in front of the wall` (an Adjust menu in the photo view holds the wall's corners and this: one finger paints or erases, two fingers zoom and move the photo so a brush can follow an edge, with undo and clear).
@@ -780,14 +735,13 @@ Added on Dec 22, ahead of the release that was day 101 and is now day 107. The p
 - [x] Day 104, found on Android: `feat(android): find what stands in front with ML Kit` (its subject segmentation, still a beta, with a model Google Play downloads; until it arrives, or on a phone without Google Play, the brush does the job).
 - [x] Day 105, depth on iPhone: `feat(scene): tell what stands in front of the wall from depth` (the farthest plane inside the wall's corners is the wall, and whatever is clearly nearer is in front of it), `feat(ios): find what stands in front with a depth model` (Depth Anything V2 Small, Apple's Core ML version, 48 MB in the app and run on the phone; it replaces Vision, which on Dec 22 found nothing in a real living room with a couch, a tree and a lamp in front of the wall), and Find for me on the painting screen, to look again.
 - [x] Day 106, tighter edges: `feat(photo): follow the photo's own edges around what stands in front` (the depth map is coarse and left a rim of bare wall around everything, so near an edge each pixel of the photo goes with the neighbours whose colour it shares; where the colours are too alike to tell, the depth map's edge stays, smoothed).
-- [ ] Day 107, real phones and release: `docs: photo checklist in docs/testing-ar.md` (with a couch in front of the wall: found by the phone, then corrected by hand), run on both phones with fixes for what it turns up, `docs: the photo view in the README`, `docs: changelog for 0.3.0`, version numbers, tag `v0.3.0`.
+- [x] Day 107, depth on Android: `feat(android): find what stands in front with the depth model` (the same model as on iPhone, in ONNX with 8-bit weights, 22 MB in the APK, run by ONNX Runtime; it replaces ML Kit, which needed a download from Google Play and sent usage data, and a median filter clears the specks its rounding leaves). The APK is built for ARM only.
+- [x] Day 108, no more AR: `feat!: remove measuring with the camera` (the scanners, the confirm screen, the `measure` module, ARCore, SceneView and ARKit go; the photo and its corners move to `model`). You type the wall's size, and a photo shows the design in the room. The app no longer asks for the internet permission.
+- [ ] Day 109, real phones and release: `docs: photo checklist in docs/testing-photo.md` (with a couch in front of the wall: found by the phone, then corrected by hand), run on both phones with fixes for what it turns up, `docs: the photo view in the README`, `docs: changelog for 0.3.0` (AR's removal included), version numbers, tag `v0.3.0`.
 
 ## Decided choices
 
-You kept the defaults on Dec 11, so these are settled.
-
-1. **iOS scanner in Swift.** It's injected through a `WallScannerFactory`. ARKit reads naturally in Swift.
-2. **SceneView on Android.** Its Compose `ARSceneView` handles rendering and hit tests, and its Android build is marked stable. Raw ARCore would give more control but cost a week or more.
+Both were about AR, which was removed on Dec 22: the iOS scanner was written in Swift, and Android used SceneView.
 
 ## Sources
 
@@ -802,6 +756,7 @@ Checked December 11, 2026, and crown sizes on December 18.
 - [UIKit integration](https://kotlinlang.org/docs/multiplatform/compose-uikit-integration.html) and [SwiftUI integration](https://kotlinlang.org/docs/multiplatform/compose-swiftui-integration.html): `UIKitView`, `UIKitViewController` and passing a Swift factory into Kotlin.
 - [Subject segmentation with ML Kit](https://developers.google.com/ml-kit/vision/subject-segmentation/android), checked December 22: beta, with the model downloaded by Google Play services.
 - [Depth Anything V2 Small for Core ML](https://huggingface.co/apple/coreml-depth-anything-v2-small), checked December 22: Apache-2.0, from Apple.
+- [Depth Anything V2 Small in ONNX](https://huggingface.co/onnx-community/depth-anything-v2-small), checked December 22: Apache-2.0, `model_quantized.onnx`.
 - [Vision's foreground mask in the simulator](https://developer.apple.com/forums/thread/764948), checked December 22: it needs a real device.
 - [SceneView](https://github.com/sceneview/sceneview): Compose `ARSceneView` on ARCore, Android marked stable, hit-result nodes.
 - [Central Portal namespaces](https://central.sonatype.org/register/namespace/): signing in with GitHub gives a verified io.github.username namespace; hyphens are fine in group ids.
