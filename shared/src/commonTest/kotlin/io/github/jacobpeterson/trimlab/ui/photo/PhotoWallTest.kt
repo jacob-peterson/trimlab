@@ -76,6 +76,15 @@ class PhotoWallTest : ComposeUiTest() {
     ): Color = this[(x / 400 * width).roundToInt(), ((y + 50) / 400 * height).roundToInt()]
 
     @Test
+    fun aDrawnWallIsSharedInItsOwnShape() {
+        val picture = wallPicture(SceneBuilder().build(SampleDesigns.shiplapWall))
+
+        assertEquals(2400, picture.width)
+        assertTrue(picture.height in 1500..1700, "${picture.height}")
+        assertEquals(Color.White, picture.toPixelMap()[0, 0])
+    }
+
+    @Test
     fun theBoardsFillTheCornersInThePhotoAndNothingElse() =
         pixelsOf(corners) { pixels ->
             assertBoard(pixels.atPhoto(200f, 150f))

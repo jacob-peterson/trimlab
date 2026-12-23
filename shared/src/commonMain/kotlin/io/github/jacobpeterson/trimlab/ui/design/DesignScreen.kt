@@ -84,6 +84,7 @@ import io.github.jacobpeterson.trimlab.ui.photo.WALL_SIZE
 import io.github.jacobpeterson.trimlab.ui.photo.photoWithTrim
 import io.github.jacobpeterson.trimlab.ui.photo.rememberImage
 import io.github.jacobpeterson.trimlab.ui.photo.toJpeg
+import io.github.jacobpeterson.trimlab.ui.photo.wallPicture
 import io.github.jacobpeterson.trimlab.ui.theme.TrimLabPreview
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.launch
@@ -175,19 +176,21 @@ fun DesignScreen(
         }
     var sharing by remember { mutableStateOf(false) }
     val share: (() -> Unit)? =
-        if (image == null || photo == null || onSharePhoto == null) {
-            null
-        } else {
+        onSharePhoto?.takeUnless { starting || (inRoom && image == null) }?.let { send ->
             {
                 if (!sharing) {
                     sharing = true
                     scope.launch {
                         val picture =
-                            withContext(
-                                Dispatchers.Default,
-                            ) { photoWithTrim(state.scene, image, photo.corners, foreground).toJpeg() }
+                            withContext(Dispatchers.Default) {
+                                if (inRoom && image != null) {
+                                    photoWithTrim(state.scene, image, photo.corners, foreground)
+                                } else {
+                                    wallPicture(state.scene)
+                                }.toJpeg()
+                            }
                         sharing = false
-                        onSharePhoto(picture)
+                        send(picture)
                     }
                 }
             }
@@ -225,7 +228,7 @@ fun DesignScreen(
                     offerUndo("Design cleared")
                 },
                 hasPhoto = photo != null,
-                onShare = share.takeIf { inRoom },
+                onShare = share,
             )
         },
         snackbarHost = { SnackbarHost(snackbar) },

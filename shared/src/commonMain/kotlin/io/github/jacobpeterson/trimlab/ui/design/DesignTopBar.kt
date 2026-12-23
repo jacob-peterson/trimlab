@@ -73,7 +73,7 @@ fun DesignTopBar(
                 enabled = state.canRedo,
             ) { AppIcon(AppIcon.REDO, "Redo") }
             if (onShare != null) {
-                IconButton(onClick = onShare) { AppIcon(AppIcon.SHARE, SHARE_PHOTO) }
+                IconButton(onClick = onShare) { AppIcon(AppIcon.SHARE, SHARE) }
             }
             Box {
                 IconButton(onClick = { menu = true }) { AppIcon(AppIcon.MORE, "More") }
@@ -147,7 +147,7 @@ fun DesignTopBar(
     }
 }
 
-internal const val SHARE_PHOTO = "Share the photo"
+internal const val SHARE = "Share"
 
 internal val UnitSystem.displayName: String
     get() =
