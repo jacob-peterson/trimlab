@@ -52,12 +52,12 @@ import io.github.jacobpeterson.trimlab.ui.licences.LICENCES
 import io.github.jacobpeterson.trimlab.ui.licences.LicencesScreen
 import io.github.jacobpeterson.trimlab.ui.photo.CameraBlockedDialog
 import io.github.jacobpeterson.trimlab.ui.photo.CornersScreen
-import io.github.jacobpeterson.trimlab.ui.photo.ForegroundFinder
 import io.github.jacobpeterson.trimlab.ui.photo.ForegroundScreen
+import io.github.jacobpeterson.trimlab.ui.photo.PhotoFinder
 import io.github.jacobpeterson.trimlab.ui.photo.PhotoPicking
 import io.github.jacobpeterson.trimlab.ui.photo.StartingCorners
-import io.github.jacobpeterson.trimlab.ui.photo.rememberForegroundFinder
 import io.github.jacobpeterson.trimlab.ui.photo.rememberOpenAppSettings
+import io.github.jacobpeterson.trimlab.ui.photo.rememberPhotoFinder
 import io.github.jacobpeterson.trimlab.ui.photo.rememberPhotoPicking
 import io.github.jacobpeterson.trimlab.ui.photo.rememberPhotoSharing
 import io.github.jacobpeterson.trimlab.ui.theme.TrimLabTheme
@@ -76,7 +76,7 @@ fun App(
         value = last to designs.photo(last.id)
     }
     val (design, savedPhoto) = opened ?: return TrimLabTheme { Surface(Modifier.fillMaxSize()) {} }
-    val finder = rememberForegroundFinder()
+    val finder = rememberPhotoFinder()
     val viewModel = viewModel { WallEditorViewModel(design, designs, finder, savedPhoto) }
     val state by viewModel.state.collectAsStateWithLifecycle()
     val open by viewModel.open.collectAsStateWithLifecycle()
@@ -112,7 +112,7 @@ fun TrimLabApp(
     photoPicking: @Composable (onPhoto: (ByteArray) -> Unit, onCameraBlocked: () -> Unit) -> PhotoPicking? =
         { _, _ -> null },
     onSharePhoto: ((jpeg: ByteArray) -> Unit)? = null,
-    finder: ForegroundFinder? = null,
+    finder: PhotoFinder? = null,
     openSettings: (() -> Unit)? = null,
 ) {
     var screen by rememberSaveable { mutableStateOf(Screen.DESIGN) }
@@ -319,6 +319,10 @@ fun TrimLabApp(
                                         screen = Screen.CORNERS
                                     },
                                     onForeground = { screen = Screen.FOREGROUND },
+                                    findOpenings =
+                                        photo?.let { searched ->
+                                            finder?.let { { it.find(searched)?.openings.orEmpty() } }
+                                        },
                                 )
                             }
                         }

@@ -57,6 +57,8 @@ import io.github.jacobpeterson.trimlab.model.Wall
 import io.github.jacobpeterson.trimlab.model.WallPhoto
 import io.github.jacobpeterson.trimlab.scene.Dimension
 import io.github.jacobpeterson.trimlab.scene.handles.HandleId
+import io.github.jacobpeterson.trimlab.scene.view.WallHole
+import io.github.jacobpeterson.trimlab.ui.AppIcon
 import io.github.jacobpeterson.trimlab.ui.EditorAction
 import io.github.jacobpeterson.trimlab.ui.SampleDesigns
 import io.github.jacobpeterson.trimlab.ui.WALL
@@ -67,10 +69,16 @@ import io.github.jacobpeterson.trimlab.ui.layers.AddTrimSheet
 import io.github.jacobpeterson.trimlab.ui.layers.LayerPanel
 import io.github.jacobpeterson.trimlab.ui.layers.WallSection
 import io.github.jacobpeterson.trimlab.ui.layers.selectedLayer
+import io.github.jacobpeterson.trimlab.ui.photo.CHANGE_PHOTO
+import io.github.jacobpeterson.trimlab.ui.photo.FIND_OPENINGS
+import io.github.jacobpeterson.trimlab.ui.photo.IN_FRONT
 import io.github.jacobpeterson.trimlab.ui.photo.PhotoPicking
 import io.github.jacobpeterson.trimlab.ui.photo.PhotoPickingDialog
 import io.github.jacobpeterson.trimlab.ui.photo.PhotoSection
-import io.github.jacobpeterson.trimlab.ui.photo.PhotoTools
+import io.github.jacobpeterson.trimlab.ui.photo.PhotoTool
+import io.github.jacobpeterson.trimlab.ui.photo.SHARE_PHOTO
+import io.github.jacobpeterson.trimlab.ui.photo.WALL_CORNERS
+import io.github.jacobpeterson.trimlab.ui.photo.WALL_SIZE
 import io.github.jacobpeterson.trimlab.ui.photo.photoWithTrim
 import io.github.jacobpeterson.trimlab.ui.photo.rememberImage
 import io.github.jacobpeterson.trimlab.ui.photo.toJpeg
@@ -108,6 +116,7 @@ fun DesignScreen(
     onCorners: () -> Unit = {},
     onForeground: () -> Unit = {},
     onSharePhoto: ((jpeg: ByteArray) -> Unit)? = null,
+    findOpenings: (suspend () -> List<WallHole>)? = null,
 ) {
     val snackbar = remember { SnackbarHostState() }
     val sheetScroll = rememberScrollState()
@@ -146,6 +155,21 @@ fun DesignScreen(
         }
         Unit
     }
+    var finding by remember { mutableStateOf(false) }
+    val find: (() -> Unit)? =
+        findOpenings?.let { search ->
+            {
+                if (!finding) {
+                    finding = true
+                    scope.launch {
+                        val holes = search()
+                        finding = false
+                        onAction(EditorAction.AddOpeningsAt(holes))
+                        snackbar.showSnackbar(if (holes.isEmpty()) NO_OPENINGS else OPENINGS_MARKED)
+                    }
+                }
+            }
+        }
     var sharing by remember { mutableStateOf(false) }
     val share: (() -> Unit)? =
         if (image == null || photo == null || onSharePhoto == null) {
@@ -334,19 +358,20 @@ fun DesignScreen(
                                         onPhotoOpen(!showPhoto)
                                     },
                                     tools =
-                                        PhotoTools(
-                                            onCorners = onCorners,
-                                            onForeground = onForeground,
-                                            onWallSize = onWallSize,
-                                            onChange = pickPhoto,
-                                            onShare = share,
-                                            onDelete = {
-                                                onDrawnWall(true)
-                                                onPhotoOpen(false)
-                                                onAction(EditorAction.DeletePhoto)
-                                                offerUndo("Photo deleted")
-                                            },
+                                        listOfNotNull(
+                                            PhotoTool(WALL_CORNERS, onCorners),
+                                            PhotoTool(IN_FRONT, onForeground),
+                                            find?.let { PhotoTool(FIND_OPENINGS, it) },
+                                            PhotoTool(WALL_SIZE, onWallSize),
+                                            pickPhoto?.let { PhotoTool(CHANGE_PHOTO, it) },
+                                            share?.let { PhotoTool(SHARE_PHOTO, it, AppIcon.SHARE) },
                                         ),
+                                    onDelete = {
+                                        onDrawnWall(true)
+                                        onPhotoOpen(false)
+                                        onAction(EditorAction.DeletePhoto)
+                                        offerUndo("Photo deleted")
+                                    },
                                     contentPadding = contentPadding,
                                 )
                             }
@@ -487,3 +512,6 @@ private fun DesignScreenPreview(
         keypad = keypad,
     )
 }
+
+internal const val NO_OPENINGS = "No openings found"
+internal const val OPENINGS_MARKED = "Openings marked on the wall"

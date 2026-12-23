@@ -45,6 +45,17 @@ class DepthMap(
         return Cover(width, height, cover)
     }
 
+    fun holesIn(wall: ScreenQuad): List<WallHole> {
+        val plane = planeOf(wall) ?: return emptyList()
+        val warp = Homography.between(ScreenRect(0f, 0f, 1f, 1f), wall) ?: return emptyList()
+        return WallGrid { across, down ->
+            val place = warp.map(ScreenPoint(across.toFloat(), down.toFloat()))
+            val x = (place.x * width).toInt()
+            val y = (place.y * height).toInt()
+            x in 0 until width && y in 0 until height && pointAt(y * width + x).above(plane) < -CLEARLY_FARTHER
+        }.holes()
+    }
+
     private fun planeOf(wall: ScreenQuad): Plane? {
         if (isFlat || !wall.isUpright) return null
         val points =
@@ -52,27 +63,33 @@ class DepthMap(
                 (0 until width step SAMPLE_STEP).map { pointAt(row * width + it) }
             }
         val inside = points.filter { wall.holds(it) }
+        val unwarp = Homography.between(ScreenRect(0f, 0f, 1f, 1f), wall)?.inverse() ?: return null
+        val byTheCeiling =
+            inside.filter { unwarp.map(ScreenPoint(it.across.toFloat(), it.down.toFloat())).y < CEILING_STRIP }
         if (inside.size < PLANE_POINTS) return null
         val random = Random(SEED)
         val best =
             List(TRIES) { Plane.through(List(PLANE_POINTS) { inside.random(random) }) }
                 .filterNotNull()
                 .maxByOrNull { plane ->
-                    inside.sumOf { point ->
-                        val above = point.above(plane)
-                        val score =
-                            if (abs(above) < ON_THE_WALL) {
-                                1
-                            } else if (above < 0) {
-                                -1
-                            } else {
-                                0
-                            }
-                        score
-                    }
+                    plane.fitTo(inside) + CEILING_WEIGHT * plane.fitTo(byTheCeiling)
                 } ?: return null
         return Plane.through(inside.filter { abs(it.above(best)) < ON_THE_WALL }) ?: best
     }
+
+    private fun Plane.fitTo(points: List<DepthPoint>): Int =
+        points.sumOf { point ->
+            val above = point.above(this)
+            val score =
+                if (abs(above) < ON_THE_WALL) {
+                    1
+                } else if (above < 0) {
+                    -1
+                } else {
+                    0
+                }
+            score
+        }
 
     private fun pointAt(index: Int) =
         DepthPoint(
@@ -90,6 +107,9 @@ class DepthMap(
         const val ON_THE_WALL = 0.008
         const val NEARER = 0.008
         const val CLEARLY_NEARER = 0.016
+        const val CLEARLY_FARTHER = 0.03
+        const val CEILING_STRIP = 0.12f
+        const val CEILING_WEIGHT = 12
     }
 }
 

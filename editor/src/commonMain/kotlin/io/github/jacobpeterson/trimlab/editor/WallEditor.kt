@@ -31,6 +31,7 @@ import io.github.jacobpeterson.trimlab.scene.handles.Guide
 import io.github.jacobpeterson.trimlab.scene.handles.HandleId
 import io.github.jacobpeterson.trimlab.scene.handles.snapGrid
 import io.github.jacobpeterson.trimlab.scene.handles.withRoomFor
+import io.github.jacobpeterson.trimlab.scene.view.WallHole
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
@@ -92,6 +93,11 @@ class WallEditor(
         edit(design.copy(openings = design.openings + opening))
     }
 
+    fun addOpeningsAt(holes: List<WallHole>) {
+        val next = design.withOpeningsAt(holes)
+        if (next != design) edit(next)
+    }
+
     fun deleteOpening(opening: OpeningId) {
         if (design.opening(opening) == null) return
         if (selectedOpening == opening) selectedOpening = null
@@ -124,8 +130,10 @@ class WallEditor(
     fun setWall(
         width: Length,
         height: Length,
+        openingsStretch: Boolean = false,
     ) {
-        edit(design.copy(wall = Wall(width, height)))
+        val wall = Wall(width, height)
+        edit(if (openingsStretch) design.stretchedTo(wall) else design.copy(wall = wall))
     }
 
     fun setUnits(units: UnitSystem) {

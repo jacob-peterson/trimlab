@@ -10,9 +10,9 @@ import io.github.jacobpeterson.trimlab.scene.view.Cover
 import kotlin.math.roundToInt
 
 @Composable
-internal actual fun rememberForegroundFinder(): ForegroundFinder? {
+internal actual fun rememberPhotoFinder(): PhotoFinder? {
     val assets = LocalContext.current.applicationContext.assets
-    return remember(assets) { DepthForegroundFinder(DepthModel(assets)::depthOf) }
+    return remember(assets) { DepthFinder(DepthModel(assets)::depthOf) }
 }
 
 internal actual fun coverImage(cover: Cover): ImageBitmap {

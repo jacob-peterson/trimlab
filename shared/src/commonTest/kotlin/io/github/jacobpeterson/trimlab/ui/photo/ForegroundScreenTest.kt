@@ -76,7 +76,7 @@ class ForegroundScreenTest : ComposeUiTest() {
     @Test
     fun findingAgainReplacesWhatWasThereAndCanBeUndone() =
         runComposeUiTest {
-            show(photo.copy(foreground = nothing()), finder = { everything() })
+            show(photo.copy(foreground = nothing()), finder = { FoundInPhoto(everything()) })
 
             onNodeWithText(FIND).performClick()
             waitUntil(timeoutMillis = 5_000) {
@@ -145,7 +145,7 @@ class ForegroundScreenTest : ComposeUiTest() {
 
     private fun Ui.show(
         photo: WallPhoto,
-        finder: ForegroundFinder? = null,
+        finder: PhotoFinder? = null,
     ) {
         val state = SampleDesigns.state()
         setContent {

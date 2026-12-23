@@ -8,13 +8,16 @@ import app.cash.turbine.test
 import io.github.jacobpeterson.tapeline.Length
 import io.github.jacobpeterson.trimlab.data.SavedDesign
 import io.github.jacobpeterson.trimlab.model.LayerId
+import io.github.jacobpeterson.trimlab.model.OpeningKind
 import io.github.jacobpeterson.trimlab.model.TrimLayer
 import io.github.jacobpeterson.trimlab.model.UnitSystem
 import io.github.jacobpeterson.trimlab.model.Wall
 import io.github.jacobpeterson.trimlab.model.WallDesign
 import io.github.jacobpeterson.trimlab.model.trim.Baseboard
 import io.github.jacobpeterson.trimlab.scene.handles.HandleId
-import io.github.jacobpeterson.trimlab.ui.photo.ForegroundFinder
+import io.github.jacobpeterson.trimlab.scene.view.WallHole
+import io.github.jacobpeterson.trimlab.ui.photo.FoundInPhoto
+import io.github.jacobpeterson.trimlab.ui.photo.PhotoFinder
 import io.github.jacobpeterson.trimlab.ui.photo.SamplePhoto
 import io.github.jacobpeterson.trimlab.ui.photo.StartingCorners
 import kotlinx.coroutines.CompletableDeferred
@@ -215,9 +218,9 @@ class WallEditorViewModelTest {
                 val couch = byteArrayOf(1)
                 val searched = mutableListOf<ByteArray>()
                 val finder =
-                    ForegroundFinder {
+                    PhotoFinder {
                         searched += it.image
-                        couch
+                        FoundInPhoto(couch)
                     }
 
                 WallEditorViewModel(hallway, designs, finder).onAction(EditorAction.SetPhoto(SamplePhoto.photo))
@@ -233,19 +236,47 @@ class WallEditorViewModelTest {
         }
 
     @Test
+    fun openingsFoundInAPhotoKeepTheirPlaceWhenTheWallsSizeIsSet() =
+        runTest {
+            Dispatchers.setMain(UnconfinedTestDispatcher(testScheduler))
+            try {
+                val finder = PhotoFinder { FoundInPhoto(byteArrayOf(1), listOf(WallHole(0.25, 0.0, 0.75, 0.75))) }
+                val viewModel = WallEditorViewModel(SavedDesign(1, "Hallway", design), finder = finder)
+                viewModel.onAction(EditorAction.SetPhoto(SamplePhoto.photo))
+
+                viewModel.onAction(EditorAction.SetWall(Length.inches(240), Length.inches(96)))
+                val doorway =
+                    viewModel.state.value.design.openings
+                        .single()
+                assertEquals(OpeningKind.DOORWAY, doorway.kind)
+                assertEquals(Length.inches(60) to Length.inches(180), doorway.left to doorway.right)
+                assertEquals(Length.inches(72), doorway.top)
+
+                repeat(2) { viewModel.onAction(EditorAction.Undo) }
+                assertTrue(
+                    viewModel.state.value.design.openings
+                        .isEmpty(),
+                )
+                assertSame(SamplePhoto.photo.image, viewModel.photo.value?.image)
+            } finally {
+                Dispatchers.resetMain()
+            }
+        }
+
+    @Test
     fun whatIsPaintedByHandIsNotReplacedByALateFind() =
         runTest {
             Dispatchers.setMain(UnconfinedTestDispatcher(testScheduler))
             try {
                 val hallway = SavedDesign(1, "Hallway", design)
                 val designs = InMemoryDesigns(hallway)
-                val found = CompletableDeferred<ByteArray?>()
-                val viewModel = WallEditorViewModel(hallway, designs, ForegroundFinder { found.await() })
+                val found = CompletableDeferred<FoundInPhoto?>()
+                val viewModel = WallEditorViewModel(hallway, designs, PhotoFinder { found.await() })
                 val painted = byteArrayOf(2)
                 viewModel.onAction(EditorAction.SetPhoto(SamplePhoto.photo))
 
                 viewModel.onAction(EditorAction.SetPhotoForeground(painted))
-                found.complete(byteArrayOf(1))
+                found.complete(FoundInPhoto(byteArrayOf(1)))
 
                 assertSame(painted, viewModel.photo.value?.foreground)
                 assertSame(painted, designs.photos[hallway.id]?.foreground)

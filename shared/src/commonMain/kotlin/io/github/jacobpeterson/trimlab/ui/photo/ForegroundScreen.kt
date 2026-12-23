@@ -67,7 +67,7 @@ internal fun ForegroundScreen(
     onCancel: () -> Unit,
     modifier: Modifier = Modifier,
     contentPadding: PaddingValues = PaddingValues(),
-    finder: ForegroundFinder? = null,
+    finder: PhotoFinder? = null,
 ) {
     val image = rememberImage(photo.image)
     val found = rememberImage(photo.foreground)
@@ -85,7 +85,7 @@ internal fun ForegroundScreen(
         onCancel,
         modifier,
         contentPadding,
-        finder?.let { { it.find(photo)?.decodeToImageBitmap() } },
+        finder?.let { { it.find(photo)?.foreground?.decodeToImageBitmap() } },
     )
 }
 

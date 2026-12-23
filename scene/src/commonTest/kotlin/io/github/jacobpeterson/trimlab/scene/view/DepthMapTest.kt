@@ -4,6 +4,7 @@ import kotlin.test.Test
 import kotlin.test.assertEquals
 import kotlin.test.assertNotNull
 import kotlin.test.assertNull
+import kotlin.test.assertTrue
 
 class DepthMapTest {
     private val wall =
@@ -67,6 +68,76 @@ class DepthMapTest {
         val cover = coverOf { across, down -> if (down > 0.85) down else slantedWall(across, down) }
 
         listOf(0.2, 0.5, 0.8).forEach { assertEquals(0f, cover(it, 0.4)) }
+    }
+
+    private fun depthOf(near: (across: Double, down: Double) -> Double) =
+        DepthMap(200, 100, FloatArray(200 * 100) { near((it % 200 + 0.5) / 200, (it / 200 + 0.5) / 100).toFloat() })
+
+    private val squareOn =
+        ScreenQuad(ScreenPoint(0f, 0.1f), ScreenPoint(1f, 0.1f), ScreenPoint(1f, 0.8f), ScreenPoint(0f, 0.8f))
+
+    @Test
+    fun aRoomBeyondTheWallIsAHoleInIt() {
+        val depth =
+            depthOf { across, down ->
+                if (across in 0.3..0.6 && down > 0.3) {
+                    0.1
+                } else if (down > 0.8) {
+                    down
+                } else {
+                    slantedWall(across, down)
+                }
+            }
+
+        val hole = depth.holesIn(squareOn).single()
+
+        assertEquals(0.3, hole.left, 0.01)
+        assertEquals(0.6, hole.right, 0.01)
+        assertEquals(0.71, hole.top, 0.02)
+        assertTrue(hole.reachesFloor)
+    }
+
+    @Test
+    fun aHoleAboveTheFloorIsNotADoorway() {
+        val depth =
+            depthOf { across, down ->
+                if (across in 0.3..0.6 && down in 0.3..0.5) {
+                    0.0
+                } else if (down > 0.8) {
+                    down
+                } else {
+                    0.3
+                }
+            }
+
+        assertEquals(0.43, depth.holesIn(squareOn).single().bottom, 0.02)
+    }
+
+    @Test
+    fun aRoomSeenThroughMostOfTheWallIsStillBeyondIt() {
+        val depth =
+            depthOf { across, down ->
+                if (across in 0.1..0.9 && down > 0.25) {
+                    0.05
+                } else if (down > 0.8) {
+                    down
+                } else {
+                    0.4
+                }
+            }
+
+        assertTrue(depth.holesIn(squareOn).single().reachesFloor)
+        assertEquals(0f, assertNotNull(depth.coverInFrontOf(squareOn)).at(10, 50))
+    }
+
+    @Test
+    fun furnitureAndBareWallsHaveNoHoles() {
+        val couch =
+            depthOf { across, down ->
+                if (down > 0.8) down else slantedWall(across, down) + if (down > 0.5) 0.1 else 0.0
+            }
+
+        assertEquals(emptyList(), couch.holesIn(squareOn))
     }
 
     @Test

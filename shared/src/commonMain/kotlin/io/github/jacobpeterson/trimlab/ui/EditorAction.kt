@@ -15,6 +15,7 @@ import io.github.jacobpeterson.trimlab.model.trim.Profile
 import io.github.jacobpeterson.trimlab.model.trim.Region
 import io.github.jacobpeterson.trimlab.model.trim.TrimSpec
 import io.github.jacobpeterson.trimlab.scene.handles.HandleId
+import io.github.jacobpeterson.trimlab.scene.view.WallHole
 
 sealed interface EditorAction {
     data class OpenDesign(
@@ -45,6 +46,10 @@ sealed interface EditorAction {
     data class AddOpening(
         val kind: OpeningKind,
         val color: Rgb = kind.defaultColor,
+    ) : EditorAction
+
+    data class AddOpeningsAt(
+        val holes: List<WallHole>,
     ) : EditorAction
 
     data class DeleteOpening(

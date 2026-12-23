@@ -2,6 +2,7 @@ package io.github.jacobpeterson.trimlab.ui
 
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
+import io.github.jacobpeterson.tapeline.Length
 import io.github.jacobpeterson.trimlab.cutlist.Surface
 import io.github.jacobpeterson.trimlab.data.DEFAULT_DESIGN_NAME
 import io.github.jacobpeterson.trimlab.data.DesignStore
@@ -13,13 +14,15 @@ import io.github.jacobpeterson.trimlab.editor.endScrub
 import io.github.jacobpeterson.trimlab.model.PhotoCorners
 import io.github.jacobpeterson.trimlab.model.WallDesign
 import io.github.jacobpeterson.trimlab.model.WallPhoto
-import io.github.jacobpeterson.trimlab.ui.photo.ForegroundFinder
+import io.github.jacobpeterson.trimlab.ui.photo.FoundInPhoto
+import io.github.jacobpeterson.trimlab.ui.photo.PhotoFinder
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.coroutines.flow.collectLatest
 import kotlinx.coroutines.flow.distinctUntilChanged
 import kotlinx.coroutines.flow.filter
+import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.flow.map
 import kotlinx.coroutines.flow.update
 import kotlinx.coroutines.flow.updateAndGet
@@ -35,7 +38,7 @@ data class OpenDesign(
 class WallEditorViewModel(
     initial: SavedDesign,
     private val store: DesignStore? = null,
-    finder: ForegroundFinder? = null,
+    finder: PhotoFinder? = null,
     photo: WallPhoto? = null,
 ) : ViewModel() {
     constructor(design: WallDesign) : this(SavedDesign(id = 0, name = DEFAULT_DESIGN_NAME, design = design))
@@ -71,7 +74,7 @@ class WallEditorViewModel(
                     .map { photo -> photo?.takeIf { it.foreground == null } }
                     .distinctUntilChanged { before, after -> before?.image === after?.image }
                     .collectLatest { photo ->
-                        if (photo != null) finder.find(photo)?.let { setPhotoForeground(it, foundIn = photo.image) }
+                        if (photo != null) finder.find(photo)?.let { keep(it, foundIn = photo.image) }
                     }
             }
         }
@@ -86,10 +89,11 @@ class WallEditorViewModel(
             is EditorAction.Select -> editor.select(action.layer)
             is EditorAction.AddLayer -> editor.addLayer(action.spec, action.color)
             is EditorAction.AddOpening -> editor.addOpening(action.kind, action.color)
+            is EditorAction.AddOpeningsAt -> editor.addOpeningsAt(action.holes)
             is EditorAction.DeleteOpening -> editor.deleteOpening(action.opening)
             is EditorAction.DeleteLayer -> editor.deleteLayer(action.layer)
             EditorAction.ClearDesign -> movingThePhoto { editor.clear(evenIfBlank = _photo.value != null) }
-            is EditorAction.SetWall -> editor.setWall(action.width, action.height)
+            is EditorAction.SetWall -> setWall(action.width, action.height)
             is EditorAction.SetPhoto -> changePhoto(action.photo)
             EditorAction.DeletePhoto -> changePhoto(null)
             is EditorAction.SetPhotoCorners -> setPhotoCorners(action.corners)
@@ -171,6 +175,20 @@ class WallEditorViewModel(
             editor.changePhoto()
             photosByVersion[state.value.photoVersion] = photo
         }
+
+    private fun setWall(
+        width: Length,
+        height: Length,
+    ) = editor.setWall(width, height, openingsStretch = _photo.value != null)
+
+    private suspend fun keep(
+        found: FoundInPhoto,
+        foundIn: ByteArray,
+    ) {
+        state.first { it.settled }
+        if (_photo.value?.image === foundIn) editor.addOpeningsAt(found.openings)
+        setPhotoForeground(found.foreground, foundIn)
+    }
 
     private fun setPhotoCorners(corners: PhotoCorners) {
         viewModelScope.launch {

@@ -17,12 +17,14 @@ import androidx.compose.ui.test.swipeLeft
 import androidx.compose.ui.test.v2.runComposeUiTest
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import io.github.jacobpeterson.trimlab.model.OpeningKind
+import io.github.jacobpeterson.trimlab.scene.view.WallHole
 import io.github.jacobpeterson.trimlab.ui.ComposeUiTest
 import io.github.jacobpeterson.trimlab.ui.EditorAction
 import io.github.jacobpeterson.trimlab.ui.SampleDesigns
 import io.github.jacobpeterson.trimlab.ui.TrimLabApp
 import io.github.jacobpeterson.trimlab.ui.WallEditorViewModel
 import io.github.jacobpeterson.trimlab.ui.design.GRIP
+import io.github.jacobpeterson.trimlab.ui.design.NO_OPENINGS
 import io.github.jacobpeterson.trimlab.ui.design.START
 import io.github.jacobpeterson.trimlab.ui.layers.ADD_BUTTON
 import io.github.jacobpeterson.trimlab.ui.layers.ADD_PHOTO
@@ -75,6 +77,34 @@ class PlainPhotoTest : ComposeUiTest() {
             onNodeWithContentDescription(IN_PHOTO).assertExists()
             onNodeWithTag(ADD_BUTTON).performClick()
             onNodeWithText(ADD_PHOTO).assertDoesNotExist()
+        }
+
+    @Test
+    fun findOpeningsMarksTheRoomsBeyondTheWall() =
+        runComposeUiTest {
+            var holes = emptyList<WallHole>()
+            show(finder = { FoundInPhoto(byteArrayOf(), holes) }) { onPhoto, _ ->
+                PhotoPicking(take = null, choose = { onPhoto(image) })
+            }
+            onNodeWithTag(ADD_BUTTON).performClick()
+            onNodeWithText(ADD_PHOTO).performClick()
+            waitUntil(timeoutMillis = LOAD_TIMEOUT) { has("Done") }
+            onNodeWithText("Done").performClick()
+            waitForPhoto()
+
+            onNodeWithText(FIND_OPENINGS).performScrollTo().performClick()
+            waitUntil(timeoutMillis = LOAD_TIMEOUT) { has(NO_OPENINGS) }
+
+            holes = listOf(WallHole(0.25, 0.0, 0.5, 0.75))
+            onNodeWithText(FIND_OPENINGS).performScrollTo().performClick()
+            waitUntil(timeoutMillis = LOAD_TIMEOUT) { has("Doorway") }
+
+            assertEquals(
+                OpeningKind.DOORWAY,
+                viewModel.state.value.design.openings
+                    .single()
+                    .kind,
+            )
         }
 
     @Test
@@ -265,6 +295,7 @@ class PlainPhotoTest : ComposeUiTest() {
 
     private fun Ui.show(
         onSharePhoto: ((ByteArray) -> Unit)? = null,
+        finder: PhotoFinder? = null,
         picking: (onPhoto: (ByteArray) -> Unit, onCameraBlocked: () -> Unit) -> PhotoPicking,
     ) {
         setContent {
@@ -276,6 +307,7 @@ class PlainPhotoTest : ComposeUiTest() {
                 photo = photo,
                 photoPicking = { onPhoto, onCameraBlocked -> picking(onPhoto, onCameraBlocked) },
                 onSharePhoto = onSharePhoto,
+                finder = finder,
             )
         }
         waitForIdle()

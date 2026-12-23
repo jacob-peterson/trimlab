@@ -10,7 +10,9 @@ import org.jetbrains.skia.ImageInfo
 import kotlin.math.roundToInt
 
 @Composable
-internal actual fun rememberForegroundFinder(): ForegroundFinder? = null
+internal actual fun rememberPhotoFinder(): PhotoFinder? = PhotoDepthFinder
+
+private val PhotoDepthFinder = DepthFinder(::depthOf)
 
 internal actual fun coverImage(cover: Cover): ImageBitmap {
     val info = ImageInfo.makeN32(cover.width, cover.height, ColorAlphaType.PREMUL)

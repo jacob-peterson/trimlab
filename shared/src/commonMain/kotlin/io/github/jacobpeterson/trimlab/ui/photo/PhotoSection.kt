@@ -24,13 +24,10 @@ import io.github.jacobpeterson.trimlab.ui.layers.RowInset
 import io.github.jacobpeterson.trimlab.ui.layers.plusHorizontal
 import io.github.jacobpeterson.trimlab.ui.theme.TrimLabPreview
 
-internal class PhotoTools(
-    val onCorners: () -> Unit,
-    val onForeground: () -> Unit,
-    val onWallSize: () -> Unit,
-    val onChange: (() -> Unit)?,
-    val onShare: (() -> Unit)?,
-    val onDelete: () -> Unit,
+internal class PhotoTool(
+    val label: String,
+    val onClick: () -> Unit,
+    val icon: AppIcon? = null,
 )
 
 @Composable
@@ -40,12 +37,13 @@ internal fun PhotoSection(
     onShown: (Boolean) -> Unit,
     open: Boolean,
     onToggle: () -> Unit,
-    tools: PhotoTools,
+    tools: List<PhotoTool>,
+    onDelete: () -> Unit,
     modifier: Modifier = Modifier,
     contentPadding: PaddingValues = PaddingValues(),
 ) {
     val inset = contentPadding.plusHorizontal(RowInset)
-    DeletableLayer(PHOTO_LAYER, tools.onDelete, contentPadding, modifier) {
+    DeletableLayer(PHOTO_LAYER, onDelete, contentPadding, modifier) {
         LayerRow(
             swatch = emptyList(),
             name = PHOTO_LAYER,
@@ -61,33 +59,29 @@ internal fun PhotoSection(
         AnimatedVisibility(visible = open) {
             Column(Modifier.fillMaxWidth().padding(bottom = 12.dp)) {
                 FlowRow(Modifier.padding(inset), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-                    Tool(WALL_CORNERS, tools.onCorners)
-                    Tool(IN_FRONT, tools.onForeground)
-                    Tool("Wall size", tools.onWallSize)
-                    tools.onChange?.let { Tool(CHANGE_PHOTO, it) }
-                    tools.onShare?.let { Tool(SHARE_PHOTO, it, AppIcon.SHARE) }
+                    tools.forEach { Tool(it) }
                 }
-                DeleteButton(tools.onDelete, Modifier.align(Alignment.End).padding(inset))
+                DeleteButton(onDelete, Modifier.align(Alignment.End).padding(inset))
             }
         }
     }
 }
 
 @Composable
-private fun Tool(
-    label: String,
-    onClick: () -> Unit,
-    icon: AppIcon? = null,
-) = AssistChip(
-    onClick = onClick,
-    label = { Text(label) },
-    leadingIcon = icon?.let { { AppIcon(it, contentDescription = null, modifier = Modifier.size(18.dp)) } },
-)
+private fun Tool(tool: PhotoTool) =
+    AssistChip(
+        onClick = tool.onClick,
+        label = { Text(tool.label) },
+        leadingIcon =
+            tool.icon?.let { { AppIcon(it, contentDescription = null, modifier = Modifier.size(18.dp)) } },
+    )
 
 internal const val PHOTO_LAYER = "Photo"
 internal const val SHOW_PHOTO = "Show the photo"
 internal const val WALL_CORNERS = "The wall's corners"
 internal const val IN_FRONT = "What stands in front"
+internal const val FIND_OPENINGS = "Find openings"
+internal const val WALL_SIZE = "Wall size"
 internal const val CHANGE_PHOTO = "Change the photo"
 internal const val SHARE_PHOTO = "Share the photo"
 
@@ -107,10 +101,13 @@ private fun PhotoSectionPreview(open: Boolean) =
         onShown = {},
         open = open,
         onToggle = {},
-        tools = PhotoTools({}, {}, {}, {}, {}, {}),
+        tools =
+            listOf(WALL_CORNERS, IN_FRONT, FIND_OPENINGS, WALL_SIZE, CHANGE_PHOTO).map { PhotoTool(it, {}) } +
+                PhotoTool(SHARE_PHOTO, {}, AppIcon.SHARE),
+        onDelete = {},
         contentPadding = PaddingValues(horizontal = 16.dp),
     )
 
 @Preview
 @Composable
-private fun ToolPreview() = TrimLabPreview { Tool(SHARE_PHOTO, onClick = {}, icon = AppIcon.SHARE) }
+private fun ToolPreview() = TrimLabPreview { Tool(PhotoTool(SHARE_PHOTO, {}, AppIcon.SHARE)) }
