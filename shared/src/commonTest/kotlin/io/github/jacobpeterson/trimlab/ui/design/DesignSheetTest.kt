@@ -51,14 +51,15 @@ class DesignSheetTest : ComposeUiTest() {
         }
 
     @Test
-    fun theSheetPullsDownToItsHandleAndUpOverTheWall() =
+    fun theSheetPullsDownAsFarAsTheAddButtonAndUpOverTheWall() =
         runComposeUiTest {
             show()
             val half = sheet().height
 
             pullDown()
             assertTrue(sheet().height < half / 2)
-            onNodeWithTag(ADD_BUTTON).assertIsDisplayed()
+            val add = onNodeWithTag(ADD_BUTTON).assertIsDisplayed().fetchSemanticsNode().boundsInRoot
+            assertTrue(add.top >= sheet().top, "$add sits on ${sheet()}")
 
             onNodeWithTag(SHEET_HANDLE).performClick()
             waitForIdle()

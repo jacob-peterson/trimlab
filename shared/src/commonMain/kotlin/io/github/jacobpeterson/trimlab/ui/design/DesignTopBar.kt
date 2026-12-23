@@ -48,6 +48,7 @@ fun DesignTopBar(
     onDesigns: () -> Unit = {},
     onClear: () -> Unit = {},
     hasPhoto: Boolean = false,
+    onShare: (() -> Unit)? = null,
 ) {
     var naming by rememberSaveable { mutableStateOf(false) }
     var startingNew by rememberSaveable { mutableStateOf(false) }
@@ -71,6 +72,9 @@ fun DesignTopBar(
                 onClick = { onAction(EditorAction.Redo) },
                 enabled = state.canRedo,
             ) { AppIcon(AppIcon.REDO, "Redo") }
+            if (onShare != null) {
+                IconButton(onClick = onShare) { AppIcon(AppIcon.SHARE, SHARE_PHOTO) }
+            }
             Box {
                 IconButton(onClick = { menu = true }) { AppIcon(AppIcon.MORE, "More") }
                 DropdownMenu(expanded = menu, onDismissRequest = { menu = false }) {
@@ -143,6 +147,8 @@ fun DesignTopBar(
     }
 }
 
+internal const val SHARE_PHOTO = "Share the photo"
+
 internal val UnitSystem.displayName: String
     get() =
         when (this) {
@@ -164,6 +170,7 @@ private fun DesignTopBarPreview() =
             onWallSize = {},
             onCutList = {},
             onLicences = {},
+            onShare = {},
         )
     }
 

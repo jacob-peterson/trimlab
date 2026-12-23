@@ -37,11 +37,11 @@ internal enum class SheetStop { LOW, HALF, FULL }
 internal class SheetTops(
     room: Dp,
     picture: Dp,
-    handle: Dp,
+    lowest: Dp,
 ) {
     val full: Dp = minOf(SmallestPicture, room / 2)
     val half: Dp = minOf(room / 2, picture).coerceAtLeast(full)
-    val low: Dp = (room - handle).coerceAtLeast(half)
+    val low: Dp = (room - lowest).coerceAtLeast(half)
 }
 
 @Composable
@@ -96,7 +96,7 @@ internal fun SheetHandle(
 
 internal const val SHEET_HANDLE = "sheet-handle"
 
-internal val SheetHandleHeight = 24.dp
+private val SheetHandleHeight = 24.dp
 private val SmallestPicture = 120.dp
 
 @Preview(widthDp = 360)

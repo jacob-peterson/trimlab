@@ -25,6 +25,7 @@ import io.github.jacobpeterson.trimlab.ui.TrimLabApp
 import io.github.jacobpeterson.trimlab.ui.WallEditorViewModel
 import io.github.jacobpeterson.trimlab.ui.design.GRIP
 import io.github.jacobpeterson.trimlab.ui.design.NO_OPENINGS
+import io.github.jacobpeterson.trimlab.ui.design.SHARE_PHOTO
 import io.github.jacobpeterson.trimlab.ui.design.START
 import io.github.jacobpeterson.trimlab.ui.layers.ADD_BUTTON
 import io.github.jacobpeterson.trimlab.ui.layers.ADD_PHOTO
@@ -225,16 +226,18 @@ class PlainPhotoTest : ComposeUiTest() {
         }
 
     @Test
-    fun thePhotoIsSharedFromItsLayer() =
+    fun thePhotoIsSharedFromTheTopBarWhileItIsShown() =
         runComposeUiTest {
             val shared = mutableListOf<ByteArray>()
             showWithPhoto { shared += it }
 
-            openPhotoLayer()
-            onNodeWithText(SHARE_PHOTO).performScrollTo().performClick()
+            onNodeWithContentDescription(SHARE_PHOTO).performClick()
             waitUntil(timeoutMillis = LOAD_TIMEOUT) { shared.isNotEmpty() }
 
             assertEquals(1, shared.single().decodeToImageBitmap().width)
+
+            onNodeWithContentDescription(SHOW_PHOTO).performScrollTo().performClick()
+            onNodeWithContentDescription(SHARE_PHOTO).assertDoesNotExist()
         }
 
     @Test

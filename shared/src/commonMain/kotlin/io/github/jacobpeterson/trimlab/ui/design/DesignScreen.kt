@@ -61,7 +61,6 @@ import io.github.jacobpeterson.trimlab.model.WallPhoto
 import io.github.jacobpeterson.trimlab.scene.Dimension
 import io.github.jacobpeterson.trimlab.scene.handles.HandleId
 import io.github.jacobpeterson.trimlab.scene.view.WallHole
-import io.github.jacobpeterson.trimlab.ui.AppIcon
 import io.github.jacobpeterson.trimlab.ui.EditorAction
 import io.github.jacobpeterson.trimlab.ui.SampleDesigns
 import io.github.jacobpeterson.trimlab.ui.WALL
@@ -80,7 +79,6 @@ import io.github.jacobpeterson.trimlab.ui.photo.PhotoPicking
 import io.github.jacobpeterson.trimlab.ui.photo.PhotoPickingDialog
 import io.github.jacobpeterson.trimlab.ui.photo.PhotoSection
 import io.github.jacobpeterson.trimlab.ui.photo.PhotoTool
-import io.github.jacobpeterson.trimlab.ui.photo.SHARE_PHOTO
 import io.github.jacobpeterson.trimlab.ui.photo.WALL_CORNERS
 import io.github.jacobpeterson.trimlab.ui.photo.WALL_SIZE
 import io.github.jacobpeterson.trimlab.ui.photo.photoWithTrim
@@ -227,6 +225,7 @@ fun DesignScreen(
                     offerUndo("Design cleared")
                 },
                 hasPhoto = photo != null,
+                onShare = share.takeIf { inRoom },
             )
         },
         snackbarHost = { SnackbarHost(snackbar) },
@@ -259,7 +258,7 @@ fun DesignScreen(
                     }
             val picture =
                 image?.takeIf { inRoom }?.heightToFill(maxWidth) ?: state.design.wall.heightToFill(maxWidth)
-            val tops = SheetTops(maxHeight, picture, SheetHandleHeight + bottomInset)
+            val tops = SheetTops(maxHeight, picture, ClearOfTheAddButton + bottomInset)
             val settled = sheet.topWithin(tops)
             val keypadTop = with(LocalDensity.current) { (maxHeight - KeypadSheetHeight).roundToPx() }
             val fullTop = with(LocalDensity.current) { tops.full.roundToPx() }
@@ -372,7 +371,6 @@ fun DesignScreen(
                                             find?.let { PhotoTool(FIND_OPENINGS, it) },
                                             PhotoTool(WALL_SIZE, onWallSize),
                                             pickPhoto?.let { PhotoTool(CHANGE_PHOTO, it) },
-                                            share?.let { PhotoTool(SHARE_PHOTO, it, AppIcon.SHARE) },
                                         ),
                                     onDelete = {
                                         onDrawnWall(true)

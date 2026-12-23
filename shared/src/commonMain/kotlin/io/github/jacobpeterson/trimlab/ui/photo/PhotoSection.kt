@@ -16,7 +16,6 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.ImageBitmap
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
-import io.github.jacobpeterson.trimlab.ui.AppIcon
 import io.github.jacobpeterson.trimlab.ui.layers.DeletableLayer
 import io.github.jacobpeterson.trimlab.ui.layers.DeleteButton
 import io.github.jacobpeterson.trimlab.ui.layers.LayerRow
@@ -27,7 +26,6 @@ import io.github.jacobpeterson.trimlab.ui.theme.TrimLabPreview
 internal class PhotoTool(
     val label: String,
     val onClick: () -> Unit,
-    val icon: AppIcon? = null,
 )
 
 @Composable
@@ -68,13 +66,7 @@ internal fun PhotoSection(
 }
 
 @Composable
-private fun Tool(tool: PhotoTool) =
-    AssistChip(
-        onClick = tool.onClick,
-        label = { Text(tool.label) },
-        leadingIcon =
-            tool.icon?.let { { AppIcon(it, contentDescription = null, modifier = Modifier.size(18.dp)) } },
-    )
+private fun Tool(tool: PhotoTool) = AssistChip(onClick = tool.onClick, label = { Text(tool.label) })
 
 internal const val PHOTO_LAYER = "Photo"
 internal const val SHOW_PHOTO = "Show the photo"
@@ -83,7 +75,6 @@ internal const val IN_FRONT = "What stands in front"
 internal const val FIND_OPENINGS = "Find openings"
 internal const val WALL_SIZE = "Wall size"
 internal const val CHANGE_PHOTO = "Change the photo"
-internal const val SHARE_PHOTO = "Share the photo"
 
 @Preview(widthDp = 400)
 @Composable
@@ -102,12 +93,11 @@ private fun PhotoSectionPreview(open: Boolean) =
         open = open,
         onToggle = {},
         tools =
-            listOf(WALL_CORNERS, IN_FRONT, FIND_OPENINGS, WALL_SIZE, CHANGE_PHOTO).map { PhotoTool(it, {}) } +
-                PhotoTool(SHARE_PHOTO, {}, AppIcon.SHARE),
+            listOf(WALL_CORNERS, IN_FRONT, FIND_OPENINGS, WALL_SIZE, CHANGE_PHOTO).map { PhotoTool(it, {}) },
         onDelete = {},
         contentPadding = PaddingValues(horizontal = 16.dp),
     )
 
 @Preview
 @Composable
-private fun ToolPreview() = TrimLabPreview { Tool(PhotoTool(SHARE_PHOTO, {}, AppIcon.SHARE)) }
+private fun ToolPreview() = TrimLabPreview { Tool(PhotoTool(WALL_CORNERS, {})) }
