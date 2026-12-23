@@ -2,7 +2,7 @@
 
 Notable changes to TrimLab, newest first.
 
-## [0.2.0] - unreleased
+## [0.2.0] - 2026-12-22
 
 Measure the wall with your phone's camera, put doors, windows and outlets on
 it, and keep as many designs as you like.
@@ -14,6 +14,10 @@ it, and keep as many designs as you like.
 - Tap the corners of each door and window to place them too.
 - Check and correct everything on a confirm screen before it is used. Phone AR
   can be off by a little, so check with a tape before you cut.
+- **Measuring on Android is experimental.** On the one phone it was tried on, a
+  Galaxy Z Fold3, tracking kept dropping out and a wall came out about 18"
+  short. The scanner now asks you to start over when it notices the phone has
+  lost its place, but always check the size with a tape.
 
 ### Doors, windows and outlets
 

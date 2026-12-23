@@ -751,9 +751,9 @@ Saved designs build on what is there: the editor already saves every finished ed
 
 - [x] Day 90, clearing: `feat(editor): clear the design` (takes off every trim layer and opening and puts the wall paint back to the default, keeping the name, wall size and units, as one undo entry), `feat(ui): Clear design button in the menu` (with an undo snackbar, and disabled when there is nothing to clear), `test(ui): undo brings a cleared design back`.
 - [x] Day 91, openings in the scanner: `feat(ios): tap a door or window's corners after the wall` (the same Add opening flow as Android, each corner placed by `WallScan.onWall` from the raycast query's ray).
-- [ ] Day 92, real iPhone: `docs: iOS AR checklist in docs/testing-ar.md`, then run both checklists on real phones and fix what they turn up. Check that Open settings lands on TrimLab's own page: the iOS 27.2 simulator stops at the front page of Settings. The iPhone checklist passed on Dec 22, after fixes for openings that landed off the wall and screens clipped at the bottom; the Android one is still to run.
+- [ ] Day 92, real iPhone: `docs: iOS AR checklist in docs/testing-ar.md`, then run both checklists on real phones and fix what they turn up. Check that Open settings lands on TrimLab's own page: the iOS 27.2 simulator stops at the front page of Settings. The iPhone checklist passed on Dec 22, after fixes for openings that landed off the wall and screens clipped at the bottom; the Android one failed the same day on a Galaxy Z Fold3 (tracking kept restarting, no wall found, sizes about 18" short), so v0.2.0 calls Android measuring experimental and this day stays open until it passes on a real phone.
 - [x] Day 93, README: `docs: how measuring works`. A GIF of a scan was planned too, but dropped on Dec 22: it would show the inside of a home.
-- [ ] Day 94, release: `docs: changelog for 0.2.0`, version numbers, tag `v0.2.0`.
+- [x] Day 94, release: `docs: changelog for 0.2.0`, version numbers, tag `v0.2.0`.
 
 **Two repos for the daily build.** From day 6 the daily build works with jacob-peterson/trimlab and jacob-peterson/tapeline cloned side by side, and pushes each day's commits to the main branch of the repo named above. On a day that touches both, it pushes tapeline first, so TrimLab's CI checkout already has the new code. Days 1 to 5 touch trimlab only.
 

@@ -65,6 +65,10 @@ turns them into a width, a height and openings, so both phones do the same math
 and it is tested without a camera. Phone AR can be off by a little: check with
 a tape before you cut.
 
+Measuring on Android is experimental: it has not yet passed its checklist on a
+real phone. If only the floor is found, the scanner asks for the wall's bottom
+corners instead, and if the phone loses its place it asks you to start over.
+
 ## Modules
 
 | Module | What it holds |
