@@ -13,9 +13,11 @@ import io.github.jacobpeterson.trimlab.editor.endScrub
 import io.github.jacobpeterson.trimlab.measure.PhotoCorners
 import io.github.jacobpeterson.trimlab.measure.WallPhoto
 import io.github.jacobpeterson.trimlab.model.WallDesign
+import io.github.jacobpeterson.trimlab.ui.photo.ForegroundFinder
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
+import kotlinx.coroutines.flow.collectLatest
 import kotlinx.coroutines.flow.distinctUntilChanged
 import kotlinx.coroutines.flow.filter
 import kotlinx.coroutines.flow.map
@@ -33,6 +35,7 @@ data class OpenDesign(
 class WallEditorViewModel(
     initial: SavedDesign,
     private val store: DesignStore? = null,
+    finder: ForegroundFinder? = null,
 ) : ViewModel() {
     constructor(design: WallDesign) : this(SavedDesign(id = 0, name = DEFAULT_DESIGN_NAME, design = design))
 
@@ -60,6 +63,16 @@ class WallEditorViewModel(
                     .map { it.design }
                     .distinctUntilChanged()
                     .collect { saving.withLock { store.saveEdit() } }
+            }
+        }
+        if (finder != null) {
+            viewModelScope.launch {
+                _photo
+                    .map { photo -> photo?.takeIf { it.foreground == null }?.image }
+                    .distinctUntilChanged { before, after -> before === after }
+                    .collectLatest { image ->
+                        if (image != null) finder.find(image)?.let { setPhotoForeground(it, foundIn = image) }
+                    }
             }
         }
     }
@@ -171,10 +184,15 @@ class WallEditorViewModel(
         }
     }
 
-    private fun setPhotoForeground(foreground: ByteArray) {
+    private fun setPhotoForeground(
+        foreground: ByteArray,
+        foundIn: ByteArray? = null,
+    ) {
         viewModelScope.launch {
             saving.withLock {
-                _photo.update { photo -> photo?.copy(foreground = foreground) }
+                val photo = _photo.value ?: return@withLock
+                if (foundIn != null && (photo.foreground != null || photo.image !== foundIn)) return@withLock
+                _photo.value = photo.copy(foreground = foreground)
                 store?.setPhotoForeground(_open.value.id, foreground)
             }
         }

@@ -59,6 +59,7 @@ import io.github.jacobpeterson.trimlab.ui.photo.CornersScreen
 import io.github.jacobpeterson.trimlab.ui.photo.ForegroundScreen
 import io.github.jacobpeterson.trimlab.ui.photo.PhotoPicking
 import io.github.jacobpeterson.trimlab.ui.photo.StartingCorners
+import io.github.jacobpeterson.trimlab.ui.photo.rememberForegroundFinder
 import io.github.jacobpeterson.trimlab.ui.photo.rememberPhotoPicking
 import io.github.jacobpeterson.trimlab.ui.photo.rememberPhotoSharing
 import io.github.jacobpeterson.trimlab.ui.theme.TrimLabTheme
@@ -81,7 +82,8 @@ fun App(
         value = designs.openLast(orStartWith = SampleDesigns.emptyWall)
     }
     val design = opened ?: return TrimLabTheme { Surface(Modifier.fillMaxSize()) {} }
-    val viewModel = viewModel { WallEditorViewModel(design, designs) }
+    val finder = rememberForegroundFinder()
+    val viewModel = viewModel { WallEditorViewModel(design, designs, finder) }
     val state by viewModel.state.collectAsStateWithLifecycle()
     val open by viewModel.open.collectAsStateWithLifecycle()
     val photo by viewModel.photo.collectAsStateWithLifecycle()
