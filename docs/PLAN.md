@@ -750,16 +750,24 @@ Saved designs build on what is there: the editor already saves every finished ed
 **Week 14: clearing a design, the rest of AR on iOS and v0.2.0, all in trimlab**
 
 - [x] Day 90, clearing: `feat(editor): clear the design` (takes off every trim layer and opening and puts the wall paint back to the default, keeping the name, wall size and units, as one undo entry), `feat(ui): Clear design button in the menu` (with an undo snackbar, and disabled when there is nothing to clear), `test(ui): undo brings a cleared design back`.
-- [ ] Day 91, openings in the scanner: `feat(ios): tap a door or window's corners after the wall` (the same Add opening flow as Android, each corner placed by `WallScan.onWall` from the raycast query's ray).
+- [x] Day 91, openings in the scanner: `feat(ios): tap a door or window's corners after the wall` (the same Add opening flow as Android, each corner placed by `WallScan.onWall` from the raycast query's ray).
 - [ ] Day 92, real iPhone: `docs: iOS AR checklist in docs/testing-ar.md`, then run both checklists on real phones and fix what they turn up. Check that Open settings lands on TrimLab's own page: the iOS 27.2 simulator stops at the front page of Settings.
 - [ ] Day 93, README: `docs: AR GIF and how measuring works`, recorded on a real phone.
 - [ ] Day 94, release: `docs: changelog for 0.2.0`, version numbers, tag `v0.2.0`.
 
 **Two repos for the daily build.** From day 6 the daily build works with jacob-peterson/trimlab and jacob-peterson/tapeline cloned side by side, and pushes each day's commits to the main branch of the repo named above. On a day that touches both, it pushes tapeline first, so TrimLab's CI checkout already has the new code. Days 1 to 5 touch trimlab only.
 
-**The photo week at a glance (week 15)**
+**Week 15: your wall in a photo, all in trimlab**
 
-- Week 15, your wall in a photo: capture a photo with the four corners during the AR scan, a perspective warp (homography) of the scene onto the photo, a "See it in my room" toggle on the design screen, dragging four corners onto a plain photo on phones without AR, matching the drawing's brightness to the photo, sharing the image, and tag `v0.3.0`.
+The warp comes first, because everything else draws with it and it needs no phone. The scan's photo follows, then the photo view, and phones without AR get the same view from a plain photo. Days 97 and 101 need real phones.
+
+- [x] Day 95, the warp: `feat(scene): perspective warp from the flat wall onto a photo's corners` (a homography from the flat drawing to four points in the photo and back again, with none for corners that cross, fold or mirror the wall), `feat(ui): draw the wall warped onto a photo` (the same scene `WallCanvas` draws, cut to the wall's edges, so the photo shows all around it).
+- [ ] Day 96, the wall's corners in the photo: `feat(measure): the wall's four corners from its taps` (where the left and right edges meet the floor and ceiling lines on the wall's plane), `feat(measure): a camera puts a point in the room onto its photo` (the camera's place and lens at the moment of the photo, with nothing for a point behind it), `feat(measure): a scan carries its photo and corners` (optional, so a scan without a photo still measures).
+- [ ] Day 97, the scan's photo: `feat(android): take a photo at the end of the scan`, `feat(ios): take a photo at the end of the scan` (after the taps, a prompt to step back until all four corners are in view, a shutter that waits for them, and Skip; the dots and grid stay out of the photo). The camera text in `Info.plist` says nothing is recorded, so it changes here.
+- [ ] Day 98, see it in my room: `feat(data): a photo and its corners for each design` (the photo as a file in the app's own storage, deleted with its design), `feat(ui): See it in my room on the design screen` (a toggle between the flat drawing and the photo, shown once the design has a photo; editing stays on the flat drawing).
+- [ ] Day 99, a plain photo: `feat(ui): take or pick a photo of the wall`, `feat(ui): drag the photo's four corners onto the wall` (with a magnified view under the finger, the wall drawn live and Done disabled while the corners cross; it also corrects the corners of a scan's photo).
+- [ ] Day 100, light and sharing: `feat(scene): match the drawing's brightness to the photo` (from the photo's own light inside the wall's corners), `feat(ui): share the photo with the new trim` (at the photo's full size, through the system share sheet).
+- [ ] Day 101, real phones and release: `docs: photo checklist in docs/testing-ar.md`, run on both phones with fixes for what it turns up, `docs: the photo view in the README`, `docs: changelog for 0.3.0`, version numbers, tag `v0.3.0`.
 
 ## Decided choices
 
