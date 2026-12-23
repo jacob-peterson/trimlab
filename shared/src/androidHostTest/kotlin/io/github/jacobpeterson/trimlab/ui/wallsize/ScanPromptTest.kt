@@ -32,4 +32,21 @@ class ScanPromptTest {
     fun withOnlyTheFloorFoundTheCornersAreAskedForOnTheFloor() {
         assertEquals("Tap the wall's bottom left corner, on the floor", prompt(WallSight.ON_FLOOR))
     }
+
+    @Test
+    fun thePhotoAsksToStepBackUntilTheCornersAreInView() {
+        assertEquals(
+            "For a photo of the wall, step back until all four corners are in view",
+            photoPrompt(WallSight.ON_WALL, inView = false),
+        )
+        assertEquals("Take a photo to see your trim in the room", photoPrompt(WallSight.ON_FLOOR, inView = true))
+    }
+
+    @Test
+    fun losingTheWallBeforeThePhotoStillOffersToSkipIt() {
+        assertEquals(
+            "Lost sight of the wall. Skip the photo, or go back to scan again",
+            photoPrompt(WallSight.UNRELIABLE, inView = false),
+        )
+    }
 }

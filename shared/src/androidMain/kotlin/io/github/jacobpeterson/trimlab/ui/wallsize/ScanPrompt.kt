@@ -30,6 +30,16 @@ internal fun scanPrompt(
         WallSight.ON_FLOOR -> if (missed) MISSED else next.promptFromFloor
     }
 
+internal fun photoPrompt(
+    sight: WallSight,
+    inView: Boolean,
+): String =
+    when {
+        !sight.canTap -> "Lost sight of the wall. Skip the photo, or go back to scan again"
+        inView -> "Take a photo to see your trim in the room"
+        else -> "For a photo of the wall, step back until all four corners are in view"
+    }
+
 private const val MISSED = "That tap missed. Try again"
 
 private val ScanTap?.promptFromFloor: String

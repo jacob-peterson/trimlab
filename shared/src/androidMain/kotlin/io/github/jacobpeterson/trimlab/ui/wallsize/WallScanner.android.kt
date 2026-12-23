@@ -11,6 +11,7 @@ import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.BoxWithConstraints
 import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.ColumnScope
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.WindowInsets
 import androidx.compose.foundation.layout.aspectRatio
@@ -53,8 +54,10 @@ import io.github.jacobpeterson.trimlab.measure.ScanResult
 import io.github.jacobpeterson.trimlab.measure.Sightline
 import io.github.jacobpeterson.trimlab.measure.Vec3
 import io.github.jacobpeterson.trimlab.measure.WallPatch
+import io.github.jacobpeterson.trimlab.measure.WallPoints
 import io.github.jacobpeterson.trimlab.measure.WallScan
 import io.github.jacobpeterson.trimlab.measure.bestFor
+import io.github.jacobpeterson.trimlab.measure.corners
 import io.github.jacobpeterson.trimlab.measure.fittedTo
 import io.github.jacobpeterson.trimlab.measure.hasDrifted
 import io.github.jacobpeterson.trimlab.measure.wallStandingOn
@@ -105,6 +108,9 @@ private fun WallScan(
     var scan by remember { mutableStateOf(WallScan()) }
     var sightlines by remember { mutableStateOf(emptyList<AnchoredSightline>()) }
     var picture by remember { mutableStateOf(Size(WIDE, HIGH)) }
+    var measured by remember { mutableStateOf<WallPoints?>(null) }
+    var inView by remember { mutableStateOf(false) }
+    var shooting by remember { mutableStateOf(false) }
     val latest = remember { LatestFrame() }
 
     BoxWithConstraints(modifier.background(Color.Black), contentAlignment = Alignment.Center) {
@@ -128,6 +134,17 @@ private fun WallScan(
                     val taken = sightlines.map { it.sightline }
                     val wall = latest.wallAlong(taken)
                     if (wall != null) scan = scan.fittedTo(listOf(wall), taken) ?: scan
+                }
+                val size = measured
+                val corners = scan.points?.corners
+                if (size != null && corners != null) {
+                    inView = sight.canTap && frame.holds(corners)
+                    shooting = shooting && inView
+                    val photo = if (shooting) frame.photograph(corners) else null
+                    if (photo != null) {
+                        shooting = false
+                        onResult(ScanResult.Measured(size, photo))
+                    }
                 }
             },
             onTrackingFailureChanged = { trouble = it ?: TrackingFailureReason.NONE },
@@ -158,7 +175,18 @@ private fun WallScan(
                 LineNode(start = from.toPosition(), end = to.toPosition(), materialInstance = dot)
             }
         }
-        ScannerControls(
+        measured?.let { size ->
+            PhotoControls(
+                prompt = photoPrompt(sight, inView),
+                canShoot = inView && !shooting,
+                onBack = {
+                    measured = null
+                    shooting = false
+                },
+                onSkip = { onResult(ScanResult.Measured(size)) },
+                onShoot = { shooting = true },
+            )
+        } ?: ScannerControls(
             prompt = scanPrompt(sight, trouble, missed, scan.next),
             unreliable = sight == WallSight.UNRELIABLE,
             canUndo = scan.canUndo,
@@ -179,7 +207,10 @@ private fun WallScan(
                 sight = WallSight.NOT_TRACKING
             },
             onAddOpening = { scan = scan.addOpening() },
-            onDone = { scan.points?.let { onResult(ScanResult.Measured(it)) } },
+            onDone = {
+                measured = scan.points
+                inView = false
+            },
         )
     }
 }
@@ -193,7 +224,7 @@ private fun widestCameraConfig(session: Session): CameraConfig =
         ).maxWithOrNull(
             compareBy<CameraConfig> { it.textureSize.height.toFloat() / it.textureSize.width }
                 .thenBy { it.textureSize.width }
-                .thenByDescending { it.imageSize.width },
+                .thenBy { it.imageSize.width },
         ) ?: session.cameraConfig
 
 private class LatestFrame {
@@ -288,9 +319,9 @@ private fun Plane.toWallPatch() =
         height = extentZ.toDouble(),
     )
 
-private val Pose.position: Vec3 get() = Vec3(tx().toDouble(), ty().toDouble(), tz().toDouble())
+internal val Pose.position: Vec3 get() = Vec3(tx().toDouble(), ty().toDouble(), tz().toDouble())
 
-private fun FloatArray.toVec3() = Vec3(this[0].toDouble(), this[1].toDouble(), this[2].toDouble())
+internal fun FloatArray.toVec3() = Vec3(this[0].toDouble(), this[1].toDouble(), this[2].toDouble())
 
 private fun Vec3.toFloats() = floatArrayOf(x.toFloat(), y.toFloat(), z.toFloat())
 
@@ -312,6 +343,38 @@ private fun ScannerControls(
     onStartOver: () -> Unit,
     onAddOpening: () -> Unit,
     onDone: () -> Unit,
+) = OverCamera(prompt) {
+    if (canAddOpening && !unreliable) FilledTonalButton(onClick = onAddOpening) { Text("Add opening") }
+    Row(horizontalArrangement = Arrangement.spacedBy(12.dp)) {
+        FilledTonalButton(onClick = onCancel) { Text("Cancel") }
+        if (unreliable) {
+            Button(onClick = onStartOver) { Text("Start over") }
+        } else {
+            FilledTonalButton(onClick = onUndo, enabled = canUndo) { Text("Undo") }
+            Button(onClick = onDone, enabled = canFinish) { Text("Done") }
+        }
+    }
+}
+
+@Composable
+private fun PhotoControls(
+    prompt: String,
+    canShoot: Boolean,
+    onBack: () -> Unit,
+    onSkip: () -> Unit,
+    onShoot: () -> Unit,
+) = OverCamera(prompt) {
+    Row(horizontalArrangement = Arrangement.spacedBy(12.dp)) {
+        FilledTonalButton(onClick = onBack) { Text("Back") }
+        FilledTonalButton(onClick = onSkip) { Text("Skip") }
+        Button(onClick = onShoot, enabled = canShoot) { Text("Take photo") }
+    }
+}
+
+@Composable
+private fun OverCamera(
+    prompt: String,
+    buttons: @Composable ColumnScope.() -> Unit,
 ) {
     Column(
         Modifier.fillMaxSize().windowInsetsPadding(WindowInsets.safeDrawing).padding(16.dp),
@@ -329,18 +392,11 @@ private fun ScannerControls(
                 modifier = Modifier.padding(16.dp),
             )
         }
-        Column(Modifier.fillMaxWidth(), horizontalAlignment = Alignment.CenterHorizontally) {
-            if (canAddOpening && !unreliable) FilledTonalButton(onClick = onAddOpening) { Text("Add opening") }
-            Row(horizontalArrangement = Arrangement.spacedBy(12.dp)) {
-                FilledTonalButton(onClick = onCancel) { Text("Cancel") }
-                if (unreliable) {
-                    Button(onClick = onStartOver) { Text("Start over") }
-                } else {
-                    FilledTonalButton(onClick = onUndo, enabled = canUndo) { Text("Undo") }
-                    Button(onClick = onDone, enabled = canFinish) { Text("Done") }
-                }
-            }
-        }
+        Column(
+            Modifier.fillMaxWidth(),
+            horizontalAlignment = Alignment.CenterHorizontally,
+            content = buttons,
+        )
     }
 }
 
@@ -374,6 +430,21 @@ private fun ScannerControlsPreview(sight: WallSight) =
                 onStartOver = {},
                 onAddOpening = {},
                 onDone = {},
+            )
+        }
+    }
+
+@Preview(widthDp = 400, heightDp = 800)
+@Composable
+private fun PhotoControlsPreview() =
+    TrimLabPreview {
+        Box(Modifier.fillMaxSize()) {
+            PhotoControls(
+                prompt = photoPrompt(WallSight.ON_WALL, inView = true),
+                canShoot = true,
+                onBack = {},
+                onSkip = {},
+                onShoot = {},
             )
         }
     }
