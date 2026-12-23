@@ -53,6 +53,8 @@ Real phone only for the out-of-date case; uninstall works on both.
 
 - [ ] Move the phone slowly across the wall: within a few seconds the plane renderer's dots cover the wall.
 - [ ] Point at the floor: it is found as well (horizontal and vertical finding).
+- [ ] With only the floor found, the prompt asks for the wall's bottom corners on the floor, and the size still comes out within an inch.
+- [ ] The whole camera picture is shown, with black bars where the screen is a different shape, both portrait and landscape.
 - [ ] Cover the camera or turn the lights off: the prompt changes to the light message and back once it can see.
 - [ ] Shake the phone: the prompt says to move more slowly.
 - [ ] A plain white wall with nothing on it: the prompt asks for a part with some detail. Note how long finding takes.

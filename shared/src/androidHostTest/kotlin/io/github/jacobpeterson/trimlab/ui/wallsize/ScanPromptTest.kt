@@ -13,9 +13,9 @@ class ScanPromptTest {
 
     @Test
     fun aTapIsAskedForOnlyWhenItCanLand() {
-        val asking = WallSight.entries.filter { prompt(it) == "Tap the wall's left edge" }
+        val asking = WallSight.entries.filter { prompt(it).startsWith("Tap") }
 
-        assertEquals(listOf(WallSight.READY), asking)
+        assertEquals(WallSight.entries.filter { it.canTap }, asking)
     }
 
     @Test
@@ -25,6 +25,11 @@ class ScanPromptTest {
 
     @Test
     fun aMissedTapSaysSo() {
-        assertEquals("That tap missed the wall. Try again", prompt(WallSight.READY, missed = true))
+        assertEquals("That tap missed. Try again", prompt(WallSight.ON_WALL, missed = true))
+    }
+
+    @Test
+    fun withOnlyTheFloorFoundTheCornersAreAskedForOnTheFloor() {
+        assertEquals("Tap the wall's bottom left corner, on the floor", prompt(WallSight.ON_FLOOR))
     }
 }

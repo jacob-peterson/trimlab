@@ -9,7 +9,11 @@ internal enum class WallSight {
     NOT_TRACKING,
     LOST_PLACE,
     NO_WALL,
-    READY,
+    ON_WALL,
+    ON_FLOOR,
+    ;
+
+    val canTap: Boolean get() = this == ON_WALL || this == ON_FLOOR
 }
 
 internal fun scanPrompt(
@@ -21,9 +25,20 @@ internal fun scanPrompt(
     when (sight) {
         WallSight.NOT_TRACKING -> trouble.prompt
         WallSight.LOST_PLACE -> "Point at the part of the wall you tapped before"
-        WallSight.NO_WALL -> "Step slowly from side to side, facing the wall, until dots cover it"
-        WallSight.READY -> if (missed) "That tap missed the wall. Try again" else next.prompt
+        WallSight.NO_WALL -> "Step slowly from side to side, with the wall and the floor in view"
+        WallSight.ON_WALL -> if (missed) MISSED else next.prompt
+        WallSight.ON_FLOOR -> if (missed) MISSED else next.promptFromFloor
     }
+
+private const val MISSED = "That tap missed. Try again"
+
+private val ScanTap?.promptFromFloor: String
+    get() =
+        when (this) {
+            WallTap.LEFT -> "Tap the wall's bottom left corner, on the floor"
+            WallTap.RIGHT -> "Tap the wall's bottom right corner, on the floor"
+            else -> prompt
+        }
 
 private val ScanTap?.prompt: String
     get() =

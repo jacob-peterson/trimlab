@@ -2,15 +2,18 @@ package io.github.jacobpeterson.trimlab.ui.wallsize
 
 import android.Manifest.permission.CAMERA
 import android.content.pm.PackageManager
+import android.util.Size
 import androidx.activity.compose.LocalActivity
 import androidx.activity.compose.rememberLauncherForActivityResult
 import androidx.activity.result.contract.ActivityResultContracts
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.BoxWithConstraints
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.WindowInsets
+import androidx.compose.foundation.layout.aspectRatio
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
@@ -35,6 +38,8 @@ import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
 import androidx.core.content.ContextCompat
+import com.google.ar.core.CameraConfig
+import com.google.ar.core.CameraConfigFilter
 import com.google.ar.core.Config
 import com.google.ar.core.Frame
 import com.google.ar.core.Plane
@@ -50,6 +55,7 @@ import io.github.jacobpeterson.trimlab.measure.WallPatch
 import io.github.jacobpeterson.trimlab.measure.WallScan
 import io.github.jacobpeterson.trimlab.measure.bestFor
 import io.github.jacobpeterson.trimlab.measure.fittedTo
+import io.github.jacobpeterson.trimlab.measure.wallStandingOn
 import io.github.jacobpeterson.trimlab.ui.theme.TrimLabPreview
 import io.github.sceneview.ar.ARSceneView
 import io.github.sceneview.ar.rememberARCameraNode
@@ -57,6 +63,7 @@ import io.github.sceneview.math.Position
 import io.github.sceneview.rememberEngine
 import io.github.sceneview.rememberOnGestureListener
 import io.github.sceneview.utils.motionEventToRay
+import java.util.EnumSet
 
 @Composable
 internal actual fun ARWallScanner(
@@ -95,23 +102,30 @@ private fun WallScan(
     var missed by remember { mutableStateOf(false) }
     var scan by remember { mutableStateOf(WallScan()) }
     var sightlines by remember { mutableStateOf(emptyList<AnchoredSightline>()) }
+    var picture by remember { mutableStateOf(Size(WIDE, HIGH)) }
     val latest = remember { LatestFrame() }
 
-    Box(modifier) {
+    BoxWithConstraints(modifier.background(Color.Black), contentAlignment = Alignment.Center) {
+        val longSide = picture.width.toFloat() / picture.height
+        val aspect = if (maxWidth > maxHeight) longSide else 1 / longSide
+
         val engine = rememberEngine()
         val camera = rememberARCameraNode(engine)
         ARSceneView(
-            modifier = Modifier.fillMaxSize(),
+            modifier = Modifier.aspectRatio(aspect, matchHeightConstraintsFirst = maxWidth / maxHeight > aspect),
             engine = engine,
+            sessionCameraConfig = ::widestCameraConfig,
             cameraNode = camera,
             planeFindingMode = Config.PlaneFindingMode.HORIZONTAL_AND_VERTICAL,
             onSessionUpdated = { session, frame ->
                 latest.session = session
                 latest.frame = frame
                 sight = latest.sightOf(sightlines)
-                if (sight == WallSight.READY && sightlines.isNotEmpty()) {
-                    val wall = latest.chosenWall
-                    if (wall != null) scan = scan.fittedTo(listOf(wall), sightlines.map { it.sightline }) ?: scan
+                picture = session.cameraConfig.textureSize
+                if (sight.canTap && sightlines.isNotEmpty()) {
+                    val taken = sightlines.map { it.sightline }
+                    val wall = latest.wallAlong(taken)
+                    if (wall != null) scan = scan.fittedTo(listOf(wall), taken) ?: scan
                 }
             },
             onTrackingFailureChanged = { trouble = it ?: TrackingFailureReason.NONE },
@@ -120,7 +134,7 @@ private fun WallScan(
                 rememberOnGestureListener(
                     onSingleTapConfirmed = { event, _ ->
                         val session = latest.session
-                        val ready = latest.sightOf(sightlines) == WallSight.READY && scan.next != null
+                        val ready = latest.sightOf(sightlines).canTap && scan.next != null
                         if (session == null || !ready) return@rememberOnGestureListener
                         val ray = camera.view?.motionEventToRay(event) ?: return@rememberOnGestureListener
                         val tapped = Sightline(ray.origin.toVec3(), ray.direction.toVec3())
@@ -160,42 +174,70 @@ private fun WallScan(
     }
 }
 
+private fun widestCameraConfig(session: Session): CameraConfig =
+    session
+        .getSupportedCameraConfigs(
+            CameraConfigFilter(session)
+                .setFacingDirection(CameraConfig.FacingDirection.BACK)
+                .setTargetFps(EnumSet.of(CameraConfig.TargetFps.TARGET_FPS_30)),
+        ).maxWithOrNull(
+            compareBy<CameraConfig> { it.textureSize.height.toFloat() / it.textureSize.width }
+                .thenBy { it.textureSize.width }
+                .thenByDescending { it.imageSize.width },
+        ) ?: session.cameraConfig
+
 private class LatestFrame {
     var session: Session? = null
     var frame: Frame? = null
     private var chosen: Plane? = null
 
-    val chosenWall: WallPatch?
+    private val current: Plane?
         get() {
             chosen = generateSequence(chosen) { it.subsumedBy }.lastOrNull()
-            return chosen?.takeIf { it.trackingState == TrackingState.TRACKING }?.toWallPatch()
+            return chosen?.takeIf { it.trackingState == TrackingState.TRACKING }
         }
+
+    fun wallAlong(sightlines: List<Sightline>): WallPatch? =
+        current?.let { if (it.isWall) it.toWallPatch() else wallStandingOn(it.centerPose.position, sightlines) }
 
     fun chooseWall(sightlines: List<Sightline>): WallPatch? {
-        val patches = walls.associateBy { it.toWallPatch() }
-        val best = patches.keys.toList().bestFor(sightlines) ?: return null
-        chosen = patches[best]
-        return best
+        val first = sightlines.size == 1
+        if (first || current?.isWall == true) {
+            val patches = walls.associateBy { it.toWallPatch() }
+            val best = patches.keys.toList().bestFor(sightlines)
+            chosen = patches[best] ?: if (first) floor else chosen
+        }
+        return wallAlong(sightlines)
     }
 
-    fun sightOf(sightlines: List<AnchoredSightline>): WallSight =
-        when {
+    fun sightOf(sightlines: List<AnchoredSightline>): WallSight {
+        val surface = if (sightlines.isEmpty()) walls.firstOrNull() ?: floor else current
+        return when {
             frame?.camera?.trackingState != TrackingState.TRACKING -> WallSight.NOT_TRACKING
             sightlines.any { !it.isTracking } -> WallSight.LOST_PLACE
-            walls.isEmpty() -> WallSight.NO_WALL
-            else -> WallSight.READY
+            surface == null -> WallSight.NO_WALL
+            surface.isWall -> WallSight.ON_WALL
+            else -> WallSight.ON_FLOOR
+        }
+    }
+
+    private val walls: List<Plane> get() = planes.filter { it.isWall }
+
+    private val floor: Plane?
+        get() {
+            val eye = frame?.camera?.pose?.ty() ?: return null
+            return planes
+                .filter { it.type == Plane.Type.HORIZONTAL_UPWARD_FACING }
+                .minByOrNull { it.centerPose.ty() }
+                ?.takeIf { eye - it.centerPose.ty() > MIN_EYE_HEIGHT }
         }
 
-    private val walls: List<Plane>
+    private val planes: List<Plane>
         get() =
             session
                 ?.getAllTrackables(Plane::class.java)
                 .orEmpty()
-                .filter {
-                    it.type == Plane.Type.VERTICAL &&
-                        it.trackingState == TrackingState.TRACKING &&
-                        it.subsumedBy == null
-                }
+                .filter { it.trackingState == TrackingState.TRACKING && it.subsumedBy == null }
 }
 
 private class AnchoredSightline(
@@ -212,6 +254,8 @@ private class AnchoredSightline(
 
     fun forget() = anchor.detach()
 }
+
+private val Plane.isWall: Boolean get() = type == Plane.Type.VERTICAL
 
 private fun Plane.toWallPatch() =
     WallPatch(
@@ -274,6 +318,9 @@ private fun ScannerControls(
 
 private const val PROMPT_ALPHA = 0.85f
 private const val DOT_RADIUS = 0.015f
+private const val MIN_EYE_HEIGHT = 0.7f
+private const val WIDE = 1920
+private const val HIGH = 1080
 private val DotColor = Color(0xFFFFB300)
 
 @Preview(widthDp = 400, heightDp = 800)
