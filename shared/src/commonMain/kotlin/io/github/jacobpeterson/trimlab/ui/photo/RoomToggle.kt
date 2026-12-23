@@ -6,6 +6,7 @@ import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.material3.FilterChip
 import androidx.compose.material3.Text
+import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
@@ -17,6 +18,7 @@ import io.github.jacobpeterson.trimlab.ui.theme.TrimLabPreview
 internal fun RoomToggle(
     inRoom: Boolean,
     onToggle: (Boolean) -> Unit,
+    onCorners: () -> Unit,
     modifier: Modifier = Modifier,
 ) {
     Row(
@@ -25,16 +27,18 @@ internal fun RoomToggle(
         verticalAlignment = Alignment.CenterVertically,
     ) {
         FilterChip(selected = inRoom, onClick = { onToggle(!inRoom) }, label = { Text(SEE_IN_ROOM) })
+        if (inRoom) TextButton(onClick = onCorners) { Text(ADJUST_CORNERS) }
     }
 }
 
 internal const val SEE_IN_ROOM = "See it in my room"
+internal const val ADJUST_CORNERS = "Adjust corners"
 internal val RoomToggleHeight = 48.dp
 
 @Preview(widthDp = 400)
 @Composable
-private fun RoomToggleOffPreview() = TrimLabPreview { RoomToggle(inRoom = false, onToggle = {}) }
+private fun RoomToggleOffPreview() = TrimLabPreview { RoomToggle(inRoom = false, onToggle = {}, onCorners = {}) }
 
 @Preview(widthDp = 400)
 @Composable
-private fun RoomToggleOnPreview() = TrimLabPreview { RoomToggle(inRoom = true, onToggle = {}) }
+private fun RoomToggleOnPreview() = TrimLabPreview { RoomToggle(inRoom = true, onToggle = {}, onCorners = {}) }

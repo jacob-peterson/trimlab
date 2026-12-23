@@ -7,12 +7,15 @@ import androidx.compose.runtime.remember
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clipToBounds
 import androidx.compose.ui.geometry.Offset
+import androidx.compose.ui.geometry.Rect
 import androidx.compose.ui.geometry.Size
+import androidx.compose.ui.geometry.toRect
 import androidx.compose.ui.graphics.Canvas
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.ImageBitmap
 import androidx.compose.ui.graphics.Matrix
 import androidx.compose.ui.graphics.Paint
+import androidx.compose.ui.graphics.drawscope.DrawScope
 import androidx.compose.ui.graphics.drawscope.clipRect
 import androidx.compose.ui.graphics.drawscope.withTransform
 import androidx.compose.ui.tooling.preview.Preview
@@ -24,6 +27,7 @@ import io.github.jacobpeterson.trimlab.measure.PhotoPoint
 import io.github.jacobpeterson.trimlab.model.UnitSystem
 import io.github.jacobpeterson.trimlab.scene.Scene
 import io.github.jacobpeterson.trimlab.scene.view.Homography
+import io.github.jacobpeterson.trimlab.scene.view.ScreenQuad
 import io.github.jacobpeterson.trimlab.scene.view.Viewport
 import io.github.jacobpeterson.trimlab.ui.SampleDesigns
 import io.github.jacobpeterson.trimlab.ui.canvas.drawScene
@@ -40,28 +44,48 @@ internal fun PhotoWall(
     photo: ImageBitmap,
     corners: PhotoCorners,
     modifier: Modifier = Modifier,
+    opacity: Float = 1f,
 ) {
     val format = remember(units) { MeasurementFormat(system = units.toTapeline()) }
     val description = remember(scene, format) { "${scene.spokenSize(format)}, in your photo" }
 
     Canvas(modifier.clipToBounds(), contentDescription = description) {
-        val scale = min(size.width / photo.width, size.height / photo.height)
-        val shown = Size(photo.width * scale, photo.height * scale)
-        val origin = Offset((size.width - shown.width) / 2, (size.height - shown.height) / 2)
+        val shown = photo.fittedIn(size)
         drawImage(
             photo,
-            dstOffset = IntOffset(origin.x.roundToInt(), origin.y.roundToInt()),
+            dstOffset = IntOffset(shown.left.roundToInt(), shown.top.roundToInt()),
             dstSize = IntSize(shown.width.roundToInt(), shown.height.roundToInt()),
         )
-
-        val viewport = Viewport.fitting(scene.bounds, size.width, size.height) ?: return@Canvas
-        val wall = viewport.toScreen(scene.bounds)
-        val onScreen = corners.on(origin.x, origin.y, shown.width, shown.height)
-        val warp = Homography.between(wall, onScreen) ?: return@Canvas
-        withTransform({ transform(warp.toMatrix()) }) {
-            clipRect(wall.left, wall.top, wall.right, wall.bottom) { drawScene(scene, viewport) }
-        }
+        fadedTo(opacity) { drawWarped(scene, corners.on(shown.left, shown.top, shown.width, shown.height)) }
     }
+}
+
+internal fun ImageBitmap.fittedIn(space: Size): Rect {
+    val scale = min(space.width / width, space.height / height)
+    val shown = Size(width * scale, height * scale)
+    return Rect(Offset((space.width - shown.width) / 2, (space.height - shown.height) / 2), shown)
+}
+
+private fun DrawScope.drawWarped(
+    scene: Scene,
+    corners: ScreenQuad,
+) {
+    val viewport = Viewport.fitting(scene.bounds, size.width, size.height) ?: return
+    val wall = viewport.toScreen(scene.bounds)
+    val warp = Homography.between(wall, corners) ?: return
+    withTransform({ transform(warp.toMatrix()) }) {
+        clipRect(wall.left, wall.top, wall.right, wall.bottom) { drawScene(scene, viewport) }
+    }
+}
+
+private fun DrawScope.fadedTo(
+    opacity: Float,
+    draw: DrawScope.() -> Unit,
+) {
+    val canvas = drawContext.canvas
+    canvas.saveLayer(size.toRect(), Paint().apply { alpha = opacity })
+    draw()
+    canvas.restore()
 }
 
 internal fun Homography.toMatrix(): Matrix =
@@ -81,17 +105,10 @@ internal fun Homography.toMatrix(): Matrix =
 @Composable
 private fun PhotoWallPreview() =
     TrimLabPreview {
-        val photo =
-            remember {
-                ImageBitmap(PREVIEW_WIDTH, PREVIEW_HEIGHT).also {
-                    val all = Size(PREVIEW_WIDTH.toFloat(), PREVIEW_HEIGHT.toFloat())
-                    Canvas(it).drawRect(0f, 0f, all.width, all.height, Paint().apply { color = Color.Gray })
-                }
-            }
         PhotoWall(
             SampleDesigns.state(SampleDesigns.pictureFrameWall).scene,
             UnitSystem.IMPERIAL,
-            photo,
+            grayPhoto(),
             PhotoCorners(
                 PhotoPoint(0.1, 0.07),
                 PhotoPoint(0.9, 0.22),
@@ -100,6 +117,15 @@ private fun PhotoWallPreview() =
             ),
             Modifier.fillMaxSize(),
         )
+    }
+
+@Composable
+internal fun grayPhoto(): ImageBitmap =
+    remember {
+        ImageBitmap(PREVIEW_WIDTH, PREVIEW_HEIGHT).also {
+            val gray = Paint().apply { color = Color.Gray }
+            Canvas(it).drawRect(0f, 0f, PREVIEW_WIDTH.toFloat(), PREVIEW_HEIGHT.toFloat(), gray)
+        }
     }
 
 private const val PREVIEW_WIDTH = 800

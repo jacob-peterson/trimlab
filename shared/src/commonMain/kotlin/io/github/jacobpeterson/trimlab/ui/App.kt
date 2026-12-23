@@ -55,6 +55,7 @@ import io.github.jacobpeterson.trimlab.ui.layers.selectedLayer
 import io.github.jacobpeterson.trimlab.ui.licences.LICENCES
 import io.github.jacobpeterson.trimlab.ui.licences.LicencesScreen
 import io.github.jacobpeterson.trimlab.ui.photo.CameraBlockedDialog
+import io.github.jacobpeterson.trimlab.ui.photo.CornersScreen
 import io.github.jacobpeterson.trimlab.ui.photo.PhotoPicking
 import io.github.jacobpeterson.trimlab.ui.photo.StartingCorners
 import io.github.jacobpeterson.trimlab.ui.photo.rememberPhotoPicking
@@ -109,11 +110,12 @@ fun TrimLabApp(
     var scanProblem by remember { mutableStateOf<ScanFailure?>(null) }
     var cameraBlocked by remember { mutableStateOf(false) }
     var inRoom by rememberSaveable(open.id) { mutableStateOf(false) }
+    var placing by remember { mutableStateOf<WallPhoto?>(null) }
     val picking =
         photoPicking(
             {
-                onAction(EditorAction.SetPhoto(WallPhoto(it, StartingCorners)))
-                inRoom = true
+                placing = WallPhoto(it, StartingCorners)
+                screen = Screen.CORNERS
             },
             { cameraBlocked = true },
         )
@@ -231,6 +233,33 @@ fun TrimLabApp(
 
                         Screen.SCAN -> {}
 
+                        Screen.CORNERS -> {
+                            val placed = placing
+                            if (placed == null) {
+                                LaunchedEffect(Unit) { screen = Screen.DESIGN }
+                            } else {
+                                CornersScreen(
+                                    scene = state.scene,
+                                    units = state.design.units,
+                                    photo = placed,
+                                    onDone = {
+                                        onAction(
+                                            if (placed === photo) {
+                                                EditorAction.SetPhotoCorners(it)
+                                            } else {
+                                                EditorAction.SetPhoto(WallPhoto(placed.image, it))
+                                            },
+                                        )
+                                        inRoom = true
+                                        screen = Screen.DESIGN
+                                    },
+                                    onCancel = close,
+                                    modifier = Modifier.fillMaxSize(),
+                                    contentPadding = sides,
+                                )
+                            }
+                        }
+
                         Screen.CUT_LIST -> {
                             CutListScreen(
                                 state = state,
@@ -297,6 +326,10 @@ fun TrimLabApp(
                                     picking = picking,
                                     inRoom = inRoom,
                                     onRoom = { inRoom = it },
+                                    onCorners = {
+                                        placing = photo
+                                        screen = Screen.CORNERS
+                                    },
                                 )
                             }
                         }
@@ -316,6 +349,7 @@ private enum class Screen {
     WALL_SIZE,
     SCAN,
     MEASURED,
+    CORNERS,
     CUT_LIST,
     DESIGNS,
     LICENCES,

@@ -8,6 +8,7 @@ import io.github.jacobpeterson.trimlab.data.DesignStore
 import io.github.jacobpeterson.trimlab.data.SavedDesign
 import io.github.jacobpeterson.trimlab.editor.EditorState
 import io.github.jacobpeterson.trimlab.editor.WallEditor
+import io.github.jacobpeterson.trimlab.measure.PhotoCorners
 import io.github.jacobpeterson.trimlab.measure.WallPhoto
 import io.github.jacobpeterson.trimlab.model.WallDesign
 import kotlinx.coroutines.flow.MutableStateFlow
@@ -16,6 +17,7 @@ import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.coroutines.flow.distinctUntilChanged
 import kotlinx.coroutines.flow.filter
 import kotlinx.coroutines.flow.map
+import kotlinx.coroutines.flow.update
 import kotlinx.coroutines.flow.updateAndGet
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.sync.Mutex
@@ -73,6 +75,7 @@ class WallEditorViewModel(
             is EditorAction.SetWall -> editor.setWall(action.width, action.height)
             is EditorAction.ApplyMeasurement -> editor.applyMeasurement(action.measurement)
             is EditorAction.SetPhoto -> setPhoto(action.photo)
+            is EditorAction.SetPhotoCorners -> setPhotoCorners(action.corners)
             is EditorAction.SetUnits -> editor.setUnits(action.units)
             is EditorAction.SetWallColor -> editor.setColor(Surface.Wall, action.color)
             is EditorAction.SetLowerWallColor -> editor.setColor(Surface.LowerWall, action.color)
@@ -134,6 +137,15 @@ class WallEditorViewModel(
             saving.withLock {
                 _photo.value = photo
                 store?.setPhoto(_open.value.id, photo)
+            }
+        }
+    }
+
+    private fun setPhotoCorners(corners: PhotoCorners) {
+        viewModelScope.launch {
+            saving.withLock {
+                _photo.update { photo -> photo?.let { WallPhoto(it.image, corners) } }
+                store?.setPhotoCorners(_open.value.id, corners)
             }
         }
     }

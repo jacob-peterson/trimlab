@@ -98,6 +98,7 @@ fun DesignScreen(
     picking: PhotoPicking? = null,
     inRoom: Boolean = false,
     onRoom: (Boolean) -> Unit = {},
+    onCorners: () -> Unit = {},
 ) {
     val snackbar = remember { SnackbarHostState() }
     val sheetScroll = rememberScrollState()
@@ -226,7 +227,7 @@ fun DesignScreen(
                         }
                     }
                     if (image != null) {
-                        RoomToggle(inRoom, onToggle = onRoom, modifier = Modifier.padding(contentPadding))
+                        RoomToggle(inRoom, onRoom, onCorners, modifier = Modifier.padding(contentPadding))
                     }
                 }
             }

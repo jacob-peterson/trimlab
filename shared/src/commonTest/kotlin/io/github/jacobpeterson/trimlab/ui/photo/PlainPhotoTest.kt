@@ -10,6 +10,7 @@ import androidx.compose.ui.test.performClick
 import androidx.compose.ui.test.v2.runComposeUiTest
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import io.github.jacobpeterson.trimlab.ui.ComposeUiTest
+import io.github.jacobpeterson.trimlab.ui.EditorAction
 import io.github.jacobpeterson.trimlab.ui.SampleDesigns
 import io.github.jacobpeterson.trimlab.ui.TrimLabApp
 import io.github.jacobpeterson.trimlab.ui.WallEditorViewModel
@@ -17,6 +18,9 @@ import io.github.jacobpeterson.trimlab.ui.design.ADD_PHOTO
 import io.github.jacobpeterson.trimlab.ui.design.CHANGE_PHOTO
 import kotlin.test.Test
 import kotlin.test.assertContentEquals
+import kotlin.test.assertEquals
+import kotlin.test.assertNull
+import kotlin.test.assertSame
 import androidx.compose.ui.test.ComposeUiTest as Ui
 
 @OptIn(ExperimentalTestApi::class)
@@ -25,12 +29,15 @@ class PlainPhotoTest : ComposeUiTest() {
     private val image = SamplePhoto.photo.image
 
     @Test
-    fun aTakenPhotoIsShownWithTheWallInIt() =
+    fun aTakenPhotoIsShownWithTheWallOnItsCorners() =
         runComposeUiTest {
             show { onPhoto, _ -> PhotoPicking(take = { onPhoto(image) }, choose = {}) }
 
             openMenu(ADD_PHOTO)
             onNodeWithText("Take a photo").performClick()
+            waitUntil(timeoutMillis = LOAD_TIMEOUT) { has("Done") }
+            assertNull(viewModel.photo.value)
+            onNodeWithText("Done").performClick()
             waitUntil(timeoutMillis = LOAD_TIMEOUT) { has(SEE_IN_ROOM) }
 
             onNodeWithText(SEE_IN_ROOM).assertIsSelected()
@@ -44,9 +51,27 @@ class PlainPhotoTest : ComposeUiTest() {
             show { onPhoto, _ -> PhotoPicking(take = null, choose = { onPhoto(image) }) }
 
             openMenu(ADD_PHOTO)
+
+            waitUntil(timeoutMillis = LOAD_TIMEOUT) { has("Place the wall's corners") }
+        }
+
+    @Test
+    fun theCornersOfAPhotoCanBeCorrectedLater() =
+        runComposeUiTest {
+            viewModel.onAction(EditorAction.SetPhoto(SamplePhoto.photo))
+            show { _, _ -> PhotoPicking(take = null, choose = {}) }
             waitUntil(timeoutMillis = LOAD_TIMEOUT) { has(SEE_IN_ROOM) }
 
-            onNodeWithText(SEE_IN_ROOM).assertIsSelected()
+            onNodeWithText(SEE_IN_ROOM).performClick()
+            onNodeWithText(ADJUST_CORNERS).performClick()
+            waitUntil(timeoutMillis = LOAD_TIMEOUT) { has("Done") }
+            onNodeWithContentDescription("Top left corner").nudge("Move right")
+            onNodeWithText("Done").performClick()
+            waitForIdle()
+
+            val kept = viewModel.photo.value
+            assertSame(image, kept?.image)
+            assertEquals(SamplePhoto.corners.moved(PhotoCorner.TOP_LEFT, 0.01, 0.0), kept?.corners)
         }
 
     @Test
