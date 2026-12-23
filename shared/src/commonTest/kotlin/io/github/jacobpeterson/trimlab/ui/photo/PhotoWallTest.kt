@@ -22,6 +22,7 @@ import io.github.jacobpeterson.trimlab.scene.SceneBuilder
 import io.github.jacobpeterson.trimlab.ui.ComposeUiTest
 import io.github.jacobpeterson.trimlab.ui.SampleDesigns
 import io.github.jacobpeterson.trimlab.ui.color.toColor
+import org.jetbrains.compose.resources.decodeToImageBitmap
 import kotlin.math.roundToInt
 import kotlin.test.Test
 import kotlin.test.assertEquals
@@ -91,6 +92,19 @@ class PhotoWallTest : ComposeUiTest() {
             assertEquals(wallColor.red * 0.8f, shown.red, 0.02f)
             assertEquals(wallColor.blue * 0.8f, shown.blue, 0.02f)
         }
+
+    @Test
+    fun theSharedPhotoIsFullSizeWithTheTrimInIt() {
+        val scene = SceneBuilder().build(SampleDesigns.emptyWall)
+
+        val jpeg = photoWithTrim(scene, photoOf(Color.White), corners).toJpeg()
+
+        val shared = jpeg.decodeToImageBitmap()
+        assertEquals(400 to 300, shared.width to shared.height)
+        val pixels = shared.toPixelMap()
+        assertEquals(wallColor.blue, pixels[200, 150].blue, 0.03f)
+        assertEquals(1f, pixels[20, 150].blue, 0.03f)
+    }
 
     private companion object {
         const val PHOTO = "photo"

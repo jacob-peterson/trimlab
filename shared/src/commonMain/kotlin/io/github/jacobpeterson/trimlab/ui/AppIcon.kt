@@ -17,6 +17,7 @@ import io.github.jacobpeterson.trimlab.ui.resources.ic_expand
 import io.github.jacobpeterson.trimlab.ui.resources.ic_measure
 import io.github.jacobpeterson.trimlab.ui.resources.ic_more
 import io.github.jacobpeterson.trimlab.ui.resources.ic_redo
+import io.github.jacobpeterson.trimlab.ui.resources.ic_share
 import io.github.jacobpeterson.trimlab.ui.resources.ic_undo
 import io.github.jacobpeterson.trimlab.ui.theme.TrimLabPreview
 import org.jetbrains.compose.resources.DrawableResource
@@ -32,6 +33,7 @@ internal enum class AppIcon(
     MORE(Res.drawable.ic_more),
     EXPAND(Res.drawable.ic_expand),
     MEASURE(Res.drawable.ic_measure),
+    SHARE(Res.drawable.ic_share),
 }
 
 @Composable

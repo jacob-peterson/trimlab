@@ -59,6 +59,7 @@ import io.github.jacobpeterson.trimlab.ui.photo.CornersScreen
 import io.github.jacobpeterson.trimlab.ui.photo.PhotoPicking
 import io.github.jacobpeterson.trimlab.ui.photo.StartingCorners
 import io.github.jacobpeterson.trimlab.ui.photo.rememberPhotoPicking
+import io.github.jacobpeterson.trimlab.ui.photo.rememberPhotoSharing
 import io.github.jacobpeterson.trimlab.ui.theme.TrimLabTheme
 import io.github.jacobpeterson.trimlab.ui.wallsize.ArScanning
 import io.github.jacobpeterson.trimlab.ui.wallsize.MeasuredWallScreen
@@ -84,7 +85,18 @@ fun App(
     val open by viewModel.open.collectAsStateWithLifecycle()
     val photo by viewModel.photo.collectAsStateWithLifecycle()
     val saved = remember(designs) { designs.all() }
-    TrimLabApp(state, viewModel::onAction, hints, savedColors, scanning, open, saved, photo, ::rememberPhotoPicking)
+    TrimLabApp(
+        state,
+        viewModel::onAction,
+        hints,
+        savedColors,
+        scanning,
+        open,
+        saved,
+        photo,
+        ::rememberPhotoPicking,
+        rememberPhotoSharing(),
+    )
 }
 
 @Composable
@@ -102,6 +114,7 @@ fun TrimLabApp(
     photo: WallPhoto? = null,
     photoPicking: @Composable (onPhoto: (ByteArray) -> Unit, onCameraBlocked: () -> Unit) -> PhotoPicking? =
         { _, _ -> null },
+    onSharePhoto: ((jpeg: ByteArray) -> Unit)? = null,
 ) {
     var screen by rememberSaveable { mutableStateOf(Screen.DESIGN) }
     var scanFrom by rememberSaveable { mutableStateOf(Screen.WALL_SIZE) }
@@ -326,6 +339,7 @@ fun TrimLabApp(
                                     picking = picking,
                                     inRoom = inRoom,
                                     onRoom = { inRoom = it },
+                                    onSharePhoto = onSharePhoto,
                                     onCorners = {
                                         placing = photo
                                         screen = Screen.CORNERS

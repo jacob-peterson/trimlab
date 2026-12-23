@@ -71,9 +71,13 @@ import io.github.jacobpeterson.trimlab.ui.photo.PhotoPicking
 import io.github.jacobpeterson.trimlab.ui.photo.PhotoWall
 import io.github.jacobpeterson.trimlab.ui.photo.RoomToggle
 import io.github.jacobpeterson.trimlab.ui.photo.RoomToggleHeight
+import io.github.jacobpeterson.trimlab.ui.photo.photoWithTrim
 import io.github.jacobpeterson.trimlab.ui.photo.rememberImage
+import io.github.jacobpeterson.trimlab.ui.photo.toJpeg
 import io.github.jacobpeterson.trimlab.ui.theme.TrimLabPreview
+import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.launch
+import kotlinx.coroutines.withContext
 
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
@@ -99,6 +103,7 @@ fun DesignScreen(
     inRoom: Boolean = false,
     onRoom: (Boolean) -> Unit = {},
     onCorners: () -> Unit = {},
+    onSharePhoto: ((jpeg: ByteArray) -> Unit)? = null,
 ) {
     val snackbar = remember { SnackbarHostState() }
     val sheetScroll = rememberScrollState()
@@ -131,6 +136,25 @@ fun DesignScreen(
         }
         Unit
     }
+    var sharing by remember { mutableStateOf(false) }
+    val share: (() -> Unit)? =
+        if (room == null || photo == null || onSharePhoto == null) {
+            null
+        } else {
+            {
+                if (!sharing) {
+                    sharing = true
+                    scope.launch {
+                        val picture =
+                            withContext(
+                                Dispatchers.Default,
+                            ) { photoWithTrim(state.scene, room, photo.corners).toJpeg() }
+                        sharing = false
+                        onSharePhoto(picture)
+                    }
+                }
+            }
+        }
     val showWall = wallOpen && state.selection == null && state.selectedOpening == null
     val typing =
         keypad?.takeIf {
@@ -227,7 +251,7 @@ fun DesignScreen(
                         }
                     }
                     if (image != null) {
-                        RoomToggle(inRoom, onRoom, onCorners, modifier = Modifier.padding(contentPadding))
+                        RoomToggle(inRoom, onRoom, onCorners, share, modifier = Modifier.padding(contentPadding))
                     }
                 }
             }

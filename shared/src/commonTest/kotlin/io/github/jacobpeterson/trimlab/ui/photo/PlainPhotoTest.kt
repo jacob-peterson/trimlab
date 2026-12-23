@@ -16,6 +16,7 @@ import io.github.jacobpeterson.trimlab.ui.TrimLabApp
 import io.github.jacobpeterson.trimlab.ui.WallEditorViewModel
 import io.github.jacobpeterson.trimlab.ui.design.ADD_PHOTO
 import io.github.jacobpeterson.trimlab.ui.design.CHANGE_PHOTO
+import org.jetbrains.compose.resources.decodeToImageBitmap
 import kotlin.test.Test
 import kotlin.test.assertContentEquals
 import kotlin.test.assertEquals
@@ -85,6 +86,22 @@ class PlainPhotoTest : ComposeUiTest() {
             onNodeWithText("Camera access is off").assertExists()
         }
 
+    @Test
+    fun thePhotoIsSharedOnlyFromTheRoom() =
+        runComposeUiTest {
+            viewModel.onAction(EditorAction.SetPhoto(SamplePhoto.photo))
+            val shared = mutableListOf<ByteArray>()
+            show(onSharePhoto = { shared += it }) { _, _ -> PhotoPicking(take = null, choose = {}) }
+            waitUntil(timeoutMillis = LOAD_TIMEOUT) { has(SEE_IN_ROOM) }
+            onNodeWithContentDescription(SHARE_PHOTO).assertDoesNotExist()
+
+            onNodeWithText(SEE_IN_ROOM).performClick()
+            onNodeWithContentDescription(SHARE_PHOTO).performClick()
+            waitUntil(timeoutMillis = LOAD_TIMEOUT) { shared.isNotEmpty() }
+
+            assertEquals(1, shared.single().decodeToImageBitmap().width)
+        }
+
     private fun Ui.has(text: String) = onAllNodes(hasText(text)).fetchSemanticsNodes().isNotEmpty()
 
     private fun Ui.openMenu(item: String) {
@@ -93,7 +110,10 @@ class PlainPhotoTest : ComposeUiTest() {
         waitForIdle()
     }
 
-    private fun Ui.show(picking: (onPhoto: (ByteArray) -> Unit, onCameraBlocked: () -> Unit) -> PhotoPicking) {
+    private fun Ui.show(
+        onSharePhoto: ((ByteArray) -> Unit)? = null,
+        picking: (onPhoto: (ByteArray) -> Unit, onCameraBlocked: () -> Unit) -> PhotoPicking,
+    ) {
         setContent {
             val state by viewModel.state.collectAsStateWithLifecycle()
             val photo by viewModel.photo.collectAsStateWithLifecycle()
@@ -102,6 +122,7 @@ class PlainPhotoTest : ComposeUiTest() {
                 viewModel::onAction,
                 photo = photo,
                 photoPicking = { onPhoto, onCameraBlocked -> picking(onPhoto, onCameraBlocked) },
+                onSharePhoto = onSharePhoto,
             )
         }
         waitForIdle()
