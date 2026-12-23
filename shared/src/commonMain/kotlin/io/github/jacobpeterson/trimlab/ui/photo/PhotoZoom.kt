@@ -7,6 +7,8 @@ internal data class PhotoZoom(
     val scale: Float = 1f,
     val offset: Offset = Offset.Zero,
 ) {
+    fun zoomed(point: Offset): Offset = point * scale + offset
+
     fun unzoomed(point: Offset): Offset = (point - offset) / scale
 
     fun changedBy(

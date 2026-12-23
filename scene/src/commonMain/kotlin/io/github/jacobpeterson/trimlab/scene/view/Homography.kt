@@ -8,6 +8,9 @@ data class ScreenQuad(
 ) {
     val corners: List<ScreenPoint> get() = listOf(topLeft, topRight, bottomRight, bottomLeft)
 
+    val area: Double
+        get() = ((topLeft to bottomRight).step() cross (topRight to bottomLeft).step()) / 2
+
     val isUpright: Boolean
         get() =
             corners.indices.all { index ->
@@ -30,10 +33,14 @@ class Homography private constructor(
     ): Double = cells[row * SIZE + column]
 
     fun map(point: ScreenPoint): ScreenPoint {
-        fun along(row: Int) = this[row, 0] * point.x + this[row, 1] * point.y + this[row, 2]
-        val depth = along(2)
-        return ScreenPoint((along(0) / depth).toFloat(), (along(1) / depth).toFloat())
+        val depth = point.along(2)
+        return ScreenPoint((point.along(0) / depth).toFloat(), (point.along(1) / depth).toFloat())
     }
+
+    fun mapInFront(point: ScreenPoint): ScreenPoint? = if (point.along(2) > 0) map(point) else null
+
+    private fun ScreenPoint.along(row: Int) =
+        this@Homography[row, 0] * x + this@Homography[row, 1] * y + this@Homography[row, 2]
 
     fun inverse(): Homography =
         Homography(

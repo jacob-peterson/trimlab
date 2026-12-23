@@ -13,12 +13,11 @@ fun Scene.between(
     to: Scene,
     t: Float,
 ): Scene? {
-    if (elements.size != to.elements.size) return null
-    val tweened = elements.zip(to.elements) { a, b -> a.between(b, t) ?: return null }
     val starts = handles.associate { it.id to it.at }
     return to.copy(
         bounds = bounds.between(to.bounds, t),
-        elements = tweened,
+        elements = elements.between(to.elements, t) ?: return null,
+        overPhoto = overPhoto.between(to.overPhoto, t) ?: to.overPhoto,
         handles =
             to.handles.map { handle ->
                 starts[handle.id]?.let { handle.copy(at = it.between(handle.at, t)) }
@@ -26,6 +25,11 @@ fun Scene.between(
             },
     )
 }
+
+private fun List<SceneElement>.between(
+    to: List<SceneElement>,
+    t: Float,
+): List<SceneElement>? = if (size == to.size) zip(to) { a, b -> a.between(b, t) ?: return null } else null
 
 fun Rect.between(
     to: Rect,

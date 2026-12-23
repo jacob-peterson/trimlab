@@ -28,7 +28,7 @@ class Viewport(
     val width: Float,
     val height: Float,
     val padding: Float = 0f,
-) {
+) : WallView {
     init {
         require(fits(bounds, width, height, padding)) {
             "a $width x $height canvas with $padding padding cannot show $bounds"
@@ -44,7 +44,7 @@ class Viewport(
     private val originX: Double = (width - bounds.width.ticks * pixelsPerTick) / 2
     private val originY: Double = (height - bounds.height.ticks * pixelsPerTick) / 2
 
-    fun toScreen(point: Point): ScreenPoint =
+    override fun toScreen(point: Point): ScreenPoint =
         ScreenPoint(
             x = (originX + (point.x - bounds.left).ticks * pixelsPerTick).toFloat(),
             y = (originY + (bounds.top - point.y).ticks * pixelsPerTick).toFloat(),
@@ -58,13 +58,23 @@ class Viewport(
 
     fun toScreen(length: Length): Float = (length.ticks * pixelsPerTick).toFloat()
 
-    fun toWall(point: ScreenPoint): Point =
+    override fun toWall(point: ScreenPoint): Point =
         Point(
             x = bounds.left + Length(((point.x - originX) / pixelsPerTick).roundToLong()),
             y = bounds.top - Length(((point.y - originY) / pixelsPerTick).roundToLong()),
         )
 
     fun toWall(pixels: Float): Length = Length((pixels / pixelsPerTick).roundToLong())
+
+    override fun toWall(
+        pixels: Float,
+        around: ScreenPoint,
+    ): Length = toWall(pixels)
+
+    override fun travel(
+        from: ScreenPoint,
+        to: ScreenPoint,
+    ): Point = Point(toWall(to.x - from.x), toWall(from.y - to.y))
 
     companion object {
         fun fitting(

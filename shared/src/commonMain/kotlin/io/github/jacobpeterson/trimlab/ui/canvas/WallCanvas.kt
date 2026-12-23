@@ -68,25 +68,44 @@ fun WallCanvas(
     strokeScale: Float = 1f,
 ) {
     val format = remember(units) { MeasurementFormat(system = units.toTapeline()) }
-    val accent = OnWallColors.accent
     val description = remember(scene, format) { scene.spokenSize(format) }
 
     Canvas(modifier.clipToBounds(), contentDescription = description) {
         val viewport = wallViewport(frame, size.width, size.height) ?: return@Canvas
         drawScene(scene, viewport, strokeScale)
-        val outline = OutlineStroke.toPx() * strokeScale
-        val halo = HaloStroke.toPx() * strokeScale
-        scene.pieces.filter { it.layer in warnings }.groupBy { it.layer }.values.forEach {
-            drawPath(viewport.silhouette(it, outline / 2), OnWallColors.warning, style = dashed(outline))
-        }
-        val selected = scene.pieces.filter { it.layer == selection }
-        if (selected.isNotEmpty()) {
-            val silhouette = viewport.silhouette(selected, outline / 2)
-            drawPath(silhouette, OnWallColors.surface, style = Stroke(outline + halo * 2))
-            drawPath(silhouette, accent, style = Stroke(outline))
-        }
-        guided.forEach { drawGuide(viewport, scene.bounds, it, accent) }
+        drawMarks(scene, viewport, WallMarks(guided, selection, warnings), strokeScale)
     }
+}
+
+internal class WallMarks(
+    val guided: List<Handle>,
+    val selection: LayerId?,
+    val warnings: Set<LayerId>,
+)
+
+internal fun DrawScope.drawMarks(
+    scene: Scene,
+    viewport: Viewport,
+    marks: WallMarks,
+    strokeScale: Float,
+) {
+    val outline = OutlineStroke.toPx() * strokeScale
+    scene.pieces.filter { it.layer in marks.warnings }.groupBy { it.layer }.values.forEach {
+        drawPath(viewport.silhouette(it, outline / 2), OnWallColors.warning, style = dashed(outline))
+    }
+    val selected = scene.pieces.filter { it.layer == marks.selection }
+    if (selected.isNotEmpty()) drawOutline(viewport.silhouette(selected, outline / 2), strokeScale)
+    marks.guided.forEach { drawGuide(viewport, scene.bounds, it, OnWallColors.accent, strokeScale) }
+}
+
+internal fun DrawScope.drawOutline(
+    path: Path,
+    strokeScale: Float,
+) {
+    val outline = OutlineStroke.toPx() * strokeScale
+    val halo = HaloStroke.toPx() * strokeScale
+    drawPath(path, OnWallColors.surface, style = Stroke(outline + halo * 2))
+    drawPath(path, OnWallColors.accent, style = Stroke(outline))
 }
 
 internal fun Scene.spokenSize(format: MeasurementFormat): String =
@@ -194,7 +213,7 @@ private fun Viewport.silhouette(
         .map { toScreen(it).toComposeRect().inflate(margin) }
         .fold(Path()) { joined, rect -> joined + Path().apply { addRect(rect) } }
 
-private fun ScreenRect.toComposeRect() = ComposeRect(left, top, right, bottom)
+internal fun ScreenRect.toComposeRect() = ComposeRect(left, top, right, bottom)
 
 private fun dashed(width: Float) =
     Stroke(width, pathEffect = PathEffect.dashPathEffect(floatArrayOf(width * 2, width * 2)))
@@ -204,6 +223,7 @@ private fun DrawScope.drawGuide(
     wall: Rect,
     handle: Handle,
     color: Color,
+    strokeScale: Float,
 ) {
     val (from, to) =
         when (handle.axis) {
@@ -212,8 +232,14 @@ private fun DrawScope.drawGuide(
         }
     val start = viewport.toScreen(from).toOffset()
     val end = viewport.toScreen(to).toOffset()
-    val dash = GuideDash.toPx()
-    drawLine(color, start, end, GuideStroke.toPx(), pathEffect = PathEffect.dashPathEffect(floatArrayOf(dash, dash)))
+    val dash = GuideDash.toPx() * strokeScale
+    drawLine(
+        color,
+        start,
+        end,
+        GuideStroke.toPx() * strokeScale,
+        pathEffect = PathEffect.dashPathEffect(floatArrayOf(dash, dash)),
+    )
 }
 
 internal fun ScreenPoint.toOffset() = Offset(x, y)
