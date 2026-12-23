@@ -66,6 +66,19 @@ class ApplyMeasurementTest {
     }
 
     @Test
+    fun aClosetDoorMeasuredOffTheFloorAndPastTheEdgeLandsOnTheWall() {
+        val editor = WallEditor(empty)
+        val closet = MeasuredOpening(Length.inches(94), Length.inches(4), Length.inches(54), Length.inches(80))
+
+        editor.applyMeasurement(WallMeasurement(Length.inches(143), Length.inches(96, 7, 8), listOf(closet)))
+
+        assertEquals(
+            listOf(Opening(OpeningId("door"), OpeningKind.DOOR, Length.inches(89), width = Length.inches(54))),
+            editor.state.value.design.openings,
+        )
+    }
+
+    @Test
     fun theWallAndItsOpeningsAreOneUndoEntry() {
         val editor = WallEditor(empty)
 
@@ -122,7 +135,7 @@ class ApplyMeasurementTest {
         )
     }
 
-    private val door = MeasuredOpening(Length.inches(12), Length.inches(1), Length.inches(36), Length.inches(79))
+    private val door = MeasuredOpening(Length.inches(12), Length.inches(1), Length.inches(36), Length.inches(80))
     private val window = MeasuredOpening(Length.inches(84), Length.inches(36), Length.inches(36), Length.inches(48))
 
     private fun measured(vararg openings: MeasuredOpening) = WallMeasurement(wall.width, wall.height, openings.toList())

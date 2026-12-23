@@ -85,15 +85,35 @@ class MeasuredOpeningTest {
     }
 
     @Test
-    fun anOpeningNearTheFloorIsStretchedDownToIt() {
-        listOf(Length.inches(2), -Length.inches(2)).forEach { bottom ->
-            val door = MeasuredOpening(Length.inches(12), bottom, Length.inches(36), Length.inches(80) - bottom)
+    fun anOpeningNearTheFloorIsMovedOntoItAtItsOwnSize() {
+        listOf(Length.inches(4), -Length.inches(2)).forEach { bottom ->
+            val door = MeasuredOpening(Length.inches(12), bottom, Length.inches(36), Length.inches(80))
 
             assertEquals(
                 MeasuredOpening(Length.inches(12), Length.Zero, Length.inches(36), Length.inches(80)),
                 door.snappedFor(UnitSystem.IMPERIAL),
             )
         }
+    }
+
+    @Test
+    fun anOpeningPastTheWallsEdgeIsMovedBackOntoIt() {
+        val width = Length.inches(143)
+        val height = Length.inches(96, 7, 8)
+        val closet = MeasuredOpening(Length.inches(94), Length.Zero, Length.inches(54), Length.inches(80))
+        val fromTheLeft = closet.copy(left = -Length.inches(3))
+
+        assertEquals(closet.copy(left = Length.inches(89)), closet.keptOn(width, height))
+        assertEquals(closet.copy(left = Length.Zero), fromTheLeft.keptOn(width, height))
+    }
+
+    @Test
+    fun anOpeningBiggerThanTheWallIsCutToIt() {
+        val width = Length.inches(60)
+        val height = Length.inches(78)
+        val opening = MeasuredOpening(Length.inches(5), Length.inches(2), Length.inches(70), Length.inches(80))
+
+        assertEquals(MeasuredOpening(Length.Zero, Length.Zero, width, height), opening.keptOn(width, height))
     }
 
     @Test

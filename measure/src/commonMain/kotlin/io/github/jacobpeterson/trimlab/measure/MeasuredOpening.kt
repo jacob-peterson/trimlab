@@ -26,7 +26,21 @@ data class MeasuredOpening(
             left = left.toNearest(step),
             bottom = if (reachesFloor) Length.Zero else bottom.toNearest(step),
             width = width.toNearest(step),
-            height = (if (reachesFloor) top else height).toNearest(step),
+            height = height.toNearest(step),
+        )
+    }
+
+    fun keptOn(
+        wallWidth: Length,
+        wallHeight: Length,
+    ): MeasuredOpening {
+        val fittedWidth = minOf(width, wallWidth)
+        val fittedHeight = minOf(height, wallHeight)
+        return MeasuredOpening(
+            left = left.coerceIn(Length.Zero, wallWidth - fittedWidth),
+            bottom = bottom.coerceIn(Length.Zero, wallHeight - fittedHeight),
+            width = fittedWidth,
+            height = fittedHeight,
         )
     }
 
@@ -34,7 +48,7 @@ data class MeasuredOpening(
         val Inch = Length.inches(1)
         val Centimetre = Length.millimetres(10)
         val SpeckSize = Length.inches(2)
-        val FloorReach = Length.inches(3)
+        val FloorReach = Length.inches(6)
     }
 }
 

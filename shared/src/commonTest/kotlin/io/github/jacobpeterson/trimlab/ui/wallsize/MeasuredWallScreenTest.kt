@@ -118,7 +118,7 @@ class MeasuredWallScreenTest : ComposeUiTest() {
             )
         }
 
-    private val door = MeasuredOpening(Length.inches(12), Length.inches(1), Length.inches(36), Length.inches(79))
+    private val door = MeasuredOpening(Length.inches(12), Length.inches(1), Length.inches(36), Length.inches(80))
     private val window = MeasuredOpening(Length.inches(84), Length.inches(36), Length.inches(36), Length.inches(48))
 
     private fun Ui.show(

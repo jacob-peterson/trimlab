@@ -19,10 +19,12 @@ fun WallMeasurement.roundedFor(units: UnitSystem): WallMeasurement {
             UnitSystem.IMPERIAL -> Precision.Sixteenth
             UnitSystem.METRIC -> Precision.Millimetre
         }
+    val wallWidth = width.roundTo(precision)
+    val wallHeight = height.roundTo(precision)
     return WallMeasurement(
-        width.roundTo(precision),
-        height.roundTo(precision),
-        openings.map { it.snappedFor(units) },
+        wallWidth,
+        wallHeight,
+        openings.map { it.snappedFor(units).keptOn(wallWidth, wallHeight) },
     )
 }
 
