@@ -9,7 +9,6 @@ import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
-import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.lazy.grid.GridCells
 import androidx.compose.foundation.lazy.grid.LazyVerticalGrid
@@ -23,6 +22,7 @@ import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.produceState
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
@@ -39,13 +39,21 @@ import io.github.jacobpeterson.tapeline.format
 import io.github.jacobpeterson.trimlab.data.SavedDesign
 import io.github.jacobpeterson.trimlab.model.UnitSystem
 import io.github.jacobpeterson.trimlab.model.WallDesign
+import io.github.jacobpeterson.trimlab.model.WallPhoto
+import io.github.jacobpeterson.trimlab.scene.SceneBuilder
 import io.github.jacobpeterson.trimlab.ui.AppIcon
+import io.github.jacobpeterson.trimlab.ui.DesignPreview
 import io.github.jacobpeterson.trimlab.ui.SampleDesigns
 import io.github.jacobpeterson.trimlab.ui.ScreenHeader
 import io.github.jacobpeterson.trimlab.ui.bottomInset
-import io.github.jacobpeterson.trimlab.ui.canvas.WallCanvas
 import io.github.jacobpeterson.trimlab.ui.canvas.toTapeline
+import io.github.jacobpeterson.trimlab.ui.forPreview
+import io.github.jacobpeterson.trimlab.ui.photo.LocalPictureDispatcher
+import io.github.jacobpeterson.trimlab.ui.photo.RoomPhoto
 import io.github.jacobpeterson.trimlab.ui.theme.TrimLabPreview
+import kotlinx.coroutines.sync.Mutex
+import kotlinx.coroutines.sync.withLock
+import kotlinx.coroutines.withContext
 
 @Composable
 fun DesignsScreen(
@@ -57,11 +65,14 @@ fun DesignsScreen(
     onClose: () -> Unit,
     modifier: Modifier = Modifier,
     contentPadding: PaddingValues = PaddingValues(),
+    photoOf: suspend (Long) -> WallPhoto? = { null },
 ) {
+    val dispatcher = LocalPictureDispatcher.current
+    val oneAtATime = remember { Mutex() }
     var deleting by rememberSaveable { mutableStateOf<Long?>(null) }
     var naming by rememberSaveable { mutableStateOf(false) }
     Column(modifier.padding(contentPadding), verticalArrangement = Arrangement.spacedBy(12.dp)) {
-        ScreenHeader("Designs", onBack = onClose)
+        ScreenHeader("Designs", onClose = onClose)
         Button(onClick = { naming = true }, modifier = Modifier.fillMaxWidth()) {
             AppIcon(AppIcon.ADD, contentDescription = null)
             Spacer(Modifier.width(8.dp))
@@ -78,6 +89,9 @@ fun DesignsScreen(
                 DesignCard(
                     it,
                     isOpen = it.id == open,
+                    findPhoto = {
+                        withContext(dispatcher) { oneAtATime.withLock { photoOf(it.id)?.forPreview() } }
+                    },
                     onClick = { onOpen(it.id) },
                     onDelete = { deleting = it.id },
                 )
@@ -109,18 +123,24 @@ fun DesignsScreen(
 private fun DesignCard(
     saved: SavedDesign,
     isOpen: Boolean,
+    findPhoto: suspend () -> RoomPhoto?,
     onClick: () -> Unit,
     onDelete: () -> Unit,
 ) {
     val colors = MaterialTheme.colorScheme
+    val scene = remember(saved.design) { SceneBuilder().build(saved.design) }
+    val photo by produceState<RoomPhoto?>(null, saved.id) { value = findPhoto() }
     OutlinedCard(
         onClick = onClick,
         modifier = Modifier.fillMaxWidth().semantics { selected = isOpen },
         border = if (isOpen) BorderStroke(2.dp, colors.primary) else CardDefaults.outlinedCardBorder(),
     ) {
-        Row(verticalAlignment = Alignment.CenterVertically) {
-            WallCanvas(saved.design, Modifier.size(width = 136.dp, height = 96.dp).clearAndSetSemantics {})
-            Column(Modifier.weight(1f).padding(12.dp), verticalArrangement = Arrangement.spacedBy(4.dp)) {
+        DesignPreview(saved.design, scene, photo, Modifier.fillMaxWidth().clearAndSetSemantics {})
+        Row(verticalAlignment = Alignment.Top) {
+            Column(
+                Modifier.weight(1f).padding(start = 12.dp, top = 8.dp, bottom = 12.dp),
+                verticalArrangement = Arrangement.spacedBy(4.dp),
+            ) {
                 Text(
                     saved.name,
                     style = MaterialTheme.typography.titleMedium,
@@ -132,7 +152,9 @@ private fun DesignCard(
                     style = MaterialTheme.typography.bodyMedium,
                     color = colors.onSurfaceVariant,
                 )
-                if (isOpen) Text("Open now", style = MaterialTheme.typography.labelMedium, color = colors.primary)
+                if (isOpen) {
+                    Text("Open now", style = MaterialTheme.typography.labelMedium, color = colors.primary)
+                }
             }
             IconButton(onClick = onDelete) {
                 AppIcon(AppIcon.DELETE, "Delete ${saved.name}", tint = colors.onSurfaceVariant)
@@ -147,7 +169,7 @@ private fun WallDesign.sizeText(): String {
     return "${wall.width.format(format)} × ${wall.height.format(format)}"
 }
 
-private val MinCardWidth = 320.dp
+private val MinCardWidth = 160.dp
 
 @Preview(widthDp = 400, heightDp = 600)
 @Composable

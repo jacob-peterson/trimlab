@@ -19,7 +19,6 @@ import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.material3.Button
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
-import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
@@ -50,6 +49,7 @@ import io.github.jacobpeterson.trimlab.model.WallPhoto
 import io.github.jacobpeterson.trimlab.scene.Scene
 import io.github.jacobpeterson.trimlab.scene.view.ScreenQuad
 import io.github.jacobpeterson.trimlab.ui.SampleDesigns
+import io.github.jacobpeterson.trimlab.ui.ScreenHeader
 import io.github.jacobpeterson.trimlab.ui.bottomInsetPadding
 import io.github.jacobpeterson.trimlab.ui.canvas.toOffset
 import io.github.jacobpeterson.trimlab.ui.theme.OnWallColors
@@ -68,7 +68,7 @@ internal fun CornersScreen(
 ) {
     val image = rememberImage(photo.image)
     if (image == null) {
-        Box(modifier.padding(contentPadding)) { TextButton(onClick = onCancel) { Text("Cancel") } }
+        ScreenHeader(CORNERS_TITLE, onCancel, modifier.padding(contentPadding))
         return
     }
     CornersScreen(scene, units, image, photo.corners, onDone, onCancel, modifier, contentPadding)
@@ -89,7 +89,7 @@ private fun CornersScreen(
     var dragged by remember { mutableStateOf<PhotoCorner?>(null) }
     val sides = Modifier.padding(contentPadding)
     Column(modifier.bottomInsetPadding(), verticalArrangement = Arrangement.spacedBy(12.dp)) {
-        Text("Place the wall's corners", style = MaterialTheme.typography.titleLarge, modifier = sides)
+        ScreenHeader(CORNERS_TITLE, onCancel, sides)
         Text(
             if (corners.holdAWall) {
                 "Drag each dot onto a corner of the wall, where it meets the ceiling and the floor."
@@ -117,9 +117,8 @@ private fun CornersScreen(
         }
         Row(
             sides.fillMaxWidth().padding(bottom = 12.dp),
-            horizontalArrangement = Arrangement.spacedBy(12.dp, Alignment.End),
+            horizontalArrangement = Arrangement.End,
         ) {
-            TextButton(onClick = onCancel) { Text("Cancel") }
             Button(onClick = { onDone(corners) }, enabled = corners.holdAWall) { Text("Done") }
         }
     }
@@ -242,6 +241,7 @@ private fun ImageBitmap.magnifiedTo(longSide: Float): Size {
 
 internal const val LOUPE = "loupe"
 
+private const val CORNERS_TITLE = "Place the wall's corners"
 private const val SEE_THROUGH = 0.6f
 private const val NUDGE = 0.01
 private val DotReach = 48.dp

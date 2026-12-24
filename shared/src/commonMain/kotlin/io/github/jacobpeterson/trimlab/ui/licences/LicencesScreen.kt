@@ -11,6 +11,7 @@ import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
@@ -46,7 +47,7 @@ internal fun LicencesScreen(
 ) {
     val sides = Modifier.padding(contentPadding)
     Column(modifier, verticalArrangement = Arrangement.spacedBy(12.dp)) {
-        ScreenHeader("Open-source licences", onBack = onClose, modifier = sides)
+        ScreenHeader("Open-source licences", onClose = onClose, modifier = sides)
         Text(
             "TrimLab is built with these libraries. Tap one to read its licence.",
             style = MaterialTheme.typography.bodyMedium,
@@ -60,6 +61,7 @@ internal fun LicencesScreen(
             detailMode = LibraryDetailMode.Sheet,
             variantColors =
                 LibraryDefaults.m3VariantColors(
+                    rowBackground = Color.Transparent,
                     licenseHueResolver = LicenseHueResolver.None,
                     licenseBadgeContainer = MaterialTheme.colorScheme.secondaryContainer,
                     licenseBadgeContent = MaterialTheme.colorScheme.onSecondaryContainer,

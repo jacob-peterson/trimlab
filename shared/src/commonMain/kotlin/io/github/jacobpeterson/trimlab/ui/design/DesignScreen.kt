@@ -1,9 +1,6 @@
 package io.github.jacobpeterson.trimlab.ui.design
 
-import androidx.compose.animation.AnimatedVisibility
 import androidx.compose.animation.core.MutableTransitionState
-import androidx.compose.animation.slideInVertically
-import androidx.compose.animation.slideOutVertically
 import androidx.compose.foundation.ScrollState
 import androidx.compose.foundation.gestures.AnchoredDraggableState
 import androidx.compose.foundation.gestures.animateTo
@@ -45,14 +42,12 @@ import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.draw.drawWithContent
 import androidx.compose.ui.graphics.ImageBitmap
 import androidx.compose.ui.graphics.Shape
 import androidx.compose.ui.layout.layout
 import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.platform.LocalWindowInfo
 import androidx.compose.ui.platform.testTag
-import androidx.compose.ui.semantics.clearAndSetSemantics
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
@@ -70,15 +65,16 @@ import io.github.jacobpeterson.trimlab.scene.Dimension
 import io.github.jacobpeterson.trimlab.scene.handles.HandleId
 import io.github.jacobpeterson.trimlab.scene.view.WallHole
 import io.github.jacobpeterson.trimlab.ui.EditorAction
+import io.github.jacobpeterson.trimlab.ui.ModalScreen
 import io.github.jacobpeterson.trimlab.ui.SampleDesigns
 import io.github.jacobpeterson.trimlab.ui.WALL
+import io.github.jacobpeterson.trimlab.ui.beneath
 import io.github.jacobpeterson.trimlab.ui.bottomControlsLift
 import io.github.jacobpeterson.trimlab.ui.canvas.WallPadding
 import io.github.jacobpeterson.trimlab.ui.layers.AddTrimSheet
 import io.github.jacobpeterson.trimlab.ui.layers.LayerPanel
 import io.github.jacobpeterson.trimlab.ui.layers.WallSection
 import io.github.jacobpeterson.trimlab.ui.layers.measuresSelected
-import io.github.jacobpeterson.trimlab.ui.layers.rememberPreviewPhoto
 import io.github.jacobpeterson.trimlab.ui.photo.CHANGE_PHOTO
 import io.github.jacobpeterson.trimlab.ui.photo.FIND_OPENINGS
 import io.github.jacobpeterson.trimlab.ui.photo.IN_FRONT
@@ -93,6 +89,7 @@ import io.github.jacobpeterson.trimlab.ui.photo.photoWithTrim
 import io.github.jacobpeterson.trimlab.ui.photo.rememberImage
 import io.github.jacobpeterson.trimlab.ui.photo.toJpeg
 import io.github.jacobpeterson.trimlab.ui.photo.wallPicture
+import io.github.jacobpeterson.trimlab.ui.rememberPreviewPhoto
 import io.github.jacobpeterson.trimlab.ui.theme.TrimLabPreview
 import io.github.jacobpeterson.trimlab.ui.theme.behindGlass
 import io.github.jacobpeterson.trimlab.ui.theme.rememberBackdrop
@@ -110,6 +107,7 @@ fun DesignScreen(
     onDimension: (Dimension) -> Unit,
     onCustom: (LayerId, Measurement) -> Unit,
     modifier: Modifier = Modifier,
+    clearOfEdges: Modifier = Modifier,
     contentPadding: PaddingValues = PaddingValues(),
     keypad: Measurement? = null,
     onCloseKeypad: () -> Unit = {},
@@ -223,7 +221,6 @@ fun DesignScreen(
     }
     val menu = remember { MutableTransitionState(adding) }
     menu.targetState = adding
-    val covered = menu.isIdle && menu.currentState
     val backdrop = rememberBackdrop()
     val window = LocalWindowInfo.current.containerSize
     Box(modifier) {
@@ -231,8 +228,8 @@ fun DesignScreen(
             modifier =
                 Modifier
                     .fillMaxSize()
-                    .then(if (adding) Modifier.clearAndSetSemantics {} else Modifier)
-                    .drawWithContent { if (!covered) drawContent() },
+                    .beneath(menu)
+                    .then(clearOfEdges),
             topBar = {
                 DesignTopBar(
                     state,
@@ -455,21 +452,15 @@ private fun AddMenu(
     val open = menu.targetState
     var offered by remember { mutableStateOf(state) }
     LaunchedEffect(open, state) { if (open) offered = state }
-    AnimatedVisibility(
-        visibleState = menu,
-        enter = slideInVertically { it },
-        exit = slideOutVertically { it },
-    ) {
-        Surface(Modifier.fillMaxSize()) {
-            AddTrimSheet(
-                state = if (open) state else offered,
-                onAction = { if (open) onAction(it) },
-                onClose = onClose,
-                contentPadding = contentPadding,
-                photo = photo,
-                onPhoto = onPhoto,
-            )
-        }
+    ModalScreen(menu) {
+        AddTrimSheet(
+            state = if (open) state else offered,
+            onAction = onAction,
+            onClose = onClose,
+            contentPadding = contentPadding,
+            photo = photo,
+            onPhoto = onPhoto,
+        )
     }
 }
 

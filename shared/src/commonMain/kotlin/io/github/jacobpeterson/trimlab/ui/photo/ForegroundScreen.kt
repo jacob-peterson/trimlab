@@ -52,6 +52,7 @@ import io.github.jacobpeterson.trimlab.scene.Scene
 import io.github.jacobpeterson.trimlab.scene.view.ScreenQuad
 import io.github.jacobpeterson.trimlab.ui.AppIcon
 import io.github.jacobpeterson.trimlab.ui.SampleDesigns
+import io.github.jacobpeterson.trimlab.ui.ScreenHeader
 import io.github.jacobpeterson.trimlab.ui.bottomInsetPadding
 import io.github.jacobpeterson.trimlab.ui.theme.OnWallColors
 import io.github.jacobpeterson.trimlab.ui.theme.TrimLabPreview
@@ -72,7 +73,7 @@ internal fun ForegroundScreen(
     val image = rememberImage(photo.image)
     val found = rememberImage(photo.foreground)
     if (image == null || (found == null && photo.foreground != null)) {
-        Box(modifier.padding(contentPadding)) { TextButton(onClick = onCancel) { Text("Cancel") } }
+        ScreenHeader(IN_FRONT, onCancel, modifier.padding(contentPadding))
         return
     }
     ForegroundScreen(
@@ -109,7 +110,7 @@ private fun ForegroundScreen(
     val foreground = remember(photo, found, steps) { found.paintedOver(photo, steps) }
     val sides = Modifier.padding(contentPadding)
     Column(modifier.bottomInsetPadding(), verticalArrangement = Arrangement.spacedBy(12.dp)) {
-        Text(IN_FRONT, style = MaterialTheme.typography.titleLarge, modifier = sides)
+        ScreenHeader(IN_FRONT, onCancel, sides)
         Text(
             "Paint over the couch or anything else in front of the wall, and the trim goes behind it. " +
                 "Zoom in with two fingers to follow an edge.",
@@ -158,7 +159,6 @@ private fun ForegroundScreen(
                 ) { Text(if (finding) "Looking…" else FIND) }
             }
             Spacer(Modifier.weight(1f))
-            TextButton(onClick = onCancel) { Text("Cancel") }
             Button(onClick = { onDone(foreground) }, enabled = steps.isNotEmpty()) { Text("Done") }
         }
     }

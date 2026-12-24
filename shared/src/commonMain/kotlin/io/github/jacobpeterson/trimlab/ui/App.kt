@@ -1,13 +1,10 @@
 package io.github.jacobpeterson.trimlab.ui
 
+import androidx.compose.animation.core.MutableTransitionState
 import androidx.compose.foundation.layout.BoxWithConstraints
 import androidx.compose.foundation.layout.PaddingValues
-import androidx.compose.foundation.layout.WindowInsets
-import androidx.compose.foundation.layout.WindowInsetsSides
 import androidx.compose.foundation.layout.fillMaxSize
-import androidx.compose.foundation.layout.only
 import androidx.compose.foundation.layout.padding
-import androidx.compose.foundation.layout.safeDrawing
 import androidx.compose.foundation.layout.windowInsetsPadding
 import androidx.compose.material3.Surface
 import androidx.compose.runtime.Composable
@@ -94,6 +91,7 @@ fun App(
         rememberPhotoSharing(),
         finder,
         rememberOpenAppSettings(),
+        designs::photo,
     )
 }
 
@@ -114,8 +112,13 @@ fun TrimLabApp(
     onSharePhoto: ((jpeg: ByteArray) -> Unit)? = null,
     finder: PhotoFinder? = null,
     openSettings: (() -> Unit)? = null,
+    photoOf: suspend (Long) -> WallPhoto? = { null },
 ) {
     var screen by rememberSaveable { mutableStateOf(Screen.DESIGN) }
+    var modal by remember { mutableStateOf(screen) }
+    if (screen != Screen.DESIGN) modal = screen
+    val modalOpen = remember { MutableTransitionState(screen != Screen.DESIGN) }
+    modalOpen.targetState = screen != Screen.DESIGN
     var cameraBlocked by remember { mutableStateOf(false) }
     var photoShown by rememberSaveable(open.id) { mutableStateOf(true) }
     var photoOpen by rememberSaveable(open.id) { mutableStateOf(false) }
@@ -161,164 +164,164 @@ fun TrimLabApp(
         CompositionLocalProvider(LocalSavedColors provides savedColors) {
             if (cameraBlocked) CameraBlockedDialog(openSettings, onDismiss = { cameraBlocked = false })
             Surface(modifier = Modifier.fillMaxSize()) {
-                BoxWithConstraints(
-                    Modifier
-                        .windowInsetsPadding(WindowInsets.safeDrawing.only(TopAndSides))
-                        .padding(top = 8.dp),
-                ) {
-                    val room = maxHeight - bottomInset
-                    val wallHeight =
-                        minOf(
-                            maxOf(room - EditingControlsHeight, MinWallHeight),
-                            room * MAX_WALL_SHARE,
-                        )
-                    val close = { screen = Screen.DESIGN }
-                    val sides = PaddingValues(horizontal = ScreenPadding)
-                    when (screen) {
-                        Screen.WALL_SIZE -> {
-                            WallSetupScreen(
-                                state = state,
-                                onAction = onAction,
-                                onClose = close,
-                                wallHeight = wallHeight,
-                                modifier = Modifier.fillMaxSize(),
-                                contentPadding = sides,
-                                initialFocus = wallFocus,
-                            )
-                        }
-
-                        Screen.CORNERS -> {
-                            val placed = placing
-                            if (placed == null) {
-                                LaunchedEffect(Unit) { screen = Screen.DESIGN }
-                            } else {
-                                CornersScreen(
-                                    scene = state.scene,
-                                    units = state.design.units,
-                                    photo = placed,
-                                    onDone = {
-                                        onAction(
-                                            if (placed === photo) {
-                                                EditorAction.SetPhotoCorners(it)
-                                            } else {
-                                                EditorAction.SetPhoto(WallPhoto(placed.image, it))
-                                            },
-                                        )
-                                        photoShown = true
-                                        photoOpen = true
-                                        onAction(EditorAction.Select(null))
-                                        screen = Screen.DESIGN
-                                    },
-                                    onCancel = close,
-                                    modifier = Modifier.fillMaxSize(),
-                                    contentPadding = sides,
-                                )
+                val close = { screen = Screen.DESIGN }
+                val sides = PaddingValues(horizontal = ScreenPadding)
+                key(open.id) {
+                    DesignScreen(
+                        state = state,
+                        onAction = onAction,
+                        onWallSize = { openWallSize(null) },
+                        onCutList = { screen = Screen.CUT_LIST },
+                        onDimension = { dimension ->
+                            when (dimension) {
+                                Dimension.WallWidth, Dimension.WallHeight -> openWallSize(dimension)
+                                is Dimension.Of -> openMeasurement(dimension.layer, dimension.measurement)
                             }
-                        }
-
-                        Screen.FOREGROUND -> {
-                            if (photo == null) {
-                                LaunchedEffect(Unit) { screen = Screen.DESIGN }
-                            } else {
-                                ForegroundScreen(
-                                    scene = state.scene,
-                                    units = state.design.units,
-                                    photo = photo,
-                                    onDone = {
-                                        onAction(EditorAction.SetPhotoForeground(it))
-                                        screen = Screen.DESIGN
-                                    },
-                                    onCancel = close,
-                                    modifier = Modifier.fillMaxSize(),
-                                    contentPadding = sides,
-                                    finder = finder,
-                                )
-                            }
-                        }
-
-                        Screen.CUT_LIST -> {
-                            CutListScreen(
-                                state = state,
-                                onClose = close,
-                                wallHeight = wallHeight,
-                                modifier = Modifier.fillMaxSize(),
-                                contentPadding = sides,
+                        },
+                        onCustom = { layer, edited -> openMeasurement(layer, edited) },
+                        modifier = Modifier.fillMaxSize().beneath(modalOpen),
+                        clearOfEdges = Modifier.windowInsetsPadding(topAndSideInsets).padding(top = 8.dp),
+                        contentPadding = sides,
+                        keypad = editing.takeIf { screen == Screen.DESIGN },
+                        onCloseKeypad = { measurement = null },
+                        onLicences = { screen = Screen.LICENCES },
+                        hints = hints,
+                        name = open.name,
+                        onDesigns = { screen = Screen.DESIGNS },
+                        photo = photo,
+                        picking = picking,
+                        photoShown = photoShown,
+                        onPhotoShown = { photoShown = it },
+                        photoOpen = photoOpen,
+                        onPhotoOpen = { photoOpen = it },
+                        drawnWall = drawnWall,
+                        onDrawnWall = { drawnWall = it },
+                        onSharePhoto = onSharePhoto,
+                        onCorners = {
+                            placing = photo
+                            screen = Screen.CORNERS
+                        },
+                        onForeground = { screen = Screen.FOREGROUND },
+                        findOpenings =
+                            photo?.let { searched ->
+                                finder?.let { { it.find(searched)?.openings.orEmpty() } }
+                            },
+                    )
+                }
+                ModalScreen(modalOpen) {
+                    BoxWithConstraints {
+                        val room = maxHeight - bottomInset
+                        val wallHeight =
+                            minOf(
+                                maxOf(room - EditingControlsHeight, MinWallHeight),
+                                room * MAX_WALL_SHARE,
                             )
-                        }
-
-                        Screen.DESIGNS -> {
-                            val listed by saved.collectAsStateWithLifecycle(emptyList())
-                            DesignsScreen(
-                                designs = listed,
-                                open = open.id,
-                                onDelete = {
-                                    if (it == open.id) drawnWall = false
-                                    onAction(EditorAction.DeleteDesign(it))
-                                },
-                                onNew = {
-                                    onAction(EditorAction.NewDesign(it))
-                                    close()
-                                },
-                                onOpen = {
-                                    onAction(EditorAction.OpenDesign(it))
-                                    close()
-                                },
-                                onClose = close,
-                                modifier = Modifier.fillMaxSize(),
-                                contentPadding = sides,
-                            )
-                        }
-
-                        Screen.LICENCES -> {
-                            LicencesScreen(
-                                onClose = close,
-                                modifier = Modifier.fillMaxSize(),
-                                contentPadding = sides,
-                            )
-                        }
-
-                        Screen.DESIGN -> {
-                            key(open.id) {
-                                DesignScreen(
+                        when (modal) {
+                            Screen.WALL_SIZE -> {
+                                WallSetupScreen(
                                     state = state,
                                     onAction = onAction,
-                                    onWallSize = { openWallSize(null) },
-                                    onCutList = { screen = Screen.CUT_LIST },
-                                    onDimension = { dimension ->
-                                        when (dimension) {
-                                            Dimension.WallWidth, Dimension.WallHeight -> openWallSize(dimension)
-                                            is Dimension.Of -> openMeasurement(dimension.layer, dimension.measurement)
-                                        }
-                                    },
-                                    onCustom = { layer, edited -> openMeasurement(layer, edited) },
+                                    onClose = close,
+                                    wallHeight = wallHeight,
                                     modifier = Modifier.fillMaxSize(),
                                     contentPadding = sides,
-                                    keypad = editing,
-                                    onCloseKeypad = { measurement = null },
-                                    onLicences = { screen = Screen.LICENCES },
-                                    hints = hints,
-                                    name = open.name,
-                                    onDesigns = { screen = Screen.DESIGNS },
-                                    photo = photo,
-                                    picking = picking,
-                                    photoShown = photoShown,
-                                    onPhotoShown = { photoShown = it },
-                                    photoOpen = photoOpen,
-                                    onPhotoOpen = { photoOpen = it },
-                                    drawnWall = drawnWall,
-                                    onDrawnWall = { drawnWall = it },
-                                    onSharePhoto = onSharePhoto,
-                                    onCorners = {
-                                        placing = photo
-                                        screen = Screen.CORNERS
-                                    },
-                                    onForeground = { screen = Screen.FOREGROUND },
-                                    findOpenings =
-                                        photo?.let { searched ->
-                                            finder?.let { { it.find(searched)?.openings.orEmpty() } }
-                                        },
+                                    initialFocus = wallFocus,
                                 )
                             }
+
+                            Screen.CORNERS -> {
+                                val placed = placing
+                                if (placed == null) {
+                                    LaunchedEffect(Unit) { screen = Screen.DESIGN }
+                                } else {
+                                    CornersScreen(
+                                        scene = state.scene,
+                                        units = state.design.units,
+                                        photo = placed,
+                                        onDone = {
+                                            onAction(
+                                                if (placed === photo) {
+                                                    EditorAction.SetPhotoCorners(it)
+                                                } else {
+                                                    EditorAction.SetPhoto(WallPhoto(placed.image, it))
+                                                },
+                                            )
+                                            photoShown = true
+                                            photoOpen = true
+                                            onAction(EditorAction.Select(null))
+                                            screen = Screen.DESIGN
+                                        },
+                                        onCancel = close,
+                                        modifier = Modifier.fillMaxSize(),
+                                        contentPadding = sides,
+                                    )
+                                }
+                            }
+
+                            Screen.FOREGROUND -> {
+                                val painted = remember { photo }
+                                if (painted == null) {
+                                    LaunchedEffect(Unit) { screen = Screen.DESIGN }
+                                } else {
+                                    ForegroundScreen(
+                                        scene = state.scene,
+                                        units = state.design.units,
+                                        photo = painted,
+                                        onDone = {
+                                            onAction(EditorAction.SetPhotoForeground(it))
+                                            screen = Screen.DESIGN
+                                        },
+                                        onCancel = close,
+                                        modifier = Modifier.fillMaxSize(),
+                                        contentPadding = sides,
+                                        finder = finder,
+                                    )
+                                }
+                            }
+
+                            Screen.CUT_LIST -> {
+                                CutListScreen(
+                                    state = state,
+                                    onClose = close,
+                                    wallHeight = wallHeight,
+                                    modifier = Modifier.fillMaxSize(),
+                                    contentPadding = sides,
+                                )
+                            }
+
+                            Screen.DESIGNS -> {
+                                val listed by saved.collectAsStateWithLifecycle(emptyList())
+                                DesignsScreen(
+                                    designs = listed,
+                                    open = open.id,
+                                    onDelete = {
+                                        if (it == open.id) drawnWall = false
+                                        onAction(EditorAction.DeleteDesign(it))
+                                    },
+                                    onNew = {
+                                        onAction(EditorAction.NewDesign(it))
+                                        close()
+                                    },
+                                    onOpen = {
+                                        onAction(EditorAction.OpenDesign(it))
+                                        close()
+                                    },
+                                    onClose = close,
+                                    modifier = Modifier.fillMaxSize(),
+                                    contentPadding = sides,
+                                    photoOf = photoOf,
+                                )
+                            }
+
+                            Screen.LICENCES -> {
+                                LicencesScreen(
+                                    onClose = close,
+                                    modifier = Modifier.fillMaxSize(),
+                                    contentPadding = sides,
+                                )
+                            }
+
+                            Screen.DESIGN -> {}
                         }
                     }
                 }
@@ -344,7 +347,6 @@ private enum class Screen {
 internal const val WALL = "wall"
 
 private val ScreenPadding = 16.dp
-private val TopAndSides = WindowInsetsSides.Top + WindowInsetsSides.Horizontal
 
 private val EditingControlsHeight = 440.dp
 private val MinWallHeight = 160.dp

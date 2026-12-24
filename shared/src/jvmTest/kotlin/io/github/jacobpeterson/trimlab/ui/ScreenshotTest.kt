@@ -1,5 +1,6 @@
 package io.github.jacobpeterson.trimlab.ui
 
+import androidx.compose.animation.core.MutableTransitionState
 import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.padding
@@ -7,6 +8,7 @@ import androidx.compose.foundation.layout.size
 import androidx.compose.material3.Surface
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.CompositionLocalProvider
+import androidx.compose.runtime.remember
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.platform.testTag
@@ -30,6 +32,7 @@ import io.github.jacobpeterson.trimlab.model.Rgb
 import io.github.jacobpeterson.trimlab.model.TrimLayer
 import io.github.jacobpeterson.trimlab.model.Wall
 import io.github.jacobpeterson.trimlab.model.WallDesign
+import io.github.jacobpeterson.trimlab.model.WallPhoto
 import io.github.jacobpeterson.trimlab.model.trim.Crown
 import io.github.jacobpeterson.trimlab.model.trim.TrimKind
 import io.github.jacobpeterson.trimlab.ui.color.ColorPicker
@@ -44,7 +47,6 @@ import io.github.jacobpeterson.trimlab.ui.design.InMemoryHints
 import io.github.jacobpeterson.trimlab.ui.design.StartScreen
 import io.github.jacobpeterson.trimlab.ui.designs.DesignsScreen
 import io.github.jacobpeterson.trimlab.ui.layers.AddTrimSheet
-import io.github.jacobpeterson.trimlab.ui.layers.rememberPreviewPhoto
 import io.github.jacobpeterson.trimlab.ui.licences.LicencesScreen
 import io.github.jacobpeterson.trimlab.ui.licences.licences
 import io.github.jacobpeterson.trimlab.ui.licences.readLicences
@@ -52,6 +54,7 @@ import io.github.jacobpeterson.trimlab.ui.photo.LocalPictureDispatcher
 import io.github.jacobpeterson.trimlab.ui.photo.PhotoPicking
 import io.github.jacobpeterson.trimlab.ui.photo.StartingCorners
 import io.github.jacobpeterson.trimlab.ui.photo.grayPhoto
+import io.github.jacobpeterson.trimlab.ui.photo.toPng
 import io.github.jacobpeterson.trimlab.ui.theme.TrimLabTheme
 import io.github.takahirom.roborazzi.captureRoboImage
 import kotlinx.coroutines.Dispatchers
@@ -174,6 +177,7 @@ class ScreenshotTest {
             )
         for (dark in listOf(false, true)) {
             capture("designs-${if (dark) "dark" else "light"}", Phone, dark) {
+                val room = grayPhoto()
                 Surface(it) {
                     DesignsScreen(
                         designs,
@@ -183,6 +187,7 @@ class ScreenshotTest {
                         onDelete = {},
                         onClose = {},
                         contentPadding = PaddingValues(horizontal = 16.dp),
+                        photoOf = { id -> if (id == 1L) WallPhoto(room.toPng(), StartingCorners) else null },
                     )
                 }
             }
@@ -202,11 +207,11 @@ class ScreenshotTest {
     }
 
     @Test
-    fun glassBackButtonInLightAndDark() {
+    fun modalCardInLightAndDark() {
         for (dark in listOf(false, true)) {
-            capture("glass-back-${if (dark) "dark" else "light"}", PickerRow, dark) {
-                Surface(it) {
-                    ScreenHeader("Cut list", onBack = {}, Modifier.padding(16.dp), BackStyle.GLASS)
+            capture("modal-card-${if (dark) "dark" else "light"}", PickerRow, dark) {
+                ModalScreen(remember { MutableTransitionState(true) }, it, ModalStyle.CARD) {
+                    ScreenHeader("Cut list", onClose = {}, Modifier.padding(horizontal = 16.dp), ModalStyle.CARD)
                 }
             }
         }

@@ -37,6 +37,7 @@ import io.github.jacobpeterson.trimlab.model.OpeningKind
 import io.github.jacobpeterson.trimlab.model.WallDesign
 import io.github.jacobpeterson.trimlab.ui.ComposeUiTest
 import io.github.jacobpeterson.trimlab.ui.EditorAction
+import io.github.jacobpeterson.trimlab.ui.PlatformModalStyle
 import io.github.jacobpeterson.trimlab.ui.SampleDesigns
 import io.github.jacobpeterson.trimlab.ui.ScreenOfSize
 import io.github.jacobpeterson.trimlab.ui.SystemBack
@@ -212,7 +213,10 @@ class DesignScreenTest : ComposeUiTest() {
             waitForIdle()
             onNodeWithTag(WALL).assertDoesNotExist()
             val menu = onNodeWithTag(ADD_TRIM_SHEET).fetchSemanticsNode().boundsInRoot
-            assertEquals(onRoot().fetchSemanticsNode().boundsInRoot, menu)
+            val screen = onRoot().fetchSemanticsNode().boundsInRoot
+            assertEquals(screen.width, menu.width)
+            assertEquals(screen.bottom, menu.bottom)
+            assertTrue(menu.top < screen.height / 10)
         }
 
     @Test
@@ -283,7 +287,7 @@ class DesignScreenTest : ComposeUiTest() {
             onNodeWithTag(LAYER_SHEET).assertExists()
 
             onNodeWithTag(ADD_BUTTON).performClick()
-            onNodeWithText("Close").performClick()
+            onNodeWithContentDescription(PlatformModalStyle.closeLabel).performClick()
             waitForIdle()
             onNodeWithTag(ADD_TRIM_SHEET).assertDoesNotExist()
 
@@ -307,12 +311,12 @@ class DesignScreenTest : ComposeUiTest() {
             mainClock.advanceTimeBy(SLIDING)
             val rising = menuTop()
             mainClock.advanceTimeBy(SETTLED)
-            assertTrue(rising > 0f)
-            assertEquals(0f, menuTop())
+            val settled = menuTop()
+            assertTrue(rising > settled)
 
-            onNodeWithText("Close").performClick()
+            onNodeWithContentDescription(PlatformModalStyle.closeLabel).performClick()
             mainClock.advanceTimeBy(SLIDING)
-            assertTrue(menuTop() > 0f)
+            assertTrue(menuTop() > settled)
             mainClock.advanceTimeBy(SETTLED)
             onNodeWithTag(ADD_TRIM_SHEET).assertDoesNotExist()
         }

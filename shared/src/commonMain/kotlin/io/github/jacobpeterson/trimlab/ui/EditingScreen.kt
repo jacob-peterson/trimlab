@@ -32,7 +32,7 @@ internal fun EditingScreen(
 ) {
     val sides = Modifier.padding(contentPadding)
     Column(modifier, verticalArrangement = Arrangement.spacedBy(12.dp)) {
-        ScreenHeader(title, onBack = onClose, modifier = sides)
+        ScreenHeader(title, onClose = onClose, modifier = sides)
         wall(Modifier.fillMaxWidth().height(wallHeight).testTag(WALL))
         Column(
             Modifier

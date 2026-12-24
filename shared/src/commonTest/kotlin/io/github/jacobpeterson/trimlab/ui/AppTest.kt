@@ -120,11 +120,11 @@ class AppTest : ComposeUiTest() {
         runComposeUiTest {
             showApp()
             openMenu("Wall size")
-            onNodeWithContentDescription(BACK).assertExists()
+            onNodeWithContentDescription(PlatformModalStyle.closeLabel).assertExists()
 
             pressBack()
 
-            onNodeWithContentDescription(BACK).assertDoesNotExist()
+            onNodeWithContentDescription(PlatformModalStyle.closeLabel).assertDoesNotExist()
             assertFalse(backFellThrough)
         }
 
@@ -134,9 +134,35 @@ class AppTest : ComposeUiTest() {
             showApp()
             openMenu("Wall size")
 
-            onNodeWithContentDescription(BACK).performClick()
+            onNodeWithContentDescription(PlatformModalStyle.closeLabel).performClick()
 
-            onNodeWithContentDescription(BACK).assertDoesNotExist()
+            onNodeWithContentDescription(PlatformModalStyle.closeLabel).assertDoesNotExist()
+        }
+
+    @Test
+    fun theCutListSlidesUpFromTheBottomAndBackDown() =
+        runComposeUiTest {
+            showApp()
+            val close = onNodeWithContentDescription(PlatformModalStyle.closeLabel)
+
+            fun top() = close.fetchSemanticsNode().positionInRoot.y
+
+            onNodeWithContentDescription("More").performClick()
+            waitForIdle()
+            mainClock.autoAdvance = false
+            onNodeWithText("Cut list").performClick()
+            mainClock.advanceTimeBy(100)
+            val rising = top()
+            mainClock.advanceTimeBy(2_000)
+            val settled = top()
+            assertTrue(rising > settled)
+
+            close.performClick()
+            mainClock.advanceTimeBy(100)
+            assertTrue(top() > settled)
+            mainClock.advanceTimeBy(2_000)
+            close.assertDoesNotExist()
+            onNodeWithTag(WALL).assertExists()
         }
 
     @Test
@@ -480,7 +506,7 @@ class AppTest : ComposeUiTest() {
         }
 
     private fun Ui.deleteDesign(name: String) {
-        onNodeWithContentDescription("Delete $name").performClick()
+        onNodeWithContentDescription("Delete $name").performScrollTo().performClick()
         onNodeWithText("Delete").performClick()
         waitForIdle()
     }
