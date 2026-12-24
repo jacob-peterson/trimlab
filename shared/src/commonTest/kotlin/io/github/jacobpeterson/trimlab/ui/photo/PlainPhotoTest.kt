@@ -97,7 +97,8 @@ class PlainPhotoTest : ComposeUiTest() {
 
             scrollClearOfTheControls(onNodeWithText(FIND_OPENINGS)).performClick()
             waitUntil(timeoutMillis = LOAD_TIMEOUT) { has(NO_OPENINGS) }
-            waitUntil(timeoutMillis = LOAD_TIMEOUT) { !has(NO_OPENINGS) }
+            mainClock.advanceTimeBy(MESSAGE_GONE)
+            onNodeWithText(NO_OPENINGS).assertDoesNotExist()
 
             holes = listOf(WallHole(0.25, 0.0, 0.5, 0.75))
             scrollClearOfTheControls(onNodeWithText(FIND_OPENINGS)).performClick()
@@ -327,5 +328,6 @@ class PlainPhotoTest : ComposeUiTest() {
     private companion object {
         const val IN_PHOTO = "Wall 12 feet wide by 8 feet tall, in your photo"
         const val LOAD_TIMEOUT = 5_000L
+        const val MESSAGE_GONE = 6_000L
     }
 }
