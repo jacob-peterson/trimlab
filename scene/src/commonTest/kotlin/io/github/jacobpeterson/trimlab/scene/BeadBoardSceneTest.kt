@@ -14,12 +14,14 @@ import io.github.jacobpeterson.trimlab.model.WallDesign
 import io.github.jacobpeterson.trimlab.model.trim.BeadBoard
 import io.github.jacobpeterson.trimlab.model.trim.Region
 import io.github.jacobpeterson.trimlab.scene.SceneElement.Line
+import io.github.jacobpeterson.trimlab.scene.SceneElement.Molding
 import io.github.jacobpeterson.trimlab.scene.handles.Geometry
 import io.github.jacobpeterson.trimlab.scene.handles.Guide
 import io.github.jacobpeterson.trimlab.scene.handles.Handle
 import io.github.jacobpeterson.trimlab.scene.handles.HandleId
 import io.github.jacobpeterson.trimlab.scene.handles.SnapRules
 import kotlin.test.Test
+import kotlin.test.assertContains
 import kotlin.test.assertEquals
 
 class BeadBoardSceneTest {
@@ -44,6 +46,20 @@ class BeadBoardSceneTest {
 
         assertEquals(listOf(2L, 4, 8, 10, 14, 16, 20, 22).map { Length.inches(it) }, beads.map { it.start.x })
         assertEquals(setOf(shade), beads.map { it.color }.toSet())
+    }
+
+    @Test
+    fun onAPhotoEveryBeadIsAsWideAsItsGroovesAndEveryBoardSlopesIntoItsJoints() {
+        val moldings = scene().overPhoto().elements.filterIsInstance<Molding>()
+        val spans = moldings.map { part -> part.corners.minOf { it.x } to part.corners.maxOf { it.x } }
+
+        for (bead in listOf(2L, 4, 8, 10, 14, 16, 20, 22).map { Length.inches(it) }) {
+            assertContains(spans, bead - Length.inches(0, 1, 4) to bead + Length.inches(0, 1, 4))
+        }
+        for (joint in listOf(6L, 12, 18).map { Length.inches(it) }) {
+            assertContains(spans, joint - Length.inches(0, 1, 8) to joint)
+            assertContains(spans, joint to joint + Length.inches(0, 1, 8))
+        }
     }
 
     @Test

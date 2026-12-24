@@ -7,6 +7,7 @@ import io.github.jacobpeterson.trimlab.layout.Piece
 import io.github.jacobpeterson.trimlab.layout.Rect
 import io.github.jacobpeterson.trimlab.model.Opening
 import io.github.jacobpeterson.trimlab.model.Rgb
+import io.github.jacobpeterson.trimlab.model.trim.BeadBoard
 import io.github.jacobpeterson.trimlab.model.trim.Crown
 import io.github.jacobpeterson.trimlab.model.trim.PictureFrame
 import io.github.jacobpeterson.trimlab.model.trim.SectionPoint
@@ -67,14 +68,29 @@ private val Piece.width: Length
 private fun Piece.modeled(): List<SceneElement> =
     when (part) {
         Part.BOX -> frame()
-        Part.BEAD -> listOf(molding(bounds.corners(Edge.LEFT), Edge.LEFT, Groove))
+        Part.BEAD -> listOf(molding(beadAndGrooves().corners(Edge.LEFT), Edge.LEFT, RoundedBead))
         Part.BATTEN -> listOf(molding(bounds.corners(Edge.LEFT), Edge.LEFT))
         Part.CASING_LEG, Part.CASING_SIDE -> side().let { listOf(molding(bounds.corners(it), it)) }
         Part.CASING_HEAD -> listOf(molding(miteredCorners(Edge.TOP, bounds), Edge.TOP))
         Part.CASING_SILL -> listOf(molding(miteredCorners(Edge.BOTTOM, bounds), Edge.BOTTOM))
-        Part.BEADED_BOARD -> listOf(Fill(bounds, paint)).around(notches, bounds)
+        Part.BEADED_BOARD -> (listOf(Fill(bounds, paint)) + joints()).around(notches, bounds)
         else -> listOf(molding(bounds.corners(Edge.TOP), Edge.TOP)).around(notches, bounds)
     }
+
+private fun Piece.beadAndGrooves(): Rect {
+    val spacing = (layer.spec as? BeadBoard)?.beadSpacing ?: bounds.width
+    val reach = minOf(BeadAndGrooves, spacing / 2) / 2
+    val centre = bounds.left + bounds.width / 2
+    return bounds.copy(left = centre - reach, right = centre + reach)
+}
+
+private fun Piece.joints(): List<Molding> {
+    val slope = minOf(JointSlope, bounds.width / FEWEST_SLOPES_ACROSS)
+    return listOf(
+        molding(bounds.copy(right = bounds.left + slope).corners(Edge.LEFT), Edge.LEFT, OutOfJoint),
+        molding(bounds.copy(left = bounds.right - slope).corners(Edge.RIGHT), Edge.RIGHT, OutOfJoint),
+    )
+}
 
 private fun Piece.side() = if (mirrored) Edge.RIGHT else Edge.LEFT
 
@@ -124,8 +140,22 @@ private const val TOP_LEFT = 0
 private const val BOTTOM_LEFT = 1
 private const val BOTTOM_RIGHT = 2
 private const val TOP_RIGHT = 3
+private const val FEWEST_SLOPES_ACROSS = 4
 private const val ROOM_FOR_HIGHLIGHTS = 6
 private val BoardParts = setOf(Part.BOARD, Part.BEADED_BOARD, Part.BEAD)
 private val BoardDepth = Length.inches(0, 3, 4)
 private val CrownDepth = Length.inches(1, 1, 2)
-private val Groove = listOf(SectionPoint(0.0, 0.0), SectionPoint(0.5, -0.4), SectionPoint(1.0, 0.0))
+private val BeadAndGrooves = Length.inches(0, 1, 2)
+private val JointSlope = Length.inches(0, 1, 8)
+private val OutOfJoint = listOf(SectionPoint(0.0, -1.2), SectionPoint(1.0, 0.0))
+private val RoundedBead =
+    listOf(
+        SectionPoint(0.0, 0.0),
+        SectionPoint(0.15, -0.3),
+        SectionPoint(0.3, -0.05),
+        SectionPoint(0.42, 0.0),
+        SectionPoint(0.58, 0.0),
+        SectionPoint(0.7, -0.05),
+        SectionPoint(0.85, -0.3),
+        SectionPoint(1.0, 0.0),
+    )
