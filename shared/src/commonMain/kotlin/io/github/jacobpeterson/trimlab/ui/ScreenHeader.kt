@@ -14,6 +14,7 @@ import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.draw.clip
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
 import io.github.jacobpeterson.trimlab.ui.theme.TrimLabPreview
@@ -49,7 +50,11 @@ private fun BackButton(
         BackStyle.GLASS -> {
             IconButton(
                 onClick,
-                Modifier.padding(end = 12.dp).size(GlassButtonSize).glassPane(CircleShape),
+                Modifier
+                    .padding(end = 12.dp)
+                    .size(GlassButtonSize)
+                    .clip(CircleShape)
+                    .glassPane(CircleShape),
             ) { AppIcon(AppIcon.CHEVRON_BACK, BACK) }
         }
     }

@@ -79,8 +79,7 @@ internal fun Modifier.glassPane(
     shape: Shape,
     alpha: Float = UNFROSTED_ALPHA,
 ): Modifier =
-    clip(shape)
-        .background(MaterialTheme.colorScheme.surfaceContainerHighest.copy(alpha = alpha))
+    background(MaterialTheme.colorScheme.surfaceContainerHighest.copy(alpha = alpha), shape)
         .border(1.dp, Rim, shape)
 
 private val CanBlur = BlurEffect(1f, 1f).isSupported()
