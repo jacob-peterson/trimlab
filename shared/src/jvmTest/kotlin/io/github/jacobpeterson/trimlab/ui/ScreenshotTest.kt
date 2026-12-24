@@ -43,10 +43,12 @@ import io.github.jacobpeterson.trimlab.ui.design.InMemoryHints
 import io.github.jacobpeterson.trimlab.ui.design.StartScreen
 import io.github.jacobpeterson.trimlab.ui.designs.DesignsScreen
 import io.github.jacobpeterson.trimlab.ui.layers.AddTrimSheet
+import io.github.jacobpeterson.trimlab.ui.layers.rememberPreviewPhoto
 import io.github.jacobpeterson.trimlab.ui.licences.LicencesScreen
 import io.github.jacobpeterson.trimlab.ui.licences.licences
 import io.github.jacobpeterson.trimlab.ui.licences.readLicences
 import io.github.jacobpeterson.trimlab.ui.photo.PhotoPicking
+import io.github.jacobpeterson.trimlab.ui.photo.StartingCorners
 import io.github.jacobpeterson.trimlab.ui.photo.grayPhoto
 import io.github.jacobpeterson.trimlab.ui.theme.TrimLabTheme
 import io.github.takahirom.roborazzi.captureRoboImage
@@ -93,6 +95,27 @@ class ScreenshotTest {
                         contentPadding = PaddingValues(horizontal = 16.dp),
                     )
                 }
+            }
+        }
+    }
+
+    @Test
+    fun addSheetOnAPhotoShowsOnlyWhatIsSwitchedOn() {
+        val trim = SampleDesigns.chairRailWall
+        val design =
+            trim.copy(
+                layers = trim.layers.map { it.copy(overPhoto = it.id != SampleDesigns.baseboard) },
+                wallOverPhoto = false,
+            )
+        capture("add-sheet-photo", AddSheet, dark = false) {
+            Surface(it) {
+                AddTrimSheet(
+                    SampleDesigns.state(design),
+                    onAction = {},
+                    onClose = {},
+                    contentPadding = PaddingValues(horizontal = 16.dp),
+                    photo = rememberPreviewPhoto(grayPhoto(), StartingCorners, foreground = null),
+                )
             }
         }
     }

@@ -26,6 +26,7 @@ import androidx.compose.ui.unit.IntSize
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.toSize
 import io.github.jacobpeterson.trimlab.editor.EditorState
+import io.github.jacobpeterson.trimlab.model.OpeningId
 import io.github.jacobpeterson.trimlab.model.PhotoCorners
 import io.github.jacobpeterson.trimlab.scene.Dimension
 import io.github.jacobpeterson.trimlab.scene.Point
@@ -112,18 +113,26 @@ internal fun EditablePhoto(
             },
         ) {
             PhotoWall(drawn, state.design.units, photo, corners, Modifier.fillMaxSize(), foreground)
-            WarpedMarks(state, drawn, photo, corners, zoom.scale)
+            WarpedMarks(
+                drawn,
+                WallMarks(state.guidedHandles, state.selection, state.layersWithProblems),
+                photo,
+                corners,
+                zoom.scale,
+                opening = state.selectedOpening,
+            )
         }
     }
 }
 
 @Composable
-private fun WarpedMarks(
-    state: EditorState,
+internal fun WarpedMarks(
     scene: Scene,
+    marks: WallMarks,
     photo: ImageBitmap,
     corners: PhotoCorners,
     zoom: Float,
+    opening: OpeningId? = null,
 ) = Canvas(Modifier.fillMaxSize()) {
     val shown = photo.fittedIn(size)
     val placed = corners.on(shown.left, shown.top, shown.width, shown.height)
@@ -132,9 +141,8 @@ private fun WarpedMarks(
     val warp = Homography.between(wall, placed) ?: return@Canvas
     val strokeScale = sqrt(wall.width * wall.height / placed.area).toFloat() / zoom
     withTransform({ transform(warp.toMatrix()) }) {
-        val marks = WallMarks(state.guidedHandles, state.selection, state.layersWithProblems)
         drawMarks(scene, viewport, marks, strokeScale)
-        scene.openings.firstOrNull { it.id == state.selectedOpening }?.let {
+        scene.openings.firstOrNull { it.id == opening }?.let {
             drawOutline(Path().apply { addRect(viewport.toScreen(it.rect).toComposeRect()) }, strokeScale)
         }
     }
@@ -175,6 +183,8 @@ private fun EditablePhotoPreview() =
 @Composable
 private fun WarpedMarksPreview() =
     TrimLabPreview {
-        val state = SampleDesigns.state(selection = SampleDesigns.chairRail)
-        Box(Modifier.size(400.dp, 300.dp)) { WarpedMarks(state, state.scene, grayPhoto(), StartingCorners, zoom = 1f) }
+        val marks = WallMarks(emptyList(), SampleDesigns.chairRail, emptySet())
+        Box(Modifier.size(400.dp, 300.dp)) {
+            WarpedMarks(SampleDesigns.state().scene, marks, grayPhoto(), StartingCorners, zoom = 1f)
+        }
     }

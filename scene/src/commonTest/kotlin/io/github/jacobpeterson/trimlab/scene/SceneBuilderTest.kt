@@ -70,7 +70,7 @@ class SceneBuilderTest {
         )
 
     @Test
-    fun onlyTheTrimGoesOverAPhotoUntilTheRestIsSwitchedOn() {
+    fun everythingGoesOverAPhotoUntilItIsSwitchedOff() {
         val base = layer("base", Baseboard(Length.inches(5)))
         val rail = layer("rail", ChairRail(Length.inches(32), Length.inches(3)))
         val door = Opening(OpeningId("door"), OpeningKind.DOOR, Length.inches(12))
@@ -78,7 +78,8 @@ class SceneBuilderTest {
 
         fun overPhoto(design: WallDesign) = builder.build(design).overPhoto().elements
 
-        val trimAlone = overPhoto(design)
+        val trimAlone =
+            overPhoto(design.copy(wallOverPhoto = false, openings = listOf(door.copy(overPhoto = false))))
         assertEquals(
             builder
                 .build(design.layout().copy(openings = emptyList()))
@@ -89,20 +90,29 @@ class SceneBuilderTest {
         )
         assertEquals(
             builder.build(design).elements.dropLast(2),
-            overPhoto(design.copy(wallOverPhoto = true, openings = listOf(door.copy(overPhoto = true)))),
+            overPhoto(design),
         )
-        assertEquals(emptyList(), overPhoto(design.copy(layers = listOf(base.copy(overPhoto = false)))))
         assertEquals(
-            design.copy(wallOverPhoto = true).let { builder.build(it).elements },
+            emptyList(),
+            overPhoto(
+                design.copy(
+                    layers = listOf(base.copy(overPhoto = false)),
+                    openings = emptyList(),
+                    wallOverPhoto = false,
+                ),
+            ),
+        )
+        assertEquals(
+            design.copy(wallOverPhoto = false).let { builder.build(it).elements },
             builder.build(design).elements,
         )
     }
 
     @Test
-    fun wallPaintOnAPhotoLeavesOutTheOpeningsInIt() {
+    fun wallPaintOnAPhotoLeavesOutADoorway() {
         val doorway = Opening(OpeningId("doorway"), OpeningKind.DOORWAY, Length.inches(12))
         val design =
-            WallDesign(wall, emptyList(), UnitSystem.IMPERIAL, openings = listOf(doorway), wallOverPhoto = true)
+            WallDesign(wall, emptyList(), UnitSystem.IMPERIAL, openings = listOf(doorway))
 
         val painted = builder.build(design).overPhoto().elements
 

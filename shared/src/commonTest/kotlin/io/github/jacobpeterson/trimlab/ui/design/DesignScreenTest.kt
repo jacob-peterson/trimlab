@@ -21,6 +21,7 @@ import androidx.compose.ui.test.onAllNodesWithContentDescription
 import androidx.compose.ui.test.onNodeWithContentDescription
 import androidx.compose.ui.test.onNodeWithTag
 import androidx.compose.ui.test.onNodeWithText
+import androidx.compose.ui.test.onRoot
 import androidx.compose.ui.test.performClick
 import androidx.compose.ui.test.performScrollTo
 import androidx.compose.ui.test.performTouchInput
@@ -209,7 +210,9 @@ class DesignScreenTest : ComposeUiTest() {
             waitForIdle()
             onNodeWithTag(ADD_BUTTON).performClick()
             waitForIdle()
-            assertBeside(ADD_TRIM_SHEET)
+            onNodeWithTag(WALL).assertDoesNotExist()
+            val menu = onNodeWithTag(ADD_TRIM_SHEET).fetchSemanticsNode().boundsInRoot
+            assertEquals(onRoot().fetchSemanticsNode().boundsInRoot, menu)
         }
 
     @Test
@@ -293,6 +296,28 @@ class DesignScreenTest : ComposeUiTest() {
         }
 
     @Test
+    fun theAddMenuSlidesUpFromTheBottomAndBackDown() =
+        runComposeUiTest {
+            showDesign(SampleDesigns.chairRailWall)
+            mainClock.autoAdvance = false
+
+            fun menuTop() = onNodeWithTag(ADD_TRIM_SHEET).fetchSemanticsNode().positionInRoot.y
+
+            onNodeWithTag(ADD_BUTTON).performClick()
+            mainClock.advanceTimeBy(SLIDING)
+            val rising = menuTop()
+            mainClock.advanceTimeBy(SETTLED)
+            assertTrue(rising > 0f)
+            assertEquals(0f, menuTop())
+
+            onNodeWithText("Close").performClick()
+            mainClock.advanceTimeBy(SLIDING)
+            assertTrue(menuTop() > 0f)
+            mainClock.advanceTimeBy(SETTLED)
+            onNodeWithTag(ADD_TRIM_SHEET).assertDoesNotExist()
+        }
+
+    @Test
     fun touchingASettingHighlightsItsGripUntilTheFingerLifts() =
         runComposeUiTest {
             showDesign(SampleDesigns.pictureFrameWall)
@@ -311,4 +336,9 @@ class DesignScreenTest : ComposeUiTest() {
 
             gap.assertIsNotSelected()
         }
+
+    private companion object {
+        const val SLIDING = 100L
+        const val SETTLED = 2_000L
+    }
 }

@@ -34,6 +34,7 @@ import org.jetbrains.compose.resources.decodeToImageBitmap
 import kotlin.test.Test
 import kotlin.test.assertContentEquals
 import kotlin.test.assertEquals
+import kotlin.test.assertFalse
 import kotlin.test.assertNotNull
 import kotlin.test.assertNull
 import kotlin.test.assertSame
@@ -258,23 +259,23 @@ class PlainPhotoTest : ComposeUiTest() {
         }
 
     @Test
-    fun onThePhotoEachLayerHasASwitchAndOnlyTrimStartsOn() =
+    fun onThePhotoEachLayerHasASwitchThatStartsOn() =
         runComposeUiTest {
             viewModel.onAction(EditorAction.AddOpening(OpeningKind.DOOR))
             viewModel.onAction(EditorAction.Select(null))
             showWithPhoto()
 
             onNodeWithContentDescription("Baseboard on the photo").assertIsOn()
-            onNodeWithContentDescription("Door on the photo").assertIsOff()
+            onNodeWithContentDescription("Door on the photo").assertIsOn()
             onNodeWithContentDescription(
                 "Wall on the photo",
-            ).performScrollTo().assertIsOff().performClick().assertIsOn()
+            ).performScrollTo().assertIsOn().performClick().assertIsOff()
             scrollClearOfTheControls(
                 onNodeWithContentDescription("Baseboard on the photo"),
             ).performClick().assertIsOff()
 
             val design = viewModel.state.value.design
-            assertTrue(design.wallOverPhoto)
+            assertFalse(design.wallOverPhoto)
             assertEquals(listOf(false, true), design.layers.map { it.overPhoto })
             assertNull(viewModel.state.value.selection)
         }

@@ -101,8 +101,12 @@ class PhotoWallTest : ComposeUiTest() {
         }
 
     @Test
-    fun theWallItselfIsLeftToThePhoto() =
-        pixelsOf(corners, photoColor = dim, design = SampleDesigns.chairRailWall) { pixels ->
+    fun aWallSwitchedOffIsLeftToThePhoto() =
+        pixelsOf(
+            corners,
+            photoColor = dim,
+            design = SampleDesigns.chairRailWall.copy(wallOverPhoto = false),
+        ) { pixels ->
             assertEquals(dim.red, pixels.atPhoto(200f, 100f).red, 0.01f)
             assertEquals(dim.blue, pixels.atPhoto(200f, 100f).blue, 0.01f)
         }

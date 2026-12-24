@@ -13,8 +13,10 @@ import io.github.jacobpeterson.trimlab.model.PhotoCorners
 import io.github.jacobpeterson.trimlab.scene.view.ScreenPoint
 import io.github.jacobpeterson.trimlab.scene.view.WallLight
 
-internal fun ImageBitmap.thumbnail(): PixelMap {
-    val scale = THUMBNAIL_SIDE / maxOf(width, height)
+internal fun ImageBitmap.thumbnail(): PixelMap = scaledTo(THUMBNAIL_SIDE).toPixelMap()
+
+internal fun ImageBitmap.scaledTo(longSide: Float): ImageBitmap {
+    val scale = longSide / maxOf(width, height)
     val small = IntSize((width * scale).toInt().coerceAtLeast(1), (height * scale).toInt().coerceAtLeast(1))
     val copy = ImageBitmap(small.width, small.height)
     Canvas(copy).drawImageRect(
@@ -23,7 +25,7 @@ internal fun ImageBitmap.thumbnail(): PixelMap {
         dstSize = small,
         paint = Paint().apply { filterQuality = FilterQuality.Medium },
     )
-    return copy.toPixelMap()
+    return copy
 }
 
 internal fun PixelMap.shadeWithin(

@@ -60,7 +60,7 @@ class SceneBuilder {
         wallColor: Rgb = WallDesign.DefaultWallColor,
         lowerWall: LowerWall? = null,
         wallSheen: Sheen = Sheen.EGGSHELL,
-        wallOverPhoto: Boolean = false,
+        wallOverPhoto: Boolean = true,
     ): Scene {
         val bounds = layout.bounds
         if (bounds.isEmpty) return Scene(bounds, emptyList())
@@ -71,13 +71,13 @@ class SceneBuilder {
                 lowerWall?.let { Fill(bounds.copy(top = it.top), it.color) },
                 Light(bounds, WALL_BRIGHTEN * wallSheen.shine.toFloat(), WALL_DARKEN),
             )
-        val openingsInPhoto = layout.openings.filterNot { it.overPhoto }.map { it.rect }
+        val openingsInPhoto = layout.openings.filterNot { it.coversPhoto }.map { it.rect }
         val overPhoto =
             (if (wallOverPhoto) paint.around(openingsInPhoto, bounds) else emptyList()) +
                 layout
                     .copy(
                         pieces = layout.pieces.filter { it.layer.overPhoto },
-                        openings = layout.openings.filter { it.overPhoto },
+                        openings = layout.openings.filter { it.coversPhoto },
                     ).drawn()
         val elements =
             buildList {

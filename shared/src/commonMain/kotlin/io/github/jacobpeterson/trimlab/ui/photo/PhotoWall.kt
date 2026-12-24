@@ -52,16 +52,24 @@ internal fun PhotoWall(
     modifier: Modifier = Modifier,
     foreground: ImageBitmap? = null,
     opacity: Float = 1f,
+    shade: ImageBitmap? = rememberShade(photo, corners, foreground),
 ) {
     val format = remember(units) { MeasurementFormat(system = units.toTapeline()) }
     val description = remember(scene, format) { "${scene.spokenSize(format)}, in your photo" }
 
-    val pixels = remember(photo) { photo.thumbnail() }
-    val shade = remember(pixels, corners, foreground) { pixels.shadeWithin(corners, foreground?.thumbnail()) }
-
     Canvas(modifier.clipToBounds(), contentDescription = description) {
         drawPhotoWall(scene, photo, corners, shade, foreground, opacity)
     }
+}
+
+@Composable
+internal fun rememberShade(
+    photo: ImageBitmap,
+    corners: PhotoCorners,
+    foreground: ImageBitmap?,
+): ImageBitmap? {
+    val pixels = remember(photo) { photo.thumbnail() }
+    return remember(pixels, corners, foreground) { pixels.shadeWithin(corners, foreground?.thumbnail()) }
 }
 
 internal fun DrawScope.drawPhotoWall(

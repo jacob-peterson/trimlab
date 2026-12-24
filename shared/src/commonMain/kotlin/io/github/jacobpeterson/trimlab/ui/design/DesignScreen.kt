@@ -1,5 +1,8 @@
 package io.github.jacobpeterson.trimlab.ui.design
 
+import androidx.compose.animation.AnimatedVisibility
+import androidx.compose.animation.slideInVertically
+import androidx.compose.animation.slideOutVertically
 import androidx.compose.foundation.ScrollState
 import androidx.compose.foundation.gestures.AnchoredDraggableState
 import androidx.compose.foundation.gestures.animateTo
@@ -47,6 +50,7 @@ import androidx.compose.ui.layout.layout
 import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.platform.LocalWindowInfo
 import androidx.compose.ui.platform.testTag
+import androidx.compose.ui.semantics.clearAndSetSemantics
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
@@ -70,8 +74,10 @@ import io.github.jacobpeterson.trimlab.ui.bottomControlsLift
 import io.github.jacobpeterson.trimlab.ui.canvas.WallPadding
 import io.github.jacobpeterson.trimlab.ui.layers.AddTrimSheet
 import io.github.jacobpeterson.trimlab.ui.layers.LayerPanel
+import io.github.jacobpeterson.trimlab.ui.layers.PreviewPhoto
 import io.github.jacobpeterson.trimlab.ui.layers.WallSection
 import io.github.jacobpeterson.trimlab.ui.layers.measuresSelected
+import io.github.jacobpeterson.trimlab.ui.layers.rememberPreviewPhoto
 import io.github.jacobpeterson.trimlab.ui.photo.CHANGE_PHOTO
 import io.github.jacobpeterson.trimlab.ui.photo.FIND_OPENINGS
 import io.github.jacobpeterson.trimlab.ui.photo.IN_FRONT
@@ -215,206 +221,242 @@ fun DesignScreen(
     }
     val backdrop = rememberBackdrop()
     val window = LocalWindowInfo.current.containerSize
-    Scaffold(
-        modifier = modifier,
-        topBar = {
-            DesignTopBar(
-                state,
-                onAction,
-                onWallSize,
-                onCutList,
-                onLicences,
-                name = name,
-                onDesigns = onDesigns,
-                onClear = {
-                    onDrawnWall(photo == null)
-                    onAction(EditorAction.ClearDesign)
-                    offerUndo("Design cleared")
-                },
-                hasPhoto = photo != null,
-                onShare = share,
-            )
-        },
-        snackbarHost = { SnackbarHost(snackbar) },
-        floatingActionButton = {
-            val useful = !starting || state.canUndo || state.canRedo
-            if (typing == null && !adding && useful) {
-                DesignControls(
+    Box(modifier) {
+        Scaffold(
+            modifier = if (adding) Modifier.fillMaxSize().clearAndSetSemantics {} else Modifier.fillMaxSize(),
+            topBar = {
+                DesignTopBar(
                     state,
                     onAction,
-                    onAdd = { adding = true }.takeUnless { starting },
-                    backdrop = backdrop,
-                    modifier = Modifier.padding(bottom = bottomControlsLift),
+                    onWallSize,
+                    onCutList,
+                    onLicences,
+                    name = name,
+                    onDesigns = onDesigns,
+                    onClear = {
+                        onDrawnWall(photo == null)
+                        onAction(EditorAction.ClearDesign)
+                        offerUndo("Design cleared")
+                    },
+                    hasPhoto = photo != null,
+                    onShare = share,
                 )
-            }
-        },
-        floatingActionButtonPosition = if (window.width > window.height) FabPosition.End else FabPosition.Center,
-        contentWindowInsets = WindowInsets(0),
-    ) { padding ->
-        if (starting) {
-            StartScreen(
-                picking,
-                onDrawnWall = { onDrawnWall(true) },
-                modifier = Modifier.padding(padding).fillMaxSize().behindGlass(backdrop),
-                contentPadding = contentPadding,
-            )
-            return@Scaffold
-        }
-        BoxWithConstraints(Modifier.padding(padding).fillMaxSize().behindGlass(backdrop)) {
-            val hinting =
-                !hints.seen(Hint.DRAG) && typing == null && !adding &&
-                    state.scene.handles.any {
-                        val id = it.id
-                        (id.layer != null && id.layer == state.selection) ||
-                            (id is HandleId.OfOpening && id.opening == state.selectedOpening)
-                    }
-            val picture =
-                image?.takeIf { inRoom }?.heightToFill(maxWidth) ?: state.design.wall.heightToFill(maxWidth)
-            val tops = SheetTops(maxHeight, picture, ClearOfTheControls + bottomControlsLift)
-            val settled = sheet.topWithin(tops)
-            val keypadTop = with(LocalDensity.current) { (maxHeight - KeypadSheetHeight).roundToPx() }
-            val fullTop = with(LocalDensity.current) { tops.full.roundToPx() }
-            val top = {
-                when {
-                    typing != null -> maxOf(keypadTop, fullTop)
-                    adding -> fullTop
-                    else -> settled()
+            },
+            snackbarHost = { SnackbarHost(snackbar) },
+            floatingActionButton = {
+                val useful = !starting || state.canUndo || state.canRedo
+                if (typing == null && useful) {
+                    DesignControls(
+                        state,
+                        onAction,
+                        onAdd = { adding = true }.takeUnless { starting },
+                        backdrop = backdrop,
+                        modifier = Modifier.padding(bottom = bottomControlsLift),
+                    )
                 }
+            },
+            floatingActionButtonPosition = if (window.width > window.height) FabPosition.End else FabPosition.Center,
+            contentWindowInsets = WindowInsets(0),
+        ) { padding ->
+            if (starting) {
+                StartScreen(
+                    picking,
+                    onDrawnWall = { onDrawnWall(true) },
+                    modifier = Modifier.padding(padding).fillMaxSize().behindGlass(backdrop),
+                    contentPadding = contentPadding,
+                )
+                return@Scaffold
             }
-            val beside = maxWidth > maxHeight
-            val sideWidth = minOf(SidePanelWidth, maxWidth / 2)
-            val wallSpot: @Composable (Modifier) -> Unit = { placed ->
-                Box(placed) {
-                    if (photo != null && photoShown) {
-                        if (image != null) {
-                            EditablePhoto(
+            BoxWithConstraints(Modifier.padding(padding).fillMaxSize().behindGlass(backdrop)) {
+                val hinting =
+                    !hints.seen(Hint.DRAG) && typing == null &&
+                        state.scene.handles.any {
+                            val id = it.id
+                            (id.layer != null && id.layer == state.selection) ||
+                                (id is HandleId.OfOpening && id.opening == state.selectedOpening)
+                        }
+                val picture =
+                    image?.takeIf { inRoom }?.heightToFill(maxWidth) ?: state.design.wall.heightToFill(maxWidth)
+                val tops = SheetTops(maxHeight, picture, ClearOfTheControls + bottomControlsLift)
+                val settled = sheet.topWithin(tops)
+                val keypadTop = with(LocalDensity.current) { (maxHeight - KeypadSheetHeight).roundToPx() }
+                val fullTop = with(LocalDensity.current) { tops.full.roundToPx() }
+                val top = {
+                    when {
+                        typing != null -> maxOf(keypadTop, fullTop)
+                        else -> settled()
+                    }
+                }
+                val beside = maxWidth > maxHeight
+                val sideWidth = minOf(SidePanelWidth, maxWidth / 2)
+                val wallSpot: @Composable (Modifier) -> Unit = { placed ->
+                    Box(placed) {
+                        if (photo != null && photoShown) {
+                            if (image != null) {
+                                EditablePhoto(
+                                    state = state,
+                                    onAction = shaping,
+                                    photo = image,
+                                    corners = photo.corners,
+                                    modifier = Modifier.fillMaxSize().testTag(WALL),
+                                    foreground = foreground,
+                                    highlight = touched,
+                                    onDimension = onDimension,
+                                )
+                            }
+                        } else {
+                            EditableWall(
                                 state = state,
                                 onAction = shaping,
-                                photo = image,
-                                corners = photo.corners,
                                 modifier = Modifier.fillMaxSize().testTag(WALL),
-                                foreground = foreground,
+                                wallHandles = showWall,
                                 highlight = touched,
                                 onDimension = onDimension,
                             )
+                            if (state.design.isBlank) {
+                                EmptyWallInvite(
+                                    onAdd = { adding = true },
+                                    modifier = Modifier.align(Alignment.Center).padding(contentPadding),
+                                )
+                            }
                         }
-                    } else {
-                        EditableWall(
-                            state = state,
-                            onAction = shaping,
-                            modifier = Modifier.fillMaxSize().testTag(WALL),
-                            wallHandles = showWall,
-                            highlight = touched,
-                            onDimension = onDimension,
-                        )
-                        if (state.design.isBlank) {
-                            EmptyWallInvite(
-                                onAdd = { adding = true },
-                                modifier = Modifier.align(Alignment.Center).padding(contentPadding),
+                        if (hinting) {
+                            DragHint(
+                                onDismiss = { hints.markSeen(Hint.DRAG) },
+                                modifier =
+                                    Modifier
+                                        .align(Alignment.BottomCenter)
+                                        .padding(bottom = 8.dp)
+                                        .padding(contentPadding),
                             )
                         }
                     }
-                    if (hinting) {
-                        DragHint(
-                            onDismiss = { hints.markSeen(Hint.DRAG) },
-                            modifier =
-                                Modifier
-                                    .align(Alignment.BottomCenter)
-                                    .padding(bottom = 8.dp)
-                                    .padding(contentPadding),
-                        )
-                    }
                 }
-            }
-            val panel: @Composable (Modifier, Shape) -> Unit = { placed, shape ->
-                Surface(
-                    modifier = placed,
-                    shape = shape,
-                    color = MaterialTheme.colorScheme.surfaceContainer,
-                    shadowElevation = 6.dp,
-                ) {
-                    if (typing != null) {
-                        KeypadSheet(
-                            state = state,
-                            measurement = typing,
-                            onAction = onAction,
-                            onClose = onCloseKeypad,
-                            modifier = Modifier.fillMaxSize(),
-                            contentPadding = contentPadding,
-                        )
-                    } else if (adding) {
-                        AddTrimSheet(
-                            state = state,
-                            onAction = onAction,
-                            onClose = { adding = false },
-                            modifier = Modifier.fillMaxSize(),
-                            contentPadding = contentPadding,
-                            onPhoto = pickPhoto.takeIf { photo == null },
-                        )
-                    } else {
-                        LayerSheet(
-                            state = state,
-                            onAction = shaping,
-                            onCustom = onCustom,
-                            onDeleted = { name -> offerUndo("$name deleted") },
-                            wallOpen = showWall,
-                            onToggleWall = { openWall(!showWall) },
-                            onTouchSetting = { touched = it },
-                            onDimension = onDimension,
-                            scroll = sheetScroll,
-                            inRoom = inRoom,
-                            contentPadding = contentPadding,
-                            handle = sheet.takeUnless { beside },
-                        ) {
-                            if (image != null) {
-                                PhotoSection(
-                                    photo = image,
-                                    shown = photoShown,
-                                    onShown = onPhotoShown,
-                                    open = showPhoto,
-                                    onToggle = {
-                                        if (!showPhoto) onAction(EditorAction.Select(null))
-                                        onPhotoOpen(!showPhoto)
-                                    },
-                                    tools =
-                                        listOfNotNull(
-                                            PhotoTool(WALL_CORNERS, onCorners),
-                                            PhotoTool(IN_FRONT, onForeground),
-                                            find?.let { PhotoTool(FIND_OPENINGS, it) },
-                                            PhotoTool(WALL_SIZE, onWallSize),
-                                            pickPhoto?.let { PhotoTool(CHANGE_PHOTO, it) },
-                                        ),
-                                    onDelete = {
-                                        onDrawnWall(true)
-                                        onPhotoOpen(false)
-                                        onAction(EditorAction.DeletePhoto)
-                                        offerUndo("Photo deleted")
-                                    },
-                                    contentPadding = contentPadding,
-                                )
+                val panel: @Composable (Modifier, Shape) -> Unit = { placed, shape ->
+                    Surface(
+                        modifier = placed,
+                        shape = shape,
+                        color = MaterialTheme.colorScheme.surfaceContainer,
+                        shadowElevation = 6.dp,
+                    ) {
+                        if (typing != null) {
+                            KeypadSheet(
+                                state = state,
+                                measurement = typing,
+                                onAction = onAction,
+                                onClose = onCloseKeypad,
+                                modifier = Modifier.fillMaxSize(),
+                                contentPadding = contentPadding,
+                            )
+                        } else {
+                            LayerSheet(
+                                state = state,
+                                onAction = shaping,
+                                onCustom = onCustom,
+                                onDeleted = { name -> offerUndo("$name deleted") },
+                                wallOpen = showWall,
+                                onToggleWall = { openWall(!showWall) },
+                                onTouchSetting = { touched = it },
+                                onDimension = onDimension,
+                                scroll = sheetScroll,
+                                inRoom = inRoom,
+                                contentPadding = contentPadding,
+                                handle = sheet.takeUnless { beside },
+                            ) {
+                                if (image != null) {
+                                    PhotoSection(
+                                        photo = image,
+                                        shown = photoShown,
+                                        onShown = onPhotoShown,
+                                        open = showPhoto,
+                                        onToggle = {
+                                            if (!showPhoto) onAction(EditorAction.Select(null))
+                                            onPhotoOpen(!showPhoto)
+                                        },
+                                        tools =
+                                            listOfNotNull(
+                                                PhotoTool(WALL_CORNERS, onCorners),
+                                                PhotoTool(IN_FRONT, onForeground),
+                                                find?.let { PhotoTool(FIND_OPENINGS, it) },
+                                                PhotoTool(WALL_SIZE, onWallSize),
+                                                pickPhoto?.let { PhotoTool(CHANGE_PHOTO, it) },
+                                            ),
+                                        onDelete = {
+                                            onDrawnWall(true)
+                                            onPhotoOpen(false)
+                                            onAction(EditorAction.DeletePhoto)
+                                            offerUndo("Photo deleted")
+                                        },
+                                        contentPadding = contentPadding,
+                                    )
+                                }
                             }
                         }
                     }
                 }
-            }
-            if (beside) {
-                Row(Modifier.fillMaxSize()) {
-                    wallSpot(Modifier.weight(1f).fillMaxHeight())
-                    panel(
-                        Modifier
-                            .width(
-                                sideWidth,
-                            ).fillMaxHeight()
-                            .windowInsetsPadding(WindowInsets.safeDrawing.only(WindowInsetsSides.End)),
-                        SidePanelShape,
-                    )
+                if (beside) {
+                    Row(Modifier.fillMaxSize()) {
+                        wallSpot(Modifier.weight(1f).fillMaxHeight())
+                        panel(
+                            Modifier
+                                .width(
+                                    sideWidth,
+                                ).fillMaxHeight()
+                                .windowInsetsPadding(WindowInsets.safeDrawing.only(WindowInsetsSides.End)),
+                            SidePanelShape,
+                        )
+                    }
+                } else {
+                    Box(Modifier.fillMaxSize()) {
+                        wallSpot(Modifier.fillMaxWidth().between({ 0 }) { top() })
+                        panel(Modifier.fillMaxWidth().between(top) { it }, BottomSheetDefaults.ExpandedShape)
+                    }
                 }
-            } else {
-                Box(Modifier.fillMaxSize()) {
-                    wallSpot(Modifier.fillMaxWidth().between({ 0 }) { top() })
-                    panel(Modifier.fillMaxWidth().between(top) { it }, BottomSheetDefaults.ExpandedShape)
-                }
             }
+        }
+        AddMenu(
+            open = adding,
+            state = state,
+            onAction = onAction,
+            onClose = { adding = false },
+            contentPadding = contentPadding,
+            photo =
+                if (photo != null && photoShown && image != null) {
+                    rememberPreviewPhoto(image, photo.corners, foreground)
+                } else {
+                    null
+                },
+            onPhoto = pickPhoto.takeIf { photo == null },
+        )
+    }
+}
+
+@Composable
+private fun AddMenu(
+    open: Boolean,
+    state: EditorState,
+    onAction: (EditorAction) -> Unit,
+    onClose: () -> Unit,
+    contentPadding: PaddingValues,
+    photo: PreviewPhoto?,
+    onPhoto: (() -> Unit)?,
+) {
+    var offered by remember { mutableStateOf(state) }
+    LaunchedEffect(open, state) { if (open) offered = state }
+    AnimatedVisibility(
+        visible = open,
+        enter = slideInVertically { it },
+        exit = slideOutVertically { it },
+    ) {
+        Surface(Modifier.fillMaxSize()) {
+            AddTrimSheet(
+                state = if (open) state else offered,
+                onAction = { if (open) onAction(it) },
+                onClose = onClose,
+                contentPadding = contentPadding,
+                photo = photo,
+                onPhoto = onPhoto,
+            )
         }
     }
 }
@@ -524,6 +566,21 @@ private fun TypingDesignScreenPreview() =
 @Composable
 private fun LandscapeDesignScreenPreview() =
     DesignScreenPreview(SampleDesigns.state(SampleDesigns.pictureFrameWall, selection = SampleDesigns.pictureFrames))
+
+@Preview(widthDp = 400, heightDp = 860)
+@Composable
+private fun AddMenuPreview() =
+    TrimLabPreview {
+        AddMenu(
+            open = true,
+            state = SampleDesigns.state(),
+            onAction = {},
+            onClose = {},
+            contentPadding = PaddingValues(horizontal = 16.dp),
+            photo = null,
+            onPhoto = {},
+        )
+    }
 
 @Composable
 private fun DesignScreenPreview(
