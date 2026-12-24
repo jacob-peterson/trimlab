@@ -74,6 +74,10 @@ sealed interface HandleId {
         override val layer: LayerId,
     ) : HandleId
 
+    data class MantelShelf(
+        override val layer: LayerId,
+    ) : HandleId
+
     data class BeadSpacing(
         override val layer: LayerId,
     ) : HandleId
@@ -97,6 +101,10 @@ sealed interface HandleId {
     ) : OfOpening
 
     data class OpeningHeight(
+        override val opening: OpeningId,
+    ) : OfOpening
+
+    data class TileWidth(
         override val opening: OpeningId,
     ) : OfOpening
 }

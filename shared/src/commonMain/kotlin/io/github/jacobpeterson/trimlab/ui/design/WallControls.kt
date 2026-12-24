@@ -43,7 +43,9 @@ import io.github.jacobpeterson.tapeline.format
 import io.github.jacobpeterson.tapeline.spoken
 import io.github.jacobpeterson.trimlab.editor.EditorState
 import io.github.jacobpeterson.trimlab.model.Measurement
+import io.github.jacobpeterson.trimlab.model.Opening
 import io.github.jacobpeterson.trimlab.model.trim.Crown
+import io.github.jacobpeterson.trimlab.model.trim.Mantel
 import io.github.jacobpeterson.trimlab.model.trim.PictureFrame
 import io.github.jacobpeterson.trimlab.scene.Axis
 import io.github.jacobpeterson.trimlab.scene.Dimension
@@ -246,6 +248,10 @@ private fun Handle.shownValue(
             frame?.upperRowHeights?.getOrNull(handle.split)?.let(written)
         }
 
+        is HandleId.MantelShelf -> {
+            (spec as? Mantel)?.rise?.let(written)
+        }
+
         is HandleId.OpeningPosition -> {
             state.design
                 .opening(handle.opening)
@@ -255,17 +261,10 @@ private fun Handle.shownValue(
                 }
         }
 
-        is HandleId.OpeningWidth -> {
+        is HandleId.OpeningWidth, is HandleId.OpeningHeight, is HandleId.TileWidth -> {
             state.design
                 .opening(handle.opening)
-                ?.width
-                ?.let(written)
-        }
-
-        is HandleId.OpeningHeight -> {
-            state.design
-                .opening(handle.opening)
-                ?.height
+                ?.sizeAt(handle)
                 ?.let(written)
         }
 
@@ -274,6 +273,15 @@ private fun Handle.shownValue(
         }
     } ?: written(value)
 }
+
+private fun Opening.sizeAt(handle: HandleId.OfOpening): Length =
+    when (handle) {
+        is HandleId.OpeningPosition -> left
+        is HandleId.OpeningSill -> bottom
+        is HandleId.OpeningWidth -> width
+        is HandleId.OpeningHeight -> height
+        is HandleId.TileWidth -> tileBorder
+    }
 
 private fun Modifier.adjustable(
     handle: Handle,
@@ -344,6 +352,7 @@ internal val HandleId.dimension: Dimension?
             is HandleId.RowSpacing -> Dimension.Of(layer, Measurement.ROW_SPACING)
             is HandleId.SlatGap -> Dimension.Of(layer, Measurement.SLAT_GAP)
             is HandleId.BoardFace -> Dimension.Of(layer, Measurement.BOARD_FACE)
+            is HandleId.MantelShelf -> Dimension.Of(layer, Measurement.MANTEL_RISE)
             is HandleId.BeadSpacing -> Dimension.Of(layer, Measurement.BEAD_SPACING)
             is HandleId.BoxCount, is HandleId.RowSplit, is HandleId.OfOpening -> null
         }

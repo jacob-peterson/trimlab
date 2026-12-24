@@ -158,6 +158,8 @@ internal val HandleId.displayName: String
             is HandleId.OpeningSill -> "Opening sill height"
             is HandleId.OpeningWidth -> "Opening width"
             is HandleId.OpeningHeight -> "Opening height"
+            is HandleId.TileWidth -> "Tile width"
+            is HandleId.MantelShelf -> Measurement.MANTEL_RISE.displayName
         }
 
 internal val Guide.displayName: String
@@ -183,6 +185,7 @@ internal val Guide.displayName: String
                     Geometry.FLOOR -> "floor"
                     Geometry.IN_LINE -> "in line"
                     Geometry.SQUARE -> "squares"
+                    Geometry.FIRE_CLEARANCE -> "12\" above the firebox"
                 }
             }
         }

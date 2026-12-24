@@ -45,7 +45,22 @@ private fun Opening.handles(
         return listOf(position.copy(crossing = sill?.id, gripClearance = width / 2)) +
             (listOfNotNull(sill) + sizes).map { it.copy(gripped = false) }
     }
-    return listOfNotNull(position, sill) + sizes
+    return listOfNotNull(position, sill) + sizes + listOfNotNull(tileHandle(grid))
+}
+
+private fun Opening.tileHandle(grid: Precision): Handle? {
+    if (kind != OpeningKind.FIREPLACE) return null
+    val step = Length(grid.stepTicks)
+    val edge = left + tileBorder
+    return Handle(
+        id = HandleId.TileWidth(id),
+        axis = Axis.HORIZONTAL,
+        at = Point(edge, bottom + (height - tileBorder) / GRIP_ABOVE_FLOOR_SHARE),
+        value = edge,
+        range = left + step..left + maxOf(step, widestTile),
+        rules = SnapRules(grid),
+        span = bottom..top - tileBorder,
+    )
 }
 
 private fun Opening.sill(
@@ -104,3 +119,5 @@ private fun Opening.sizeHandles(
 
 private fun Handle.withMagnetsInRange(): Handle =
     copy(rules = rules.copy(magnets = rules.magnets.filter { it.at in range }.distinctBy { it.at }))
+
+private const val GRIP_ABOVE_FLOOR_SHARE = 4

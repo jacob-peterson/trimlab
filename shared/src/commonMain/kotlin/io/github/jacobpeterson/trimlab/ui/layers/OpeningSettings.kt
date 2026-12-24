@@ -46,8 +46,9 @@ internal fun OpeningSettings(
                 OpeningValueRow(state, OpeningValue.width(opening), onAction)
                 OpeningValueRow(state, OpeningValue.height(opening), onAction)
                 if (opening.kind == OpeningKind.FIREPLACE) {
+                    OpeningValueRow(state, OpeningValue.tile(opening), onAction)
                     Text(
-                        "Includes the tile around the firebox",
+                        "Width and height include the tile",
                         style = MaterialTheme.typography.bodySmall,
                         color = MaterialTheme.colorScheme.onSurfaceVariant,
                     )
@@ -106,6 +107,8 @@ private class OpeningValue(
         fun fromLeft(opening: Opening) =
             OpeningValue("From left", HandleId.OpeningPosition(opening.id), opening.width / 2)
 
+        fun tile(opening: Opening) = OpeningValue("Tile width", HandleId.TileWidth(opening.id), opening.left)
+
         fun sill(opening: Opening) = OpeningValue("Sill height", HandleId.OpeningSill(opening.id), Length.Zero)
     }
 }
@@ -129,6 +132,21 @@ private fun WindowSettingsPreview() =
         OpeningSettings(
             state,
             state.design.openings.last(),
+            {},
+            {},
+            Modifier.padding(vertical = 16.dp),
+            PaddingValues(horizontal = 16.dp),
+        )
+    }
+
+@Preview(widthDp = 360, heightDp = 560)
+@Composable
+private fun FireplaceSettingsPreview() =
+    TrimLabPreview {
+        val state = SampleDesigns.state(SampleDesigns.fireplaceWall)
+        OpeningSettings(
+            state,
+            state.design.openings.first(),
             {},
             {},
             Modifier.padding(vertical = 16.dp),

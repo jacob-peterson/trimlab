@@ -35,6 +35,7 @@ import io.github.jacobpeterson.trimlab.scene.handles.battenSpacingHandles
 import io.github.jacobpeterson.trimlab.scene.handles.beadSpacingHandles
 import io.github.jacobpeterson.trimlab.scene.handles.boardFaceHandles
 import io.github.jacobpeterson.trimlab.scene.handles.guidesFor
+import io.github.jacobpeterson.trimlab.scene.handles.mantelShelfHandles
 import io.github.jacobpeterson.trimlab.scene.handles.openingHandles
 import io.github.jacobpeterson.trimlab.scene.handles.panelTopHandles
 import io.github.jacobpeterson.trimlab.scene.handles.pictureFrameHandles
@@ -131,6 +132,7 @@ class SceneBuilder {
             slatGapHandles(grid) +
             boardFaceHandles(grid) +
             beadSpacingHandles(grid) +
+            mantelShelfHandles(railCeiling, grid) +
             openingHandles(grid)
     }
 

@@ -1,6 +1,7 @@
 package io.github.jacobpeterson.trimlab.data
 
 import io.github.jacobpeterson.tapeline.Length
+import io.github.jacobpeterson.trimlab.model.DefaultTileWidth
 import io.github.jacobpeterson.trimlab.model.Finish
 import io.github.jacobpeterson.trimlab.model.LayerId
 import io.github.jacobpeterson.trimlab.model.Opening
@@ -95,6 +96,7 @@ private data class OpeningDocument(
     val color: String,
     val sheen: Sheen,
     val overPhoto: Boolean = false,
+    val tileWidth: Long = DefaultTileWidth.ticks,
 )
 
 @Serializable
@@ -236,6 +238,7 @@ private fun WallDesign.document() =
                     it.color.text,
                     it.sheen,
                     it.overPhoto,
+                    it.tileWidth.ticks,
                 )
             },
         wallOverPhoto = wallOverPhoto,
@@ -264,6 +267,7 @@ private fun DesignDocument.design() =
                     color = rgb(it.color),
                     sheen = it.sheen,
                     overPhoto = it.overPhoto,
+                    tileWidth = Length(it.tileWidth),
                 )
             },
         wallOverPhoto = wallOverPhoto,

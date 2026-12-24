@@ -32,6 +32,7 @@ enum class Geometry {
     FLOOR,
     IN_LINE,
     SQUARE,
+    FIRE_CLEARANCE,
 }
 
 val StudSpacing: Length = Length.inches(16)

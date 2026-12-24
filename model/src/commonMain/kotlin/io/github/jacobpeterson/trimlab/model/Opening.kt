@@ -36,11 +36,13 @@ data class Opening(
     val color: Rgb = kind.defaultColor,
     val sheen: Sheen = Sheen.SEMI_GLOSS,
     val overPhoto: Boolean = true,
+    val tileWidth: Length = DefaultTileWidth,
 ) {
     val coversPhoto: Boolean get() = overPhoto && kind != OpeningKind.DOORWAY
     val right: Length get() = left + width
     val top: Length get() = bottom + height
-    val tileBorder: Length get() = minOf(WidestTileBorder, width / 4, height / 4)
+    val tileBorder: Length get() = minOf(tileWidth, widestTile)
+    val widestTile: Length get() = minOf(width / 3, height / 2)
 }
 
 fun WallDesign.freshOpeningId(kind: OpeningKind): OpeningId {
@@ -74,5 +76,5 @@ fun WallDesign.withTrim(layer: TrimLayer): WallDesign {
     return copy(layers = layers + layer, openings = openings + listOfNotNull(fireplace))
 }
 
-private val WidestTileBorder = Length.inches(6)
+val DefaultTileWidth: Length = Length.inches(6)
 private val PlacementStep = Length.inches(12)

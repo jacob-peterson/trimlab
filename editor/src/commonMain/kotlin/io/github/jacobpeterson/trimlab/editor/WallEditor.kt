@@ -449,12 +449,14 @@ private fun WallDesign.moved(
         is HandleId.SlatGap -> withMeasurement(handle.layer, Measurement.SLAT_GAP, to)
         is HandleId.BoardFace -> withMeasurement(handle.layer, Measurement.BOARD_FACE, to)
         is HandleId.BeadSpacing -> withMeasurement(handle.layer, Measurement.BEAD_SPACING, to)
+        is HandleId.MantelShelf -> withSpec(handle.layer) { (it as? Mantel)?.run { copy(rise = rise + (to - from)) } }
         is HandleId.BoxCount -> withFrame(handle.layer) { it.widenedBy(to - from, wall.width) }
         is HandleId.RowSplit -> withFrame(handle.layer) { it.withSplitMoved(handle.split, to - from) }
         is HandleId.OpeningPosition -> withOpening(handle.opening) { it.copy(left = to - it.width / 2) }
         is HandleId.OpeningSill -> withOpening(handle.opening) { it.copy(bottom = to) }
         is HandleId.OpeningWidth -> withOpening(handle.opening) { it.copy(width = to - it.left) }
         is HandleId.OpeningHeight -> withOpening(handle.opening) { it.copy(height = to - it.bottom) }
+        is HandleId.TileWidth -> withOpening(handle.opening) { it.copy(tileWidth = to - it.left) }
     } ?: this
 
 private fun WallDesign.freshLayerId(spec: TrimSpec): LayerId {

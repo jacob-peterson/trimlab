@@ -163,6 +163,16 @@ class ScreenshotTest {
         }
 
     @Test
+    fun aFireplaceSelected() =
+        capture("fireplace-settings", Phone, dark = false) {
+            val opening =
+                SampleDesigns.fireplaceWall.openings
+                    .single()
+                    .id
+            Design(SampleDesigns.state(SampleDesigns.fireplaceWall, opening = opening), it)
+        }
+
+    @Test
     fun everyMantel() =
         capture("mantels", WoodWalls, dark = false) {
             val beam =

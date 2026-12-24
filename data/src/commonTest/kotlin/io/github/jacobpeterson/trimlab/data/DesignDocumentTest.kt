@@ -136,6 +136,20 @@ class DesignDocumentTest {
     }
 
     @Test
+    fun aFireplaceKeepsItsTileWidth() {
+        val fireplace =
+            Opening(
+                OpeningId("fireplace"),
+                OpeningKind.FIREPLACE,
+                Length.inches(48),
+                tileWidth = Length.inches(9),
+            )
+        val design = everything.copy(openings = listOf(fireplace))
+
+        assertEquals(design, designFromDocument(design.toDocument()))
+    }
+
+    @Test
     fun aBareWallComesBack() {
         val bare = WallDesign(wall, emptyList(), UnitSystem.IMPERIAL)
 
