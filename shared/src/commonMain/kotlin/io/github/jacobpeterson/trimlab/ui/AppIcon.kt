@@ -12,6 +12,8 @@ import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
 import io.github.jacobpeterson.trimlab.ui.resources.Res
 import io.github.jacobpeterson.trimlab.ui.resources.ic_add
+import io.github.jacobpeterson.trimlab.ui.resources.ic_back
+import io.github.jacobpeterson.trimlab.ui.resources.ic_chevron_back
 import io.github.jacobpeterson.trimlab.ui.resources.ic_delete
 import io.github.jacobpeterson.trimlab.ui.resources.ic_expand
 import io.github.jacobpeterson.trimlab.ui.resources.ic_more
@@ -34,6 +36,8 @@ internal enum class AppIcon(
     EXPAND(Res.drawable.ic_expand),
     SHARE(Res.drawable.ic_share),
     PHOTO(Res.drawable.ic_photo),
+    BACK(Res.drawable.ic_back),
+    CHEVRON_BACK(Res.drawable.ic_chevron_back),
 }
 
 @Composable

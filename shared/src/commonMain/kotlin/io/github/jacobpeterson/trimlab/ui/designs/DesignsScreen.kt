@@ -20,7 +20,6 @@ import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.OutlinedCard
 import androidx.compose.material3.Text
-import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
@@ -42,6 +41,7 @@ import io.github.jacobpeterson.trimlab.model.UnitSystem
 import io.github.jacobpeterson.trimlab.model.WallDesign
 import io.github.jacobpeterson.trimlab.ui.AppIcon
 import io.github.jacobpeterson.trimlab.ui.SampleDesigns
+import io.github.jacobpeterson.trimlab.ui.ScreenHeader
 import io.github.jacobpeterson.trimlab.ui.bottomInset
 import io.github.jacobpeterson.trimlab.ui.canvas.WallCanvas
 import io.github.jacobpeterson.trimlab.ui.canvas.toTapeline
@@ -61,10 +61,7 @@ fun DesignsScreen(
     var deleting by rememberSaveable { mutableStateOf<Long?>(null) }
     var naming by rememberSaveable { mutableStateOf(false) }
     Column(modifier.padding(contentPadding), verticalArrangement = Arrangement.spacedBy(12.dp)) {
-        Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {
-            Text("Designs", style = MaterialTheme.typography.titleLarge, modifier = Modifier.weight(1f))
-            TextButton(onClick = onClose) { Text("Back to design") }
-        }
+        ScreenHeader("Designs", onBack = onClose)
         Button(onClick = { naming = true }, modifier = Modifier.fillMaxWidth()) {
             AppIcon(AppIcon.ADD, contentDescription = null)
             Spacer(Modifier.width(8.dp))

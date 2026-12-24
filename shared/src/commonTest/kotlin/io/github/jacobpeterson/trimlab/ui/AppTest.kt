@@ -120,12 +120,23 @@ class AppTest : ComposeUiTest() {
         runComposeUiTest {
             showApp()
             openMenu("Wall size")
-            onNodeWithText("Back to design").assertExists()
+            onNodeWithContentDescription(BACK).assertExists()
 
             pressBack()
 
-            onNodeWithText("Back to design").assertDoesNotExist()
+            onNodeWithContentDescription(BACK).assertDoesNotExist()
             assertFalse(backFellThrough)
+        }
+
+    @Test
+    fun theBackButtonLeavesTheWallSizeScreen() =
+        runComposeUiTest {
+            showApp()
+            openMenu("Wall size")
+
+            onNodeWithContentDescription(BACK).performClick()
+
+            onNodeWithContentDescription(BACK).assertDoesNotExist()
         }
 
     @Test

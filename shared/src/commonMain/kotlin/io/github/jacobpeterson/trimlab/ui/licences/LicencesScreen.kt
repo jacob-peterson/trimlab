@@ -3,16 +3,13 @@ package io.github.jacobpeterson.trimlab.ui.licences
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.PaddingValues
-import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
-import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
-import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.tooling.preview.Preview
@@ -24,6 +21,7 @@ import com.mikepenz.aboutlibraries.ui.compose.m3.style.m3VariantColors
 import com.mikepenz.aboutlibraries.ui.compose.produceLibraries
 import com.mikepenz.aboutlibraries.ui.compose.style.LicenseHueResolver
 import com.mikepenz.aboutlibraries.ui.compose.variant.LibraryDetailMode
+import io.github.jacobpeterson.trimlab.ui.ScreenHeader
 import io.github.jacobpeterson.trimlab.ui.bottomInset
 import io.github.jacobpeterson.trimlab.ui.resources.Res
 import io.github.jacobpeterson.trimlab.ui.theme.TrimLabPreview
@@ -48,10 +46,7 @@ internal fun LicencesScreen(
 ) {
     val sides = Modifier.padding(contentPadding)
     Column(modifier, verticalArrangement = Arrangement.spacedBy(12.dp)) {
-        Row(sides.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {
-            Text("Open-source licences", style = MaterialTheme.typography.titleLarge, modifier = Modifier.weight(1f))
-            TextButton(onClick = onClose) { Text("Back to design") }
-        }
+        ScreenHeader("Open-source licences", onBack = onClose, modifier = sides)
         Text(
             "TrimLab is built with these libraries. Tap one to read its licence.",
             style = MaterialTheme.typography.bodyMedium,

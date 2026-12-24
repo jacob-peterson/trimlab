@@ -59,10 +59,6 @@ internal fun GlassSurface(
 ) {
     val frost = rememberGraphicsLayer()
     var origin by remember { mutableStateOf(Offset.Zero) }
-    val tint =
-        MaterialTheme.colorScheme.surfaceContainerHighest.copy(
-            alpha = if (CanBlur) FROSTED_ALPHA else UNFROSTED_ALPHA,
-        )
     Box(
         modifier
             .onGloballyPositioned { origin = it.positionInRoot() }
@@ -74,10 +70,18 @@ internal fun GlassSurface(
                 frost.record { translate(shift.x, shift.y) { drawLayer(backdrop.picture) } }
                 drawLayer(frost)
                 drawContent()
-            }.background(tint)
-            .border(1.dp, Rim, shape),
+            }.glassPane(shape, if (CanBlur) FROSTED_ALPHA else UNFROSTED_ALPHA),
     ) { content() }
 }
+
+@Composable
+internal fun Modifier.glassPane(
+    shape: Shape,
+    alpha: Float = UNFROSTED_ALPHA,
+): Modifier =
+    clip(shape)
+        .background(MaterialTheme.colorScheme.surfaceContainerHighest.copy(alpha = alpha))
+        .border(1.dp, Rim, shape)
 
 private val CanBlur = BlurEffect(1f, 1f).isSupported()
 private val BlurRadius = 16.dp

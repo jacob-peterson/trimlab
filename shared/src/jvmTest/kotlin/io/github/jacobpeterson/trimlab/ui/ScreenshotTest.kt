@@ -2,6 +2,7 @@ package io.github.jacobpeterson.trimlab.ui
 
 import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.fillMaxSize
+import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.material3.Surface
 import androidx.compose.runtime.Composable
@@ -193,6 +194,17 @@ class ScreenshotTest {
             capture("licences-${if (dark) "dark" else "light"}", Phone, dark) {
                 Surface(it) {
                     LicencesScreen(libraries, onClose = {}, contentPadding = PaddingValues(horizontal = 16.dp))
+                }
+            }
+        }
+    }
+
+    @Test
+    fun glassBackButtonInLightAndDark() {
+        for (dark in listOf(false, true)) {
+            capture("glass-back-${if (dark) "dark" else "light"}", PickerRow, dark) {
+                Surface(it) {
+                    ScreenHeader("Cut list", onBack = {}, Modifier.padding(16.dp), BackStyle.GLASS)
                 }
             }
         }
