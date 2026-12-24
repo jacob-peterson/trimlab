@@ -1,7 +1,9 @@
 package io.github.jacobpeterson.trimlab.ui
 
 import androidx.compose.animation.core.MutableTransitionState
+import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.PaddingValues
+import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
@@ -33,8 +35,10 @@ import io.github.jacobpeterson.trimlab.model.TrimLayer
 import io.github.jacobpeterson.trimlab.model.Wall
 import io.github.jacobpeterson.trimlab.model.WallDesign
 import io.github.jacobpeterson.trimlab.model.WallPhoto
+import io.github.jacobpeterson.trimlab.model.Wood
 import io.github.jacobpeterson.trimlab.model.trim.Crown
 import io.github.jacobpeterson.trimlab.model.trim.TrimKind
+import io.github.jacobpeterson.trimlab.ui.canvas.WallCanvas
 import io.github.jacobpeterson.trimlab.ui.color.ColorPicker
 import io.github.jacobpeterson.trimlab.ui.color.ColorPickerDialog
 import io.github.jacobpeterson.trimlab.ui.color.LocalSavedColors
@@ -47,11 +51,13 @@ import io.github.jacobpeterson.trimlab.ui.design.InMemoryHints
 import io.github.jacobpeterson.trimlab.ui.design.StartScreen
 import io.github.jacobpeterson.trimlab.ui.designs.DesignsScreen
 import io.github.jacobpeterson.trimlab.ui.layers.AddTrimSheet
+import io.github.jacobpeterson.trimlab.ui.layers.LayerSettings
 import io.github.jacobpeterson.trimlab.ui.licences.LicencesScreen
 import io.github.jacobpeterson.trimlab.ui.licences.licences
 import io.github.jacobpeterson.trimlab.ui.licences.readLicences
 import io.github.jacobpeterson.trimlab.ui.photo.LocalPictureDispatcher
 import io.github.jacobpeterson.trimlab.ui.photo.PhotoPicking
+import io.github.jacobpeterson.trimlab.ui.photo.PhotoWall
 import io.github.jacobpeterson.trimlab.ui.photo.StartingCorners
 import io.github.jacobpeterson.trimlab.ui.photo.grayPhoto
 import io.github.jacobpeterson.trimlab.ui.photo.toPng
@@ -125,6 +131,41 @@ class ScreenshotTest {
             }
         }
     }
+
+    @Test
+    fun everyWood() =
+        capture("wood", WoodWalls, dark = false) {
+            Column(it) {
+                Row(Modifier.weight(1f)) {
+                    WallCanvas(SampleDesigns.boardAndBattenWall.madeOf(Wood.WALNUT), Modifier.weight(1f).fillMaxSize())
+                    WallCanvas(
+                        SampleDesigns.pictureFrameWall.madeOf(Wood.NATURAL_OAK),
+                        Modifier.weight(1f).fillMaxSize(),
+                    )
+                }
+                Row(Modifier.weight(1f)) {
+                    WallCanvas(SampleDesigns.shiplapWall.madeOf(Wood.NATURAL_OAK), Modifier.weight(1f).fillMaxSize())
+                    WallCanvas(
+                        SampleDesigns.beadBoardWall.madeOf(Wood.BLACK_STAINED),
+                        Modifier.weight(1f).fillMaxSize(),
+                    )
+                }
+                Row(Modifier.weight(1f)) {
+                    OnAPhoto(SampleDesigns.slatsWall.madeOf(Wood.NATURAL_OAK), Modifier.weight(1f))
+                    OnAPhoto(SampleDesigns.beadBoardWall.madeOf(Wood.WALNUT), Modifier.weight(1f))
+                }
+            }
+        }
+
+    @Test
+    fun woodInALayersSettings() =
+        capture("wood-settings", DpSize(400.dp, 420.dp), dark = false) {
+            val state = SampleDesigns.state(SampleDesigns.slatsWall, SampleDesigns.slats)
+            Surface(it) {
+                LayerSettings(state, state.design.layer(SampleDesigns.slats)!!, {
+                }, { _, _ -> }, {}, contentPadding = PaddingValues(horizontal = 16.dp))
+            }
+        }
 
     @Test
     fun landscapeInLightAndDark() {
@@ -294,6 +335,7 @@ class ScreenshotTest {
         const val SCALE = 2f
         val Phone = DpSize(400.dp, 820.dp)
         val AddSheet = DpSize(400.dp, 1000.dp)
+        val WoodWalls = DpSize(800.dp, 900.dp)
         val Landscape = DpSize(860.dp, 400.dp)
         val PickerRow = DpSize(400.dp, 96.dp)
         val Hallway = PaintColor("Hallway", Rgb(0x8A9A7B))
@@ -317,6 +359,14 @@ private fun Design(
     contentPadding = PaddingValues(horizontal = 16.dp),
     hints = InMemoryHints(Hint.DRAG),
 )
+
+@Composable
+private fun OnAPhoto(
+    design: WallDesign,
+    modifier: Modifier,
+) = PhotoWall(SampleDesigns.state(design).scene, design.units, grayPhoto(), StartingCorners, modifier.fillMaxSize())
+
+private fun WallDesign.madeOf(wood: Wood): WallDesign = copy(layers = layers.map { it.copy(finish = wood) })
 
 private fun selecting(kind: TrimKind): EditorState {
     val design = designWith(kind)

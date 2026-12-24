@@ -57,6 +57,7 @@ Measuring with the camera also shipped in 0.2. It leaves the app in 0.3.
 - Trim goes behind what stands in front of the wall, like a couch: the phone finds it in the photo, and you paint in what it missed or rub out what it got wrong.
 - The photo is where you design: a new design asks for a photo first, with a drawn wall as the other choice, and trim is selected and dragged right on it.
 - Two more panels: vertical slats with even gaps, and grid panels, which are battens and rails that make squares or rectangles.
+- Wood finishes beside paint on every trim: natural oak, walnut and black-stained, with grain running the long way down each piece and no two neighbours quite the same shade. New slats start in oak. The cut list names the wood apart from the paint.
 - The photo is a layer like any other. Hide it to see the flat drawing, delete it to go back to a drawn wall, and add one later from the Add sheet.
 
 **Later**
@@ -151,7 +152,7 @@ data class WallDesign(
     val units: UnitSystem, // IMPERIAL or METRIC, display only
 )
 
-data class TrimLayer(val id: LayerId, val spec: TrimSpec, val color: Rgb)
+data class TrimLayer(val id: LayerId, val spec: TrimSpec, val finish: Finish)  // Finish.Painted(color, sheen) or a Wood
 
 sealed interface TrimSpec {
     val standards: List<Standard> get() = emptyList()  // the same for every spec of a type, so not part of equals

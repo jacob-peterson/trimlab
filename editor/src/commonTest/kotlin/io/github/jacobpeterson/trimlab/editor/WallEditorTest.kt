@@ -5,6 +5,7 @@ import io.github.jacobpeterson.tapeline.Length
 import io.github.jacobpeterson.trimlab.cutlist.Surface
 import io.github.jacobpeterson.trimlab.cutlist.cutList
 import io.github.jacobpeterson.trimlab.model.DesignProblem
+import io.github.jacobpeterson.trimlab.model.Finish
 import io.github.jacobpeterson.trimlab.model.LayerId
 import io.github.jacobpeterson.trimlab.model.Measurement
 import io.github.jacobpeterson.trimlab.model.OpeningId
@@ -14,10 +15,12 @@ import io.github.jacobpeterson.trimlab.model.TrimLayer
 import io.github.jacobpeterson.trimlab.model.UnitSystem
 import io.github.jacobpeterson.trimlab.model.Wall
 import io.github.jacobpeterson.trimlab.model.WallDesign
+import io.github.jacobpeterson.trimlab.model.Wood
 import io.github.jacobpeterson.trimlab.model.trim.Baseboard
 import io.github.jacobpeterson.trimlab.model.trim.ChairRail
 import io.github.jacobpeterson.trimlab.model.trim.PictureFrame
 import io.github.jacobpeterson.trimlab.model.trim.Profile
+import io.github.jacobpeterson.trimlab.model.trim.Slats
 import io.github.jacobpeterson.trimlab.scene.SceneBuilder
 import io.github.jacobpeterson.trimlab.scene.handles.Guide
 import io.github.jacobpeterson.trimlab.scene.handles.HandleId
@@ -163,7 +166,7 @@ class WallEditorTest {
                 skipItems(1)
 
                 editor.addLayer(baseboard)
-                editor.addLayer(rail, red)
+                editor.addLayer(rail, Finish.Painted(red))
 
                 assertEquals(LayerId("baseboard"), awaitItem().selection)
                 val state = awaitItem()
@@ -403,7 +406,7 @@ class WallEditorTest {
         runTest {
             val editor = WallEditor(empty)
             editor.addLayer(baseboard)
-            editor.addLayer(rail, red)
+            editor.addLayer(rail, Finish.Painted(red))
             val before = editor.state.value.design
 
             editor.deleteLayer(LayerId("baseboard"))
@@ -977,4 +980,41 @@ class WallEditorTest {
 
             assertEquals(Length.millimetres(1001), editor.state.value.railCenter)
         }
+
+    @Test
+    fun newSlatsAreOakAndOtherTrimIsPainted() {
+        val editor = WallEditor(empty)
+
+        editor.addLayer(Slats.forWall(empty.wall))
+        editor.addLayer(baseboard)
+
+        assertEquals(
+            listOf(Wood.NATURAL_OAK, Finish.Painted(TrimLayer.DefaultColor)),
+            editor.state.value.design.layers
+                .map { it.finish },
+        )
+    }
+
+    @Test
+    fun paintingOverWoodAndGoingBackAreOneUndoEntryEach() {
+        val editor = WallEditor(empty)
+        editor.addLayer(baseboard)
+        val layer = LayerId("baseboard")
+
+        fun finish() =
+            editor.state.value.design
+                .layer(layer)
+                ?.finish
+
+        editor.setFinish(layer, Wood.WALNUT)
+        assertEquals(Wood.WALNUT, finish())
+
+        editor.setColor(Surface.Layer(layer), red)
+        assertEquals(Finish.Painted(red), finish())
+
+        editor.undo()
+        assertEquals(Wood.WALNUT, finish())
+        editor.undo()
+        assertEquals(Finish.Painted(TrimLayer.DefaultColor), finish())
+    }
 }

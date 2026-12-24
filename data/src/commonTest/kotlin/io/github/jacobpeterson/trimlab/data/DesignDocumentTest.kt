@@ -1,6 +1,7 @@
 package io.github.jacobpeterson.trimlab.data
 
 import io.github.jacobpeterson.tapeline.Length
+import io.github.jacobpeterson.trimlab.model.Finish
 import io.github.jacobpeterson.trimlab.model.LayerId
 import io.github.jacobpeterson.trimlab.model.Opening
 import io.github.jacobpeterson.trimlab.model.OpeningId
@@ -12,6 +13,7 @@ import io.github.jacobpeterson.trimlab.model.TrimLayer
 import io.github.jacobpeterson.trimlab.model.UnitSystem
 import io.github.jacobpeterson.trimlab.model.Wall
 import io.github.jacobpeterson.trimlab.model.WallDesign
+import io.github.jacobpeterson.trimlab.model.Wood
 import io.github.jacobpeterson.trimlab.model.trim.Balance
 import io.github.jacobpeterson.trimlab.model.trim.Baseboard
 import io.github.jacobpeterson.trimlab.model.trim.BeadBoard
@@ -81,8 +83,7 @@ class DesignDocumentTest {
                     TrimLayer(
                         LayerId("layer-$index"),
                         spec,
-                        navy,
-                        Sheen.SATIN,
+                        if (spec is Slats) Wood.WALNUT else Finish.Painted(navy, Sheen.SATIN),
                         overPhoto =
                             index > 0,
                     )
@@ -104,6 +105,17 @@ class DesignDocumentTest {
     @Test
     fun everyPartOfADesignComesBackAsItWent() {
         assertEquals(everything, designFromDocument(everything.toDocument()))
+    }
+
+    @Test
+    fun aDesignSavedBeforeWoodFinishesIsStillPainted() {
+        val before = everything.toDocument().replace(Regex(""","wood":(null|"[A-Z_]+")"""), "")
+        assertFalse("wood" in before)
+
+        val finishes = designFromDocument(before)!!.layers.map { it.finish }
+
+        assertTrue(finishes.all { it is Finish.Painted })
+        assertEquals(Finish.Painted(navy, Sheen.SATIN), finishes.first())
     }
 
     @Test

@@ -14,6 +14,7 @@ import androidx.compose.ui.test.performScrollTo
 import androidx.compose.ui.test.v2.runComposeUiTest
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import io.github.jacobpeterson.tapeline.Length
+import io.github.jacobpeterson.trimlab.model.Finish
 import io.github.jacobpeterson.trimlab.model.LayerId
 import io.github.jacobpeterson.trimlab.model.Measurement
 import io.github.jacobpeterson.trimlab.model.TrimLayer
@@ -82,7 +83,10 @@ class LayerPanelTest : ComposeUiTest() {
             val viewModel = showPanel(SampleDesigns.chairRailWall)
 
             viewModel.onAction(
-                EditorAction.AddLayer(ChairRail(Length.inches(60), Length.inches(2)), TrimLayer.DefaultColor),
+                EditorAction.AddLayer(
+                    ChairRail(Length.inches(60), Length.inches(2)),
+                    Finish.Painted(TrimLayer.DefaultColor),
+                ),
             )
             waitForIdle()
 

@@ -21,16 +21,16 @@ internal fun Layout.overPhoto(paint: List<Fill>): List<SceneElement> {
     val (boards, trim) = shown.partition { it.part in BoardParts }
     val holes = openings.filterNot { it.coversPhoto }.map { it.rect }
     return paint.map { it.copy(color = it.color.underRoomLight()) }.around(holes, bounds) +
-        shown.filter { it.part == Part.BACKING }.map { Fill(it.bounds, it.paint) } +
+        shown.filter { it.part == Part.BACKING }.withGrain { listOf(Fill(it.bounds, it.paint)) } +
         boards.shadows().around(holes, bounds) +
-        boards.flatMap { it.modeled() } +
+        boards.withGrain { it.modeled() } +
         openings.filter { it.coversPhoto }.flatMap { it.drawn() } +
         trim.filter { it.part != Part.BACKING }.let { standing ->
-            standing.shadows().around(holes, bounds) + standing.flatMap { it.modeled() }
+            standing.shadows().around(holes, bounds) + standing.withGrain { it.modeled() }
         }
 }
 
-private fun List<SceneElement>.around(
+internal fun List<SceneElement>.around(
     holes: List<Rect>,
     wall: Rect,
 ): List<SceneElement> = if (holes.isEmpty() || isEmpty()) this else listOf(Around(holes, wall, this))
@@ -102,24 +102,31 @@ private fun Piece.molding(
 
 private fun Piece.frame(): List<SceneElement> {
     val inside = frameOpening ?: return listOf(Fill(bounds, paint))
-    val outer = bounds.corners(Edge.TOP)
+    return listOf(Fill(bounds, paint)).around(listOf(inside), bounds) +
+        bounds.strips(inside).map { (from, corners) -> molding(corners, from) }
+}
+
+internal fun Piece.frameStrips(): List<Pair<Edge, List<Point>>> =
+    frameOpening?.let(bounds::strips) ?: listOf(Edge.TOP to bounds.corners(Edge.TOP))
+
+private fun Rect.strips(inside: Rect): List<Pair<Edge, List<Point>>> {
+    val outer = corners(Edge.TOP)
     val inner = inside.corners(Edge.TOP)
 
     fun strip(
         from: Edge,
         start: Int,
         end: Int,
-    ) = molding(listOf(outer[start], inner[start], inner[end], outer[end]), from)
-    return listOf(Fill(bounds, paint)).around(listOf(inside), bounds) +
-        listOf(
-            strip(Edge.TOP, TOP_LEFT, TOP_RIGHT),
-            strip(Edge.BOTTOM, BOTTOM_LEFT, BOTTOM_RIGHT),
-            strip(Edge.LEFT, TOP_LEFT, BOTTOM_LEFT),
-            strip(Edge.RIGHT, TOP_RIGHT, BOTTOM_RIGHT),
-        )
+    ) = from to listOf(outer[start], inner[start], inner[end], outer[end])
+    return listOf(
+        strip(Edge.TOP, TOP_LEFT, TOP_RIGHT),
+        strip(Edge.BOTTOM, BOTTOM_LEFT, BOTTOM_RIGHT),
+        strip(Edge.LEFT, TOP_LEFT, BOTTOM_LEFT),
+        strip(Edge.RIGHT, TOP_RIGHT, BOTTOM_RIGHT),
+    )
 }
 
-private fun Rect.corners(from: Edge): List<Point> {
+internal fun Rect.corners(from: Edge): List<Point> {
     val topLeft = Point(left, top)
     val bottomLeft = Point(left, bottom)
     val bottomRight = Point(right, bottom)

@@ -11,6 +11,7 @@ import io.github.jacobpeterson.trimlab.model.TrimLayer
 import io.github.jacobpeterson.trimlab.model.UnitSystem
 import io.github.jacobpeterson.trimlab.model.Wall
 import io.github.jacobpeterson.trimlab.model.WallDesign
+import io.github.jacobpeterson.trimlab.model.Wood
 import io.github.jacobpeterson.trimlab.model.trim.Baseboard
 import io.github.jacobpeterson.trimlab.model.trim.BeadBoard
 import io.github.jacobpeterson.trimlab.model.trim.BoardAndBatten
@@ -127,7 +128,7 @@ internal object SampleDesigns {
         emptyWall.copy(
             layers =
                 listOf(
-                    TrimLayer(slats, Slats.forWall(wall), TrimLayer.DefaultColor),
+                    TrimLayer(slats, Slats.forWall(wall), Wood.NATURAL_OAK),
                     TrimLayer(baseboard, Baseboard.forWall(wall), TrimLayer.DefaultColor),
                 ),
         )

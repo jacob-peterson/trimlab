@@ -24,9 +24,11 @@ import androidx.compose.ui.test.performTextReplacement
 import androidx.compose.ui.test.performTouchInput
 import androidx.compose.ui.test.v2.runComposeUiTest
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
+import io.github.jacobpeterson.trimlab.model.Finish
 import io.github.jacobpeterson.trimlab.model.Rgb
 import io.github.jacobpeterson.trimlab.model.TrimLayer
 import io.github.jacobpeterson.trimlab.model.WallDesign
+import io.github.jacobpeterson.trimlab.model.Wood
 import io.github.jacobpeterson.trimlab.scene.SceneElement.Fill
 import io.github.jacobpeterson.trimlab.ui.ComposeUiTest
 import io.github.jacobpeterson.trimlab.ui.EditorAction
@@ -56,6 +58,37 @@ class ColorPickerTest : ComposeUiTest() {
             assertEquals(Fill(state.scene.bounds, Rgb(0xB7C4A8)), state.scene.elements.first())
             onNodeWithContentDescription("Sage").assertIsSelected()
             assertTrue(state.canUndo)
+        }
+
+    @Test
+    fun aSelectedLayerSwitchesBetweenWoodAndPaint() =
+        runComposeUiTest {
+            val viewModel = WallEditorViewModel(SampleDesigns.chairRailWall)
+            viewModel.onAction(EditorAction.Select(SampleDesigns.chairRail))
+            setContent {
+                val state by viewModel.state.collectAsStateWithLifecycle()
+                LayerPanel(state, viewModel::onAction)
+            }
+
+            fun finish() =
+                viewModel.state.value.design
+                    .layer(SampleDesigns.chairRail)
+                    ?.finish
+
+            onNodeWithContentDescription("Walnut").performScrollTo().performClick()
+            waitForIdle()
+
+            assertEquals(Wood.WALNUT, finish())
+            onNodeWithContentDescription("Walnut").assertIsSelected()
+            onNodeWithText("Walnut").assertExists()
+            onNodeWithContentDescription("Warm white").assertIsNotSelected()
+            onNodeWithContentDescription("Custom color").assertIsNotSelected()
+
+            onNodeWithContentDescription("Navy").performScrollTo().performClick()
+            waitForIdle()
+
+            assertEquals(Finish.Painted(Rgb(0x2C3A4F)), finish())
+            onNodeWithContentDescription("Walnut").assertIsNotSelected()
         }
 
     @Test

@@ -14,6 +14,7 @@ import androidx.compose.ui.test.onNodeWithText
 import androidx.compose.ui.test.v2.runComposeUiTest
 import androidx.compose.ui.unit.dp
 import io.github.jacobpeterson.trimlab.editor.EditorState
+import io.github.jacobpeterson.trimlab.model.Finish
 import io.github.jacobpeterson.trimlab.model.Rgb
 import io.github.jacobpeterson.trimlab.ui.ComposeUiTest
 import io.github.jacobpeterson.trimlab.ui.SampleDesigns
@@ -67,7 +68,13 @@ class CutListScreenTest : ComposeUiTest() {
                     lowerWallColor = Rgb(0x2C3A4F),
                     layers =
                         SampleDesigns.pictureFrameWall.layers.map {
-                            if (it.id == SampleDesigns.pictureFrames) it.copy(color = Rgb(0x8A9A7B)) else it
+                            if (it.id ==
+                                SampleDesigns.pictureFrames
+                            ) {
+                                it.copy(finish = Finish.Painted(Rgb(0x8A9A7B)))
+                            } else {
+                                it
+                            }
                         },
                 )
             show(SampleDesigns.state(design), SavedColors(listOf(PaintColor("Hallway", Rgb(0x8A9A7B)))))
@@ -79,6 +86,18 @@ class CutListScreenTest : ComposeUiTest() {
                     "Warm white | Semi-gloss | Baseboard, Chair rail",
                     "Hallway | Semi-gloss | Picture frames",
                 ),
+                onAllNodesWithTag(PAINT).lines(),
+            )
+        }
+
+    @Test
+    fun woodIsListedApartFromPaint() =
+        runComposeUiTest {
+            show(SampleDesigns.state(SampleDesigns.slatsWall))
+
+            assertEquals(listOf("Natural oak | Satin | Vertical slats"), onAllNodesWithTag(WOOD).lines())
+            assertEquals(
+                listOf("Greige | Eggshell | Wall", "Warm white | Semi-gloss | Baseboard"),
                 onAllNodesWithTag(PAINT).lines(),
             )
         }

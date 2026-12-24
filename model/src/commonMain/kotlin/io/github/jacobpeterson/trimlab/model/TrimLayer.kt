@@ -11,10 +11,20 @@ value class LayerId(
 data class TrimLayer(
     val id: LayerId,
     val spec: TrimSpec,
-    val color: Rgb,
-    val sheen: Sheen = Sheen.SEMI_GLOSS,
+    val finish: Finish,
     val overPhoto: Boolean = true,
 ) {
+    constructor(
+        id: LayerId,
+        spec: TrimSpec,
+        color: Rgb,
+        sheen: Sheen = Sheen.SEMI_GLOSS,
+        overPhoto: Boolean = true,
+    ) : this(id, spec, Finish.Painted(color, sheen), overPhoto)
+
+    val color: Rgb get() = finish.color
+    val sheen: Sheen get() = finish.sheen
+
     companion object {
         val DefaultColor = Rgb(0xFAF8F4)
     }

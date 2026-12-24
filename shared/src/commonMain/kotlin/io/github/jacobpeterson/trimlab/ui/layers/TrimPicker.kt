@@ -27,6 +27,7 @@ import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
 import io.github.jacobpeterson.trimlab.editor.EditorState
+import io.github.jacobpeterson.trimlab.model.Finish
 import io.github.jacobpeterson.trimlab.model.LayerId
 import io.github.jacobpeterson.trimlab.model.OpeningId
 import io.github.jacobpeterson.trimlab.model.OpeningKind
@@ -64,7 +65,7 @@ internal fun TrimPicker(
     onAdded: () -> Unit = {},
 ) = BoxWithConstraints(modifier.padding(contentPadding).fillMaxWidth()) {
     val recent = LocalSavedColors.current.recent.firstOrNull()
-    val trimColor = recent ?: TrimLayer.DefaultColor
+    val paint = Finish.Painted(recent ?: TrimLayer.DefaultColor)
     val present = state.design.layers.mapTo(mutableSetOf()) { it.spec.kind }
     val cardsPerRow = (maxWidth / RoomyCardWidth).toInt().coerceIn(FEWEST_PER_ROW, MOST_PER_ROW)
     Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
@@ -75,17 +76,18 @@ internal fun TrimPicker(
                     row.forEach { card ->
                         when (card) {
                             is Card.Trim -> {
+                                val finish = card.kind.usualWood ?: paint
                                 TrimCard(
                                     design = state.design,
                                     kind = card.kind,
-                                    color = trimColor,
+                                    finish = finish,
                                     enabled = card.kind !in present,
                                     photo = photo,
                                     onClick = {
                                         onAction(
                                             EditorAction.AddLayer(
                                                 card.kind.forWall(state.design.wall),
-                                                trimColor,
+                                                finish,
                                             ),
                                         )
                                         onAdded()
@@ -121,7 +123,7 @@ internal fun TrimPicker(
 private fun TrimCard(
     design: WallDesign,
     kind: TrimKind,
-    color: Rgb,
+    finish: Finish,
     enabled: Boolean,
     photo: RoomPhoto?,
     onClick: () -> Unit,
@@ -129,8 +131,8 @@ private fun TrimCard(
 ) {
     val spec = remember(design, kind) { kind.forWall(design.wall) }
     val preview =
-        remember(design, spec, color, enabled) {
-            val added = listOf(TrimLayer(PreviewLayer, spec, color)).filter { enabled }
+        remember(design, spec, finish, enabled) {
+            val added = listOf(TrimLayer(PreviewLayer, spec, finish)).filter { enabled }
             SceneBuilder().build(design.copy(layers = design.layers + added))
         }
     PreviewCard(

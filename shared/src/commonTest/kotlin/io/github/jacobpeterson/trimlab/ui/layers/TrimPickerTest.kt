@@ -21,6 +21,7 @@ import io.github.jacobpeterson.trimlab.model.OpeningKind
 import io.github.jacobpeterson.trimlab.model.Rgb
 import io.github.jacobpeterson.trimlab.model.TrimLayer
 import io.github.jacobpeterson.trimlab.model.WallDesign
+import io.github.jacobpeterson.trimlab.model.Wood
 import io.github.jacobpeterson.trimlab.model.trim.ChairRail
 import io.github.jacobpeterson.trimlab.model.trim.TrimKind
 import io.github.jacobpeterson.trimlab.scene.handles.HandleId
@@ -221,6 +222,22 @@ class TrimPickerTest : ComposeUiTest() {
                     OpeningKind.OUTLET to OpeningKind.OUTLET.defaultColor,
                 ),
                 design.openings.associate { it.kind to it.color },
+            )
+        }
+
+    @Test
+    fun newSlatsStartInOakWhateverColorWasUsedLast() =
+        runComposeUiTest {
+            val viewModel = showPicker(SampleDesigns.emptyWall, SavedColors(initialRecent = listOf(Rgb(0x2C3A4F))))
+
+            onNodeWithContentDescription("Add vertical slats").performScrollTo().performClick()
+            waitForIdle()
+
+            assertEquals(
+                Wood.NATURAL_OAK,
+                viewModel.state.value.design.layers
+                    .single()
+                    .finish,
             )
         }
 

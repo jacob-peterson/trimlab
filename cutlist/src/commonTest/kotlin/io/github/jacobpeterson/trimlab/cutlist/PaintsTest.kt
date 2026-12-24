@@ -1,6 +1,7 @@
 package io.github.jacobpeterson.trimlab.cutlist
 
 import io.github.jacobpeterson.tapeline.Length
+import io.github.jacobpeterson.trimlab.model.Finish
 import io.github.jacobpeterson.trimlab.model.LayerId
 import io.github.jacobpeterson.trimlab.model.Opening
 import io.github.jacobpeterson.trimlab.model.OpeningId
@@ -11,6 +12,7 @@ import io.github.jacobpeterson.trimlab.model.TrimLayer
 import io.github.jacobpeterson.trimlab.model.UnitSystem
 import io.github.jacobpeterson.trimlab.model.Wall
 import io.github.jacobpeterson.trimlab.model.WallDesign
+import io.github.jacobpeterson.trimlab.model.Wood
 import io.github.jacobpeterson.trimlab.model.trim.Baseboard
 import io.github.jacobpeterson.trimlab.model.trim.Casing
 import io.github.jacobpeterson.trimlab.model.trim.ChairRail
@@ -67,7 +69,7 @@ class PaintsTest {
 
     @Test
     fun aDifferentSheenIsADifferentCan() {
-        val satinRail = rail.copy(sheen = Sheen.SATIN)
+        val satinRail = rail.copy(finish = Finish.Painted(white, Sheen.SATIN))
         val design = WallDesign(wall, listOf(baseboard, satinRail), UnitSystem.IMPERIAL, wallColor = white)
 
         assertEquals(
@@ -94,5 +96,17 @@ class PaintsTest {
         val design = WallDesign(wall, listOf(casing), UnitSystem.IMPERIAL)
 
         assertEquals(listOf(Surface.Wall), design.paints().flatMap { it.surfaces })
+    }
+
+    @Test
+    fun woodenTrimIsListedByItsWoodInsteadOfAsPaint() {
+        val wooden = listOf(baseboard, rail).map { it.copy(finish = Wood.WALNUT) }
+        val design = WallDesign(wall, wooden, UnitSystem.IMPERIAL)
+
+        assertEquals(listOf(Surface.Wall), design.paints().flatMap { it.surfaces })
+        assertEquals(
+            listOf(WoodFinish(Wood.WALNUT, listOf(Surface.Layer(baseboard.id), Surface.Layer(rail.id)))),
+            design.woodFinishes(),
+        )
     }
 }

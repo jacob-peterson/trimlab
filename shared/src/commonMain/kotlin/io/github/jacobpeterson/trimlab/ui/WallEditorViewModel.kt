@@ -11,6 +11,7 @@ import io.github.jacobpeterson.trimlab.editor.EditorState
 import io.github.jacobpeterson.trimlab.editor.WallEditor
 import io.github.jacobpeterson.trimlab.editor.cancelScrub
 import io.github.jacobpeterson.trimlab.editor.endScrub
+import io.github.jacobpeterson.trimlab.editor.setFinish
 import io.github.jacobpeterson.trimlab.editor.setPhotoLight
 import io.github.jacobpeterson.trimlab.editor.setUnits
 import io.github.jacobpeterson.trimlab.model.PhotoCorners
@@ -89,7 +90,7 @@ class WallEditorViewModel(
             is EditorAction.DeleteDesign -> delete(action.id)
             is EditorAction.RenameDesign -> rename(action.name)
             is EditorAction.Select -> editor.select(action.layer)
-            is EditorAction.AddLayer -> editor.addLayer(action.spec, action.color)
+            is EditorAction.AddLayer -> editor.addLayer(action.spec, action.finish)
             is EditorAction.AddOpening -> editor.addOpening(action.kind, action.color)
             is EditorAction.AddOpeningsAt -> editor.addOpeningsAt(action.holes)
             is EditorAction.DeleteOpening -> editor.deleteOpening(action.opening)
@@ -109,6 +110,7 @@ class WallEditorViewModel(
             is EditorAction.SetOpeningColor -> editor.setColor(Surface.Opening(action.opening), action.color)
             is EditorAction.SetHandle -> editor.setHandle(action.handle, action.to)
             is EditorAction.SetLayerColor -> editor.setColor(Surface.Layer(action.layer), action.color)
+            is EditorAction.SetLayerFinish -> editor.setFinish(action.layer, action.finish)
             is EditorAction.SetMeasurement -> editor.setMeasurement(action.layer, action.measurement, action.value)
             is EditorAction.SetRegion -> editor.setRegion(action.layer, action.region)
             is EditorAction.SetBalance -> editor.setBalance(action.layer, action.balance)

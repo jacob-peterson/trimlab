@@ -99,7 +99,7 @@ class SceneBuilder {
     }
 
     private fun Layout.drawn(): List<SceneElement> =
-        pieces.flatMap { it.shapes() } + openings.flatMap { it.drawn() } + pieces.mapNotNull { it.shadow(bounds) }
+        pieces.withGrain { it.shapes() } + openings.flatMap { it.drawn() } + pieces.mapNotNull { it.shadow(bounds) }
 
     private fun Layout.handles(grid: Precision): List<Handle> {
         val railFloor =

@@ -119,6 +119,19 @@ sealed interface SceneElement {
         fun stops(light: LightDirection): List<ShadeStop> = section.shadeStops(from, color, sheen, light)
     }
 
+    data class Grain(
+        val corners: List<Point>,
+        val along: Axis,
+        val color: Rgb,
+        internal val seed: Int,
+    ) : SceneElement {
+        private val growth by lazy { Growth(seed) }
+
+        val tone: Float get() = growth.tone
+
+        val streaks: List<Streak> by lazy { growth.streaks(corners.enclosing(), along) }
+    }
+
     data class CastShadow(
         val casters: List<Caster>,
         val depth: Length,
@@ -134,6 +147,9 @@ sealed interface SceneElement {
         val seam: Rgb,
     ) : SceneElement
 }
+
+private fun List<Point>.enclosing(): Rect =
+    Rect(left = minOf { it.x }, bottom = minOf { it.y }, right = maxOf { it.x }, top = maxOf { it.y })
 
 data class Caster(
     val outline: Rect,

@@ -10,6 +10,7 @@ import io.github.jacobpeterson.trimlab.model.OpeningKind
 import io.github.jacobpeterson.trimlab.model.Sheen
 import io.github.jacobpeterson.trimlab.model.TrimLayer
 import io.github.jacobpeterson.trimlab.model.WallDesign
+import io.github.jacobpeterson.trimlab.model.Wood
 import io.github.jacobpeterson.trimlab.model.trim.Profile
 import io.github.jacobpeterson.trimlab.model.trim.Region
 import io.github.jacobpeterson.trimlab.model.trim.Slats
@@ -72,6 +73,14 @@ internal val Profile.displayName: String
             Profile.BEVELED -> "Beveled"
             Profile.ROUNDED -> "Rounded"
             Profile.COLONIAL -> "Colonial"
+        }
+
+internal val Wood.displayName: String
+    get() =
+        when (this) {
+            Wood.NATURAL_OAK -> "Natural oak"
+            Wood.WALNUT -> "Walnut"
+            Wood.BLACK_STAINED -> "Black-stained"
         }
 
 internal val Sheen.displayName: String

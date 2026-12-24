@@ -119,7 +119,7 @@ fun WallColorPicker(
 @Composable
 fun ColorPicker(
     label: String,
-    selected: Rgb,
+    selected: Rgb?,
     onPick: (Rgb) -> Unit,
     modifier: Modifier = Modifier,
     contentPadding: PaddingValues = PaddingValues(),
@@ -134,25 +134,20 @@ fun ColorPicker(
             onPick(rgb)
         }
     }
-    val custom = (saved + BasicColors).none { it.rgb == selected }
+    val custom = selected?.takeIf { (saved + BasicColors).none { paint -> paint.rgb == it } }
     Column(modifier, verticalArrangement = Arrangement.spacedBy(6.dp)) {
-        Row(Modifier.padding(contentPadding), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-            Text(label, style = MaterialTheme.typography.labelLarge)
-            Text(
-                colorName(selected, saved),
-                style = MaterialTheme.typography.labelLarge,
-                color = MaterialTheme.colorScheme.onSurfaceVariant,
-            )
-        }
+        SwatchLabel(label, selected?.let { colorName(it, saved) }, Modifier.padding(contentPadding))
         Row(
             Modifier.horizontalScroll(rememberScrollState()).padding(contentPadding).selectableGroup(),
             horizontalArrangement = Arrangement.spacedBy(8.dp),
         ) {
-            CustomSwatch(selected.takeIf { custom }, onClick = { editing = Editing(selected) })
+            CustomSwatch(custom, onClick = { editing = Editing(selected ?: TrimLayer.DefaultColor) })
             (saved + BasicColors).byRecentUse(order).forEach { paint ->
                 Swatch(
-                    paint,
-                    paint.rgb == selected,
+                    name = paint.name,
+                    fill = Modifier.background(paint.rgb.toColor(), CircleShape),
+                    selected = paint.rgb == selected,
+                    clickLabel = "Paint",
                     onClick = { paintWith(paint.rgb) },
                     onEdit = { editing = Editing(paint.rgb, paint.name) }.takeIf { paint in saved },
                 )
@@ -212,13 +207,31 @@ private fun CustomSwatch(
     }
 }
 
+@Composable
+internal fun SwatchLabel(
+    label: String,
+    choice: String?,
+    modifier: Modifier = Modifier,
+) = Row(modifier, horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+    Text(label, style = MaterialTheme.typography.labelLarge)
+    if (choice != null) {
+        Text(
+            choice,
+            style = MaterialTheme.typography.labelLarge,
+            color = MaterialTheme.colorScheme.onSurfaceVariant,
+        )
+    }
+}
+
 @OptIn(ExperimentalFoundationApi::class)
 @Composable
-private fun Swatch(
-    paint: PaintColor,
+internal fun Swatch(
+    name: String,
+    fill: Modifier,
     selected: Boolean,
+    clickLabel: String,
     onClick: () -> Unit,
-    onEdit: (() -> Unit)?,
+    onEdit: (() -> Unit)? = null,
 ) {
     val colors = MaterialTheme.colorScheme
     Box(
@@ -226,14 +239,14 @@ private fun Swatch(
             .size(SwatchSize)
             .border(2.dp, if (selected) colors.primary else Color.Transparent, CircleShape)
             .padding(4.dp)
-            .background(paint.rgb.toColor(), CircleShape)
+            .then(fill)
             .border(1.dp, colors.outline, CircleShape)
             .semantics {
-                contentDescription = paint.name
+                contentDescription = name
                 this.selected = selected
             }.combinedClickable(
                 role = Role.RadioButton,
-                onClickLabel = "Paint",
+                onClickLabel = clickLabel,
                 onLongClickLabel = "Edit".takeIf { onEdit != null },
                 onClick = onClick,
                 onLongClick = onEdit,
@@ -269,6 +282,23 @@ private fun TwoToneWallColorPickerPreview() =
 private fun ColorPickerPreview() =
     TrimLabPreview {
         ColorPicker("Color", BasicColors[7].rgb, onPick = {}, contentPadding = PaddingValues(horizontal = 16.dp))
+    }
+
+@Preview
+@Composable
+private fun SwatchLabelPreview() = TrimLabPreview { SwatchLabel("Color", "Sage") }
+
+@Preview
+@Composable
+private fun SwatchPreview() =
+    TrimLabPreview {
+        Swatch(
+            name = "Sage",
+            fill = Modifier.background(Rgb(0xB7C4A8).toColor(), CircleShape),
+            selected = true,
+            clickLabel = "Paint",
+            onClick = {},
+        )
     }
 
 @Preview(widthDp = 400)

@@ -1,6 +1,7 @@
 package io.github.jacobpeterson.trimlab.data
 
 import io.github.jacobpeterson.tapeline.Length
+import io.github.jacobpeterson.trimlab.model.Finish
 import io.github.jacobpeterson.trimlab.model.LayerId
 import io.github.jacobpeterson.trimlab.model.Opening
 import io.github.jacobpeterson.trimlab.model.OpeningId
@@ -12,6 +13,7 @@ import io.github.jacobpeterson.trimlab.model.TrimLayer
 import io.github.jacobpeterson.trimlab.model.UnitSystem
 import io.github.jacobpeterson.trimlab.model.Wall
 import io.github.jacobpeterson.trimlab.model.WallDesign
+import io.github.jacobpeterson.trimlab.model.Wood
 import io.github.jacobpeterson.trimlab.model.trim.Balance
 import io.github.jacobpeterson.trimlab.model.trim.Baseboard
 import io.github.jacobpeterson.trimlab.model.trim.BeadBoard
@@ -74,6 +76,7 @@ private data class LayerDocument(
     val sheen: Sheen,
     val spec: SpecDocument,
     val overPhoto: Boolean = true,
+    val wood: Wood? = null,
 )
 
 @Serializable
@@ -203,7 +206,7 @@ private fun WallDesign.document() =
         wallColor = wallColor.text,
         lowerWallColor = lowerWallColor?.text,
         wallSheen = wallSheen,
-        layers = layers.map { LayerDocument(it.id.value, it.color.text, it.sheen, it.spec.document(), it.overPhoto) },
+        layers = layers.map { it.document() },
         openings =
             openings.map {
                 OpeningDocument(
@@ -225,7 +228,7 @@ private fun WallDesign.document() =
 private fun DesignDocument.design() =
     WallDesign(
         wall = Wall(Length(width), Length(height)),
-        layers = layers.map { TrimLayer(LayerId(it.id), it.spec.spec(), rgb(it.color), it.sheen, it.overPhoto) },
+        layers = layers.map { it.layer() },
         units = units,
         wallColor = rgb(wallColor),
         lowerWallColor = lowerWallColor?.let(::rgb),
@@ -247,6 +250,12 @@ private fun DesignDocument.design() =
         wallOverPhoto = wallOverPhoto,
         photoLight = photoLight,
     )
+
+private fun TrimLayer.document() =
+    LayerDocument(id.value, color.text, sheen, spec.document(), overPhoto, finish as? Wood)
+
+private fun LayerDocument.layer() =
+    TrimLayer(LayerId(id), spec.spec(), wood ?: Finish.Painted(rgb(color), sheen), overPhoto)
 
 private fun TrimSpec.document(): SpecDocument =
     when (this) {

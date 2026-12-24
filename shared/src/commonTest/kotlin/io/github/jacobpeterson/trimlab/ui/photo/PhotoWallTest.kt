@@ -15,6 +15,7 @@ import androidx.compose.ui.test.captureToImage
 import androidx.compose.ui.test.onNodeWithTag
 import androidx.compose.ui.test.v2.runComposeUiTest
 import androidx.compose.ui.unit.dp
+import io.github.jacobpeterson.trimlab.model.Finish
 import io.github.jacobpeterson.trimlab.model.PhotoCorners
 import io.github.jacobpeterson.trimlab.model.PhotoPoint
 import io.github.jacobpeterson.trimlab.model.Rgb
@@ -39,7 +40,7 @@ class PhotoWallTest : ComposeUiTest() {
         )
     private val boarded =
         SampleDesigns.shiplapWall.copy(
-            layers = SampleDesigns.shiplapWall.layers.map { it.copy(color = Rgb(0xFF0000)) },
+            layers = SampleDesigns.shiplapWall.layers.map { it.copy(finish = Finish.Painted(Rgb(0xFF0000))) },
         )
 
     private fun photoOf(color: Color) =

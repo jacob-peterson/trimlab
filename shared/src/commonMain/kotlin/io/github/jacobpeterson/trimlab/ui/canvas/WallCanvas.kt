@@ -42,6 +42,7 @@ import io.github.jacobpeterson.trimlab.scene.SceneElement.Around
 import io.github.jacobpeterson.trimlab.scene.SceneElement.CastShadow
 import io.github.jacobpeterson.trimlab.scene.SceneElement.Fill
 import io.github.jacobpeterson.trimlab.scene.SceneElement.Floor
+import io.github.jacobpeterson.trimlab.scene.SceneElement.Grain
 import io.github.jacobpeterson.trimlab.scene.SceneElement.Light
 import io.github.jacobpeterson.trimlab.scene.SceneElement.Line
 import io.github.jacobpeterson.trimlab.scene.SceneElement.Molding
@@ -140,12 +141,12 @@ internal fun DrawScope.drawScene(
     shrunk: ScaleFactor = ScaleFactor(1f, 1f),
 ) = drawElements(scene.elements, viewport, strokeScale, light, shrunk)
 
-private fun DrawScope.drawElements(
+internal fun DrawScope.drawElements(
     elements: List<SceneElement>,
     viewport: Viewport,
-    strokeScale: Float,
-    light: LightDirection,
-    shrunk: ScaleFactor,
+    strokeScale: Float = 1f,
+    light: LightDirection = LightDirection.Above,
+    shrunk: ScaleFactor = ScaleFactor(1f, 1f),
 ) {
     elements.forEach { element ->
         when (element) {
@@ -186,6 +187,10 @@ private fun DrawScope.drawElements(
                 drawMolding(viewport, element, light, shrunk)
             }
 
+            is Grain -> {
+                drawGrain(viewport, element)
+            }
+
             is CastShadow -> {
                 drawCastShadow(viewport, element, light)
             }
@@ -224,9 +229,7 @@ private fun DrawScope.drawPolygon(
 
 private fun Viewport.outlineThrough(corners: List<Point>): Path =
     Path().apply {
-        corners.map(::toScreen).forEachIndexed { index, corner ->
-            if (index == 0) moveTo(corner.x, corner.y) else lineTo(corner.x, corner.y)
-        }
+        addLine(corners.map(::toScreen))
         close()
     }
 
@@ -251,6 +254,31 @@ private fun DrawScope.drawMolding(
         }
     drawPath(viewport.outlineThrough(molding.corners), brush)
 }
+
+private fun DrawScope.drawGrain(
+    viewport: Viewport,
+    grain: Grain,
+) {
+    val board = viewport.outlineThrough(grain.corners)
+    val tint = if (grain.tone < 0) Color.Black else Color.White
+    drawPath(board, tint.copy(alpha = abs(grain.tone)))
+    clipPath(board) {
+        grain.streaks.groupBy({ it.width }, { it.points }).forEach { (width, streaks) ->
+            val lines = Path()
+            streaks.forEach { lines.addLine(it.map(viewport::toScreen)) }
+            drawPath(
+                lines,
+                grain.color.toColor().copy(alpha = GRAIN_ALPHA),
+                style = Stroke(viewport.toScreen(width)),
+            )
+        }
+    }
+}
+
+private fun Path.addLine(points: List<ScreenPoint>) =
+    points.forEachIndexed { index, point ->
+        if (index == 0) moveTo(point.x, point.y) else lineTo(point.x, point.y)
+    }
 
 private fun List<ShadeStop>.gradient(
     from: Offset,
@@ -363,6 +391,7 @@ private val GuideDash = 6.dp
 private val OutlineStroke = 2.dp
 private val HaloStroke = 1.dp
 private val RevealStroke = 1.dp
+private const val GRAIN_ALPHA = 0.45f
 private const val SHADOW_STEPS = 12
 private const val SHADOW_SPREAD = 0.4f
 private const val SHADOW_STEP_ALPHA = 0.036f

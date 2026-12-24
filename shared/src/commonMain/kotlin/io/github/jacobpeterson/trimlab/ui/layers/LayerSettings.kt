@@ -24,6 +24,7 @@ import androidx.compose.ui.unit.dp
 import io.github.jacobpeterson.tapeline.MeasurementFormat
 import io.github.jacobpeterson.tapeline.format
 import io.github.jacobpeterson.trimlab.editor.EditorState
+import io.github.jacobpeterson.trimlab.model.Finish
 import io.github.jacobpeterson.trimlab.model.LayerId
 import io.github.jacobpeterson.trimlab.model.Measurement
 import io.github.jacobpeterson.trimlab.model.TrimLayer
@@ -39,6 +40,7 @@ import io.github.jacobpeterson.trimlab.ui.EditorAction
 import io.github.jacobpeterson.trimlab.ui.SampleDesigns
 import io.github.jacobpeterson.trimlab.ui.canvas.toTapeline
 import io.github.jacobpeterson.trimlab.ui.color.ColorPicker
+import io.github.jacobpeterson.trimlab.ui.color.WoodPicker
 import io.github.jacobpeterson.trimlab.ui.cutlist.displayName
 import io.github.jacobpeterson.trimlab.ui.design.displayName
 import io.github.jacobpeterson.trimlab.ui.displayName
@@ -130,8 +132,11 @@ internal fun LayerSettings(
             }
         }
         ProfilePicker(layer, onAction, contentPadding = contentPadding)
-        ColorPicker("Color", layer.color, {
+        ColorPicker("Color", (layer.finish as? Finish.Painted)?.color, {
             onAction(EditorAction.SetLayerColor(layer.id, it))
+        }, contentPadding = contentPadding)
+        WoodPicker(layer.finish, {
+            onAction(EditorAction.SetLayerFinish(layer.id, it))
         }, contentPadding = contentPadding)
         DeleteButton(onDelete, Modifier.align(Alignment.End).padding(contentPadding))
     }
@@ -236,6 +241,15 @@ private fun BoardAndBattenAloneSettingsPreview() =
 private fun BaseboardSettingsPreview() =
     TrimLabPreview {
         val state = SampleDesigns.state(selection = SampleDesigns.baseboard)
+        LayerSettings(state, state.selectedLayer!!, {
+        }, { _, _ -> }, {}, Modifier.padding(vertical = 16.dp), PaddingValues(horizontal = 16.dp))
+    }
+
+@Preview(widthDp = 360, heightDp = 640)
+@Composable
+private fun SlatsSettingsPreview() =
+    TrimLabPreview {
+        val state = SampleDesigns.state(SampleDesigns.slatsWall, selection = SampleDesigns.slats)
         LayerSettings(state, state.selectedLayer!!, {
         }, { _, _ -> }, {}, Modifier.padding(vertical = 16.dp), PaddingValues(horizontal = 16.dp))
     }

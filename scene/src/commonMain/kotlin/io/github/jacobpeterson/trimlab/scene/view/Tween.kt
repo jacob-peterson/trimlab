@@ -55,6 +55,10 @@ private fun SceneElement.paintBetween(
             )
         }
 
+        this is SceneElement.Grain && to is SceneElement.Grain -> {
+            to.copy(corners = corners.zip(to.corners) { a, b -> a.between(b, t) }, color = color.between(to.color, t))
+        }
+
         this is SceneElement.CastShadow && to is SceneElement.CastShadow -> {
             between(to, t)
         }

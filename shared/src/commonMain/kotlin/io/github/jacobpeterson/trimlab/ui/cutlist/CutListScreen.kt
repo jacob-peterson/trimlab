@@ -30,8 +30,10 @@ import io.github.jacobpeterson.trimlab.cutlist.Notch
 import io.github.jacobpeterson.trimlab.cutlist.Paint
 import io.github.jacobpeterson.trimlab.cutlist.Purchase
 import io.github.jacobpeterson.trimlab.cutlist.Surface
+import io.github.jacobpeterson.trimlab.cutlist.WoodFinish
 import io.github.jacobpeterson.trimlab.cutlist.buyList
 import io.github.jacobpeterson.trimlab.cutlist.paints
+import io.github.jacobpeterson.trimlab.cutlist.woodFinishes
 import io.github.jacobpeterson.trimlab.editor.EditorState
 import io.github.jacobpeterson.trimlab.layout.Part
 import io.github.jacobpeterson.trimlab.model.UnitSystem
@@ -60,6 +62,7 @@ fun CutListScreen(
     val format = remember(design.units) { MeasurementFormat(system = design.units.toTapeline()) }
     val buyList = remember(state.cutList) { state.cutList.buyList() }
     val paints = remember(design) { design.paints() }
+    val woodFinishes = remember(design) { design.woodFinishes() }
     val saved = LocalSavedColors.current.colors
     val sides = Modifier.padding(contentPadding)
 
@@ -91,6 +94,11 @@ fun CutListScreen(
         }
         Section("Paint", sides) {
             paints.forEach { PaintRow(it, design, saved) }
+        }
+        if (woodFinishes.isNotEmpty()) {
+            Section("Wood", sides) {
+                woodFinishes.forEach { WoodRow(it, design) }
+            }
         }
         if (buyList.leftovers.isNotEmpty()) {
             Section("Offcuts", sides) {
@@ -157,6 +165,19 @@ private fun PaintRow(
         paint.sheen.displayName,
         paint.surfaces.joinToString(", ") { design.nameOf(it) },
         tag = PAINT,
+    )
+}
+
+@Composable
+private fun WoodRow(
+    finish: WoodFinish,
+    design: WallDesign,
+) {
+    Line(
+        finish.wood.displayName,
+        finish.wood.sheen.displayName,
+        finish.surfaces.joinToString(", ") { design.nameOf(it) },
+        tag = WOOD,
     )
 }
 
@@ -272,6 +293,7 @@ internal const val CUT = "cut"
 internal const val PURCHASE = "purchase"
 internal const val OFFCUT = "offcut"
 internal const val PAINT = "paint"
+internal const val WOOD = "wood"
 
 @Preview(widthDp = 400, heightDp = 900)
 @Composable

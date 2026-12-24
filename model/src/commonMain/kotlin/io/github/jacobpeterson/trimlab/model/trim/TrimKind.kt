@@ -1,6 +1,7 @@
 package io.github.jacobpeterson.trimlab.model.trim
 
 import io.github.jacobpeterson.trimlab.model.Wall
+import io.github.jacobpeterson.trimlab.model.Wood
 
 enum class TrimKind(
     val slug: String,
@@ -16,6 +17,8 @@ enum class TrimKind(
     GRID_PANEL("grid-panel"),
     CASING("casing"),
     ;
+
+    val usualWood: Wood? get() = if (this == SLATS) Wood.NATURAL_OAK else null
 
     fun forWall(wall: Wall): TrimSpec =
         when (this) {

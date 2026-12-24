@@ -2,6 +2,7 @@ package io.github.jacobpeterson.trimlab.ui
 
 import io.github.jacobpeterson.tapeline.Length
 import io.github.jacobpeterson.trimlab.cutlist.Surface
+import io.github.jacobpeterson.trimlab.model.Finish
 import io.github.jacobpeterson.trimlab.model.LayerId
 import io.github.jacobpeterson.trimlab.model.Measurement
 import io.github.jacobpeterson.trimlab.model.OpeningId
@@ -41,7 +42,7 @@ sealed interface EditorAction {
 
     data class AddLayer(
         val spec: TrimSpec,
-        val color: Rgb,
+        val finish: Finish,
     ) : EditorAction
 
     data class AddOpening(
@@ -120,6 +121,11 @@ sealed interface EditorAction {
     data class SetLayerColor(
         val layer: LayerId,
         val color: Rgb,
+    ) : EditorAction
+
+    data class SetLayerFinish(
+        val layer: LayerId,
+        val finish: Finish,
     ) : EditorAction
 
     data class SetMeasurement(

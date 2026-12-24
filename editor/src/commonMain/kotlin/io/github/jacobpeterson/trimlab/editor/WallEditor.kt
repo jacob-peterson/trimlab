@@ -4,6 +4,7 @@ import io.github.jacobpeterson.tapeline.Length
 import io.github.jacobpeterson.trimlab.cutlist.Surface
 import io.github.jacobpeterson.trimlab.cutlist.cutList
 import io.github.jacobpeterson.trimlab.layout.Rect
+import io.github.jacobpeterson.trimlab.model.Finish
 import io.github.jacobpeterson.trimlab.model.LayerId
 import io.github.jacobpeterson.trimlab.model.Measurement
 import io.github.jacobpeterson.trimlab.model.Opening
@@ -19,6 +20,7 @@ import io.github.jacobpeterson.trimlab.model.allows
 import io.github.jacobpeterson.trimlab.model.ceiling
 import io.github.jacobpeterson.trimlab.model.measurementsOf
 import io.github.jacobpeterson.trimlab.model.newOpening
+import io.github.jacobpeterson.trimlab.model.repainted
 import io.github.jacobpeterson.trimlab.model.spanOf
 import io.github.jacobpeterson.trimlab.model.trim.Balance
 import io.github.jacobpeterson.trimlab.model.trim.MoldingSpec
@@ -79,9 +81,9 @@ class WallEditor(
 
     fun addLayer(
         spec: TrimSpec,
-        color: Rgb = TrimLayer.DefaultColor,
+        finish: Finish = spec.kind.usualWood ?: Finish.Painted(TrimLayer.DefaultColor),
     ) {
-        val layer = TrimLayer(design.freshLayerId(spec), spec, color)
+        val layer = TrimLayer(design.freshLayerId(spec), spec, finish)
         selection = layer.id
         selectedOpening = null
         edit(design.copy(layers = design.layers + layer))
@@ -148,7 +150,7 @@ class WallEditor(
             when (surface) {
                 Surface.Wall -> design.copy(wallColor = color)
                 Surface.LowerWall -> design.copy(lowerWallColor = color)
-                is Surface.Layer -> design.withLayer(surface.id) { it.copy(color = color) }
+                is Surface.Layer -> design.withLayer(surface.id) { it.copy(finish = it.finish.repainted(color)) }
                 is Surface.Opening -> design.withOpening(surface.id) { it.copy(color = color) }
             } ?: return
         edit(next)
@@ -386,6 +388,13 @@ class WallEditor(
 fun WallEditor.setUnits(units: UnitSystem) {
     val design = state.value.design
     edit(design.copy(units = units))
+}
+
+fun WallEditor.setFinish(
+    layer: LayerId,
+    finish: Finish,
+) {
+    edit(state.value.design.withLayer(layer) { it.copy(finish = finish) } ?: return)
 }
 
 fun WallEditor.setPhotoLight(light: PhotoLight) = edit(state.value.design.copy(photoLight = light))
