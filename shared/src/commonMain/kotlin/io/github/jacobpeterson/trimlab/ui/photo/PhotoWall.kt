@@ -210,11 +210,14 @@ private fun PhotoWallPreview() =
     }
 
 @Composable
-internal fun grayPhoto(): ImageBitmap =
-    remember {
-        ImageBitmap(PREVIEW_WIDTH, PREVIEW_HEIGHT).also {
+internal fun grayPhoto(
+    width: Int = PREVIEW_WIDTH,
+    height: Int = PREVIEW_HEIGHT,
+): ImageBitmap =
+    remember(width, height) {
+        ImageBitmap(width, height).also {
             val gray = Paint().apply { color = Color.Gray }
-            Canvas(it).drawRect(0f, 0f, PREVIEW_WIDTH.toFloat(), PREVIEW_HEIGHT.toFloat(), gray)
+            Canvas(it).drawRect(0f, 0f, width.toFloat(), height.toFloat(), gray)
         }
     }
 

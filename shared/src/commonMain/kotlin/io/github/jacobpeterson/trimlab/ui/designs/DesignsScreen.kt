@@ -135,7 +135,13 @@ private fun DesignCard(
         modifier = Modifier.fillMaxWidth().semantics { selected = isOpen },
         border = if (isOpen) BorderStroke(2.dp, colors.primary) else CardDefaults.outlinedCardBorder(),
     ) {
-        DesignPreview(saved.design, scene, photo, Modifier.fillMaxWidth().clearAndSetSemantics {})
+        DesignPreview(
+            saved.design,
+            scene,
+            photo,
+            Modifier.fillMaxWidth().clearAndSetSemantics {},
+            ratio = CARD_PICTURE_RATIO,
+        )
         Row(verticalAlignment = Alignment.Top) {
             Column(
                 Modifier.weight(1f).padding(start = 12.dp, top = 8.dp, bottom = 12.dp),
@@ -170,6 +176,7 @@ private fun WallDesign.sizeText(): String {
 }
 
 private val MinCardWidth = 160.dp
+private const val CARD_PICTURE_RATIO = 4f / 3
 
 @Preview(widthDp = 400, heightDp = 600)
 @Composable

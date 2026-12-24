@@ -174,10 +174,19 @@ class ScreenshotTest {
                 SavedDesign(1, "Dining room", SampleDesigns.pictureFrameWall),
                 SavedDesign(2, "Hallway", SampleDesigns.boardAndBattenWall),
                 SavedDesign(3, "Bedroom", SampleDesigns.shiplapWall),
+                SavedDesign(4, "Doorway", SampleDesigns.chairRailWall),
+                SavedDesign(5, "Living room", SampleDesigns.pictureFrameWall),
+                SavedDesign(
+                    6,
+                    "Stairwell",
+                    SampleDesigns.boardAndBattenAloneWall.copy(
+                        wall = Wall(Length.feetAndInches(8), Length.feetAndInches(16)),
+                    ),
+                ),
             )
         for (dark in listOf(false, true)) {
             capture("designs-${if (dark) "dark" else "light"}", Phone, dark) {
-                val room = grayPhoto()
+                val photos = mapOf(1L to grayPhoto(), 4L to grayPhoto(600, 800), 5L to grayPhoto(1200, 500))
                 Surface(it) {
                     DesignsScreen(
                         designs,
@@ -187,7 +196,7 @@ class ScreenshotTest {
                         onDelete = {},
                         onClose = {},
                         contentPadding = PaddingValues(horizontal = 16.dp),
-                        photoOf = { id -> if (id == 1L) WallPhoto(room.toPng(), StartingCorners) else null },
+                        photoOf = { id -> photos[id]?.let { WallPhoto(it.toPng(), StartingCorners) } },
                     )
                 }
             }

@@ -3,10 +3,12 @@ package io.github.jacobpeterson.trimlab.ui
 import androidx.compose.foundation.Image
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.aspectRatio
+import androidx.compose.foundation.layout.fillMaxHeight
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.layout.wrapContentHeight
+import androidx.compose.foundation.layout.wrapContentWidth
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
@@ -71,14 +73,15 @@ internal fun DesignPreview(
     modifier: Modifier = Modifier,
     highlight: LayerId? = null,
     outlined: OpeningId? = null,
+    ratio: Float = photo?.previewRatio ?: design.wall.previewRatio,
 ) {
     if (photo != null) {
-        PhotoPreview(scene, photo, highlight, outlined, modifier)
+        PhotoPreview(scene, photo, highlight, outlined, modifier, ratio)
     } else {
         WallCanvas(
             scene = scene,
             units = design.units,
-            modifier = modifier.aspectRatio(design.wall.previewRatio),
+            modifier = modifier.aspectRatio(ratio),
             selection = highlight,
             strokeScale = PREVIEW_STROKE_SCALE,
         )
@@ -89,6 +92,22 @@ private val Wall.previewRatio: Float
     get() =
         (width.ticks.toFloat() / height.ticks.coerceAtLeast(1)).coerceIn(MIN_PREVIEW_RATIO, MAX_PREVIEW_RATIO)
 
+private val RoomPhoto.imageRatio: Float
+    get() = image.width.toFloat() / image.height
+
+private val RoomPhoto.previewRatio: Float
+    get() = maxOf(imageRatio, MIN_PHOTO_RATIO)
+
+private fun Modifier.centerCrop(
+    contentRatio: Float,
+    frameRatio: Float,
+): Modifier =
+    if (contentRatio > frameRatio) {
+        wrapContentWidth(unbounded = true).fillMaxHeight().aspectRatio(contentRatio, matchHeightConstraintsFirst = true)
+    } else {
+        wrapContentHeight(unbounded = true).fillMaxWidth().aspectRatio(contentRatio)
+    }
+
 @Composable
 private fun PhotoPreview(
     scene: Scene,
@@ -96,11 +115,11 @@ private fun PhotoPreview(
     highlight: LayerId?,
     outlined: OpeningId?,
     modifier: Modifier = Modifier,
+    ratio: Float = photo.previewRatio,
 ) {
-    val ratio = photo.image.width.toFloat() / photo.image.height
     var size by remember { mutableStateOf(IntSize.Zero) }
-    Box(modifier.aspectRatio(maxOf(ratio, MIN_PHOTO_RATIO)).clipToBounds()) {
-        Box(Modifier.wrapContentHeight(unbounded = true).fillMaxWidth().aspectRatio(ratio)) {
+    Box(modifier.aspectRatio(ratio).clipToBounds()) {
+        Box(Modifier.centerCrop(photo.imageRatio, ratio)) {
             Image(
                 rememberPicture(scene, photo, size),
                 contentDescription = null,
