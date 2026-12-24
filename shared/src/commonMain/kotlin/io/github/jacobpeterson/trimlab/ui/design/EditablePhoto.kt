@@ -28,6 +28,7 @@ import androidx.compose.ui.unit.toSize
 import io.github.jacobpeterson.trimlab.editor.EditorState
 import io.github.jacobpeterson.trimlab.model.OpeningId
 import io.github.jacobpeterson.trimlab.model.PhotoCorners
+import io.github.jacobpeterson.trimlab.model.UnitSystem
 import io.github.jacobpeterson.trimlab.scene.Dimension
 import io.github.jacobpeterson.trimlab.scene.Point
 import io.github.jacobpeterson.trimlab.scene.Scene
@@ -43,12 +44,17 @@ import io.github.jacobpeterson.trimlab.ui.canvas.drawOutline
 import io.github.jacobpeterson.trimlab.ui.canvas.rememberTweened
 import io.github.jacobpeterson.trimlab.ui.canvas.toComposeRect
 import io.github.jacobpeterson.trimlab.ui.canvas.toOffset
-import io.github.jacobpeterson.trimlab.ui.photo.PhotoWall
 import io.github.jacobpeterson.trimlab.ui.photo.PhotoZoom
+import io.github.jacobpeterson.trimlab.ui.photo.RoomPhoto
 import io.github.jacobpeterson.trimlab.ui.photo.StartingCorners
+import io.github.jacobpeterson.trimlab.ui.photo.drawFilling
+import io.github.jacobpeterson.trimlab.ui.photo.drawPhotoWall
 import io.github.jacobpeterson.trimlab.ui.photo.fittedIn
 import io.github.jacobpeterson.trimlab.ui.photo.grayPhoto
 import io.github.jacobpeterson.trimlab.ui.photo.on
+import io.github.jacobpeterson.trimlab.ui.photo.rememberFinishedPicture
+import io.github.jacobpeterson.trimlab.ui.photo.rememberPhotoDescription
+import io.github.jacobpeterson.trimlab.ui.photo.rememberRoomPhoto
 import io.github.jacobpeterson.trimlab.ui.photo.toMatrix
 import io.github.jacobpeterson.trimlab.ui.theme.TrimLabPreview
 import kotlin.math.log2
@@ -69,7 +75,8 @@ internal fun EditablePhoto(
     onDimension: (Dimension) -> Unit = {},
 ) {
     val change = rememberTweenedScene(state)
-    val drawn = change.from.between(change.to, change.progress) ?: change.to
+    val settled = state.still && change.progress == 1f
+    val drawn = if (settled) change.to else change.from.between(change.to, change.progress) ?: change.to
     var size by remember { mutableStateOf(IntSize.Zero) }
     var pinched by remember(photo) { mutableStateOf<PhotoZoom?>(null) }
     LaunchedEffect(state.selection, state.selectedOpening, size) { if (state.still) pinched = null }
@@ -87,6 +94,7 @@ internal fun EditablePhoto(
             it.from.between(it.to, it.progress)
         }
     val latestZoom by rememberUpdatedState(zoom)
+    val room = rememberRoomPhoto(photo, corners, foreground)
 
     WallControls(
         state = state.withoutHiddenLayers(),
@@ -115,15 +123,7 @@ internal fun EditablePhoto(
                 translationY = zoom.offset.y
             },
         ) {
-            PhotoWall(
-                drawn,
-                state.design.units,
-                photo,
-                corners,
-                Modifier.fillMaxSize(),
-                foreground,
-                zoom = zoom.scale.toNearestDoubling(),
-            )
+            PhotoInHand(drawn, state.design.units, room, zoom.scale, settled)
             WarpedMarks(
                 drawn,
                 WallMarks(state.guidedHandles, state.selection, state.layersWithProblems),
@@ -132,6 +132,33 @@ internal fun EditablePhoto(
                 zoom.scale,
                 opening = state.selectedOpening,
             )
+        }
+    }
+}
+
+@Composable
+private fun PhotoInHand(
+    scene: Scene,
+    units: UnitSystem,
+    room: RoomPhoto,
+    zoom: Float,
+    settled: Boolean,
+) {
+    val description = rememberPhotoDescription(scene, units)
+    var longSide by remember { mutableStateOf(0f) }
+    val finished = rememberFinishedPicture(scene, room, longSide * zoom, settled)
+    val sharpness = zoom.toNearestDoubling()
+
+    Canvas(
+        Modifier.fillMaxSize().clipToBounds().onSizeChanged {
+            longSide = room.image.fittedIn(it.toSize()).maxDimension
+        },
+        contentDescription = description,
+    ) {
+        if (finished != null) {
+            drawFilling(room.image.fittedIn(size), finished)
+        } else {
+            drawPhotoWall(scene, room, zoom = sharpness, soft = false)
         }
     }
 }

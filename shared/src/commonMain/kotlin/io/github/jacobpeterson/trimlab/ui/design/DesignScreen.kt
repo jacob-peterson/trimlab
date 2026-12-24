@@ -76,7 +76,6 @@ import io.github.jacobpeterson.trimlab.ui.bottomControlsLift
 import io.github.jacobpeterson.trimlab.ui.canvas.WallPadding
 import io.github.jacobpeterson.trimlab.ui.layers.AddTrimSheet
 import io.github.jacobpeterson.trimlab.ui.layers.LayerPanel
-import io.github.jacobpeterson.trimlab.ui.layers.PreviewPhoto
 import io.github.jacobpeterson.trimlab.ui.layers.WallSection
 import io.github.jacobpeterson.trimlab.ui.layers.measuresSelected
 import io.github.jacobpeterson.trimlab.ui.layers.rememberPreviewPhoto
@@ -87,6 +86,7 @@ import io.github.jacobpeterson.trimlab.ui.photo.PhotoPicking
 import io.github.jacobpeterson.trimlab.ui.photo.PhotoPickingDialog
 import io.github.jacobpeterson.trimlab.ui.photo.PhotoSection
 import io.github.jacobpeterson.trimlab.ui.photo.PhotoTool
+import io.github.jacobpeterson.trimlab.ui.photo.RoomPhoto
 import io.github.jacobpeterson.trimlab.ui.photo.WALL_CORNERS
 import io.github.jacobpeterson.trimlab.ui.photo.WALL_SIZE
 import io.github.jacobpeterson.trimlab.ui.photo.photoWithTrim
@@ -449,7 +449,7 @@ private fun AddMenu(
     onAction: (EditorAction) -> Unit,
     onClose: () -> Unit,
     contentPadding: PaddingValues,
-    photo: PreviewPhoto?,
+    photo: RoomPhoto?,
     onPhoto: (() -> Unit)?,
 ) {
     val open = menu.targetState

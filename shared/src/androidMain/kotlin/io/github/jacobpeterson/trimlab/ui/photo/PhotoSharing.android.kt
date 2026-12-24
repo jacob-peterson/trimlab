@@ -31,6 +31,8 @@ internal actual fun ImageBitmap.toJpeg(): ByteArray = compressed(Bitmap.Compress
 
 internal actual fun ImageBitmap.toPng(): ByteArray = compressed(Bitmap.CompressFormat.PNG, LOSSLESS)
 
+internal actual fun ImageBitmap.readyToDraw(): ImageBitmap = also { prepareToDraw() }
+
 private fun ImageBitmap.compressed(
     format: Bitmap.CompressFormat,
     quality: Int,

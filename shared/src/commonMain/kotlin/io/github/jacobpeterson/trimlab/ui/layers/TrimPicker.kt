@@ -27,7 +27,6 @@ import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.produceState
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
-import androidx.compose.runtime.staticCompositionLocalOf
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.alpha
@@ -68,35 +67,26 @@ import io.github.jacobpeterson.trimlab.ui.cutlist.displayName
 import io.github.jacobpeterson.trimlab.ui.design.WarpedMarks
 import io.github.jacobpeterson.trimlab.ui.design.displayName
 import io.github.jacobpeterson.trimlab.ui.displayName
-import io.github.jacobpeterson.trimlab.ui.photo.RoomLight
+import io.github.jacobpeterson.trimlab.ui.photo.LocalPictureDispatcher
+import io.github.jacobpeterson.trimlab.ui.photo.RoomPhoto
 import io.github.jacobpeterson.trimlab.ui.photo.StartingCorners
 import io.github.jacobpeterson.trimlab.ui.photo.drawPhotoWall
 import io.github.jacobpeterson.trimlab.ui.photo.grayPhoto
 import io.github.jacobpeterson.trimlab.ui.photo.pictureOf
-import io.github.jacobpeterson.trimlab.ui.photo.rememberRoomLight
+import io.github.jacobpeterson.trimlab.ui.photo.rememberRoomPhoto
 import io.github.jacobpeterson.trimlab.ui.photo.scaledTo
 import io.github.jacobpeterson.trimlab.ui.theme.TrimLabPreview
-import kotlinx.coroutines.CoroutineDispatcher
-import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.withContext
-
-internal class PreviewPhoto(
-    val image: ImageBitmap,
-    val corners: PhotoCorners,
-    val foreground: ImageBitmap?,
-    val light: RoomLight,
-)
 
 @Composable
 internal fun rememberPreviewPhoto(
     image: ImageBitmap,
     corners: PhotoCorners,
     foreground: ImageBitmap?,
-): PreviewPhoto {
+): RoomPhoto {
     val small = remember(image) { image.scaledTo(PREVIEW_PHOTO_SIDE) }
     val smallForeground = remember(foreground) { foreground?.scaledTo(PREVIEW_PHOTO_SIDE) }
-    val light = rememberRoomLight(small, corners, smallForeground)
-    return remember(small, corners, smallForeground, light) { PreviewPhoto(small, corners, smallForeground, light) }
+    return rememberRoomPhoto(small, corners, smallForeground)
 }
 
 @Composable
@@ -105,7 +95,7 @@ internal fun TrimPicker(
     onAction: (EditorAction) -> Unit,
     modifier: Modifier = Modifier,
     contentPadding: PaddingValues = PaddingValues(),
-    photo: PreviewPhoto? = null,
+    photo: RoomPhoto? = null,
     onAdded: () -> Unit = {},
 ) = BoxWithConstraints(modifier.padding(contentPadding).fillMaxWidth()) {
     val recent = LocalSavedColors.current.recent.firstOrNull()
@@ -168,7 +158,7 @@ private fun TrimCard(
     kind: TrimKind,
     color: Rgb,
     enabled: Boolean,
-    photo: PreviewPhoto?,
+    photo: RoomPhoto?,
     onClick: () -> Unit,
     modifier: Modifier,
 ) {
@@ -195,7 +185,7 @@ private fun OpeningCard(
     design: WallDesign,
     kind: OpeningKind,
     color: Rgb,
-    photo: PreviewPhoto?,
+    photo: RoomPhoto?,
     onClick: () -> Unit,
     modifier: Modifier,
 ) {
@@ -220,7 +210,7 @@ private fun PreviewCard(
     name: String,
     preview: Scene,
     enabled: Boolean,
-    photo: PreviewPhoto?,
+    photo: RoomPhoto?,
     onClick: () -> Unit,
     modifier: Modifier,
     highlight: LayerId? = null,
@@ -262,7 +252,7 @@ private val Wall.previewRatio: Float
 @Composable
 private fun PhotoPreview(
     scene: Scene,
-    photo: PreviewPhoto,
+    photo: RoomPhoto,
     highlight: LayerId?,
     outlined: OpeningId?,
     modifier: Modifier = Modifier,
@@ -292,7 +282,7 @@ private fun PhotoPreview(
 @Composable
 private fun rememberPicture(
     scene: Scene,
-    photo: PreviewPhoto,
+    photo: RoomPhoto,
     size: IntSize,
 ): ImageBitmap {
     val density = LocalDensity.current
@@ -302,15 +292,13 @@ private fun rememberPicture(
             value =
                 withContext(dispatcher) {
                     pictureOf(size, density) {
-                        drawPhotoWall(scene, photo.image, photo.corners, photo.light, photo.foreground)
+                        drawPhotoWall(scene, photo)
                     }
                 }
         }
     }
     return picture
 }
-
-internal val LocalPictureDispatcher = staticCompositionLocalOf<CoroutineDispatcher> { Dispatchers.Default }
 
 @Composable
 internal fun AddTrimSheet(
@@ -319,7 +307,7 @@ internal fun AddTrimSheet(
     onClose: () -> Unit,
     modifier: Modifier = Modifier,
     contentPadding: PaddingValues = PaddingValues(),
-    photo: PreviewPhoto? = null,
+    photo: RoomPhoto? = null,
     onPhoto: (() -> Unit)? = null,
 ) {
     Column(modifier.testTag(ADD_TRIM_SHEET)) {

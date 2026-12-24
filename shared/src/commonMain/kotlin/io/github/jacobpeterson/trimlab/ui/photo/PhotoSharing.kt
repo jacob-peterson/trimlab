@@ -25,16 +25,18 @@ internal expect fun ImageBitmap.toJpeg(): ByteArray
 
 internal expect fun ImageBitmap.toPng(): ByteArray
 
+internal expect fun ImageBitmap.readyToDraw(): ImageBitmap
+
 internal fun photoWithTrim(
     scene: Scene,
     photo: ImageBitmap,
     corners: PhotoCorners,
     foreground: ImageBitmap? = null,
 ): ImageBitmap {
-    val light = photo.roomLight(corners, foreground)
+    val room = RoomPhoto(photo, corners, foreground, photo.roomLight(corners, foreground))
     val density = Density(maxOf(photo.width, photo.height) / SCREEN_LONG_SIDE)
     return pictureOf(IntSize(photo.width, photo.height), density) {
-        drawPhotoWall(scene, photo, corners, light, foreground)
+        drawPhotoWall(scene, room)
     }
 }
 
@@ -57,7 +59,7 @@ internal fun pictureOf(
 ): ImageBitmap {
     val picture = ImageBitmap(size.width, size.height)
     CanvasDrawScope().draw(density, LayoutDirection.Ltr, Canvas(picture), size.toSize(), draw)
-    return picture
+    return picture.readyToDraw()
 }
 
 internal const val SHARED_PHOTO = "trimlab-wall.jpg"

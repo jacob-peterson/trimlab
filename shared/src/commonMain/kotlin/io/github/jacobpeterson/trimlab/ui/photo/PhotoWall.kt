@@ -54,31 +54,38 @@ internal fun PhotoWall(
     modifier: Modifier = Modifier,
     foreground: ImageBitmap? = null,
     opacity: Float = 1f,
-    light: RoomLight = rememberRoomLight(photo, corners, foreground),
-    zoom: Float = 1f,
+    room: RoomPhoto = rememberRoomPhoto(photo, corners, foreground),
 ) {
-    val format = remember(units) { MeasurementFormat(system = units.toTapeline()) }
-    val description = remember(scene, format) { "${scene.spokenSize(format)}, in your photo" }
+    val description = rememberPhotoDescription(scene, units)
 
     Canvas(modifier.clipToBounds(), contentDescription = description) {
-        drawPhotoWall(scene, photo, corners, light, foreground, opacity, zoom)
+        drawPhotoWall(scene, room, opacity)
     }
+}
+
+@Composable
+internal fun rememberPhotoDescription(
+    scene: Scene,
+    units: UnitSystem,
+): String {
+    val format = remember(units) { MeasurementFormat(system = units.toTapeline()) }
+    return remember(scene, format) { "${scene.spokenSize(format)}, in your photo" }
 }
 
 internal fun DrawScope.drawPhotoWall(
     scene: Scene,
-    photo: ImageBitmap,
-    corners: PhotoCorners,
-    light: RoomLight,
-    foreground: ImageBitmap? = null,
+    room: RoomPhoto,
     opacity: Float = 1f,
     zoom: Float = 1f,
+    soft: Boolean = true,
 ) {
+    val photo = room.image
+    val light = room.light
     val shown = photo.fittedIn(size)
     drawFilling(shown, photo)
     fadedTo(opacity) {
-        val placed = corners.on(shown.left, shown.top, shown.width, shown.height)
-        softened(light.look.softness * shown.width / photo.width) {
+        val placed = room.corners.on(shown.left, shown.top, shown.width, shown.height)
+        softened(if (soft) light.look.softness * shown.width / photo.width else 0f) {
             onWall(scene, placed) { viewport, wall ->
                 clipRect(wall.left, wall.top, wall.right, wall.bottom) {
                     drawScene(
@@ -96,7 +103,7 @@ internal fun DrawScope.drawPhotoWall(
         }
         if (light.shade != null) onWall(scene, placed) { _, wall -> drawShade(light.shade, wall) }
         drawFilling(shown, light.look.grain, BlendMode.SrcAtop)
-        if (foreground != null) drawFilling(shown, foreground, BlendMode.DstOut)
+        if (room.foreground != null) drawFilling(shown, room.foreground, BlendMode.DstOut)
     }
 }
 

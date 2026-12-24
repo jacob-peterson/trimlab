@@ -1,0 +1,77 @@
+package io.github.jacobpeterson.trimlab.ui.photo
+
+import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.layout.width
+import androidx.compose.runtime.CompositionLocalProvider
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.setValue
+import androidx.compose.ui.Modifier
+import androidx.compose.ui.graphics.ImageBitmap
+import androidx.compose.ui.test.ExperimentalTestApi
+import androidx.compose.ui.test.v2.runComposeUiTest
+import androidx.compose.ui.unit.dp
+import io.github.jacobpeterson.tapeline.Length
+import io.github.jacobpeterson.trimlab.scene.handles.HandleId
+import io.github.jacobpeterson.trimlab.ui.ComposeUiTest
+import io.github.jacobpeterson.trimlab.ui.SampleDesigns
+import io.github.jacobpeterson.trimlab.ui.design.EditablePhoto
+import kotlinx.coroutines.CoroutineDispatcher
+import kotlinx.coroutines.Runnable
+import kotlin.coroutines.CoroutineContext
+import kotlin.test.Test
+import kotlin.test.assertEquals
+import androidx.compose.ui.test.ComposeUiTest as Ui
+
+@OptIn(ExperimentalTestApi::class)
+class FinishedPictureTest : ComposeUiTest() {
+    private class CountingDispatcher : CoroutineDispatcher() {
+        var pictures = 0
+
+        override fun dispatch(
+            context: CoroutineContext,
+            block: Runnable,
+        ) {
+            pictures++
+            block.run()
+        }
+    }
+
+    @Test
+    fun aPictureIsPaintedOnceTrimSettlesAndNotWhileItMovesOrThePhotoShrinks() =
+        runComposeUiTest {
+            val painter = CountingDispatcher()
+            val photo = ImageBitmap(400, 300)
+            val design = SampleDesigns.chairRailWall
+            var state by mutableStateOf(SampleDesigns.state(design))
+            var height by mutableStateOf(225.dp)
+            setContent {
+                CompositionLocalProvider(LocalPictureDispatcher provides painter) {
+                    EditablePhoto(state, {}, photo, StartingCorners, Modifier.width(300.dp).height(height))
+                }
+            }
+            letTimePass()
+            assertEquals(1, painter.pictures)
+
+            height = 215.dp
+            letTimePass()
+            assertEquals(1, painter.pictures)
+
+            val rail = HandleId.ChairRailHeight(SampleDesigns.chairRail)
+            for (inches in 33L..36L) {
+                state = SampleDesigns.dragging(design, rail, Length.inches(inches))
+                letTimePass()
+            }
+            assertEquals(1, painter.pictures)
+
+            state = SampleDesigns.state(state.design)
+            letTimePass()
+            assertEquals(2, painter.pictures)
+        }
+
+    private fun Ui.letTimePass() {
+        waitForIdle()
+        mainClock.advanceTimeBy(1_000)
+        waitForIdle()
+    }
+}

@@ -70,7 +70,7 @@ private fun ImageBitmap.look(): PhotoLook {
     val copy = if (maxOf(width, height) > GRAIN_SIDE) scaledTo(GRAIN_SIDE) else this
     val size = IntSize(copy.width, copy.height)
     val evened = copy.resizedTo(copy.sizeOverPatches()).resizedTo(size)
-    return PhotoLook(coverImage(grainOf(copy.toPixels(), evened.toPixels())), softness())
+    return PhotoLook(coverImage(grainOf(copy.toPixels(), evened.toPixels())).readyToDraw(), softness())
 }
 
 private fun ImageBitmap.sizeOverPatches() = IntSize((width / PATCH).coerceAtLeast(1), (height / PATCH).coerceAtLeast(1))
@@ -89,11 +89,11 @@ internal fun ImageBitmap.toPixels() = PhotoPixels(width, height, IntArray(width 
 
 internal fun ImageBitmap.thumbnail(): PixelMap = scaledTo(THUMBNAIL_SIDE).toPixelMap()
 
-internal fun ImageBitmap.scaledTo(longSide: Float): ImageBitmap {
+internal fun ImageBitmap.scaledTo(longSide: Float): ImageBitmap = resizedTo(sizeScaledTo(longSide))
+
+internal fun ImageBitmap.sizeScaledTo(longSide: Float): IntSize {
     val scale = longSide / maxOf(width, height)
-    return resizedTo(
-        IntSize((width * scale).toInt().coerceAtLeast(1), (height * scale).toInt().coerceAtLeast(1)),
-    )
+    return IntSize((width * scale).toInt().coerceAtLeast(1), (height * scale).toInt().coerceAtLeast(1))
 }
 
 private fun ImageBitmap.resizedTo(size: IntSize): ImageBitmap {
@@ -104,7 +104,7 @@ private fun ImageBitmap.resizedTo(size: IntSize): ImageBitmap {
         dstSize = size,
         paint = Paint().apply { filterQuality = FilterQuality.Medium },
     )
-    return copy
+    return copy.readyToDraw()
 }
 
 private fun PixelMap.at(point: ScreenPoint): Color =
@@ -120,7 +120,7 @@ private fun WallLight.toShade(): ImageBitmap {
             canvas.drawRect(column.toFloat(), row.toFloat(), column + 1f, row + 1f, paint)
         }
     }
-    return shade
+    return shade.readyToDraw()
 }
 
 private const val HALF = 0.5f
