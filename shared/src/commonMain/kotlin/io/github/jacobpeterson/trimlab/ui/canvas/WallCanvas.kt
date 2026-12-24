@@ -6,12 +6,16 @@ import androidx.compose.runtime.Composable
 import androidx.compose.runtime.remember
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clipToBounds
+import androidx.compose.ui.geometry.CornerRadius
 import androidx.compose.ui.geometry.Offset
+import androidx.compose.ui.geometry.RoundRect
 import androidx.compose.ui.geometry.Size
 import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.graphics.LinearGradientShader
 import androidx.compose.ui.graphics.Path
 import androidx.compose.ui.graphics.PathEffect
+import androidx.compose.ui.graphics.ShaderBrush
 import androidx.compose.ui.graphics.drawscope.DrawScope
 import androidx.compose.ui.graphics.drawscope.Stroke
 import androidx.compose.ui.graphics.drawscope.clipPath
@@ -27,18 +31,23 @@ import io.github.jacobpeterson.trimlab.model.Rgb
 import io.github.jacobpeterson.trimlab.model.UnitSystem
 import io.github.jacobpeterson.trimlab.model.WallDesign
 import io.github.jacobpeterson.trimlab.scene.Axis
+import io.github.jacobpeterson.trimlab.scene.Edge
+import io.github.jacobpeterson.trimlab.scene.LightDirection
 import io.github.jacobpeterson.trimlab.scene.Point
 import io.github.jacobpeterson.trimlab.scene.Scene
 import io.github.jacobpeterson.trimlab.scene.SceneBuilder
 import io.github.jacobpeterson.trimlab.scene.SceneElement
 import io.github.jacobpeterson.trimlab.scene.SceneElement.Around
+import io.github.jacobpeterson.trimlab.scene.SceneElement.CastShadow
 import io.github.jacobpeterson.trimlab.scene.SceneElement.Fill
 import io.github.jacobpeterson.trimlab.scene.SceneElement.Floor
 import io.github.jacobpeterson.trimlab.scene.SceneElement.Light
 import io.github.jacobpeterson.trimlab.scene.SceneElement.Line
+import io.github.jacobpeterson.trimlab.scene.SceneElement.Molding
 import io.github.jacobpeterson.trimlab.scene.SceneElement.Polygon
 import io.github.jacobpeterson.trimlab.scene.SceneElement.Shadow
 import io.github.jacobpeterson.trimlab.scene.ScenePiece
+import io.github.jacobpeterson.trimlab.scene.ShadeStop
 import io.github.jacobpeterson.trimlab.scene.handles.Handle
 import io.github.jacobpeterson.trimlab.scene.view.ScreenPoint
 import io.github.jacobpeterson.trimlab.scene.view.ScreenRect
@@ -124,12 +133,14 @@ internal fun DrawScope.drawScene(
     scene: Scene,
     viewport: Viewport,
     strokeScale: Float = 1f,
-) = drawElements(scene.elements, viewport, strokeScale)
+    light: LightDirection = LightDirection.Above,
+) = drawElements(scene.elements, viewport, strokeScale, light)
 
 private fun DrawScope.drawElements(
     elements: List<SceneElement>,
     viewport: Viewport,
     strokeScale: Float,
+    light: LightDirection,
 ) {
     elements.forEach { element ->
         when (element) {
@@ -163,7 +174,15 @@ private fun DrawScope.drawElements(
 
             is Around -> {
                 val outline = viewport.outlineOf(element.within) - viewport.outlineOf(element.holes)
-                clipPath(outline) { drawElements(element.paint, viewport, strokeScale) }
+                clipPath(outline) { drawElements(element.paint, viewport, strokeScale, light) }
+            }
+
+            is Molding -> {
+                drawMolding(viewport, element, light)
+            }
+
+            is CastShadow -> {
+                drawCastShadow(viewport, element, light)
             }
 
             is Floor -> {
@@ -195,14 +214,72 @@ private fun DrawScope.drawPolygon(
     viewport: Viewport,
     polygon: Polygon,
 ) {
-    val path =
-        Path().apply {
-            polygon.corners.map(viewport::toScreen).forEachIndexed { index, corner ->
-                if (index == 0) moveTo(corner.x, corner.y) else lineTo(corner.x, corner.y)
-            }
-            close()
+    drawPath(viewport.outlineThrough(polygon.corners), polygon.color.toColor())
+}
+
+private fun Viewport.outlineThrough(corners: List<Point>): Path =
+    Path().apply {
+        corners.map(::toScreen).forEachIndexed { index, corner ->
+            if (index == 0) moveTo(corner.x, corner.y) else lineTo(corner.x, corner.y)
         }
-    drawPath(path, polygon.color.toColor())
+        close()
+    }
+
+private fun DrawScope.drawMolding(
+    viewport: Viewport,
+    molding: Molding,
+    light: LightDirection,
+) {
+    val outer = viewport.toScreen(molding.corners[0])
+    val inner = viewport.toScreen(molding.corners[1])
+    val stops = molding.stops(light)
+    val brush =
+        when (molding.from) {
+            Edge.TOP, Edge.BOTTOM -> stops.gradient(Offset(0f, outer.y), Offset(0f, inner.y))
+            Edge.LEFT, Edge.RIGHT -> stops.gradient(Offset(outer.x, 0f), Offset(inner.x, 0f))
+        }
+    drawPath(viewport.outlineThrough(molding.corners), brush)
+}
+
+private fun List<ShadeStop>.gradient(
+    from: Offset,
+    to: Offset,
+) = ShaderBrush(LinearGradientShader(from, to, map { it.color.toColor() }, map { it.across }))
+
+private fun DrawScope.drawCastShadow(
+    viewport: Viewport,
+    shadow: CastShadow,
+    light: LightDirection,
+) {
+    val depth = viewport.toScreen(shadow.depth)
+    val away = Offset(-light.fromRight.toFloat(), light.fromAbove.toFloat()) * depth
+    repeat(SHADOW_STEPS) { step ->
+        val reach = (step + 1f) / SHADOW_STEPS
+        val spread = depth * SHADOW_SPREAD * reach
+        val shape = Path()
+        shadow.casters.forEach { caster ->
+            val outline =
+                viewport
+                    .toScreen(caster.outline)
+                    .toComposeRect()
+                    .translate(away * reach)
+                    .inflate(spread)
+            shape.addRoundRect(RoundRect(outline, CornerRadius(spread)))
+            val hole =
+                caster.hole?.let {
+                    viewport
+                        .toScreen(
+                            it,
+                        ).toComposeRect()
+                        .translate(away * reach)
+                        .deflate(spread)
+                }
+            if (hole != null && hole.width > 0 && hole.height > 0) {
+                shape.addRoundRect(RoundRect(hole, CornerRadius(spread)), Path.Direction.Clockwise)
+            }
+        }
+        drawPath(shape, Color.Black.copy(alpha = SHADOW_STEP_ALPHA))
+    }
 }
 
 private fun DrawScope.drawFade(
@@ -275,6 +352,9 @@ private val GuideDash = 6.dp
 private val OutlineStroke = 2.dp
 private val HaloStroke = 1.dp
 private val RevealStroke = 1.dp
+private const val SHADOW_STEPS = 12
+private const val SHADOW_SPREAD = 0.4f
+private const val SHADOW_STEP_ALPHA = 0.036f
 
 @Preview(widthDp = 400, heightDp = 300)
 @Composable

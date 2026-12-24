@@ -5,6 +5,7 @@ import io.github.jacobpeterson.trimlab.model.LayerId
 import io.github.jacobpeterson.trimlab.model.Opening
 import io.github.jacobpeterson.trimlab.model.OpeningId
 import io.github.jacobpeterson.trimlab.model.OpeningKind
+import io.github.jacobpeterson.trimlab.model.PhotoLight
 import io.github.jacobpeterson.trimlab.model.Rgb
 import io.github.jacobpeterson.trimlab.model.Sheen
 import io.github.jacobpeterson.trimlab.model.TrimLayer
@@ -81,6 +82,7 @@ class DesignDocumentTest {
                     Opening(OpeningId("outlet"), OpeningKind.OUTLET, Length.inches(60), bottom = Length.inches(14)),
                 ),
             wallOverPhoto = true,
+            photoLight = PhotoLight.RIGHT,
         )
 
     @Test
@@ -97,13 +99,18 @@ class DesignDocumentTest {
 
     @Test
     fun aDesignSavedBeforeThePhotoSwitchesShowsOnlyItsTrim() {
-        val saved = everything.toDocument().replace(Regex(",\"(overPhoto|wallOverPhoto)\":(true|false)"), "")
+        val saved =
+            everything.toDocument().replace(
+                Regex(",\"(overPhoto|wallOverPhoto|photoLight)\":(true|false|\"RIGHT\")"),
+                "",
+            )
 
         val design = assertNotNull(designFromDocument(saved))
 
         assertTrue(design.layers.all { it.overPhoto })
         assertTrue(design.openings.none { it.overPhoto })
         assertFalse(design.wallOverPhoto)
+        assertEquals(PhotoLight.AUTO, design.photoLight)
     }
 
     @Test

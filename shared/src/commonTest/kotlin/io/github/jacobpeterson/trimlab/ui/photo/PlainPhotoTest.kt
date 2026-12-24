@@ -4,6 +4,7 @@ import androidx.compose.runtime.getValue
 import androidx.compose.ui.test.ExperimentalTestApi
 import androidx.compose.ui.test.assertIsOff
 import androidx.compose.ui.test.assertIsOn
+import androidx.compose.ui.test.assertIsSelected
 import androidx.compose.ui.test.click
 import androidx.compose.ui.test.hasTestTag
 import androidx.compose.ui.test.hasText
@@ -17,6 +18,7 @@ import androidx.compose.ui.test.swipeLeft
 import androidx.compose.ui.test.v2.runComposeUiTest
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import io.github.jacobpeterson.trimlab.model.OpeningKind
+import io.github.jacobpeterson.trimlab.model.PhotoLight
 import io.github.jacobpeterson.trimlab.scene.view.WallHole
 import io.github.jacobpeterson.trimlab.ui.ComposeUiTest
 import io.github.jacobpeterson.trimlab.ui.EditorAction
@@ -121,6 +123,21 @@ class PlainPhotoTest : ComposeUiTest() {
             onNodeWithText(ADD_PHOTO).performClick()
 
             waitUntil(timeoutMillis = LOAD_TIMEOUT) { has("Place the wall's corners") }
+        }
+
+    @Test
+    fun theLightCanBeSetByHand() =
+        runComposeUiTest {
+            showWithPhoto()
+            if (!has("Light comes from")) scrollClearOfTheControls(onNodeWithText(PHOTO_LAYER)).performClick()
+            waitForIdle()
+
+            scrollClearOfTheControls(onNodeWithText("Right")).performClick()
+
+            assertEquals(PhotoLight.RIGHT, viewModel.state.value.design.photoLight)
+            onNodeWithText("Right").assertIsSelected()
+            viewModel.onAction(EditorAction.Undo)
+            assertEquals(PhotoLight.AUTO, viewModel.state.value.design.photoLight)
         }
 
     @Test

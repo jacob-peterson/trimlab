@@ -11,6 +11,8 @@ import io.github.jacobpeterson.trimlab.editor.EditorState
 import io.github.jacobpeterson.trimlab.editor.WallEditor
 import io.github.jacobpeterson.trimlab.editor.cancelScrub
 import io.github.jacobpeterson.trimlab.editor.endScrub
+import io.github.jacobpeterson.trimlab.editor.setPhotoLight
+import io.github.jacobpeterson.trimlab.editor.setUnits
 import io.github.jacobpeterson.trimlab.model.PhotoCorners
 import io.github.jacobpeterson.trimlab.model.WallDesign
 import io.github.jacobpeterson.trimlab.model.WallPhoto
@@ -98,6 +100,7 @@ class WallEditorViewModel(
             EditorAction.DeletePhoto -> changePhoto(null)
             is EditorAction.SetPhotoCorners -> setPhotoCorners(action.corners)
             is EditorAction.SetPhotoForeground -> setPhotoForeground(action.foreground)
+            is EditorAction.SetPhotoLight -> editor.setPhotoLight(action.light)
             is EditorAction.SetOverPhoto -> editor.setOverPhoto(action.surface, action.shown)
             is EditorAction.SetUnits -> editor.setUnits(action.units)
             is EditorAction.SetWallColor -> editor.setColor(Surface.Wall, action.color)

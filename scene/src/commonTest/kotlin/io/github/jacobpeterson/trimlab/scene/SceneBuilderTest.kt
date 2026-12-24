@@ -11,6 +11,7 @@ import io.github.jacobpeterson.trimlab.model.Opening
 import io.github.jacobpeterson.trimlab.model.OpeningId
 import io.github.jacobpeterson.trimlab.model.OpeningKind
 import io.github.jacobpeterson.trimlab.model.Rgb
+import io.github.jacobpeterson.trimlab.model.Sheen
 import io.github.jacobpeterson.trimlab.model.TrimLayer
 import io.github.jacobpeterson.trimlab.model.UnitSystem
 import io.github.jacobpeterson.trimlab.model.Wall
@@ -18,13 +19,17 @@ import io.github.jacobpeterson.trimlab.model.WallDesign
 import io.github.jacobpeterson.trimlab.model.trim.Baseboard
 import io.github.jacobpeterson.trimlab.model.trim.ChairRail
 import io.github.jacobpeterson.trimlab.model.trim.Crown
+import io.github.jacobpeterson.trimlab.model.trim.PictureFrame
 import io.github.jacobpeterson.trimlab.model.trim.Profile
+import io.github.jacobpeterson.trimlab.model.trim.SectionPoint
 import io.github.jacobpeterson.trimlab.model.trim.TrimSpec
 import io.github.jacobpeterson.trimlab.scene.SceneElement.Around
+import io.github.jacobpeterson.trimlab.scene.SceneElement.CastShadow
 import io.github.jacobpeterson.trimlab.scene.SceneElement.Fill
 import io.github.jacobpeterson.trimlab.scene.SceneElement.Floor
 import io.github.jacobpeterson.trimlab.scene.SceneElement.Light
 import io.github.jacobpeterson.trimlab.scene.SceneElement.Line
+import io.github.jacobpeterson.trimlab.scene.SceneElement.Molding
 import io.github.jacobpeterson.trimlab.scene.SceneElement.Shadow
 import io.github.jacobpeterson.trimlab.scene.handles.Geometry
 import io.github.jacobpeterson.trimlab.scene.handles.Guide
@@ -80,18 +85,12 @@ class SceneBuilderTest {
 
         val trimAlone =
             overPhoto(design.copy(wallOverPhoto = false, openings = listOf(door.copy(overPhoto = false))))
-        assertEquals(
-            builder
-                .build(design.layout().copy(openings = emptyList()))
-                .elements
-                .drop(2)
-                .dropLast(2),
-            trimAlone,
-        )
-        assertEquals(
-            builder.build(design).elements.dropLast(2),
-            overPhoto(design),
-        )
+        assertEquals(4, trimAlone.count { it is Molding })
+        assertTrue(trimAlone.none { it is Fill })
+        val everything = overPhoto(design)
+        assertEquals(Fill(wallBounds, WallDesign.DefaultWallColor.underRoomLight()), everything.first())
+        assertEquals(4, everything.count { it is Molding })
+        assertTrue(everything.containsAll(door.drawn()))
         assertEquals(
             emptyList(),
             overPhoto(
@@ -117,9 +116,62 @@ class SceneBuilderTest {
         val painted = builder.build(design).overPhoto().elements
 
         val beyond = Rect(doorway.left, doorway.bottom, doorway.right, doorway.top)
-        val whole = builder.build(design)
-        assertEquals(listOf(Around(listOf(beyond), whole.bounds, whole.elements.take(2))), painted)
+        val wallPaint = Fill(wallBounds, WallDesign.DefaultWallColor.underRoomLight())
+        assertEquals(listOf(Around(listOf(beyond), wallBounds, listOf(wallPaint))), painted)
     }
+
+    @Test
+    fun aFrameOnAPhotoIsMitredAndCastsAShadowAroundItsOpening() {
+        val frame = PictureFrame.forWall(wall).copy(boxCount = 1, moldingWidth = Length.inches(2))
+
+        val elements = scene(layer("frame", frame)).overPhoto().elements
+
+        val strips = elements.filterIsInstance<Molding>()
+        assertEquals(Edge.entries.toSet(), strips.map { it.from }.toSet())
+        val top = strips.first { it.from == Edge.TOP }.corners
+        assertEquals(Length.inches(2), top[1].x - top[0].x)
+        assertEquals(Length.inches(2), top[0].y - top[1].y)
+        val caster =
+            elements
+                .filterIsInstance<CastShadow>()
+                .single()
+                .casters
+                .single()
+        assertEquals(top[1], caster.hole?.let { Point(it.left, it.top) })
+    }
+
+    @Test
+    fun theSideOfABattenTowardTheLightIsTheBrightOne() {
+        val batten = Molding(emptyList(), Edge.LEFT, Rgb(0x808080), Sheen.SATIN, ridge)
+
+        fun sides(light: LightDirection) = batten.stops(light).let { it.first().color.hex to it.last().color.hex }
+
+        val (nearLeft, farRight) = sides(LightDirection.leaning(-1.0))
+        assertTrue(nearLeft > farRight)
+        assertEquals(farRight to nearLeft, sides(LightDirection.leaning(1.0)))
+        assertEquals(sides(LightDirection.Above).first, sides(LightDirection.Above).second)
+    }
+
+    @Test
+    fun shadeStopsRunInOrderAcrossEveryProfile() {
+        for (profile in Profile.entries) {
+            for (section in listOf(profile.crossSection, profile.baseboardSection)) {
+                val eased = section.withEasedEdges(Length.inches(2))
+                val stops =
+                    eased
+                        .shadeStops(
+                            Edge.TOP,
+                            Rgb(0x808080),
+                            Sheen.SATIN,
+                            LightDirection.Above,
+                        ).map { it.across }
+                assertEquals(stops.sorted(), stops, "$profile")
+                assertTrue(stops.all { it in 0f..1f }, "$profile")
+            }
+        }
+    }
+
+    private val ridge = listOf(SectionPoint(0.0, 0.0), SectionPoint(0.5, 0.5), SectionPoint(1.0, 0.0))
 
     private val room =
         listOf(

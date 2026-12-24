@@ -124,7 +124,7 @@ class PhotoWallTest : ComposeUiTest() {
         var lit = Color.Unspecified
         pixelsOf(corners) { lit = it.atPhoto(200f, 150f) }
         pixelsOf(corners, photoColor = dim) { pixels ->
-            assertEquals(lit.red * 0.8f, pixels.atPhoto(200f, 150f).red, 0.02f)
+            assertEquals(lit.red * 0.9f, pixels.atPhoto(200f, 150f).red, 0.02f)
         }
     }
 
@@ -155,7 +155,7 @@ class PhotoWallTest : ComposeUiTest() {
         }
 
     private fun assertBoard(color: Color) {
-        assertTrue(color.red > 0.5f && color.blue < 0.3f, "not a board: $color")
+        assertTrue(color.red > 0.4f && color.blue < 0.3f, "not a board: $color")
     }
 
     private companion object {

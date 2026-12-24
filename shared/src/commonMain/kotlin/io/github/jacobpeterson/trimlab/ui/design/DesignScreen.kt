@@ -381,6 +381,8 @@ fun DesignScreen(
                                                 PhotoTool(WALL_SIZE, onWallSize),
                                                 pickPhoto?.let { PhotoTool(CHANGE_PHOTO, it) },
                                             ),
+                                        light = state.design.photoLight,
+                                        onLight = { onAction(EditorAction.SetPhotoLight(it)) },
                                         onDelete = {
                                             onDrawnWall(true)
                                             onPhotoOpen(false)

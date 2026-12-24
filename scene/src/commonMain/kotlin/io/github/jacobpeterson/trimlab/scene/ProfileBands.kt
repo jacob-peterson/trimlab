@@ -11,13 +11,6 @@ import kotlin.math.hypot
 import kotlin.math.roundToInt
 import kotlin.math.roundToLong
 
-internal enum class Edge {
-    TOP,
-    BOTTOM,
-    LEFT,
-    RIGHT,
-}
-
 internal fun Profile.bands(
     rect: Rect,
     from: Edge,

@@ -5,7 +5,10 @@ import io.github.jacobpeterson.trimlab.layout.Rect
 import io.github.jacobpeterson.trimlab.model.LayerId
 import io.github.jacobpeterson.trimlab.model.Measurement
 import io.github.jacobpeterson.trimlab.model.OpeningId
+import io.github.jacobpeterson.trimlab.model.PhotoLight
 import io.github.jacobpeterson.trimlab.model.Rgb
+import io.github.jacobpeterson.trimlab.model.Sheen
+import io.github.jacobpeterson.trimlab.model.trim.SectionPoint
 import io.github.jacobpeterson.trimlab.scene.handles.Handle
 
 data class Scene(
@@ -15,6 +18,7 @@ data class Scene(
     val pieces: List<ScenePiece> = emptyList(),
     val openings: List<SceneOpening> = emptyList(),
     internal val overPhoto: List<SceneElement> = emptyList(),
+    val photoLight: PhotoLight = PhotoLight.AUTO,
 ) {
     fun overPhoto(): Scene = copy(elements = overPhoto)
 
@@ -105,6 +109,21 @@ sealed interface SceneElement {
         val paint: List<SceneElement>,
     ) : SceneElement
 
+    data class Molding(
+        val corners: List<Point>,
+        val from: Edge,
+        val color: Rgb,
+        val sheen: Sheen,
+        internal val section: List<SectionPoint>,
+    ) : SceneElement {
+        fun stops(light: LightDirection): List<ShadeStop> = section.shadeStops(from, color, sheen, light)
+    }
+
+    data class CastShadow(
+        val casters: List<Caster>,
+        val depth: Length,
+    ) : SceneElement
+
     data class Floor(
         val left: Length,
         val right: Length,
@@ -115,6 +134,11 @@ sealed interface SceneElement {
         val seam: Rgb,
     ) : SceneElement
 }
+
+data class Caster(
+    val outline: Rect,
+    val hole: Rect? = null,
+)
 
 sealed interface Dimension {
     data object WallWidth : Dimension

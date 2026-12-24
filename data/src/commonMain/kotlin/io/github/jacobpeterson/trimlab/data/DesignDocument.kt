@@ -5,6 +5,7 @@ import io.github.jacobpeterson.trimlab.model.LayerId
 import io.github.jacobpeterson.trimlab.model.Opening
 import io.github.jacobpeterson.trimlab.model.OpeningId
 import io.github.jacobpeterson.trimlab.model.OpeningKind
+import io.github.jacobpeterson.trimlab.model.PhotoLight
 import io.github.jacobpeterson.trimlab.model.Rgb
 import io.github.jacobpeterson.trimlab.model.Sheen
 import io.github.jacobpeterson.trimlab.model.TrimLayer
@@ -60,6 +61,7 @@ private data class DesignDocument(
     val layers: List<LayerDocument>,
     val openings: List<OpeningDocument>,
     val wallOverPhoto: Boolean = false,
+    val photoLight: PhotoLight = PhotoLight.AUTO,
 )
 
 @Serializable
@@ -189,6 +191,7 @@ private fun WallDesign.document() =
                 )
             },
         wallOverPhoto = wallOverPhoto,
+        photoLight = photoLight,
     )
 
 private fun DesignDocument.design() =
@@ -214,6 +217,7 @@ private fun DesignDocument.design() =
                 )
             },
         wallOverPhoto = wallOverPhoto,
+        photoLight = photoLight,
     )
 
 private fun TrimSpec.document(): SpecDocument =

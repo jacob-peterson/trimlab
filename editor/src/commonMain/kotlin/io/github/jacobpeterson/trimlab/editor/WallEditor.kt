@@ -9,6 +9,7 @@ import io.github.jacobpeterson.trimlab.model.Measurement
 import io.github.jacobpeterson.trimlab.model.Opening
 import io.github.jacobpeterson.trimlab.model.OpeningId
 import io.github.jacobpeterson.trimlab.model.OpeningKind
+import io.github.jacobpeterson.trimlab.model.PhotoLight
 import io.github.jacobpeterson.trimlab.model.Rgb
 import io.github.jacobpeterson.trimlab.model.TrimLayer
 import io.github.jacobpeterson.trimlab.model.UnitSystem
@@ -137,10 +138,6 @@ class WallEditor(
     ) {
         val wall = Wall(width, height)
         edit(if (openingsStretch) design.stretchedTo(wall) else design.copy(wall = wall))
-    }
-
-    fun setUnits(units: UnitSystem) {
-        edit(design.copy(units = units))
     }
 
     fun setColor(
@@ -320,7 +317,7 @@ class WallEditor(
 
     fun redo() = move { redo() }
 
-    private fun edit(next: WallDesign) {
+    internal fun edit(next: WallDesign) {
         settleDrag()
         history = history.record(history.present.copy(design = next.withRowsRefittedFrom(design)))
         publish()
@@ -385,6 +382,13 @@ class WallEditor(
         val measurement: Measurement,
     )
 }
+
+fun WallEditor.setUnits(units: UnitSystem) {
+    val design = state.value.design
+    edit(design.copy(units = units))
+}
+
+fun WallEditor.setPhotoLight(light: PhotoLight) = edit(state.value.design.copy(photoLight = light))
 
 fun WallEditor.endScrub() {
     if (state.value.scrubbing != null) endDrag()

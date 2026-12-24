@@ -30,4 +30,16 @@ class PhotoPixels(
         x: Int,
         y: Int,
     ): Int = rgb[y * width + x]
+
+    internal fun brightnessAt(
+        x: Int,
+        y: Int,
+    ): Float {
+        val color = colorAt(x, y)
+
+        fun channel(shift: Int) = ((color shr shift) and 0xFF) / FULL
+        return LightColor(channel(16), channel(8), channel(0)).brightness
+    }
 }
+
+private const val FULL = 255f

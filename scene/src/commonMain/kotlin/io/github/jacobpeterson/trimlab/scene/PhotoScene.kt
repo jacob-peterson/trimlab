@@ -1,0 +1,131 @@
+package io.github.jacobpeterson.trimlab.scene
+
+import io.github.jacobpeterson.tapeline.Length
+import io.github.jacobpeterson.trimlab.layout.Layout
+import io.github.jacobpeterson.trimlab.layout.Part
+import io.github.jacobpeterson.trimlab.layout.Piece
+import io.github.jacobpeterson.trimlab.layout.Rect
+import io.github.jacobpeterson.trimlab.model.Opening
+import io.github.jacobpeterson.trimlab.model.Rgb
+import io.github.jacobpeterson.trimlab.model.trim.Crown
+import io.github.jacobpeterson.trimlab.model.trim.PictureFrame
+import io.github.jacobpeterson.trimlab.model.trim.SectionPoint
+import io.github.jacobpeterson.trimlab.scene.SceneElement.Around
+import io.github.jacobpeterson.trimlab.scene.SceneElement.CastShadow
+import io.github.jacobpeterson.trimlab.scene.SceneElement.Fill
+import io.github.jacobpeterson.trimlab.scene.SceneElement.Molding
+
+internal fun Layout.overPhoto(paint: List<Fill>): List<SceneElement> {
+    val shown = pieces.filter { it.layer.overPhoto }
+    val (boards, trim) = shown.partition { it.part in BoardParts }
+    val holes = openings.filterNot { it.coversPhoto }.map { it.rect }
+    return paint.map { it.copy(color = it.color.underRoomLight()) }.around(holes, bounds) +
+        shown.filter { it.part == Part.BACKING }.map { Fill(it.bounds, it.paint) } +
+        boards.shadows().around(holes, bounds) +
+        boards.flatMap { it.modeled() } +
+        openings.filter { it.coversPhoto }.flatMap { it.drawn() } +
+        trim.filter { it.part != Part.BACKING }.let { standing ->
+            standing.shadows().around(holes, bounds) + standing.flatMap { it.modeled() }
+        }
+}
+
+private fun List<SceneElement>.around(
+    holes: List<Rect>,
+    wall: Rect,
+): List<SceneElement> = if (holes.isEmpty() || isEmpty()) this else listOf(Around(holes, wall, this))
+
+internal val Opening.rect: Rect get() = Rect(left, bottom, right, top)
+
+private fun List<Piece>.shadows(): List<CastShadow> =
+    filter { it.part != Part.BEAD }.groupBy { it.layer.id }.values.map { pieces ->
+        CastShadow(
+            pieces.flatMap { piece ->
+                piece.bounds.without(piece.notches).map { Caster(it, piece.frameOpening) }
+            },
+            pieces.maxOf { it.depth },
+        )
+    }
+
+private val Piece.frameOpening: Rect?
+    get() = if (part == Part.BOX) bounds.opening((layer.spec as? PictureFrame)?.moldingWidth ?: Length.Zero) else null
+
+private val Piece.depth: Length
+    get() {
+        val deepest = if (layer.spec is Crown) CrownDepth else BoardDepth
+        val share = layer.spec.section.maxOf { it.depth }
+        return minOf(Length((width.ticks * share).toLong()), deepest)
+    }
+
+private val Piece.width: Length
+    get() =
+        when (part) {
+            Part.BATTEN, Part.CASING_LEG, Part.CASING_SIDE, Part.BEAD -> bounds.width
+            Part.BOX -> (layer.spec as? PictureFrame)?.moldingWidth ?: Length.Zero
+            else -> bounds.height
+        }
+
+private fun Piece.modeled(): List<SceneElement> =
+    when (part) {
+        Part.BOX -> frame()
+        Part.BEAD -> listOf(molding(bounds.corners(Edge.LEFT), Edge.LEFT, Groove))
+        Part.BATTEN -> listOf(molding(bounds.corners(Edge.LEFT), Edge.LEFT))
+        Part.CASING_LEG, Part.CASING_SIDE -> side().let { listOf(molding(bounds.corners(it), it)) }
+        Part.CASING_HEAD -> listOf(molding(miteredCorners(Edge.TOP, bounds), Edge.TOP))
+        Part.CASING_SILL -> listOf(molding(miteredCorners(Edge.BOTTOM, bounds), Edge.BOTTOM))
+        Part.BEADED_BOARD -> listOf(Fill(bounds, paint)).around(notches, bounds)
+        else -> listOf(molding(bounds.corners(Edge.TOP), Edge.TOP)).around(notches, bounds)
+    }
+
+private fun Piece.side() = if (mirrored) Edge.RIGHT else Edge.LEFT
+
+private fun Piece.molding(
+    corners: List<Point>,
+    from: Edge,
+    section: List<SectionPoint> = layer.spec.section.withEasedEdges(width),
+) = Molding(corners, from, paint, layer.sheen, section)
+
+private fun Piece.frame(): List<SceneElement> {
+    val inside = frameOpening ?: return listOf(Fill(bounds, paint))
+    val outer = bounds.corners(Edge.TOP)
+    val inner = inside.corners(Edge.TOP)
+
+    fun strip(
+        from: Edge,
+        start: Int,
+        end: Int,
+    ) = molding(listOf(outer[start], inner[start], inner[end], outer[end]), from)
+    return listOf(Fill(bounds, paint)).around(listOf(inside), bounds) +
+        listOf(
+            strip(Edge.TOP, TOP_LEFT, TOP_RIGHT),
+            strip(Edge.BOTTOM, BOTTOM_LEFT, BOTTOM_RIGHT),
+            strip(Edge.LEFT, TOP_LEFT, BOTTOM_LEFT),
+            strip(Edge.RIGHT, TOP_RIGHT, BOTTOM_RIGHT),
+        )
+}
+
+private fun Rect.corners(from: Edge): List<Point> {
+    val topLeft = Point(left, top)
+    val bottomLeft = Point(left, bottom)
+    val bottomRight = Point(right, bottom)
+    val topRight = Point(right, top)
+    return when (from) {
+        Edge.TOP -> listOf(topLeft, bottomLeft, bottomRight, topRight)
+        Edge.BOTTOM -> listOf(bottomLeft, topLeft, topRight, bottomRight)
+        Edge.LEFT -> listOf(topLeft, topRight, bottomRight, bottomLeft)
+        Edge.RIGHT -> listOf(topRight, topLeft, bottomLeft, bottomRight)
+    }
+}
+
+private val Piece.paint: Rgb get() = layer.color.underRoomLight()
+
+internal fun Rgb.underRoomLight(): Rgb = toward(Black, ROOM_FOR_HIGHLIGHTS)
+
+private const val TOP_LEFT = 0
+private const val BOTTOM_LEFT = 1
+private const val BOTTOM_RIGHT = 2
+private const val TOP_RIGHT = 3
+private const val ROOM_FOR_HIGHLIGHTS = 6
+private val BoardParts = setOf(Part.BOARD, Part.BEADED_BOARD, Part.BEAD)
+private val BoardDepth = Length.inches(0, 3, 4)
+private val CrownDepth = Length.inches(1, 1, 2)
+private val Groove = listOf(SectionPoint(0.0, 0.0), SectionPoint(0.5, -0.4), SectionPoint(1.0, 0.0))

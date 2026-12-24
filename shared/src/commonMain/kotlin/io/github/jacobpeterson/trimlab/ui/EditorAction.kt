@@ -7,6 +7,7 @@ import io.github.jacobpeterson.trimlab.model.Measurement
 import io.github.jacobpeterson.trimlab.model.OpeningId
 import io.github.jacobpeterson.trimlab.model.OpeningKind
 import io.github.jacobpeterson.trimlab.model.PhotoCorners
+import io.github.jacobpeterson.trimlab.model.PhotoLight
 import io.github.jacobpeterson.trimlab.model.Rgb
 import io.github.jacobpeterson.trimlab.model.UnitSystem
 import io.github.jacobpeterson.trimlab.model.WallPhoto
@@ -79,6 +80,10 @@ sealed interface EditorAction {
 
     class SetPhotoForeground(
         val foreground: ByteArray,
+    ) : EditorAction
+
+    data class SetPhotoLight(
+        val light: PhotoLight,
     ) : EditorAction
 
     data class SetOverPhoto(

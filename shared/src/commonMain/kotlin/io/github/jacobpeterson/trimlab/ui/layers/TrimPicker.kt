@@ -60,9 +60,10 @@ import io.github.jacobpeterson.trimlab.ui.design.WarpedMarks
 import io.github.jacobpeterson.trimlab.ui.design.displayName
 import io.github.jacobpeterson.trimlab.ui.displayName
 import io.github.jacobpeterson.trimlab.ui.photo.PhotoWall
+import io.github.jacobpeterson.trimlab.ui.photo.RoomLight
 import io.github.jacobpeterson.trimlab.ui.photo.StartingCorners
 import io.github.jacobpeterson.trimlab.ui.photo.grayPhoto
-import io.github.jacobpeterson.trimlab.ui.photo.rememberShade
+import io.github.jacobpeterson.trimlab.ui.photo.rememberRoomLight
 import io.github.jacobpeterson.trimlab.ui.photo.scaledTo
 import io.github.jacobpeterson.trimlab.ui.theme.TrimLabPreview
 
@@ -70,7 +71,7 @@ internal class PreviewPhoto(
     val image: ImageBitmap,
     val corners: PhotoCorners,
     val foreground: ImageBitmap?,
-    val shade: ImageBitmap?,
+    val light: RoomLight,
 )
 
 @Composable
@@ -81,8 +82,8 @@ internal fun rememberPreviewPhoto(
 ): PreviewPhoto {
     val small = remember(image) { image.scaledTo(PREVIEW_PHOTO_SIDE) }
     val smallForeground = remember(foreground) { foreground?.scaledTo(PREVIEW_PHOTO_SIDE) }
-    val shade = rememberShade(small, corners, smallForeground)
-    return remember(small, corners, smallForeground, shade) { PreviewPhoto(small, corners, smallForeground, shade) }
+    val light = rememberRoomLight(small, corners, smallForeground)
+    return remember(small, corners, smallForeground, light) { PreviewPhoto(small, corners, smallForeground, light) }
 }
 
 @Composable
@@ -264,7 +265,7 @@ private fun PhotoPreview(
                 photo.corners,
                 Modifier.fillMaxSize(),
                 photo.foreground,
-                shade = photo.shade,
+                light = photo.light,
             )
             WarpedMarks(
                 scene,

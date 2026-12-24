@@ -9,7 +9,6 @@ import io.github.jacobpeterson.trimlab.layout.Rect
 import io.github.jacobpeterson.trimlab.layout.layout
 import io.github.jacobpeterson.trimlab.model.LowerWall
 import io.github.jacobpeterson.trimlab.model.Measurement
-import io.github.jacobpeterson.trimlab.model.Opening
 import io.github.jacobpeterson.trimlab.model.Rgb
 import io.github.jacobpeterson.trimlab.model.Sheen
 import io.github.jacobpeterson.trimlab.model.Wall
@@ -20,7 +19,6 @@ import io.github.jacobpeterson.trimlab.model.trim.ChairRail
 import io.github.jacobpeterson.trimlab.model.trim.Crown
 import io.github.jacobpeterson.trimlab.model.trim.PictureFrame
 import io.github.jacobpeterson.trimlab.model.trim.TrimSpec
-import io.github.jacobpeterson.trimlab.scene.SceneElement.Around
 import io.github.jacobpeterson.trimlab.scene.SceneElement.Fill
 import io.github.jacobpeterson.trimlab.scene.SceneElement.Floor
 import io.github.jacobpeterson.trimlab.scene.SceneElement.Light
@@ -52,7 +50,7 @@ class SceneBuilder {
             design.lowerWall(),
             design.wallSheen,
             design.wallOverPhoto,
-        )
+        ).copy(photoLight = design.photoLight)
 
     fun build(
         layout: Layout,
@@ -71,14 +69,7 @@ class SceneBuilder {
                 lowerWall?.let { Fill(bounds.copy(top = it.top), it.color) },
                 Light(bounds, WALL_BRIGHTEN * wallSheen.shine.toFloat(), WALL_DARKEN),
             )
-        val openingsInPhoto = layout.openings.filterNot { it.coversPhoto }.map { it.rect }
-        val overPhoto =
-            (if (wallOverPhoto) paint.around(openingsInPhoto, bounds) else emptyList()) +
-                layout
-                    .copy(
-                        pieces = layout.pieces.filter { it.layer.overPhoto },
-                        openings = layout.openings.filter { it.coversPhoto },
-                    ).drawn()
+        val overPhoto = layout.overPhoto(if (wallOverPhoto) paint.filterIsInstance<Fill>() else emptyList())
         val elements =
             buildList {
                 addAll(paint)
@@ -103,13 +94,6 @@ class SceneBuilder {
         val openings = layout.openings.map { SceneOpening(it.id, it.rect) }
         return Scene(bounds, elements, layout.handles(grid), pieces, openings, overPhoto)
     }
-
-    private fun List<SceneElement>.around(
-        holes: List<Rect>,
-        wall: Rect,
-    ): List<SceneElement> = if (holes.isEmpty()) this else listOf(Around(holes, wall, this))
-
-    private val Opening.rect: Rect get() = Rect(left, bottom, right, top)
 
     private fun Layout.drawn(): List<SceneElement> =
         pieces.flatMap { it.shapes() } + openings.flatMap { it.drawn() } + pieces.mapNotNull { it.shadow(bounds) }
@@ -202,23 +186,6 @@ class SceneBuilder {
         bands(outside).map { Polygon(miteredCorners(outside, it.rect), it.color) } +
             miteredCorners(outside, bounds).outline(shade)
 
-    private fun Piece.miteredCorners(
-        outside: Edge,
-        band: Rect,
-    ): List<Point> {
-        val (outer, inner) = if (outside == Edge.TOP) band.top to band.bottom else band.bottom to band.top
-
-        fun corner(
-            fromLeft: Boolean,
-            y: Length,
-        ): Point {
-            val inset = if (outside == Edge.TOP) uncut.top - y else y - uncut.bottom
-            val x = if (fromLeft) uncut.left + inset else uncut.right - inset
-            return Point(x.coerceIn(bounds.left, bounds.right), y)
-        }
-        return listOf(corner(true, outer), corner(true, inner), corner(false, inner), corner(false, outer))
-    }
-
     private fun Piece.shadow(wall: Rect): Shadow? =
         when (part) {
             Part.RUN, Part.RAIL, Part.CAP -> {
@@ -305,11 +272,28 @@ private fun Rect.floor(): Floor =
         seam = SceneBuilder.FloorColor.toward(Black, SceneBuilder.FLOOR_SEAM_SHADE),
     )
 
-private fun Rect.opening(molding: Length): Rect? =
+internal fun Rect.opening(molding: Length): Rect? =
     Rect(left + molding, bottom + molding, right - molding, top - molding).takeUnless {
         molding <= Length.Zero ||
             it.isEmpty
     }
+
+internal fun Piece.miteredCorners(
+    outside: Edge,
+    band: Rect,
+): List<Point> {
+    val (outer, inner) = if (outside == Edge.TOP) band.top to band.bottom else band.bottom to band.top
+
+    fun corner(
+        fromLeft: Boolean,
+        y: Length,
+    ): Point {
+        val inset = if (outside == Edge.TOP) uncut.top - y else y - uncut.bottom
+        val x = if (fromLeft) uncut.left + inset else uncut.right - inset
+        return Point(x.coerceIn(bounds.left, bounds.right), y)
+    }
+    return listOf(corner(true, outer), corner(true, inner), corner(false, inner), corner(false, outer))
+}
 
 private fun Rect.outline(color: Rgb): List<Line> =
     listOf(Point(left, bottom), Point(right, bottom), Point(right, top), Point(left, top)).outline(color)

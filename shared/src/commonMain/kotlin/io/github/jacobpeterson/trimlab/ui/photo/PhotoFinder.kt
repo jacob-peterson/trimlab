@@ -5,7 +5,6 @@ import androidx.compose.ui.graphics.ImageBitmap
 import io.github.jacobpeterson.trimlab.model.WallPhoto
 import io.github.jacobpeterson.trimlab.scene.view.Cover
 import io.github.jacobpeterson.trimlab.scene.view.DepthMap
-import io.github.jacobpeterson.trimlab.scene.view.PhotoPixels
 import io.github.jacobpeterson.trimlab.scene.view.WallHole
 import io.github.jacobpeterson.trimlab.scene.view.withItsCasing
 import kotlinx.coroutines.Dispatchers
@@ -45,5 +44,3 @@ internal class DepthFinder(
 internal expect fun rememberPhotoFinder(): PhotoFinder?
 
 internal expect fun coverImage(cover: Cover): ImageBitmap
-
-private fun ImageBitmap.toPixels() = PhotoPixels(width, height, IntArray(width * height).also { readPixels(it) })

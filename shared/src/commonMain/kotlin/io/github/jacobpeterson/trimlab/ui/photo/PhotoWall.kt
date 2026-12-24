@@ -20,6 +20,7 @@ import androidx.compose.ui.graphics.Matrix
 import androidx.compose.ui.graphics.Paint
 import androidx.compose.ui.graphics.drawscope.DrawScope
 import androidx.compose.ui.graphics.drawscope.clipRect
+import androidx.compose.ui.graphics.drawscope.translate
 import androidx.compose.ui.graphics.drawscope.withTransform
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.IntOffset
@@ -52,38 +53,37 @@ internal fun PhotoWall(
     modifier: Modifier = Modifier,
     foreground: ImageBitmap? = null,
     opacity: Float = 1f,
-    shade: ImageBitmap? = rememberShade(photo, corners, foreground),
+    light: RoomLight = rememberRoomLight(photo, corners, foreground),
 ) {
     val format = remember(units) { MeasurementFormat(system = units.toTapeline()) }
     val description = remember(scene, format) { "${scene.spokenSize(format)}, in your photo" }
 
     Canvas(modifier.clipToBounds(), contentDescription = description) {
-        drawPhotoWall(scene, photo, corners, shade, foreground, opacity)
+        drawPhotoWall(scene, photo, corners, light, foreground, opacity)
     }
-}
-
-@Composable
-internal fun rememberShade(
-    photo: ImageBitmap,
-    corners: PhotoCorners,
-    foreground: ImageBitmap?,
-): ImageBitmap? {
-    val pixels = remember(photo) { photo.thumbnail() }
-    return remember(pixels, corners, foreground) { pixels.shadeWithin(corners, foreground?.thumbnail()) }
 }
 
 internal fun DrawScope.drawPhotoWall(
     scene: Scene,
     photo: ImageBitmap,
     corners: PhotoCorners,
-    shade: ImageBitmap?,
+    light: RoomLight,
     foreground: ImageBitmap? = null,
     opacity: Float = 1f,
 ) {
     val shown = photo.fittedIn(size)
     drawFilling(shown, photo)
     fadedTo(opacity) {
-        drawWarped(scene, corners.on(shown.left, shown.top, shown.width, shown.height), shade)
+        val placed = corners.on(shown.left, shown.top, shown.width, shown.height)
+        softened(light.look.softness * shown.width / photo.width) {
+            onWall(scene, placed) { viewport, wall ->
+                clipRect(wall.left, wall.top, wall.right, wall.bottom) {
+                    drawScene(scene.overPhoto(), viewport, light = light.direction.chosen(scene.photoLight))
+                }
+            }
+        }
+        if (light.shade != null) onWall(scene, placed) { _, wall -> drawShade(light.shade, wall) }
+        drawFilling(shown, light.look.grain, BlendMode.SrcAtop)
         if (foreground != null) drawFilling(shown, foreground, BlendMode.DstOut)
     }
 }
@@ -109,20 +109,15 @@ internal fun ImageBitmap.fittedIn(space: Size): Rect {
     return Rect(Offset((space.width - shown.width) / 2, (space.height - shown.height) / 2), shown)
 }
 
-private fun DrawScope.drawWarped(
+private fun DrawScope.onWall(
     scene: Scene,
     corners: ScreenQuad,
-    shade: ImageBitmap?,
+    draw: DrawScope.(Viewport, ScreenRect) -> Unit,
 ) {
     val viewport = Viewport.fitting(scene.bounds, size.width, size.height) ?: return
     val wall = viewport.toScreen(scene.bounds)
     val warp = Homography.between(wall, corners) ?: return
-    withTransform({ transform(warp.toMatrix()) }) {
-        clipRect(wall.left, wall.top, wall.right, wall.bottom) {
-            drawScene(scene.overPhoto(), viewport)
-            if (shade != null) drawShade(shade, wall)
-        }
-    }
+    withTransform({ transform(warp.toMatrix()) }) { draw(viewport, wall) }
 }
 
 private fun DrawScope.drawShade(
@@ -130,18 +125,36 @@ private fun DrawScope.drawShade(
     wall: ScreenRect,
 ) = drawImage(
     shade,
-    dstOffset = IntOffset(floor(wall.left).toInt(), floor(wall.top).toInt()),
-    dstSize = IntSize(ceil(wall.width).toInt() + 1, ceil(wall.height).toInt() + 1),
+    dstOffset = IntOffset(floor(wall.left).toInt() - SHADE_MARGIN, floor(wall.top).toInt() - SHADE_MARGIN),
+    dstSize = IntSize(ceil(wall.width).toInt() + 2 * SHADE_MARGIN, ceil(wall.height).toInt() + 2 * SHADE_MARGIN),
     filterQuality = FilterQuality.Low,
-    blendMode = BlendMode.SrcAtop,
+    blendMode = BlendMode.Modulate,
 )
+
+private fun DrawScope.softened(
+    radius: Float,
+    draw: DrawScope.() -> Unit,
+) {
+    if (radius < LEAST_SOFTNESS) return draw()
+    for (nudge in SoftNudges) {
+        fadedTo(1f / SoftNudges.size, BlendMode.Plus) {
+            translate(nudge.x * radius, nudge.y * radius) { draw() }
+        }
+    }
+}
 
 private fun DrawScope.fadedTo(
     opacity: Float,
+    blend: BlendMode = BlendMode.SrcOver,
     draw: DrawScope.() -> Unit,
 ) {
     val canvas = drawContext.canvas
-    canvas.saveLayer(size.toRect(), Paint().apply { alpha = opacity })
+    val paint =
+        Paint().apply {
+            alpha = opacity
+            blendMode = blend
+        }
+    canvas.saveLayer(size.toRect(), paint)
     draw()
     canvas.restore()
 }
@@ -186,5 +199,8 @@ internal fun grayPhoto(): ImageBitmap =
         }
     }
 
+private const val SHADE_MARGIN = 8
+private const val LEAST_SOFTNESS = 0.3f
+private val SoftNudges = listOf(Offset(-0.4f, -0.9f), Offset(0.9f, -0.4f), Offset(0.4f, 0.9f), Offset(-0.9f, 0.4f))
 private const val PREVIEW_WIDTH = 800
 private const val PREVIEW_HEIGHT = 600

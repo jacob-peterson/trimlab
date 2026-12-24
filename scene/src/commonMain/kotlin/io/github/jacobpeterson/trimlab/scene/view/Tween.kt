@@ -3,6 +3,7 @@ package io.github.jacobpeterson.trimlab.scene.view
 import io.github.jacobpeterson.tapeline.Length
 import io.github.jacobpeterson.trimlab.layout.Rect
 import io.github.jacobpeterson.trimlab.model.Rgb
+import io.github.jacobpeterson.trimlab.scene.Caster
 import io.github.jacobpeterson.trimlab.scene.Point
 import io.github.jacobpeterson.trimlab.scene.Scene
 import io.github.jacobpeterson.trimlab.scene.SceneElement
@@ -40,8 +41,33 @@ fun Rect.between(
 private fun SceneElement.paintBetween(
     to: SceneElement,
     t: Float,
-): SceneElement? {
-    if (this !is SceneElement.Around || to !is SceneElement.Around || holes.size != to.holes.size) return null
+): SceneElement? =
+    when {
+        this is SceneElement.Around && to is SceneElement.Around -> {
+            between(to, t)
+        }
+
+        this is SceneElement.Molding && to is SceneElement.Molding -> {
+            to.copy(
+                corners = corners.zip(to.corners) { a, b -> a.between(b, t) },
+                color = color.between(to.color, t),
+            )
+        }
+
+        this is SceneElement.CastShadow && to is SceneElement.CastShadow -> {
+            between(to, t)
+        }
+
+        else -> {
+            null
+        }
+    }
+
+private fun SceneElement.Around.between(
+    to: SceneElement.Around,
+    t: Float,
+): SceneElement.Around? {
+    if (holes.size != to.holes.size) return null
     return SceneElement.Around(
         holes.zip(to.holes) { from, next -> from.between(next, t) },
         within.between(to.within, t),
@@ -100,6 +126,24 @@ private fun SceneElement.Polygon.between(
 ): SceneElement.Polygon? =
     if (corners.size == to.corners.size) {
         SceneElement.Polygon(corners.zip(to.corners) { a, b -> a.between(b, t) }, color.between(to.color, t))
+    } else {
+        null
+    }
+
+private fun SceneElement.CastShadow.between(
+    to: SceneElement.CastShadow,
+    t: Float,
+): SceneElement.CastShadow? =
+    if (casters.size == to.casters.size) {
+        to.copy(
+            casters =
+                casters.zip(to.casters) { from, next ->
+                    Caster(
+                        from.outline.between(next.outline, t),
+                        next.hole?.let { from.hole?.between(it, t) ?: it },
+                    )
+                },
+        )
     } else {
         null
     }

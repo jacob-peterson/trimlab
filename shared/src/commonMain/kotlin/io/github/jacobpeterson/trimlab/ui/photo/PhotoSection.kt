@@ -8,7 +8,10 @@ import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
+import androidx.compose.foundation.selection.selectableGroup
 import androidx.compose.material3.AssistChip
+import androidx.compose.material3.FilterChip
+import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
@@ -16,6 +19,7 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.ImageBitmap
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
+import io.github.jacobpeterson.trimlab.model.PhotoLight
 import io.github.jacobpeterson.trimlab.ui.layers.DeletableLayer
 import io.github.jacobpeterson.trimlab.ui.layers.DeleteButton
 import io.github.jacobpeterson.trimlab.ui.layers.LayerRow
@@ -36,6 +40,8 @@ internal fun PhotoSection(
     open: Boolean,
     onToggle: () -> Unit,
     tools: List<PhotoTool>,
+    light: PhotoLight,
+    onLight: (PhotoLight) -> Unit,
     onDelete: () -> Unit,
     modifier: Modifier = Modifier,
     contentPadding: PaddingValues = PaddingValues(),
@@ -59,6 +65,7 @@ internal fun PhotoSection(
                 FlowRow(Modifier.padding(inset), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
                     tools.forEach { Tool(it) }
                 }
+                LightPicker(light, onLight, Modifier.padding(inset))
                 DeleteButton(onDelete, Modifier.align(Alignment.End).padding(inset))
             }
         }
@@ -67,6 +74,29 @@ internal fun PhotoSection(
 
 @Composable
 private fun Tool(tool: PhotoTool) = AssistChip(onClick = tool.onClick, label = { Text(tool.label) })
+
+@Composable
+private fun LightPicker(
+    light: PhotoLight,
+    onLight: (PhotoLight) -> Unit,
+    modifier: Modifier = Modifier,
+) = Column(modifier.padding(top = 8.dp)) {
+    Text("Light comes from", style = MaterialTheme.typography.labelLarge)
+    FlowRow(Modifier.selectableGroup(), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+        PhotoLight.entries.forEach { choice ->
+            FilterChip(selected = choice == light, onClick = { onLight(choice) }, label = { Text(choice.displayName) })
+        }
+    }
+}
+
+internal val PhotoLight.displayName: String
+    get() =
+        when (this) {
+            PhotoLight.AUTO -> "Auto"
+            PhotoLight.LEFT -> "Left"
+            PhotoLight.ABOVE -> "Above"
+            PhotoLight.RIGHT -> "Right"
+        }
 
 internal const val PHOTO_LAYER = "Photo"
 internal const val SHOW_PHOTO = "Show the photo"
@@ -94,6 +124,8 @@ private fun PhotoSectionPreview(open: Boolean) =
         onToggle = {},
         tools =
             listOf(WALL_CORNERS, IN_FRONT, FIND_OPENINGS, WALL_SIZE, CHANGE_PHOTO).map { PhotoTool(it, {}) },
+        light = PhotoLight.AUTO,
+        onLight = {},
         onDelete = {},
         contentPadding = PaddingValues(horizontal = 16.dp),
     )
@@ -101,3 +133,7 @@ private fun PhotoSectionPreview(open: Boolean) =
 @Preview
 @Composable
 private fun ToolPreview() = TrimLabPreview { Tool(PhotoTool(WALL_CORNERS, {})) }
+
+@Preview(widthDp = 400)
+@Composable
+private fun LightPickerPreview() = TrimLabPreview { LightPicker(PhotoLight.LEFT, onLight = {}) }
