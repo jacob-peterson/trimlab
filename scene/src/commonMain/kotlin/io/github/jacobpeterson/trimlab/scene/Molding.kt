@@ -4,6 +4,7 @@ import io.github.jacobpeterson.tapeline.Length
 import io.github.jacobpeterson.trimlab.model.Rgb
 import io.github.jacobpeterson.trimlab.model.Sheen
 import io.github.jacobpeterson.trimlab.model.trim.SectionPoint
+import kotlin.math.ceil
 import kotlin.math.hypot
 import kotlin.math.roundToInt
 
@@ -30,6 +31,32 @@ internal fun List<SectionPoint>.shadeStops(
         val crease = minOf((b.across - a.across) * MOST_CREASE, CREASE)
         listOf(a.across + crease, b.across - crease).map { ShadeStop(it.toFloat(), shaded) }
     }
+
+fun List<ShadeStop>.averagedOver(pixels: Float): List<ShadeStop> {
+    if (isEmpty() || pixels >= SAMPLES) return this
+    val count = ceil(pixels).toInt().coerceAtLeast(1)
+    val each = (SAMPLES / count).coerceAtLeast(2)
+    val colors =
+        List(count) { pixel ->
+            List(each) { colorAt((pixel + (it + 0.5f) / each) / count) }.average()
+        }
+    val stops = colors.mapIndexed { pixel, color -> ShadeStop((pixel + 0.5f) / count, color) }
+    return listOf(ShadeStop(0f, colors.first())) + stops + ShadeStop(1f, colors.last())
+}
+
+private fun List<ShadeStop>.colorAt(across: Float): Rgb {
+    val next = indexOfFirst { it.across >= across }
+    if (next == -1) return last().color
+    if (next == 0) return first().color
+    val from = this[next - 1]
+    val to = this[next]
+    return from.color.between(to.color, (across - from.across) / (to.across - from.across))
+}
+
+private fun List<Rgb>.average(): Rgb {
+    fun channel(shift: Int) = sumOf { (it.hex shr shift) and 0xFF } / size
+    return Rgb((channel(16) shl 16) or (channel(8) shl 8) or channel(0))
+}
 
 internal fun List<SectionPoint>.withEasedEdges(width: Length): List<SectionPoint> {
     if (width <= Length.Zero) return this
@@ -69,6 +96,7 @@ private fun Rgb.facing(
     }
 }
 
+private const val SAMPLES = 160
 private const val CREASE = 0.015
 private const val MOST_CREASE = 0.25
 private const val MOST_EASED = 0.12

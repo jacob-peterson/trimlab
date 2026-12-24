@@ -7,6 +7,7 @@ import io.github.jacobpeterson.trimlab.scene.Caster
 import io.github.jacobpeterson.trimlab.scene.Point
 import io.github.jacobpeterson.trimlab.scene.Scene
 import io.github.jacobpeterson.trimlab.scene.SceneElement
+import io.github.jacobpeterson.trimlab.scene.between
 import kotlin.math.roundToInt
 import kotlin.math.roundToLong
 
@@ -157,15 +158,3 @@ private fun Length.between(
     to: Length,
     t: Float,
 ): Length = Length(ticks + ((to.ticks - ticks) * t.toDouble()).roundToLong())
-
-private fun Rgb.between(
-    to: Rgb,
-    t: Float,
-): Rgb {
-    fun channel(shift: Int): Int {
-        val from = (hex shr shift) and 0xFF
-        val target = (to.hex shr shift) and 0xFF
-        return from + ((target - from) * t).roundToInt()
-    }
-    return Rgb((channel(16) shl 16) or (channel(8) shl 8) or channel(0))
-}

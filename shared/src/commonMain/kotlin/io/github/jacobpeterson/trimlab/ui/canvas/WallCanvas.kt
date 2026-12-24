@@ -19,6 +19,7 @@ import androidx.compose.ui.graphics.ShaderBrush
 import androidx.compose.ui.graphics.drawscope.DrawScope
 import androidx.compose.ui.graphics.drawscope.Stroke
 import androidx.compose.ui.graphics.drawscope.clipPath
+import androidx.compose.ui.layout.ScaleFactor
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.Density
 import androidx.compose.ui.unit.dp
@@ -48,6 +49,7 @@ import io.github.jacobpeterson.trimlab.scene.SceneElement.Polygon
 import io.github.jacobpeterson.trimlab.scene.SceneElement.Shadow
 import io.github.jacobpeterson.trimlab.scene.ScenePiece
 import io.github.jacobpeterson.trimlab.scene.ShadeStop
+import io.github.jacobpeterson.trimlab.scene.averagedOver
 import io.github.jacobpeterson.trimlab.scene.handles.Handle
 import io.github.jacobpeterson.trimlab.scene.view.ScreenPoint
 import io.github.jacobpeterson.trimlab.scene.view.ScreenRect
@@ -56,6 +58,7 @@ import io.github.jacobpeterson.trimlab.ui.SampleDesigns
 import io.github.jacobpeterson.trimlab.ui.color.toColor
 import io.github.jacobpeterson.trimlab.ui.theme.OnWallColors
 import io.github.jacobpeterson.trimlab.ui.theme.TrimLabPreview
+import kotlin.math.abs
 import androidx.compose.ui.geometry.Rect as ComposeRect
 import io.github.jacobpeterson.tapeline.UnitSystem as TapelineUnits
 
@@ -134,13 +137,15 @@ internal fun DrawScope.drawScene(
     viewport: Viewport,
     strokeScale: Float = 1f,
     light: LightDirection = LightDirection.Above,
-) = drawElements(scene.elements, viewport, strokeScale, light)
+    shrunk: ScaleFactor = ScaleFactor(1f, 1f),
+) = drawElements(scene.elements, viewport, strokeScale, light, shrunk)
 
 private fun DrawScope.drawElements(
     elements: List<SceneElement>,
     viewport: Viewport,
     strokeScale: Float,
     light: LightDirection,
+    shrunk: ScaleFactor,
 ) {
     elements.forEach { element ->
         when (element) {
@@ -174,11 +179,11 @@ private fun DrawScope.drawElements(
 
             is Around -> {
                 val outline = viewport.outlineOf(element.within) - viewport.outlineOf(element.holes)
-                clipPath(outline) { drawElements(element.paint, viewport, strokeScale, light) }
+                clipPath(outline) { drawElements(element.paint, viewport, strokeScale, light, shrunk) }
             }
 
             is Molding -> {
-                drawMolding(viewport, element, light)
+                drawMolding(viewport, element, light, shrunk)
             }
 
             is CastShadow -> {
@@ -229,10 +234,16 @@ private fun DrawScope.drawMolding(
     viewport: Viewport,
     molding: Molding,
     light: LightDirection,
+    shrunk: ScaleFactor,
 ) {
     val outer = viewport.toScreen(molding.corners[0])
     val inner = viewport.toScreen(molding.corners[1])
-    val stops = molding.stops(light)
+    val pixels =
+        when (molding.from) {
+            Edge.TOP, Edge.BOTTOM -> abs(outer.y - inner.y) * shrunk.scaleY
+            Edge.LEFT, Edge.RIGHT -> abs(outer.x - inner.x) * shrunk.scaleX
+        }
+    val stops = molding.stops(light).averagedOver(pixels)
     val brush =
         when (molding.from) {
             Edge.TOP, Edge.BOTTOM -> stops.gradient(Offset(0f, outer.y), Offset(0f, inner.y))

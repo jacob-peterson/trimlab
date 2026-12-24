@@ -51,6 +51,9 @@ import io.github.jacobpeterson.trimlab.ui.photo.grayPhoto
 import io.github.jacobpeterson.trimlab.ui.photo.on
 import io.github.jacobpeterson.trimlab.ui.photo.toMatrix
 import io.github.jacobpeterson.trimlab.ui.theme.TrimLabPreview
+import kotlin.math.log2
+import kotlin.math.pow
+import kotlin.math.round
 import kotlin.math.sqrt
 import io.github.jacobpeterson.trimlab.layout.Rect as WallArea
 
@@ -112,7 +115,15 @@ internal fun EditablePhoto(
                 translationY = zoom.offset.y
             },
         ) {
-            PhotoWall(drawn, state.design.units, photo, corners, Modifier.fillMaxSize(), foreground)
+            PhotoWall(
+                drawn,
+                state.design.units,
+                photo,
+                corners,
+                Modifier.fillMaxSize(),
+                foreground,
+                zoom = zoom.scale.toNearestDoubling(),
+            )
             WarpedMarks(
                 drawn,
                 WallMarks(state.guidedHandles, state.selection, state.layersWithProblems),
@@ -165,6 +176,8 @@ private fun EditorState.withoutHiddenLayers(): EditorState {
     val hidden = design.layers.filter { !it.overPhoto && it.id != selection }.mapTo(mutableSetOf()) { it.id }
     return copy(scene = scene.without(hidden))
 }
+
+private fun Float.toNearestDoubling() = 2f.pow(round(log2(this)))
 
 @Preview
 @Composable

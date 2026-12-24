@@ -1,5 +1,7 @@
 package io.github.jacobpeterson.trimlab.scene.view
 
+import kotlin.math.hypot
+
 data class ScreenQuad(
     val topLeft: ScreenPoint,
     val topRight: ScreenPoint,
@@ -7,6 +9,13 @@ data class ScreenQuad(
     val bottomLeft: ScreenPoint,
 ) {
     val corners: List<ScreenPoint> get() = listOf(topLeft, topRight, bottomRight, bottomLeft)
+
+    val averageWidth: Double get() =
+        ((topLeft to topRight).step().length + (bottomLeft to bottomRight).step().length) /
+            2
+    val averageHeight: Double get() =
+        ((topLeft to bottomLeft).step().length + (topRight to bottomRight).step().length) /
+            2
 
     val area: Double
         get() = ((topLeft to bottomRight).step() cross (topRight to bottomLeft).step()) / 2
@@ -97,6 +106,8 @@ private class Step(
     val y: Double,
 ) {
     operator fun minus(other: Step) = Step(x - other.x, y - other.y)
+
+    val length: Double get() = hypot(x, y)
 
     infix fun cross(other: Step): Double = x * other.y - y * other.x
 }

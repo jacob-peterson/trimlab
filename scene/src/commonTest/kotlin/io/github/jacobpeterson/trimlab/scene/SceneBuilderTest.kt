@@ -171,6 +171,28 @@ class SceneBuilderTest {
         }
     }
 
+    @Test
+    fun aThinDarkLineIsNeverLostWhenDrawnSmall() {
+        val pale = Rgb(0xC8C8C8)
+        val dark = Rgb(0x000000)
+        val line =
+            listOf(
+                ShadeStop(0f, pale),
+                ShadeStop(0.45f, pale),
+                ShadeStop(0.45f, dark),
+                ShadeStop(0.55f, dark),
+                ShadeStop(0.55f, pale),
+                ShadeStop(1f, pale),
+            )
+
+        for (pixels in listOf(1f, 2.5f, 4f, 7f)) {
+            val drawn = line.averagedOver(pixels)
+            assertTrue(drawn.any { it.color.hex < pale.hex }, "$pixels")
+            assertEquals(0f to 1f, drawn.first().across to drawn.last().across)
+        }
+        assertEquals(line, line.averagedOver(400f))
+    }
+
     private val ridge = listOf(SectionPoint(0.0, 0.0), SectionPoint(0.5, 0.5), SectionPoint(1.0, 0.0))
 
     private val room =

@@ -22,6 +22,7 @@ import androidx.compose.ui.graphics.drawscope.DrawScope
 import androidx.compose.ui.graphics.drawscope.clipRect
 import androidx.compose.ui.graphics.drawscope.translate
 import androidx.compose.ui.graphics.drawscope.withTransform
+import androidx.compose.ui.layout.ScaleFactor
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.IntOffset
 import androidx.compose.ui.unit.IntSize
@@ -54,12 +55,13 @@ internal fun PhotoWall(
     foreground: ImageBitmap? = null,
     opacity: Float = 1f,
     light: RoomLight = rememberRoomLight(photo, corners, foreground),
+    zoom: Float = 1f,
 ) {
     val format = remember(units) { MeasurementFormat(system = units.toTapeline()) }
     val description = remember(scene, format) { "${scene.spokenSize(format)}, in your photo" }
 
     Canvas(modifier.clipToBounds(), contentDescription = description) {
-        drawPhotoWall(scene, photo, corners, light, foreground, opacity)
+        drawPhotoWall(scene, photo, corners, light, foreground, opacity, zoom)
     }
 }
 
@@ -70,6 +72,7 @@ internal fun DrawScope.drawPhotoWall(
     light: RoomLight,
     foreground: ImageBitmap? = null,
     opacity: Float = 1f,
+    zoom: Float = 1f,
 ) {
     val shown = photo.fittedIn(size)
     drawFilling(shown, photo)
@@ -78,7 +81,16 @@ internal fun DrawScope.drawPhotoWall(
         softened(light.look.softness * shown.width / photo.width) {
             onWall(scene, placed) { viewport, wall ->
                 clipRect(wall.left, wall.top, wall.right, wall.bottom) {
-                    drawScene(scene.overPhoto(), viewport, light = light.direction.chosen(scene.photoLight))
+                    drawScene(
+                        scene.overPhoto(),
+                        viewport,
+                        light = light.direction.chosen(scene.photoLight),
+                        shrunk =
+                            ScaleFactor(
+                                zoom * (placed.averageWidth / wall.width).toFloat(),
+                                zoom * (placed.averageHeight / wall.height).toFloat(),
+                            ),
+                    )
                 }
             }
         }
