@@ -12,10 +12,12 @@ import io.github.jacobpeterson.trimlab.model.trim.BoardAndBatten
 import io.github.jacobpeterson.trimlab.model.trim.Casing
 import io.github.jacobpeterson.trimlab.model.trim.ChairRail
 import io.github.jacobpeterson.trimlab.model.trim.Crown
+import io.github.jacobpeterson.trimlab.model.trim.GridPanel
 import io.github.jacobpeterson.trimlab.model.trim.PanelSpec
 import io.github.jacobpeterson.trimlab.model.trim.PictureFrame
 import io.github.jacobpeterson.trimlab.model.trim.RunSpec
 import io.github.jacobpeterson.trimlab.model.trim.Shiplap
+import io.github.jacobpeterson.trimlab.model.trim.Slats
 
 fun WallDesign.layout(): Layout {
     val wallBounds = wall.bounds
@@ -90,6 +92,14 @@ private fun WallDesign.panelPieces(
                 .rowsIn(region)
                 .flatMap { it.notchedAround(stops) }
                 .map { (board, notches) -> Piece(layer, board, Part.BOARD, notches) }
+        }
+
+        is Slats -> {
+            spec.slatsIn(region, stops).map { Piece(layer, it, Part.SLAT) }
+        }
+
+        is GridPanel -> {
+            spec.partsIn(region, stops).map { (rect, part) -> Piece(layer, rect, part) }
         }
 
         is BeadBoard -> {

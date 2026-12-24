@@ -415,6 +415,8 @@ private fun WallDesign.moved(
         is HandleId.BoxGap -> withMeasurement(handle.layer, Measurement.BOX_GAP, to)
         is HandleId.PanelTop -> withMeasurement(handle.layer, Measurement.PANEL_HEIGHT, to)
         is HandleId.BattenSpacing -> withMeasurement(handle.layer, Measurement.BATTEN_SPACING, to)
+        is HandleId.RowSpacing -> withMeasurement(handle.layer, Measurement.ROW_SPACING, to)
+        is HandleId.SlatGap -> withMeasurement(handle.layer, Measurement.SLAT_GAP, to)
         is HandleId.BoardFace -> withMeasurement(handle.layer, Measurement.BOARD_FACE, to)
         is HandleId.BeadSpacing -> withMeasurement(handle.layer, Measurement.BEAD_SPACING, to)
         is HandleId.BoxCount -> withFrame(handle.layer) { it.widenedBy(to - from, wall.width) }

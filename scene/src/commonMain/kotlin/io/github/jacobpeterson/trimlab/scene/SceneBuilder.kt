@@ -37,7 +37,9 @@ import io.github.jacobpeterson.trimlab.scene.handles.guidesFor
 import io.github.jacobpeterson.trimlab.scene.handles.openingHandles
 import io.github.jacobpeterson.trimlab.scene.handles.panelTopHandles
 import io.github.jacobpeterson.trimlab.scene.handles.pictureFrameHandles
+import io.github.jacobpeterson.trimlab.scene.handles.rowSpacingHandles
 import io.github.jacobpeterson.trimlab.scene.handles.runEdgeHandles
+import io.github.jacobpeterson.trimlab.scene.handles.slatGapHandles
 import io.github.jacobpeterson.trimlab.scene.handles.snapGrid
 import io.github.jacobpeterson.trimlab.scene.handles.wallHandles
 import io.github.jacobpeterson.trimlab.scene.handles.widestOfEachLayer
@@ -123,6 +125,8 @@ class SceneBuilder {
             pictureFrameHandles(grid) +
             panelTopHandles(railFloor, railCeiling, grid) +
             battenSpacingHandles(grid) +
+            rowSpacingHandles(grid) +
+            slatGapHandles(grid) +
             boardFaceHandles(grid) +
             beadSpacingHandles(grid) +
             openingHandles(grid)
@@ -164,7 +168,7 @@ class SceneBuilder {
             Part.BOX -> frame((layer.spec as? PictureFrame)?.moldingWidth ?: Length.Zero)
             Part.BACKING -> listOf(Fill(bounds, layer.color))
             Part.RAIL, Part.CAP -> bands(Edge.TOP) + bounds.outline(shade)
-            Part.BATTEN -> bands(Edge.LEFT) + bounds.outline(shade)
+            Part.BATTEN, Part.SLAT -> bands(Edge.LEFT) + bounds.outline(shade)
             Part.BEADED_BOARD -> beadedBoard()
             Part.BEAD -> listOf(bounds.centreLine(shade))
             Part.BOARD -> notchedBoard()

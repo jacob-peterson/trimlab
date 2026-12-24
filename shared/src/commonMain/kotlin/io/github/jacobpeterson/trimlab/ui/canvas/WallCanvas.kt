@@ -399,6 +399,14 @@ private fun ShiplapWallPreview() = WallCanvasPreview(SampleDesigns.shiplapWall)
 @Composable
 private fun BeadBoardWallPreview() = WallCanvasPreview(SampleDesigns.beadBoardWall)
 
+@Preview(widthDp = 400, heightDp = 300)
+@Composable
+private fun SlatsWallPreview() = WallCanvasPreview(SampleDesigns.slatsWall)
+
+@Preview(widthDp = 400, heightDp = 300)
+@Composable
+private fun GridPanelWallPreview() = WallCanvasPreview(SampleDesigns.gridPanelWall)
+
 @Composable
 private fun WallCanvasPreview(design: WallDesign) =
     TrimLabPreview {

@@ -6,8 +6,10 @@ import io.github.jacobpeterson.trimlab.model.trim.Baseboard
 import io.github.jacobpeterson.trimlab.model.trim.BoardAndBatten
 import io.github.jacobpeterson.trimlab.model.trim.ChairRail
 import io.github.jacobpeterson.trimlab.model.trim.Crown
+import io.github.jacobpeterson.trimlab.model.trim.GridPanel
 import io.github.jacobpeterson.trimlab.model.trim.PictureFrame
 import io.github.jacobpeterson.trimlab.model.trim.RunSpec
+import io.github.jacobpeterson.trimlab.model.trim.Slats
 
 fun WallDesign.validate(): List<DesignProblem> =
     buildList {
@@ -66,8 +68,14 @@ private fun WallDesign.smallBoxes(): List<DesignProblem> =
 
 private fun WallDesign.crampedBattens(): List<DesignProblem> =
     layers.mapNotNull { layer ->
-        val spec = layer.spec as? BoardAndBatten ?: return@mapNotNull null
-        DesignProblem.BattensDoNotFit(layer.id).takeIf { spec.battenCountIn(wall.width) < 2 }
+        val count =
+            when (val spec = layer.spec) {
+                is BoardAndBatten -> spec.battenCountIn(wall.width)
+                is GridPanel -> spec.battenCountIn(wall.width)
+                is Slats -> spec.slatCountIn(wall.width)
+                else -> return@mapNotNull null
+            }
+        DesignProblem.BattensDoNotFit(layer.id).takeIf { count < 2 }
     }
 
 private fun WallDesign.crownOverlaps(): List<DesignProblem> =

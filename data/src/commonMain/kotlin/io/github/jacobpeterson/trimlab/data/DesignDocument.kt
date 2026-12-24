@@ -19,10 +19,13 @@ import io.github.jacobpeterson.trimlab.model.trim.BoardAndBatten
 import io.github.jacobpeterson.trimlab.model.trim.Casing
 import io.github.jacobpeterson.trimlab.model.trim.ChairRail
 import io.github.jacobpeterson.trimlab.model.trim.Crown
+import io.github.jacobpeterson.trimlab.model.trim.GridPanel
+import io.github.jacobpeterson.trimlab.model.trim.PanelSpec
 import io.github.jacobpeterson.trimlab.model.trim.PictureFrame
 import io.github.jacobpeterson.trimlab.model.trim.Profile
 import io.github.jacobpeterson.trimlab.model.trim.Region
 import io.github.jacobpeterson.trimlab.model.trim.Shiplap
+import io.github.jacobpeterson.trimlab.model.trim.Slats
 import io.github.jacobpeterson.trimlab.model.trim.TrimSpec
 import kotlinx.serialization.SerialName
 import kotlinx.serialization.Serializable
@@ -120,6 +123,9 @@ private sealed interface SpecDocument {
     ) : SpecDocument
 
     @Serializable
+    sealed interface PanelDocument : SpecDocument
+
+    @Serializable
     @SerialName("picture-frame")
     data class PictureFrameDocument(
         val boxCount: Int,
@@ -131,7 +137,7 @@ private sealed interface SpecDocument {
         val region: Region,
         override val profile: Profile,
         val upperRowHeights: List<Long>,
-    ) : SpecDocument
+    ) : PanelDocument
 
     @Serializable
     @SerialName("board-and-batten")
@@ -143,7 +149,7 @@ private sealed interface SpecDocument {
         val region: Region,
         override val profile: Profile,
         val top: Long? = null,
-    ) : SpecDocument
+    ) : PanelDocument
 
     @Serializable
     @SerialName("bead-board")
@@ -154,7 +160,28 @@ private sealed interface SpecDocument {
         val region: Region,
         override val profile: Profile,
         val top: Long? = null,
-    ) : SpecDocument
+    ) : PanelDocument
+
+    @Serializable
+    @SerialName("slats")
+    data class SlatsDocument(
+        val slatWidth: Long,
+        val targetGap: Long,
+        val region: Region,
+        override val profile: Profile,
+        val top: Long? = null,
+    ) : PanelDocument
+
+    @Serializable
+    @SerialName("grid-panel")
+    data class GridPanelDocument(
+        val battenWidth: Long,
+        val targetSpacing: Long,
+        val targetRowSpacing: Long,
+        val region: Region,
+        override val profile: Profile,
+        val top: Long? = null,
+    ) : PanelDocument
 
     @Serializable
     @SerialName("shiplap")
@@ -164,7 +191,7 @@ private sealed interface SpecDocument {
         val balance: Balance,
         val region: Region,
         override val profile: Profile,
-    ) : SpecDocument
+    ) : PanelDocument
 }
 
 private fun WallDesign.document() =
@@ -239,6 +266,13 @@ private fun TrimSpec.document(): SpecDocument =
             SpecDocument.CasingDocument(width.ticks, profile)
         }
 
+        is PanelSpec -> {
+            panelDocument()
+        }
+    }
+
+private fun PanelSpec.panelDocument(): SpecDocument.PanelDocument =
+    when (this) {
         is PictureFrame -> {
             SpecDocument.PictureFrameDocument(
                 boxCount,
@@ -276,6 +310,21 @@ private fun TrimSpec.document(): SpecDocument =
             )
         }
 
+        is Slats -> {
+            SpecDocument.SlatsDocument(slatWidth.ticks, targetGap.ticks, region, profile, top?.ticks)
+        }
+
+        is GridPanel -> {
+            SpecDocument.GridPanelDocument(
+                battenWidth.ticks,
+                targetSpacing.ticks,
+                targetRowSpacing.ticks,
+                region,
+                profile,
+                top?.ticks,
+            )
+        }
+
         is Shiplap -> {
             SpecDocument.ShiplapDocument(boardFace.ticks, gap.ticks, balance, region, profile)
         }
@@ -299,6 +348,13 @@ private fun SpecDocument.spec(): TrimSpec =
             Casing(Length(width), profile)
         }
 
+        is SpecDocument.PanelDocument -> {
+            panelSpec()
+        }
+    }
+
+private fun SpecDocument.PanelDocument.panelSpec(): PanelSpec =
+    when (this) {
         is SpecDocument.PictureFrameDocument -> {
             PictureFrame(
                 boxCount,
@@ -330,6 +386,21 @@ private fun SpecDocument.spec(): TrimSpec =
                 Length(beadSpacing),
                 Length(boardWidth),
                 Length(capHeight),
+                region,
+                profile,
+                top?.let(::Length),
+            )
+        }
+
+        is SpecDocument.SlatsDocument -> {
+            Slats(Length(slatWidth), Length(targetGap), region, profile, top?.let(::Length))
+        }
+
+        is SpecDocument.GridPanelDocument -> {
+            GridPanel(
+                Length(battenWidth),
+                Length(targetSpacing),
+                Length(targetRowSpacing),
                 region,
                 profile,
                 top?.let(::Length),

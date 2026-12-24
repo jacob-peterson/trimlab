@@ -216,6 +216,10 @@ internal fun WallDesign.nameOf(
                 "batten"
             }
 
+            Part.SLAT -> {
+                "slat"
+            }
+
             Part.RAIL -> {
                 "rail"
             }

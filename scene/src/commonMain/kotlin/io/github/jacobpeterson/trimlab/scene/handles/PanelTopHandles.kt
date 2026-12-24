@@ -18,7 +18,11 @@ internal fun Layout.panelTopHandles(
     return pieces.filter { it.layer.spec is WainscotSpec }.groupBy { it.layer }.mapNotNull { (layer, parts) ->
         val spec = layer.spec as? WainscotSpec ?: return@mapNotNull null
         val top = parts.maxOf { it.bounds.top }
-        val highest = parts.filter { it.bounds.top == top }.maxBy { it.bounds.width }.bounds
+        val highest =
+            parts.map { it.bounds }.filter { it.top == top }.let { reaching ->
+                val widest = reaching.maxOf { it.width }
+                reaching.filter { it.width == widest }.run { get(size / 2) }
+            }
         val range = minOf(floor + spec.lowestTop, ceiling)..ceiling
         Handle(
             id = HandleId.PanelTop(layer.id),

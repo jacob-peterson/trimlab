@@ -87,6 +87,17 @@ class EveryTrimAroundOpeningsTest {
                     assertEquals(wall.width - Length.inches(40) * 2, cuts.of(Part.CAP).total)
                 }
 
+                TrimKind.SLATS -> {
+                    val shorterThanTheWall = cuts.of(Part.SLAT).filter { it.length < wall.height }
+                    assertEquals(3, shorterThanTheWall.size)
+                }
+
+                TrimKind.GRID_PANEL -> {
+                    assertEquals(wall.width, cuts.of(Part.RAIL).maxOf { it.length })
+                    assertEquals(Length.inches(10), cuts.of(Part.RAIL).minOf { it.length })
+                    assertTrue(cuts.of(Part.BATTEN).all { it.length < Length.inches(24) })
+                }
+
                 TrimKind.CASING -> {
                     assertEquals(
                         listOf(EndCut.MITER_AND_SQUARE to 2, EndCut.MITER to 5),

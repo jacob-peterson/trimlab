@@ -285,8 +285,14 @@ private val Groups: List<Pair<String, List<Card>>> =
     listOf(
         "Runs" to listOf(TrimKind.BASEBOARD, TrimKind.CHAIR_RAIL, TrimKind.CROWN, TrimKind.CASING).map(Card::Trim),
         "Panels" to
-            listOf(TrimKind.PICTURE_FRAME, TrimKind.BOARD_AND_BATTEN, TrimKind.SHIPLAP, TrimKind.BEAD_BOARD)
-                .map(Card::Trim),
+            listOf(
+                TrimKind.PICTURE_FRAME,
+                TrimKind.BOARD_AND_BATTEN,
+                TrimKind.SHIPLAP,
+                TrimKind.BEAD_BOARD,
+                TrimKind.SLATS,
+                TrimKind.GRID_PANEL,
+            ).map(Card::Trim),
         "Openings" to OpeningKind.entries.map(Card::Hole),
     )
 

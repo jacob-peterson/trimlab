@@ -12,6 +12,7 @@ import io.github.jacobpeterson.trimlab.model.TrimLayer
 import io.github.jacobpeterson.trimlab.model.WallDesign
 import io.github.jacobpeterson.trimlab.model.trim.Profile
 import io.github.jacobpeterson.trimlab.model.trim.Region
+import io.github.jacobpeterson.trimlab.model.trim.Slats
 import io.github.jacobpeterson.trimlab.model.trim.Standard
 import io.github.jacobpeterson.trimlab.model.trim.TrimKind
 import io.github.jacobpeterson.trimlab.scene.Dimension
@@ -43,6 +44,9 @@ internal val Measurement.displayName: String
             Measurement.BOARD_GAP -> "Gap between boards"
             Measurement.BEAD_SPACING -> "Bead spacing"
             Measurement.BOARD_WIDTH -> "Board width"
+            Measurement.SLAT_WIDTH -> "Slat width"
+            Measurement.SLAT_GAP -> "Gap between slats"
+            Measurement.ROW_SPACING -> "Row spacing"
             Measurement.CASING_WIDTH -> "Casing width"
         }
 
@@ -56,6 +60,8 @@ internal val TrimKind.displayName: String
             TrimKind.BOARD_AND_BATTEN -> "Board and batten"
             TrimKind.SHIPLAP -> "Shiplap"
             TrimKind.BEAD_BOARD -> "Bead board"
+            TrimKind.SLATS -> "Vertical slats"
+            TrimKind.GRID_PANEL -> "Grid panels"
             TrimKind.CASING -> "Casing"
         }
 
@@ -109,6 +115,8 @@ internal val HandleId.displayName: String
             is HandleId.RowSplit -> "Split between rows ${split + 1} and ${split + 2}"
             is HandleId.PanelTop -> Measurement.PANEL_HEIGHT.displayName
             is HandleId.BattenSpacing -> Measurement.BATTEN_SPACING.displayName
+            is HandleId.RowSpacing -> Measurement.ROW_SPACING.displayName
+            is HandleId.SlatGap -> Measurement.SLAT_GAP.displayName
             is HandleId.BoardFace -> Measurement.BOARD_FACE.displayName
             is HandleId.BeadSpacing -> Measurement.BEAD_SPACING.displayName
             is HandleId.OpeningPosition -> "Opening position"
@@ -139,6 +147,7 @@ internal val Guide.displayName: String
                     Geometry.CENTRE_BEAD -> "centre bead"
                     Geometry.FLOOR -> "floor"
                     Geometry.IN_LINE -> "in line"
+                    Geometry.SQUARE -> "squares"
                 }
             }
         }
@@ -203,7 +212,9 @@ internal fun DesignProblem.message(
         }
 
         is DesignProblem.BattensDoNotFit -> {
-            "${design.nameOf(layerId)} has no room for a batten at each end"
+            val name = design.nameOf(layerId)
+            val slats = design.layer(layerId)?.spec is Slats
+            if (slats) "$name have no room for a slat at each end" else "$name has no room for a batten at each end"
         }
 
         is DesignProblem.BoxTooSmall -> {

@@ -28,6 +28,7 @@ enum class Part {
     BOX,
     BACKING,
     BATTEN,
+    SLAT,
     RAIL,
     BOARD,
     BEADED_BOARD,

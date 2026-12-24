@@ -75,4 +75,6 @@ private val Measurement.runsAcross: Boolean
                 Measurement.BATTEN_SPACING,
                 Measurement.BEAD_SPACING,
                 Measurement.BOARD_WIDTH,
+                Measurement.SLAT_WIDTH,
+                Measurement.SLAT_GAP,
             )

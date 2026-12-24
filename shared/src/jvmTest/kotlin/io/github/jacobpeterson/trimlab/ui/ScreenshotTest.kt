@@ -322,6 +322,8 @@ private fun designWith(kind: TrimKind): WallDesign =
         TrimKind.BOARD_AND_BATTEN -> SampleDesigns.boardAndBattenWall
         TrimKind.SHIPLAP -> SampleDesigns.shiplapWall
         TrimKind.BEAD_BOARD -> SampleDesigns.beadBoardWall
+        TrimKind.SLATS -> SampleDesigns.slatsWall
+        TrimKind.GRID_PANEL -> SampleDesigns.gridPanelWall
         TrimKind.CASING -> SampleDesigns.casingWall
     }
 

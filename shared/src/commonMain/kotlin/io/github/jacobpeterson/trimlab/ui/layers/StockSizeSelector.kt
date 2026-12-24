@@ -115,7 +115,13 @@ internal fun stockSizesTag(measurement: Measurement): String = "stock-sizes-${me
 
 private val ChipLead = 32.dp
 
-private val BoughtAsLumber = setOf(Measurement.BATTEN_WIDTH, Measurement.TOP_RAIL_HEIGHT, Measurement.CAP_HEIGHT)
+private val BoughtAsLumber =
+    setOf(
+        Measurement.BATTEN_WIDTH,
+        Measurement.TOP_RAIL_HEIGHT,
+        Measurement.CAP_HEIGHT,
+        Measurement.SLAT_WIDTH,
+    )
 
 @Preview(widthDp = 360)
 @Composable

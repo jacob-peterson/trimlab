@@ -56,6 +56,7 @@ Measuring with the camera also shipped in 0.2. It leaves the app in 0.3.
 - Take or choose a photo of the wall and drag its four corners onto the wall's corners. The design is warped onto it in perspective, so you see your real room with the new trim.
 - Trim goes behind what stands in front of the wall, like a couch: the phone finds it in the photo, and you paint in what it missed or rub out what it got wrong.
 - The photo is where you design: a new design asks for a photo first, with a drawn wall as the other choice, and trim is selected and dragged right on it.
+- Two more panels: vertical slats with even gaps, and grid panels, which are battens and rails that make squares or rectangles.
 - The photo is a layer like any other. Hide it to see the flat drawing, delete it to go back to a drawn wall, and add one later from the Add sheet.
 
 **Later**
@@ -204,6 +205,8 @@ The layout engine is a pure function from `WallDesign` to a `Layout` of placed p
 - **Picture-frame boxes:** with region width W, box count n, side margin m and gap g, each box is (W − 2m − (n − 1)g) / n wide. Box height is the region height minus top and bottom margins. Defaults: m = g, so spacing looks even. Rows stack boxes over each other, split by the same gap g: each row above the bottom one keeps its own height and the bottom row takes what is left. When the region changes height, for example when a chair rail is added or moved, the rows scale to keep their proportions. A new row count starts with equal upper rows and a bottom row twice as tall, and a row is never shorter than three molding widths, which caps the count.
 - **Board and batten:** battens sit at both ends, and the count is chosen so the actual spacing is as close as possible to the target. Spacing = (W − n·b) / (n − 1) for n battens of width b. Dragging the spacing handle changes the target, and the engine picks a new n.
 - **Bead board:** narrow vertical boards across the region, each with beads at an even spacing, and a cap rail along the top. The spacing is spread across the region like batten spacing, so the beads at both ends match.
+- **Vertical slats:** narrow strips from end to end with the wall showing between them. The count is the one whose gap is nearest the target, like battens, and each space beside, above and below an opening is laid out on its own, so a slat always sits against the casing.
+- **Grid panels:** rails run right across at even heights, and battens are cut to fit between them. Columns and rows each have their own target spacing, and the row grip snaps to the column spacing to make squares. Rows are set out once for the whole panel, so they line up on both sides of an opening.
 - **Shiplap:** rows of board face plus gap up the region. `Balance` decides where the ripped board goes (top, bottom, or split evenly) so you never get a sliver under 1/2 of a board.
 
 **Remainders.** Integer ticks divide unevenly, so the engine spreads leftover ticks one per piece from the centre outwards. Totals always add up to the wall width exactly, and a test asserts it for every trim type.

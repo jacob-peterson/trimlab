@@ -3,7 +3,6 @@ package io.github.jacobpeterson.trimlab.model.trim
 import io.github.jacobpeterson.tapeline.Length
 import io.github.jacobpeterson.trimlab.model.Measurement
 import io.github.jacobpeterson.trimlab.model.Wall
-import kotlin.math.abs
 
 data class BoardAndBatten(
     val battenWidth: Length,
@@ -46,25 +45,7 @@ data class BoardAndBatten(
 
     override val lowestTop: Length get() = topRailHeight + capHeight + battenWidth
 
-    fun battenCountIn(width: Length): Int {
-        if (battenWidth <= Length.Zero) return 0
-        val most = width.ticks / battenWidth.ticks
-        if (most < 2) return 0
-        val guess = (width + targetSpacing).ticks / (battenWidth + targetSpacing).ticks.coerceAtLeast(1)
-        return listOf(guess, guess + 1)
-            .map { it.coerceIn(2, most) }
-            .distinct()
-            .minWith(compareBy<Long> { missFor(it, width) }.thenBy { it })
-            .toInt()
-    }
-
-    private fun missFor(
-        count: Long,
-        width: Length,
-    ): Double {
-        val spacing = (width.ticks - count * battenWidth.ticks).toDouble() / (count - 1)
-        return abs(spacing - targetSpacing.ticks)
-    }
+    fun battenCountIn(width: Length): Int = EvenSpacing(battenWidth, targetSpacing).countIn(width)
 
     companion object {
         val StockBattenWidths =

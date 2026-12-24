@@ -62,6 +62,14 @@ sealed interface HandleId {
         override val layer: LayerId,
     ) : HandleId
 
+    data class RowSpacing(
+        override val layer: LayerId,
+    ) : HandleId
+
+    data class SlatGap(
+        override val layer: LayerId,
+    ) : HandleId
+
     data class BoardFace(
         override val layer: LayerId,
     ) : HandleId

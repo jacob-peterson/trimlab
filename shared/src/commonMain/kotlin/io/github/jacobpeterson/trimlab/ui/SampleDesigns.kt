@@ -16,9 +16,11 @@ import io.github.jacobpeterson.trimlab.model.trim.BeadBoard
 import io.github.jacobpeterson.trimlab.model.trim.BoardAndBatten
 import io.github.jacobpeterson.trimlab.model.trim.Casing
 import io.github.jacobpeterson.trimlab.model.trim.ChairRail
+import io.github.jacobpeterson.trimlab.model.trim.GridPanel
 import io.github.jacobpeterson.trimlab.model.trim.PictureFrame
 import io.github.jacobpeterson.trimlab.model.trim.Region
 import io.github.jacobpeterson.trimlab.model.trim.Shiplap
+import io.github.jacobpeterson.trimlab.model.trim.Slats
 import io.github.jacobpeterson.trimlab.scene.handles.HandleId
 
 internal object SampleDesigns {
@@ -117,6 +119,28 @@ internal object SampleDesigns {
     val beadBoardWall =
         chairRailWall.copy(
             layers = chairRailWall.layers + TrimLayer(beadBoard, BeadBoard.forWall(wall), TrimLayer.DefaultColor),
+        )
+
+    val slats = LayerId("slats")
+
+    val slatsWall =
+        emptyWall.copy(
+            layers =
+                listOf(
+                    TrimLayer(slats, Slats.forWall(wall), TrimLayer.DefaultColor),
+                    TrimLayer(baseboard, Baseboard.forWall(wall), TrimLayer.DefaultColor),
+                ),
+        )
+
+    val gridPanel = LayerId("grid-panel")
+
+    val gridPanelWall =
+        emptyWall.copy(
+            layers =
+                listOf(
+                    TrimLayer(gridPanel, GridPanel.forWall(wall), TrimLayer.DefaultColor),
+                    TrimLayer(baseboard, Baseboard.forWall(wall), TrimLayer.DefaultColor),
+                ),
         )
 
     val casing = LayerId("casing")

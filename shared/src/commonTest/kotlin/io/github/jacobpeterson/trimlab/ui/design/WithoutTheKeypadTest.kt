@@ -60,6 +60,8 @@ class WithoutTheKeypadTest : ComposeUiTest() {
             SampleDesigns.boardAndBattenAloneWall to SampleDesigns.boardAndBatten,
             SampleDesigns.shiplapWall to SampleDesigns.shiplap,
             SampleDesigns.beadBoardWall to SampleDesigns.beadBoard,
+            SampleDesigns.slatsWall to SampleDesigns.slats,
+            SampleDesigns.gridPanelWall to SampleDesigns.gridPanel,
             SampleDesigns.casingWall to SampleDesigns.casing,
         )
 
@@ -121,7 +123,13 @@ class WithoutTheKeypadTest : ComposeUiTest() {
         size: Length,
     ): String {
         val shown = size.format(MeasurementFormat())
-        val sawn = setOf(Measurement.BATTEN_WIDTH, Measurement.TOP_RAIL_HEIGHT, Measurement.CAP_HEIGHT)
+        val sawn =
+            setOf(
+                Measurement.BATTEN_WIDTH,
+                Measurement.TOP_RAIL_HEIGHT,
+                Measurement.CAP_HEIGHT,
+                Measurement.SLAT_WIDTH,
+            )
         val lumber = Lumber.withFace(size)?.takeIf { measurement in sawn }
         return if (lumber == null) shown else "${lumber.nominal} · $shown"
     }

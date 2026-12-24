@@ -31,6 +31,7 @@ enum class Geometry {
     CENTRE_BEAD,
     FLOOR,
     IN_LINE,
+    SQUARE,
 }
 
 val StudSpacing: Length = Length.inches(16)

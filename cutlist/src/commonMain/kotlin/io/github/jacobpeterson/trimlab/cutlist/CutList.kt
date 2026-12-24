@@ -78,7 +78,7 @@ private fun Piece.cuts(): List<Cut> =
             listOf(Cut(Material(layer.id, part, face), bounds.width, 1, EndCut.SQUARE, cuts))
         }
 
-        Part.BATTEN -> {
+        Part.BATTEN, Part.SLAT -> {
             listOf(Cut(Material(layer.id, part, bounds.width), bounds.height, 1, EndCut.SQUARE))
         }
 

@@ -60,7 +60,7 @@ private val Piece.depth: Length
 private val Piece.width: Length
     get() =
         when (part) {
-            Part.BATTEN, Part.CASING_LEG, Part.CASING_SIDE, Part.BEAD -> bounds.width
+            Part.BATTEN, Part.SLAT, Part.CASING_LEG, Part.CASING_SIDE, Part.BEAD -> bounds.width
             Part.BOX -> (layer.spec as? PictureFrame)?.moldingWidth ?: Length.Zero
             else -> bounds.height
         }
@@ -69,7 +69,7 @@ private fun Piece.modeled(): List<SceneElement> =
     when (part) {
         Part.BOX -> frame()
         Part.BEAD -> listOf(molding(beadAndGrooves().corners(Edge.LEFT), Edge.LEFT, RoundedBead))
-        Part.BATTEN -> listOf(molding(bounds.corners(Edge.LEFT), Edge.LEFT))
+        Part.BATTEN, Part.SLAT -> listOf(molding(bounds.corners(Edge.LEFT), Edge.LEFT))
         Part.CASING_LEG, Part.CASING_SIDE -> side().let { listOf(molding(bounds.corners(it), it)) }
         Part.CASING_HEAD -> listOf(molding(miteredCorners(Edge.TOP, bounds), Edge.TOP))
         Part.CASING_SILL -> listOf(molding(miteredCorners(Edge.BOTTOM, bounds), Edge.BOTTOM))

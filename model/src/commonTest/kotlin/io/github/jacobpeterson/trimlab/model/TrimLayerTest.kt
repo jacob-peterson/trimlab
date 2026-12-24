@@ -7,9 +7,11 @@ import io.github.jacobpeterson.trimlab.model.trim.BoardAndBatten
 import io.github.jacobpeterson.trimlab.model.trim.Casing
 import io.github.jacobpeterson.trimlab.model.trim.ChairRail
 import io.github.jacobpeterson.trimlab.model.trim.Crown
+import io.github.jacobpeterson.trimlab.model.trim.GridPanel
 import io.github.jacobpeterson.trimlab.model.trim.PictureFrame
 import io.github.jacobpeterson.trimlab.model.trim.Profile
 import io.github.jacobpeterson.trimlab.model.trim.Shiplap
+import io.github.jacobpeterson.trimlab.model.trim.Slats
 import io.github.jacobpeterson.trimlab.model.trim.TrimSpec
 import kotlin.test.Test
 import kotlin.test.assertEquals
@@ -49,6 +51,8 @@ class TrimLayerTest {
                 BoardAndBatten.forWall(wall),
                 Shiplap.forWall(wall),
                 BeadBoard.forWall(wall),
+                Slats.forWall(wall),
+                GridPanel.forWall(wall),
                 Casing.forWall(wall),
             )
 
@@ -62,6 +66,8 @@ class TrimLayerTest {
                     is BoardAndBatten -> "board and batten"
                     is Shiplap -> "shiplap"
                     is BeadBoard -> "bead board"
+                    is Slats -> "slats"
+                    is GridPanel -> "grid panels"
                     is Casing -> "casing"
                 }
             }
@@ -75,6 +81,8 @@ class TrimLayerTest {
                 "board and batten",
                 "shiplap",
                 "bead board",
+                "slats",
+                "grid panels",
                 "casing",
             ),
             names,

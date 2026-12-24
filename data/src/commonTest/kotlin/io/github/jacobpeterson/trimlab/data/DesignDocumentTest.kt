@@ -19,10 +19,12 @@ import io.github.jacobpeterson.trimlab.model.trim.BoardAndBatten
 import io.github.jacobpeterson.trimlab.model.trim.Casing
 import io.github.jacobpeterson.trimlab.model.trim.ChairRail
 import io.github.jacobpeterson.trimlab.model.trim.Crown
+import io.github.jacobpeterson.trimlab.model.trim.GridPanel
 import io.github.jacobpeterson.trimlab.model.trim.PictureFrame
 import io.github.jacobpeterson.trimlab.model.trim.Profile
 import io.github.jacobpeterson.trimlab.model.trim.Region
 import io.github.jacobpeterson.trimlab.model.trim.Shiplap
+import io.github.jacobpeterson.trimlab.model.trim.Slats
 import kotlin.test.Test
 import kotlin.test.assertEquals
 import kotlin.test.assertFalse
@@ -65,6 +67,14 @@ class DesignDocumentTest {
                         Length.inches(1, 1, 2),
                         Region.FULL_HEIGHT,
                         top = Length.inches(40),
+                    ),
+                    Slats(Length.inches(1), Length.inches(0, 1, 2), Region.ABOVE_RAIL, top = Length.inches(44)),
+                    GridPanel(
+                        Length.inches(3),
+                        Length.inches(18),
+                        Length.inches(24),
+                        Region.BELOW_RAIL,
+                        top = Length.inches(50),
                     ),
                     Shiplap(Length.inches(5, 1, 2), Length.inches(0, 1, 8), Balance.TOP, Region.ABOVE_RAIL),
                 ).mapIndexed { index, spec ->
