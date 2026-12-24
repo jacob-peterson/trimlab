@@ -17,13 +17,14 @@ class BeadBoardTest {
     private val beadBoard = BeadBoard.forWall(wall)
 
     @Test
-    fun aNewBeadBoardUsesThreeAndAHalfInchBoardsWithACentreBeadBelowTheRail() {
+    fun aNewBeadBoardUsesThreeAndAHalfInchBoardsWithACentreBeadHalfwayUpTheWall() {
         assertEquals(
             BeadBoard(
                 beadSpacing = Length.inches(1, 3, 4),
                 boardWidth = Length.inches(3, 1, 2),
                 capHeight = Length.inches(1, 1, 2),
                 region = Region.BELOW_RAIL,
+                top = Length.inches(48),
             ),
             beadBoard,
         )
@@ -38,6 +39,7 @@ class BeadBoardTest {
         )
         assertEquals(Length.inches(5), beadBoard.withMeasurement(Measurement.BOARD_WIDTH, Length.inches(5))?.boardWidth)
         assertEquals(Length.inches(2), beadBoard.withMeasurement(Measurement.CAP_HEIGHT, Length.inches(2))?.capHeight)
+        assertEquals(Length.inches(40), beadBoard.withMeasurement(Measurement.PANEL_HEIGHT, Length.inches(40))?.top)
         assertNull(beadBoard.withMeasurement(Measurement.BOARD_FACE, Length.inches(2)))
     }
 
@@ -52,6 +54,6 @@ class BeadBoardTest {
 
         assertEquals(Length.Zero..wall.width, design.rangeOf(LayerId("bead-board"), Measurement.BEAD_SPACING))
         assertEquals(Length.Zero..wall.width, design.rangeOf(LayerId("bead-board"), Measurement.BOARD_WIDTH))
-        assertEquals(Length.Zero..wall.height, design.rangeOf(LayerId("bead-board"), Measurement.CAP_HEIGHT))
+        assertEquals(Length.Zero..Length.inches(48), design.rangeOf(LayerId("bead-board"), Measurement.CAP_HEIGHT))
     }
 }

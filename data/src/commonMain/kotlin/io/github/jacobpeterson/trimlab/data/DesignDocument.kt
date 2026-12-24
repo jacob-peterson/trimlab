@@ -153,6 +153,7 @@ private sealed interface SpecDocument {
         val capHeight: Long,
         val region: Region,
         override val profile: Profile,
+        val top: Long? = null,
     ) : SpecDocument
 
     @Serializable
@@ -265,7 +266,14 @@ private fun TrimSpec.document(): SpecDocument =
         }
 
         is BeadBoard -> {
-            SpecDocument.BeadBoardDocument(beadSpacing.ticks, boardWidth.ticks, capHeight.ticks, region, profile)
+            SpecDocument.BeadBoardDocument(
+                beadSpacing.ticks,
+                boardWidth.ticks,
+                capHeight.ticks,
+                region,
+                profile,
+                top?.ticks,
+            )
         }
 
         is Shiplap -> {
@@ -318,7 +326,14 @@ private fun SpecDocument.spec(): TrimSpec =
         }
 
         is SpecDocument.BeadBoardDocument -> {
-            BeadBoard(Length(beadSpacing), Length(boardWidth), Length(capHeight), region, profile)
+            BeadBoard(
+                Length(beadSpacing),
+                Length(boardWidth),
+                Length(capHeight),
+                region,
+                profile,
+                top?.let(::Length),
+            )
         }
 
         is SpecDocument.ShiplapDocument -> {

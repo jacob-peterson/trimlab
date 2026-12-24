@@ -67,6 +67,7 @@ import io.github.jacobpeterson.trimlab.model.trim.Crown
 import io.github.jacobpeterson.trimlab.model.trim.PanelSpec
 import io.github.jacobpeterson.trimlab.model.trim.PictureFrame
 import io.github.jacobpeterson.trimlab.model.trim.Shiplap
+import io.github.jacobpeterson.trimlab.model.trim.WainscotSpec
 import io.github.jacobpeterson.trimlab.ui.AppIcon
 import io.github.jacobpeterson.trimlab.ui.EditorAction
 import io.github.jacobpeterson.trimlab.ui.SampleDesigns
@@ -298,7 +299,7 @@ internal fun TrimLayer.summary(
             ?.let { " · ${it.displayName}" }
             .orEmpty()
     val tall =
-        (spec as? BoardAndBatten)
+        (spec as? WainscotSpec)
             ?.top
             ?.let { state.design.measurementsOf(this)[Measurement.PANEL_HEIGHT] }
             ?.let { " · ${it.format(format)} tall" }
@@ -330,7 +331,7 @@ internal fun TrimLayer.summary(
         }
 
         is BeadBoard -> {
-            "${count(pieces - 1, "board", "boards")}$where"
+            "${count(pieces - 1, "board", "boards")}$where$tall"
         }
 
         is Casing -> {

@@ -21,7 +21,6 @@ import io.github.jacobpeterson.trimlab.model.measurementsOf
 import io.github.jacobpeterson.trimlab.model.newOpening
 import io.github.jacobpeterson.trimlab.model.spanOf
 import io.github.jacobpeterson.trimlab.model.trim.Balance
-import io.github.jacobpeterson.trimlab.model.trim.BoardAndBatten
 import io.github.jacobpeterson.trimlab.model.trim.MoldingSpec
 import io.github.jacobpeterson.trimlab.model.trim.PanelSpec
 import io.github.jacobpeterson.trimlab.model.trim.PictureFrame
@@ -29,6 +28,7 @@ import io.github.jacobpeterson.trimlab.model.trim.Profile
 import io.github.jacobpeterson.trimlab.model.trim.Region
 import io.github.jacobpeterson.trimlab.model.trim.Shiplap
 import io.github.jacobpeterson.trimlab.model.trim.TrimSpec
+import io.github.jacobpeterson.trimlab.model.trim.WainscotSpec
 import io.github.jacobpeterson.trimlab.model.validate
 import io.github.jacobpeterson.trimlab.scene.SceneBuilder
 import io.github.jacobpeterson.trimlab.scene.handles.Guide
@@ -481,7 +481,7 @@ private fun WallDesign.withMeasurement(
 ): WallDesign? =
     withSpec(layer) {
         val fillsTheWall = measurement == Measurement.PANEL_HEIGHT && value >= ceiling()
-        if (fillsTheWall && it is BoardAndBatten) it.copy(top = null) else it.withMeasurement(measurement, value)
+        if (fillsTheWall && it is WainscotSpec) it.withTop(null) else it.withMeasurement(measurement, value)
     }
 
 private fun WallDesign.withSpec(

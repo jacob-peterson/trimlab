@@ -12,13 +12,15 @@ data class BoardAndBatten(
     val capHeight: Length,
     override val region: Region = Region.BELOW_RAIL,
     override val profile: Profile = Profile.FLAT,
-    val top: Length? = null,
-) : PanelSpec {
+    override val top: Length? = null,
+) : WainscotSpec {
     override val kind: TrimKind get() = TrimKind.BOARD_AND_BATTEN
 
     override val standards: List<Standard> get() = Standards
 
     override fun withRegion(region: Region): BoardAndBatten = copy(region = region)
+
+    override fun withTop(top: Length?): BoardAndBatten = copy(top = top)
 
     override val measurements: Map<Measurement, Length>
         get() =
@@ -34,7 +36,7 @@ data class BoardAndBatten(
         value: Length,
     ): BoardAndBatten? =
         when (measurement) {
-            Measurement.PANEL_HEIGHT -> copy(top = value)
+            Measurement.PANEL_HEIGHT -> withTop(value)
             Measurement.BATTEN_WIDTH -> copy(battenWidth = value)
             Measurement.BATTEN_SPACING -> copy(targetSpacing = value)
             Measurement.TOP_RAIL_HEIGHT -> copy(topRailHeight = value)
@@ -42,7 +44,7 @@ data class BoardAndBatten(
             else -> null
         }
 
-    val lowestBoard: Length get() = topRailHeight + capHeight + battenWidth
+    override val lowestTop: Length get() = topRailHeight + capHeight + battenWidth
 
     fun battenCountIn(width: Length): Int {
         if (battenWidth <= Length.Zero) return 0
@@ -94,14 +96,22 @@ data class BoardAndBatten(
 
         val DefaultCapHeight = StockCaps.default
 
-        private val Standards: List<Standard> = listOf(StockBattenWidths, StockTopRails, StockCaps)
+        private val Standards: List<Standard> =
+            listOf(WainscotSpec.StandardTop, StockBattenWidths, StockTopRails, StockCaps)
 
-        @Suppress("UnusedParameter")
         fun forWall(
             wall: Wall,
             region: Region = Region.BELOW_RAIL,
             profile: Profile = Profile.FLAT,
         ): BoardAndBatten =
-            BoardAndBatten(DefaultBattenWidth, DefaultSpacing, DefaultTopRailHeight, DefaultCapHeight, region, profile)
+            BoardAndBatten(
+                DefaultBattenWidth,
+                DefaultSpacing,
+                DefaultTopRailHeight,
+                DefaultCapHeight,
+                region,
+                profile,
+                top = WainscotSpec.StandardTop.valueOn(wall),
+            )
     }
 }

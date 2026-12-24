@@ -36,6 +36,8 @@ class BeadBoardSceneTest {
         wall: Wall = this.wall,
     ) = SceneBuilder().build(WallDesign(wall, listOf(TrimLayer(layer, spec, trim)), UnitSystem.IMPERIAL))
 
+    private val Scene.spacingHandles: List<Handle> get() = layerHandles.filter { it.id is HandleId.BeadSpacing }
+
     @Test
     fun eachBeadIsAShadedLineDownItsBoard() {
         val beads =
@@ -85,13 +87,13 @@ class BeadBoardSceneTest {
                     span = Length.Zero..Length.inches(29),
                 ),
             ),
-            scene().layerHandles,
+            scene().spacingHandles,
         )
     }
 
     @Test
     fun aRippedFirstBoardPutsTheHandleOnTheSecondBoard() {
-        val handle = scene(wall = wall.copy(width = Length.inches(26))).layerHandles.single()
+        val handle = scene(wall = wall.copy(width = Length.inches(26))).spacingHandles.single()
 
         assertEquals(Length.inches(6), handle.at.x)
     }
@@ -117,6 +119,6 @@ class BeadBoardSceneTest {
 
     @Test
     fun withNoBeadThereIsNoSpacingHandle() {
-        assertEquals(emptyList(), scene(beadBoard.copy(beadSpacing = Length.inches(7))).layerHandles)
+        assertEquals(emptyList(), scene(beadBoard.copy(beadSpacing = Length.inches(7))).spacingHandles)
     }
 }

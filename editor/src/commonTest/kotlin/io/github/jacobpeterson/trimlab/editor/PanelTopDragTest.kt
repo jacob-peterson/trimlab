@@ -7,78 +7,94 @@ import io.github.jacobpeterson.trimlab.model.TrimLayer
 import io.github.jacobpeterson.trimlab.model.UnitSystem
 import io.github.jacobpeterson.trimlab.model.Wall
 import io.github.jacobpeterson.trimlab.model.WallDesign
+import io.github.jacobpeterson.trimlab.model.trim.BeadBoard
 import io.github.jacobpeterson.trimlab.model.trim.BoardAndBatten
 import io.github.jacobpeterson.trimlab.model.trim.ChairRail
+import io.github.jacobpeterson.trimlab.model.trim.WainscotSpec
+import io.github.jacobpeterson.trimlab.scene.handles.Handle
 import io.github.jacobpeterson.trimlab.scene.handles.HandleId
 import kotlin.test.Test
 import kotlin.test.assertEquals
 import kotlin.test.assertNull
-import kotlin.test.assertTrue
 
 class PanelTopDragTest {
     private val wall = Wall(Length.feetAndInches(12), Length.feetAndInches(8))
-    private val battens = LayerId("battens")
-    private val top = HandleId.PanelTop(battens)
-    private val editor =
-        WallEditor(
-            WallDesign(
-                wall,
-                listOf(TrimLayer(battens, BoardAndBatten.forWall(wall), TrimLayer.DefaultColor)),
-                UnitSystem.IMPERIAL,
-            ),
-        )
+    private val panel = LayerId("panel")
+    private val top = HandleId.PanelTop(panel)
+    private val wainscots = listOf(BoardAndBatten.forWall(wall), BeadBoard.forWall(wall))
 
-    private val height: Length?
+    private fun editing(spec: WainscotSpec) =
+        WallEditor(WallDesign(wall, listOf(TrimLayer(panel, spec, TrimLayer.DefaultColor)), UnitSystem.IMPERIAL))
+
+    private val WallEditor.height: Length?
         get() =
             (
-                editor.state.value.design
-                    .layer(battens)
-                    ?.spec as BoardAndBatten
+                state.value.design
+                    .layer(panel)
+                    ?.spec as WainscotSpec
             ).top
 
-    private fun drag(to: Length) {
-        editor.beginDrag(top)
-        editor.dragTo(top, to, Length.Zero)
-        editor.endDrag()
+    private val WallEditor.topHandle: Handle?
+        get() =
+            state.value.scene.handles
+                .singleOrNull { it.id == top }
+
+    private fun WallEditor.drag(to: Length) {
+        beginDrag(top)
+        dragTo(top, to, Length.Zero)
+        endDrag()
+    }
+
+    @Test
+    fun aNewPanelReachesHalfwayUpTheWallAndItsTopSnapsBackThere() {
+        for (spec in wainscots) {
+            val handle = editing(spec).topHandle
+
+            assertEquals(Length.inches(48), handle?.value)
+            assertEquals(listOf(Length.inches(48)), handle?.rules?.magnets?.map { it.at })
+        }
     }
 
     @Test
     fun draggingTheTopSetsTheHeight() {
-        drag(Length.inches(60))
+        for (spec in wainscots) {
+            val editor = editing(spec)
+            editor.drag(Length.inches(60))
 
-        assertEquals(Length.inches(60), height)
+            assertEquals(Length.inches(60), editor.height)
+        }
     }
 
     @Test
-    fun draggedBackToTheCeilingItFillsWhateverWallItIsOn() {
-        drag(Length.inches(60))
-        drag(wall.height)
-        assertNull(height)
+    fun draggedToTheCeilingItFillsWhateverWallItIsOn() {
+        for (spec in wainscots) {
+            val editor = editing(spec)
+            editor.drag(wall.height)
+            assertNull(editor.height)
 
-        editor.setWall(wall.width, Length.feetAndInches(9))
+            editor.setWall(wall.width, Length.feetAndInches(9))
 
-        assertEquals(
-            Length.feetAndInches(9),
-            editor.state.value.scene.handles
-                .single { it.id == top }
-                .value,
-        )
+            assertEquals(Length.feetAndInches(9), editor.topHandle?.value)
+        }
     }
 
     @Test
     fun theHeightCanBeTyped() {
-        editor.setMeasurement(battens, Measurement.PANEL_HEIGHT, Length.inches(54))
+        for (spec in wainscots) {
+            val editor = editing(spec)
+            editor.setMeasurement(panel, Measurement.PANEL_HEIGHT, Length.inches(54))
 
-        assertEquals(Length.inches(54), height)
+            assertEquals(Length.inches(54), editor.height)
+        }
     }
 
     @Test
     fun aRailTakesOver() {
-        editor.addLayer(ChairRail(Length.inches(32), Length.inches(3)))
+        for (spec in wainscots) {
+            val editor = editing(spec)
+            editor.addLayer(ChairRail(Length.inches(32), Length.inches(3)))
 
-        assertTrue(
-            editor.state.value.scene.handles
-                .none { it.id == top },
-        )
+            assertNull(editor.topHandle)
+        }
     }
 }

@@ -38,3 +38,15 @@ sealed interface PanelSpec : TrimSpec {
 
     fun withRegion(region: Region): PanelSpec
 }
+
+sealed interface WainscotSpec : PanelSpec {
+    val top: Length?
+
+    val lowestTop: Length
+
+    fun withTop(top: Length?): WainscotSpec
+
+    companion object {
+        val StandardTop = Standard.WallHeightFraction(Measurement.PANEL_HEIGHT, 1, 2)
+    }
+}

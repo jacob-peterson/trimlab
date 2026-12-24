@@ -2,11 +2,11 @@ package io.github.jacobpeterson.trimlab.model
 
 import io.github.jacobpeterson.tapeline.Length
 import io.github.jacobpeterson.trimlab.model.trim.Baseboard
-import io.github.jacobpeterson.trimlab.model.trim.BoardAndBatten
 import io.github.jacobpeterson.trimlab.model.trim.Casing
 import io.github.jacobpeterson.trimlab.model.trim.ChairRail
 import io.github.jacobpeterson.trimlab.model.trim.Crown
 import io.github.jacobpeterson.trimlab.model.trim.PanelSpec
+import io.github.jacobpeterson.trimlab.model.trim.WainscotSpec
 
 fun WallDesign.rangeOf(
     layer: LayerId,
@@ -52,7 +52,7 @@ private fun WallDesign.panelRangeOf(
     spec: PanelSpec,
     measurement: Measurement,
 ): ClosedRange<Length>? {
-    if (spec is BoardAndBatten && measurement == Measurement.PANEL_HEIGHT) {
+    if (spec is WainscotSpec && measurement == Measurement.PANEL_HEIGHT) {
         return spanOf(spec.region)?.let { topRangeOf(spec, it) }
     }
     val span = spanOf(spec) ?: return null

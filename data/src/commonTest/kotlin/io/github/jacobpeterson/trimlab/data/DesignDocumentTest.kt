@@ -59,7 +59,13 @@ class DesignDocumentTest {
                         Length.inches(1, 1, 2),
                         top = Length.inches(70),
                     ),
-                    BeadBoard(Length.inches(2), Length.inches(4), Length.inches(1, 1, 2), Region.FULL_HEIGHT),
+                    BeadBoard(
+                        Length.inches(2),
+                        Length.inches(4),
+                        Length.inches(1, 1, 2),
+                        Region.FULL_HEIGHT,
+                        top = Length.inches(40),
+                    ),
                     Shiplap(Length.inches(5, 1, 2), Length.inches(0, 1, 8), Balance.TOP, Region.ABOVE_RAIL),
                 ).mapIndexed { index, spec ->
                     TrimLayer(

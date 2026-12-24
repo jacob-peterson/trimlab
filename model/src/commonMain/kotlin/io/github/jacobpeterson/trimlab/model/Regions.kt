@@ -2,11 +2,11 @@ package io.github.jacobpeterson.trimlab.model
 
 import io.github.jacobpeterson.tapeline.Length
 import io.github.jacobpeterson.trimlab.model.trim.Baseboard
-import io.github.jacobpeterson.trimlab.model.trim.BoardAndBatten
 import io.github.jacobpeterson.trimlab.model.trim.ChairRail
 import io.github.jacobpeterson.trimlab.model.trim.Crown
 import io.github.jacobpeterson.trimlab.model.trim.PanelSpec
 import io.github.jacobpeterson.trimlab.model.trim.Region
+import io.github.jacobpeterson.trimlab.model.trim.WainscotSpec
 
 fun WallDesign.spanOf(region: Region): ClosedRange<Length>? {
     val floor = tallestBaseboard().coerceAtMost(wall.height)
@@ -26,18 +26,18 @@ fun WallDesign.spanOf(region: Region): ClosedRange<Length>? {
 
 fun WallDesign.spanOf(spec: PanelSpec): ClosedRange<Length>? {
     val span = spanOf(spec.region) ?: return null
-    val top = (spec as? BoardAndBatten)?.top ?: return span
+    val top = (spec as? WainscotSpec)?.top ?: return span
     return if (hasRail()) span else span.start..top.coerceIn(topRangeOf(spec, span))
 }
 
 internal fun topRangeOf(
-    spec: BoardAndBatten,
+    spec: WainscotSpec,
     span: ClosedRange<Length>,
-): ClosedRange<Length> = minOf(span.start + spec.lowestBoard, span.endInclusive)..span.endInclusive
+): ClosedRange<Length> = minOf(span.start + spec.lowestTop, span.endInclusive)..span.endInclusive
 
 fun WallDesign.measurementsOf(layer: TrimLayer): Map<Measurement, Length> {
     val spec = layer.spec
-    val top = (spec as? BoardAndBatten)?.takeUnless { hasRail() }?.let { spanOf(it) }?.endInclusive
+    val top = (spec as? WainscotSpec)?.takeUnless { hasRail() }?.let { spanOf(it) }?.endInclusive
     return if (top == null) spec.measurements else mapOf(Measurement.PANEL_HEIGHT to top) + spec.measurements
 }
 

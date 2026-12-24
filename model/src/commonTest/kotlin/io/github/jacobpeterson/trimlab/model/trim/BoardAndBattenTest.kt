@@ -12,7 +12,7 @@ class BoardAndBattenTest {
     private val battens = BoardAndBatten.forWall(wall)
 
     @Test
-    fun aNewBoardAndBattenUsesOneByThreeBattensSixteenInchesApartBelowTheRail() {
+    fun aNewBoardAndBattenUsesOneByThreeBattensSixteenInchesApartHalfwayUpTheWall() {
         assertEquals(
             BoardAndBatten(
                 battenWidth = Length.inches(2, 1, 2),
@@ -20,6 +20,7 @@ class BoardAndBattenTest {
                 topRailHeight = Length.inches(3, 1, 2),
                 capHeight = Length.inches(0, 3, 4),
                 region = Region.BELOW_RAIL,
+                top = Length.inches(48),
             ),
             battens,
         )

@@ -33,6 +33,7 @@ import io.github.jacobpeterson.trimlab.scene.handles.SnapRules
 import io.github.jacobpeterson.trimlab.scene.handles.battenSpacingHandles
 import io.github.jacobpeterson.trimlab.scene.handles.beadSpacingHandles
 import io.github.jacobpeterson.trimlab.scene.handles.boardFaceHandles
+import io.github.jacobpeterson.trimlab.scene.handles.guidesFor
 import io.github.jacobpeterson.trimlab.scene.handles.openingHandles
 import io.github.jacobpeterson.trimlab.scene.handles.panelTopHandles
 import io.github.jacobpeterson.trimlab.scene.handles.pictureFrameHandles
@@ -156,11 +157,6 @@ class SceneBuilder {
                 ),
         )
     }
-
-    private fun TrimSpec.guidesFor(
-        measurement: Measurement,
-        wall: Wall,
-    ): List<Guide> = standards.filter { it.measurement == measurement }.map { Guide.FromStandard(it, it.valueOn(wall)) }
 
     private fun Piece.shapes(): List<SceneElement> =
         when (part) {
