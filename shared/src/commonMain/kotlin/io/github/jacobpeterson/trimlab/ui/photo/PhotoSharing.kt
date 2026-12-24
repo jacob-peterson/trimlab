@@ -6,8 +6,11 @@ import androidx.compose.ui.graphics.Canvas
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.ImageBitmap
 import androidx.compose.ui.graphics.drawscope.CanvasDrawScope
+import androidx.compose.ui.graphics.drawscope.DrawScope
 import androidx.compose.ui.unit.Density
+import androidx.compose.ui.unit.IntSize
 import androidx.compose.ui.unit.LayoutDirection
+import androidx.compose.ui.unit.toSize
 import io.github.jacobpeterson.trimlab.model.PhotoCorners
 import io.github.jacobpeterson.trimlab.scene.Scene
 import io.github.jacobpeterson.trimlab.ui.canvas.WallPadding
@@ -28,14 +31,11 @@ internal fun photoWithTrim(
     corners: PhotoCorners,
     foreground: ImageBitmap? = null,
 ): ImageBitmap {
-    val picture = ImageBitmap(photo.width, photo.height)
-    val density = Density(maxOf(photo.width, photo.height) / SCREEN_LONG_SIDE)
-    val size = Size(photo.width.toFloat(), photo.height.toFloat())
     val light = photo.roomLight(corners, foreground)
-    CanvasDrawScope().draw(density, LayoutDirection.Ltr, Canvas(picture), size) {
+    val density = Density(maxOf(photo.width, photo.height) / SCREEN_LONG_SIDE)
+    return pictureOf(IntSize(photo.width, photo.height), density) {
         drawPhotoWall(scene, photo, corners, light, foreground)
     }
-    return picture
 }
 
 internal fun wallPicture(scene: Scene): ImageBitmap {
@@ -44,11 +44,19 @@ internal fun wallPicture(scene: Scene): ImageBitmap {
     val wall = scene.bounds
     val scale = (DRAWN_LONG_SIDE - margins) / maxOf(wall.width, wall.height).ticks
     val size = Size(wall.width.ticks * scale + margins, wall.height.ticks * scale + margins)
-    val picture = ImageBitmap(size.width.roundToInt(), size.height.roundToInt())
-    CanvasDrawScope().draw(density, LayoutDirection.Ltr, Canvas(picture), size) {
+    return pictureOf(IntSize(size.width.roundToInt(), size.height.roundToInt()), density) {
         drawRect(Color.White)
-        wallViewport(wall, size.width, size.height)?.let { drawScene(scene, it) }
+        wallViewport(wall, this.size.width, this.size.height)?.let { drawScene(scene, it) }
     }
+}
+
+internal fun pictureOf(
+    size: IntSize,
+    density: Density,
+    draw: DrawScope.() -> Unit,
+): ImageBitmap {
+    val picture = ImageBitmap(size.width, size.height)
+    CanvasDrawScope().draw(density, LayoutDirection.Ltr, Canvas(picture), size.toSize(), draw)
     return picture
 }
 

@@ -44,6 +44,7 @@ import io.github.jacobpeterson.trimlab.ui.design.InMemoryHints
 import io.github.jacobpeterson.trimlab.ui.design.StartScreen
 import io.github.jacobpeterson.trimlab.ui.designs.DesignsScreen
 import io.github.jacobpeterson.trimlab.ui.layers.AddTrimSheet
+import io.github.jacobpeterson.trimlab.ui.layers.LocalPictureDispatcher
 import io.github.jacobpeterson.trimlab.ui.layers.rememberPreviewPhoto
 import io.github.jacobpeterson.trimlab.ui.licences.LicencesScreen
 import io.github.jacobpeterson.trimlab.ui.licences.licences
@@ -53,6 +54,7 @@ import io.github.jacobpeterson.trimlab.ui.photo.StartingCorners
 import io.github.jacobpeterson.trimlab.ui.photo.grayPhoto
 import io.github.jacobpeterson.trimlab.ui.theme.TrimLabTheme
 import io.github.takahirom.roborazzi.captureRoboImage
+import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.runBlocking
 import kotlin.test.Test
 
@@ -260,7 +262,10 @@ class ScreenshotTest {
         content: @Composable (Modifier) -> Unit,
     ) = runDesktopComposeUiTest(size.width.pixels, size.height.pixels) {
         setContent {
-            CompositionLocalProvider(LocalDensity provides Density(SCALE)) {
+            CompositionLocalProvider(
+                LocalDensity provides Density(SCALE),
+                LocalPictureDispatcher provides Dispatchers.Unconfined,
+            ) {
                 TrimLabTheme(darkTheme = dark) { content(Modifier.size(size).testTag(SHOT)) }
             }
         }

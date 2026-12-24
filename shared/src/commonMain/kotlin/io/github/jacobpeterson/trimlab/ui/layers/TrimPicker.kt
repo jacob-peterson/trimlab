@@ -1,5 +1,6 @@
 package io.github.jacobpeterson.trimlab.ui.layers
 
+import androidx.compose.foundation.Image
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.BoxWithConstraints
@@ -21,17 +22,26 @@ import androidx.compose.material3.OutlinedCard
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.produceState
 import androidx.compose.runtime.remember
+import androidx.compose.runtime.setValue
+import androidx.compose.runtime.staticCompositionLocalOf
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.alpha
 import androidx.compose.ui.draw.clipToBounds
 import androidx.compose.ui.graphics.ImageBitmap
+import androidx.compose.ui.layout.ContentScale
+import androidx.compose.ui.layout.onSizeChanged
+import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.semantics.clearAndSetSemantics
 import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.tooling.preview.Preview
+import androidx.compose.ui.unit.IntSize
 import androidx.compose.ui.unit.dp
 import io.github.jacobpeterson.trimlab.editor.EditorState
 import io.github.jacobpeterson.trimlab.model.LayerId
@@ -40,7 +50,6 @@ import io.github.jacobpeterson.trimlab.model.OpeningKind
 import io.github.jacobpeterson.trimlab.model.PhotoCorners
 import io.github.jacobpeterson.trimlab.model.Rgb
 import io.github.jacobpeterson.trimlab.model.TrimLayer
-import io.github.jacobpeterson.trimlab.model.UnitSystem
 import io.github.jacobpeterson.trimlab.model.Wall
 import io.github.jacobpeterson.trimlab.model.WallDesign
 import io.github.jacobpeterson.trimlab.model.newOpening
@@ -59,13 +68,17 @@ import io.github.jacobpeterson.trimlab.ui.cutlist.displayName
 import io.github.jacobpeterson.trimlab.ui.design.WarpedMarks
 import io.github.jacobpeterson.trimlab.ui.design.displayName
 import io.github.jacobpeterson.trimlab.ui.displayName
-import io.github.jacobpeterson.trimlab.ui.photo.PhotoWall
 import io.github.jacobpeterson.trimlab.ui.photo.RoomLight
 import io.github.jacobpeterson.trimlab.ui.photo.StartingCorners
+import io.github.jacobpeterson.trimlab.ui.photo.drawPhotoWall
 import io.github.jacobpeterson.trimlab.ui.photo.grayPhoto
+import io.github.jacobpeterson.trimlab.ui.photo.pictureOf
 import io.github.jacobpeterson.trimlab.ui.photo.rememberRoomLight
 import io.github.jacobpeterson.trimlab.ui.photo.scaledTo
 import io.github.jacobpeterson.trimlab.ui.theme.TrimLabPreview
+import kotlinx.coroutines.CoroutineDispatcher
+import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.withContext
 
 internal class PreviewPhoto(
     val image: ImageBitmap,
@@ -224,7 +237,7 @@ private fun PreviewCard(
                 .alpha(if (enabled) 1f else DISABLED_ALPHA)
                 .clearAndSetSemantics {}
         if (photo != null) {
-            PhotoPreview(preview, design.units, photo, highlight, outlined, shown)
+            PhotoPreview(preview, photo, highlight, outlined, shown)
         } else {
             WallCanvas(
                 scene = preview,
@@ -249,23 +262,20 @@ private val Wall.previewRatio: Float
 @Composable
 private fun PhotoPreview(
     scene: Scene,
-    units: UnitSystem,
     photo: PreviewPhoto,
     highlight: LayerId?,
     outlined: OpeningId?,
     modifier: Modifier = Modifier,
 ) {
     val ratio = photo.image.width.toFloat() / photo.image.height
+    var size by remember { mutableStateOf(IntSize.Zero) }
     Box(modifier.aspectRatio(maxOf(ratio, MIN_PHOTO_RATIO)).clipToBounds()) {
         Box(Modifier.wrapContentHeight(unbounded = true).fillMaxWidth().aspectRatio(ratio)) {
-            PhotoWall(
-                scene,
-                units,
-                photo.image,
-                photo.corners,
-                Modifier.fillMaxSize(),
-                photo.foreground,
-                light = photo.light,
+            Image(
+                rememberPicture(scene, photo, size),
+                contentDescription = null,
+                modifier = Modifier.fillMaxSize().onSizeChanged { size = it },
+                contentScale = ContentScale.FillBounds,
             )
             WarpedMarks(
                 scene,
@@ -278,6 +288,29 @@ private fun PhotoPreview(
         }
     }
 }
+
+@Composable
+private fun rememberPicture(
+    scene: Scene,
+    photo: PreviewPhoto,
+    size: IntSize,
+): ImageBitmap {
+    val density = LocalDensity.current
+    val dispatcher = LocalPictureDispatcher.current
+    val picture by produceState(photo.image, scene, photo, size, density) {
+        if (size.width > 0 && size.height > 0) {
+            value =
+                withContext(dispatcher) {
+                    pictureOf(size, density) {
+                        drawPhotoWall(scene, photo.image, photo.corners, photo.light, photo.foreground)
+                    }
+                }
+        }
+    }
+    return picture
+}
+
+internal val LocalPictureDispatcher = staticCompositionLocalOf<CoroutineDispatcher> { Dispatchers.Default }
 
 @Composable
 internal fun AddTrimSheet(
@@ -427,7 +460,6 @@ private fun PhotoPreviewPreview() =
     TrimLabPreview {
         PhotoPreview(
             SampleDesigns.state().scene,
-            UnitSystem.IMPERIAL,
             rememberPreviewPhoto(grayPhoto(), StartingCorners, foreground = null),
             highlight = SampleDesigns.chairRail,
             outlined = null,

@@ -1,6 +1,7 @@
 package io.github.jacobpeterson.trimlab.ui.design
 
 import androidx.compose.animation.AnimatedVisibility
+import androidx.compose.animation.core.MutableTransitionState
 import androidx.compose.animation.slideInVertically
 import androidx.compose.animation.slideOutVertically
 import androidx.compose.foundation.ScrollState
@@ -44,6 +45,7 @@ import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.draw.drawWithContent
 import androidx.compose.ui.graphics.ImageBitmap
 import androidx.compose.ui.graphics.Shape
 import androidx.compose.ui.layout.layout
@@ -219,11 +221,18 @@ fun DesignScreen(
     if (pickingPhoto && take != null) {
         PhotoPickingDialog(take, picking.choose, onDismiss = { pickingPhoto = false })
     }
+    val menu = remember { MutableTransitionState(adding) }
+    menu.targetState = adding
+    val covered = menu.isIdle && menu.currentState
     val backdrop = rememberBackdrop()
     val window = LocalWindowInfo.current.containerSize
     Box(modifier) {
         Scaffold(
-            modifier = if (adding) Modifier.fillMaxSize().clearAndSetSemantics {} else Modifier.fillMaxSize(),
+            modifier =
+                Modifier
+                    .fillMaxSize()
+                    .then(if (adding) Modifier.clearAndSetSemantics {} else Modifier)
+                    .drawWithContent { if (!covered) drawContent() },
             topBar = {
                 DesignTopBar(
                     state,
@@ -417,7 +426,7 @@ fun DesignScreen(
             }
         }
         AddMenu(
-            open = adding,
+            menu = menu,
             state = state,
             onAction = onAction,
             onClose = { adding = false },
@@ -435,7 +444,7 @@ fun DesignScreen(
 
 @Composable
 private fun AddMenu(
-    open: Boolean,
+    menu: MutableTransitionState<Boolean>,
     state: EditorState,
     onAction: (EditorAction) -> Unit,
     onClose: () -> Unit,
@@ -443,10 +452,11 @@ private fun AddMenu(
     photo: PreviewPhoto?,
     onPhoto: (() -> Unit)?,
 ) {
+    val open = menu.targetState
     var offered by remember { mutableStateOf(state) }
     LaunchedEffect(open, state) { if (open) offered = state }
     AnimatedVisibility(
-        visible = open,
+        visibleState = menu,
         enter = slideInVertically { it },
         exit = slideOutVertically { it },
     ) {
@@ -574,7 +584,7 @@ private fun LandscapeDesignScreenPreview() =
 private fun AddMenuPreview() =
     TrimLabPreview {
         AddMenu(
-            open = true,
+            menu = MutableTransitionState(true),
             state = SampleDesigns.state(),
             onAction = {},
             onClose = {},
