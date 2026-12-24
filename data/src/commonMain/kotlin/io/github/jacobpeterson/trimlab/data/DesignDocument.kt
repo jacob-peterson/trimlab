@@ -13,6 +13,7 @@ import io.github.jacobpeterson.trimlab.model.TrimLayer
 import io.github.jacobpeterson.trimlab.model.UnitSystem
 import io.github.jacobpeterson.trimlab.model.Wall
 import io.github.jacobpeterson.trimlab.model.WallDesign
+import io.github.jacobpeterson.trimlab.model.WallFinish
 import io.github.jacobpeterson.trimlab.model.Wood
 import io.github.jacobpeterson.trimlab.model.trim.Balance
 import io.github.jacobpeterson.trimlab.model.trim.Baseboard
@@ -67,6 +68,8 @@ private data class DesignDocument(
     val openings: List<OpeningDocument>,
     val wallOverPhoto: Boolean = false,
     val photoLight: PhotoLight = PhotoLight.AUTO,
+    val wallFinish: WallFinish = WallFinish.PAINT,
+    val lowerWallFinish: WallFinish = WallFinish.PAINT,
 )
 
 @Serializable
@@ -223,6 +226,8 @@ private fun WallDesign.document() =
             },
         wallOverPhoto = wallOverPhoto,
         photoLight = photoLight,
+        wallFinish = wallFinish,
+        lowerWallFinish = lowerWallFinish,
     )
 
 private fun DesignDocument.design() =
@@ -249,6 +254,8 @@ private fun DesignDocument.design() =
             },
         wallOverPhoto = wallOverPhoto,
         photoLight = photoLight,
+        wallFinish = wallFinish,
+        lowerWallFinish = lowerWallFinish,
     )
 
 private fun TrimLayer.document() =

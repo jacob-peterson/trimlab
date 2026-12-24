@@ -34,6 +34,7 @@ import io.github.jacobpeterson.trimlab.model.Rgb
 import io.github.jacobpeterson.trimlab.model.TrimLayer
 import io.github.jacobpeterson.trimlab.model.Wall
 import io.github.jacobpeterson.trimlab.model.WallDesign
+import io.github.jacobpeterson.trimlab.model.WallFinish
 import io.github.jacobpeterson.trimlab.model.WallPhoto
 import io.github.jacobpeterson.trimlab.model.Wood
 import io.github.jacobpeterson.trimlab.model.trim.Crown
@@ -52,6 +53,7 @@ import io.github.jacobpeterson.trimlab.ui.design.StartScreen
 import io.github.jacobpeterson.trimlab.ui.designs.DesignsScreen
 import io.github.jacobpeterson.trimlab.ui.layers.AddTrimSheet
 import io.github.jacobpeterson.trimlab.ui.layers.LayerSettings
+import io.github.jacobpeterson.trimlab.ui.layers.WallSection
 import io.github.jacobpeterson.trimlab.ui.licences.LicencesScreen
 import io.github.jacobpeterson.trimlab.ui.licences.licences
 import io.github.jacobpeterson.trimlab.ui.licences.readLicences
@@ -154,6 +156,47 @@ class ScreenshotTest {
                     OnAPhoto(SampleDesigns.slatsWall.madeOf(Wood.NATURAL_OAK), Modifier.weight(1f))
                     OnAPhoto(SampleDesigns.beadBoardWall.madeOf(Wood.WALNUT), Modifier.weight(1f))
                 }
+            }
+        }
+
+    @Test
+    fun everyWallFinish() =
+        capture("wall-finishes", WoodWalls, dark = false) {
+            fun finished(
+                finish: WallFinish,
+                color: Int,
+            ) = SampleDesigns.chairRailWall.copy(
+                wallFinish = finish,
+                wallColor = Rgb(color),
+                lowerWallColor = TrimLayer.DefaultColor,
+            )
+            Column(it) {
+                Row(Modifier.weight(1f)) {
+                    WallCanvas(finished(WallFinish.LIMEWASH, 0xC9A38A), Modifier.weight(1f).fillMaxSize())
+                    WallCanvas(finished(WallFinish.STRIPES, 0xB7C4A8), Modifier.weight(1f).fillMaxSize())
+                }
+                Row(Modifier.weight(1f)) {
+                    WallCanvas(finished(WallFinish.TRELLIS, 0x2C3A4F), Modifier.weight(1f).fillMaxSize())
+                    WallCanvas(finished(WallFinish.LEAVES, 0x3E5641), Modifier.weight(1f).fillMaxSize())
+                }
+                Row(Modifier.weight(1f)) {
+                    WallCanvas(finished(WallFinish.GRASSCLOTH, 0xD8C9A8), Modifier.weight(1f).fillMaxSize())
+                    OnAPhoto(finished(WallFinish.LEAVES, 0xF3E9D2), Modifier.weight(1f))
+                }
+            }
+        }
+
+    @Test
+    fun wallSettingsAboveAndBelowARail() =
+        capture("wall-settings", DpSize(400.dp, 620.dp), dark = false) {
+            Surface(it) {
+                WallSection(
+                    SampleDesigns.state(SampleDesigns.chairRailWall.copy(wallFinish = WallFinish.LIMEWASH)),
+                    open = true,
+                    onToggle = {},
+                    onAction = {},
+                    contentPadding = PaddingValues(horizontal = 16.dp),
+                )
             }
         }
 

@@ -13,6 +13,7 @@ import io.github.jacobpeterson.trimlab.model.Rgb
 import io.github.jacobpeterson.trimlab.model.Sheen
 import io.github.jacobpeterson.trimlab.model.Wall
 import io.github.jacobpeterson.trimlab.model.WallDesign
+import io.github.jacobpeterson.trimlab.model.WallFinish
 import io.github.jacobpeterson.trimlab.model.lowerWall
 import io.github.jacobpeterson.trimlab.model.trim.Baseboard
 import io.github.jacobpeterson.trimlab.model.trim.ChairRail
@@ -53,6 +54,7 @@ class SceneBuilder {
             design.lowerWall(),
             design.wallSheen,
             design.wallOverPhoto,
+            design.wallFinish,
         ).copy(photoLight = design.photoLight)
 
     fun build(
@@ -62,20 +64,20 @@ class SceneBuilder {
         lowerWall: LowerWall? = null,
         wallSheen: Sheen = Sheen.EGGSHELL,
         wallOverPhoto: Boolean = true,
+        wallFinish: WallFinish = WallFinish.PAINT,
     ): Scene {
         val bounds = layout.bounds
         if (bounds.isEmpty) return Scene(bounds, emptyList())
 
-        val paint =
-            listOfNotNull(
-                Fill(bounds, wallColor),
-                lowerWall?.let { Fill(bounds.copy(top = it.top), it.color) },
-                Light(bounds, WALL_BRIGHTEN * wallSheen.shine.toFloat(), WALL_DARKEN),
-            )
-        val overPhoto = layout.overPhoto(if (wallOverPhoto) paint.filterIsInstance<Fill>() else emptyList())
+        fun covering(tint: (Rgb) -> Rgb) =
+            wallFinish.covering(bounds, tint(wallColor)) +
+                lowerWall?.let { it.finish.covering(bounds.copy(top = it.top), tint(it.color)) }.orEmpty()
+
+        val overPhoto = layout.overPhoto(if (wallOverPhoto) covering { it.underRoomLight() } else emptyList())
         val elements =
             buildList {
-                addAll(paint)
+                addAll(covering { it })
+                add(Light(bounds, WALL_BRIGHTEN * wallSheen.shine.toFloat(), WALL_DARKEN))
                 addAll(layout.drawn())
                 add(bounds.floor())
                 add(
@@ -180,7 +182,10 @@ class SceneBuilder {
     private fun Piece.bands(
         from: Edge,
         rect: Rect = bounds,
-    ): List<Fill> = layer.spec.section.bands(rect, from, layer.color, layer.sheen)
+    ): List<Fill> {
+        val bands = layer.spec.section.bands(rect, from, layer.color, layer.sheen)
+        return if (bands.size > 1) listOf(Fill(rect, layer.color)) + bands else bands
+    }
 
     private fun Piece.mitered(outside: Edge): List<SceneElement> =
         bands(outside).map { Polygon(miteredCorners(outside, it.rect), it.color) } +

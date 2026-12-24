@@ -15,6 +15,8 @@ data class WallDesign(
     val openings: List<Opening> = emptyList(),
     val wallOverPhoto: Boolean = true,
     val photoLight: PhotoLight = PhotoLight.AUTO,
+    val wallFinish: WallFinish = WallFinish.PAINT,
+    val lowerWallFinish: WallFinish = WallFinish.PAINT,
 ) {
     fun layer(id: LayerId): TrimLayer? = layers.firstOrNull { it.id == id }
 

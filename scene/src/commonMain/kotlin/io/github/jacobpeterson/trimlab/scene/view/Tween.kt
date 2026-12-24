@@ -59,6 +59,14 @@ private fun SceneElement.paintBetween(
             to.copy(corners = corners.zip(to.corners) { a, b -> a.between(b, t) }, color = color.between(to.color, t))
         }
 
+        this is SceneElement.Cloud && to is SceneElement.Cloud -> {
+            to.copy(within = within.between(to.within, t))
+        }
+
+        this is SceneElement.Print && to is SceneElement.Print -> {
+            to.copy(within = within.between(to.within, t), ink = ink.between(to.ink, t))
+        }
+
         this is SceneElement.CastShadow && to is SceneElement.CastShadow -> {
             between(to, t)
         }

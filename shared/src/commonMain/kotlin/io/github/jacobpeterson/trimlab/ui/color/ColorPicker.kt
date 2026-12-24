@@ -39,6 +39,7 @@ import io.github.jacobpeterson.trimlab.model.Rgb
 import io.github.jacobpeterson.trimlab.model.TrimLayer
 import io.github.jacobpeterson.trimlab.model.WallDesign
 import io.github.jacobpeterson.trimlab.model.hasRail
+import io.github.jacobpeterson.trimlab.model.lowerWall
 import io.github.jacobpeterson.trimlab.ui.AppIcon
 import io.github.jacobpeterson.trimlab.ui.EditorAction
 import io.github.jacobpeterson.trimlab.ui.SampleDesigns
@@ -93,24 +94,27 @@ fun WallColorPicker(
     contentPadding: PaddingValues = PaddingValues(),
 ) {
     val design = state.design
-    if (!design.hasRail()) {
-        ColorPicker(
-            "Wall color",
-            design.wallColor,
-            { onAction(EditorAction.SetWallColor(it)) },
-            modifier,
-            contentPadding,
-        )
-        return
-    }
+    val railed = design.hasRail()
     Column(modifier, verticalArrangement = Arrangement.spacedBy(12.dp)) {
-        ColorPicker("Wall above rail", design.wallColor, {
+        ColorPicker(if (railed) "Wall above rail" else "Wall color", design.wallColor, {
             onAction(EditorAction.SetWallColor(it))
         }, contentPadding = contentPadding)
+        WallFinishPicker(if (railed) "Finish above rail" else "Wall finish", design.wallFinish, design.wallColor, {
+            onAction(EditorAction.SetWallFinish(it))
+        }, contentPadding = contentPadding)
+        if (!railed) return@Column
+        val lower = design.lowerWall()
         ColorPicker(
             "Wall below rail",
-            design.lowerWallColor ?: design.wallColor,
+            lower?.color ?: design.wallColor,
             { onAction(EditorAction.SetLowerWallColor(it)) },
+            contentPadding = contentPadding,
+        )
+        WallFinishPicker(
+            "Finish below rail",
+            lower?.finish ?: design.wallFinish,
+            lower?.color ?: design.wallColor,
+            { onAction(EditorAction.SetLowerWallFinish(it)) },
             contentPadding = contentPadding,
         )
     }

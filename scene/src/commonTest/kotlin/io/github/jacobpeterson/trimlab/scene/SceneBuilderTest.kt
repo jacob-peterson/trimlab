@@ -264,12 +264,13 @@ class SceneBuilderTest {
     }
 
     @Test
-    fun shapedTrimIsBandedFromItsProfileInItsOwnColor() {
+    fun shapedTrimIsBandedFromItsProfileOverASolidBase() {
         val scene = scene(layer("base", Baseboard(Length.inches(6), Profile.BEVELED)))
 
-        val bands = Profile.BEVELED.baseboardSection.bands(run(Length.Zero, Length.inches(6)), Edge.TOP, trim)
+        val face = run(Length.Zero, Length.inches(6))
+        val drawn = listOf(Fill(face, trim)) + Profile.BEVELED.baseboardSection.bands(face, Edge.TOP, trim)
 
-        assertEquals(bands, scene.overTheWall.take(bands.size))
+        assertEquals(drawn, scene.overTheWall.take(drawn.size))
     }
 
     @Test
@@ -277,11 +278,11 @@ class SceneBuilderTest {
         val sliver = Wall(width = Length.inches(10), height = Length(2))
         val scene = scene(layer("base", Baseboard(Length(2), Profile.COLONIAL)), wall = sliver)
 
-        assertIs<Fill>(scene.overTheWall.first())
+        val (base, bands) = scene.overTheWall.filterIsInstance<Fill>().let { it.first() to it.drop(1) }
+        assertEquals(Length(2), base.rect.height)
         assertEquals(
             Length(2),
-            scene.overTheWall
-                .filterIsInstance<Fill>()
+            bands
                 .sumOf { it.rect.height.ticks }
                 .let(::Length),
         )

@@ -46,7 +46,7 @@ internal fun List<SectionPoint>.bands(
     return bands.ifEmpty { listOf(Fill(rect, color)) }
 }
 
-private operator fun Length.times(share: Double): Length = Length((ticks * share).roundToLong())
+internal operator fun Length.times(share: Double): Length = Length((ticks * share).roundToLong())
 
 private fun Rect.slice(
     from: Edge,

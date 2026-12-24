@@ -16,11 +16,11 @@ import io.github.jacobpeterson.trimlab.scene.SceneElement.CastShadow
 import io.github.jacobpeterson.trimlab.scene.SceneElement.Fill
 import io.github.jacobpeterson.trimlab.scene.SceneElement.Molding
 
-internal fun Layout.overPhoto(paint: List<Fill>): List<SceneElement> {
+internal fun Layout.overPhoto(covering: List<SceneElement>): List<SceneElement> {
     val shown = pieces.filter { it.layer.overPhoto }
     val (boards, trim) = shown.partition { it.part in BoardParts }
     val holes = openings.filterNot { it.coversPhoto }.map { it.rect }
-    return paint.map { it.copy(color = it.color.underRoomLight()) }.around(holes, bounds) +
+    return covering.around(holes, bounds) +
         shown.filter { it.part == Part.BACKING }.withGrain { listOf(Fill(it.bounds, it.paint)) } +
         boards.shadows().around(holes, bounds) +
         boards.withGrain { it.modeled() } +

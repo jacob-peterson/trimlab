@@ -8,6 +8,7 @@ import io.github.jacobpeterson.trimlab.model.OpeningId
 import io.github.jacobpeterson.trimlab.model.PhotoLight
 import io.github.jacobpeterson.trimlab.model.Rgb
 import io.github.jacobpeterson.trimlab.model.Sheen
+import io.github.jacobpeterson.trimlab.model.WallFinish
 import io.github.jacobpeterson.trimlab.model.trim.SectionPoint
 import io.github.jacobpeterson.trimlab.scene.handles.Handle
 
@@ -124,12 +125,27 @@ sealed interface SceneElement {
         val along: Axis,
         val color: Rgb,
         internal val seed: Int,
+        internal val contrast: Float = 1f,
     ) : SceneElement {
         private val growth by lazy { Growth(seed) }
 
-        val tone: Float get() = growth.tone
+        val tone: Float get() = growth.tone * contrast
 
         val streaks: List<Streak> by lazy { growth.streaks(corners.enclosing(), along) }
+    }
+
+    data class Cloud(
+        val within: Rect,
+    ) : SceneElement {
+        val patches: List<Patch> by lazy { patchesOn(within) }
+    }
+
+    data class Print(
+        val within: Rect,
+        val pattern: WallFinish,
+        val ink: Rgb,
+    ) : SceneElement {
+        val shapes: List<List<Point>> by lazy { pattern.printOn(within) }
     }
 
     data class CastShadow(

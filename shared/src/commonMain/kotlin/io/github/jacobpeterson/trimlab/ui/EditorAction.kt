@@ -11,6 +11,7 @@ import io.github.jacobpeterson.trimlab.model.PhotoCorners
 import io.github.jacobpeterson.trimlab.model.PhotoLight
 import io.github.jacobpeterson.trimlab.model.Rgb
 import io.github.jacobpeterson.trimlab.model.UnitSystem
+import io.github.jacobpeterson.trimlab.model.WallFinish
 import io.github.jacobpeterson.trimlab.model.WallPhoto
 import io.github.jacobpeterson.trimlab.model.trim.Balance
 import io.github.jacobpeterson.trimlab.model.trim.Profile
@@ -102,6 +103,14 @@ sealed interface EditorAction {
 
     data class SetLowerWallColor(
         val color: Rgb,
+    ) : EditorAction
+
+    data class SetWallFinish(
+        val finish: WallFinish,
+    ) : EditorAction
+
+    data class SetLowerWallFinish(
+        val finish: WallFinish,
     ) : EditorAction
 
     data class SelectOpening(

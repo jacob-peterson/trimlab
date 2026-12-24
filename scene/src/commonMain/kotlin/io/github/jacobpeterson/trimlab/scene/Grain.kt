@@ -137,7 +137,7 @@ private val Edge.runsAlong: Axis
             Edge.LEFT, Edge.RIGHT -> Axis.VERTICAL
         }
 
-private const val GOLDEN_RATIO = -0x61C88647
+internal const val GOLDEN_RATIO = -0x61C88647
 private const val MOST_TONE = 0.09f
 private const val LANES_APART = 7919
 private const val FINE_PER_COARSE = 3

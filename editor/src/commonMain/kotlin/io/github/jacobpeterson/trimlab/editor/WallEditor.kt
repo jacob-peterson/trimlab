@@ -16,6 +16,7 @@ import io.github.jacobpeterson.trimlab.model.TrimLayer
 import io.github.jacobpeterson.trimlab.model.UnitSystem
 import io.github.jacobpeterson.trimlab.model.Wall
 import io.github.jacobpeterson.trimlab.model.WallDesign
+import io.github.jacobpeterson.trimlab.model.WallFinish
 import io.github.jacobpeterson.trimlab.model.allows
 import io.github.jacobpeterson.trimlab.model.ceiling
 import io.github.jacobpeterson.trimlab.model.measurementsOf
@@ -149,7 +150,7 @@ class WallEditor(
         val next =
             when (surface) {
                 Surface.Wall -> design.copy(wallColor = color)
-                Surface.LowerWall -> design.copy(lowerWallColor = color)
+                Surface.LowerWall -> design.withLowerWall(color = color)
                 is Surface.Layer -> design.withLayer(surface.id) { it.copy(finish = it.finish.repainted(color)) }
                 is Surface.Opening -> design.withOpening(surface.id) { it.copy(color = color) }
             } ?: return
@@ -396,6 +397,15 @@ fun WallEditor.setFinish(
 ) {
     edit(state.value.design.withLayer(layer) { it.copy(finish = finish) } ?: return)
 }
+
+fun WallEditor.setWallFinish(finish: WallFinish) = edit(state.value.design.copy(wallFinish = finish))
+
+fun WallEditor.setLowerWallFinish(finish: WallFinish) = edit(state.value.design.withLowerWall(finish = finish))
+
+private fun WallDesign.withLowerWall(
+    color: Rgb = lowerWallColor ?: wallColor,
+    finish: WallFinish = if (lowerWallColor == null) wallFinish else lowerWallFinish,
+) = copy(lowerWallColor = color, lowerWallFinish = finish)
 
 fun WallEditor.setPhotoLight(light: PhotoLight) = edit(state.value.design.copy(photoLight = light))
 

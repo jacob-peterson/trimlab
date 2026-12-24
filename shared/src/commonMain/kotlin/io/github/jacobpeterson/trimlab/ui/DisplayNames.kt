@@ -10,6 +10,7 @@ import io.github.jacobpeterson.trimlab.model.OpeningKind
 import io.github.jacobpeterson.trimlab.model.Sheen
 import io.github.jacobpeterson.trimlab.model.TrimLayer
 import io.github.jacobpeterson.trimlab.model.WallDesign
+import io.github.jacobpeterson.trimlab.model.WallFinish
 import io.github.jacobpeterson.trimlab.model.Wood
 import io.github.jacobpeterson.trimlab.model.trim.Profile
 import io.github.jacobpeterson.trimlab.model.trim.Region
@@ -81,6 +82,17 @@ internal val Wood.displayName: String
             Wood.NATURAL_OAK -> "Natural oak"
             Wood.WALNUT -> "Walnut"
             Wood.BLACK_STAINED -> "Black-stained"
+        }
+
+internal val WallFinish.displayName: String
+    get() =
+        when (this) {
+            WallFinish.PAINT -> "Paint"
+            WallFinish.LIMEWASH -> "Limewash"
+            WallFinish.STRIPES -> "Striped wallpaper"
+            WallFinish.TRELLIS -> "Trellis wallpaper"
+            WallFinish.LEAVES -> "Leaf wallpaper"
+            WallFinish.GRASSCLOTH -> "Grasscloth wallpaper"
         }
 
 internal val Sheen.displayName: String

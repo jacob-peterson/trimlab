@@ -12,8 +12,10 @@ import io.github.jacobpeterson.trimlab.editor.WallEditor
 import io.github.jacobpeterson.trimlab.editor.cancelScrub
 import io.github.jacobpeterson.trimlab.editor.endScrub
 import io.github.jacobpeterson.trimlab.editor.setFinish
+import io.github.jacobpeterson.trimlab.editor.setLowerWallFinish
 import io.github.jacobpeterson.trimlab.editor.setPhotoLight
 import io.github.jacobpeterson.trimlab.editor.setUnits
+import io.github.jacobpeterson.trimlab.editor.setWallFinish
 import io.github.jacobpeterson.trimlab.model.PhotoCorners
 import io.github.jacobpeterson.trimlab.model.WallDesign
 import io.github.jacobpeterson.trimlab.model.WallPhoto
@@ -106,6 +108,8 @@ class WallEditorViewModel(
             is EditorAction.SetUnits -> editor.setUnits(action.units)
             is EditorAction.SetWallColor -> editor.setColor(Surface.Wall, action.color)
             is EditorAction.SetLowerWallColor -> editor.setColor(Surface.LowerWall, action.color)
+            is EditorAction.SetWallFinish -> editor.setWallFinish(action.finish)
+            is EditorAction.SetLowerWallFinish -> editor.setLowerWallFinish(action.finish)
             is EditorAction.SelectOpening -> editor.selectOpening(action.opening)
             is EditorAction.SetOpeningColor -> editor.setColor(Surface.Opening(action.opening), action.color)
             is EditorAction.SetHandle -> editor.setHandle(action.handle, action.to)

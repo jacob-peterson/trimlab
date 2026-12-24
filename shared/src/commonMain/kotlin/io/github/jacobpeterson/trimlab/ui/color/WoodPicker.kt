@@ -19,6 +19,7 @@ import io.github.jacobpeterson.tapeline.Length
 import io.github.jacobpeterson.trimlab.layout.Rect
 import io.github.jacobpeterson.trimlab.model.Finish
 import io.github.jacobpeterson.trimlab.model.Wood
+import io.github.jacobpeterson.trimlab.scene.SceneElement
 import io.github.jacobpeterson.trimlab.scene.sampleOf
 import io.github.jacobpeterson.trimlab.scene.view.Viewport
 import io.github.jacobpeterson.trimlab.ui.canvas.drawElements
@@ -41,7 +42,7 @@ internal fun WoodPicker(
             Wood.entries.forEach { wood ->
                 Swatch(
                     name = wood.displayName,
-                    fill = Modifier.clip(CircleShape).woodGrain(wood),
+                    fill = Modifier.sampleOf(wood.sampleOf(Sample), Sample),
                     selected = wood == selected,
                     clickLabel = "Use",
                     onClick = { if (wood != selected) onPick(wood) },
@@ -51,10 +52,10 @@ internal fun WoodPicker(
     }
 }
 
-private fun Modifier.woodGrain(wood: Wood): Modifier =
-    drawBehind {
-        drawElements(wood.sampleOf(Sample), Viewport(Sample, size.width, size.height))
-    }
+internal fun Modifier.sampleOf(
+    sample: List<SceneElement>,
+    bounds: Rect,
+): Modifier = clip(CircleShape).drawBehind { drawElements(sample, Viewport(bounds, size.width, size.height)) }
 
 private val Sample = Rect(Length.Zero, Length.Zero, Length.inches(3), Length.inches(3))
 

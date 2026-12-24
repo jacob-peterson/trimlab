@@ -13,6 +13,7 @@ import io.github.jacobpeterson.trimlab.model.TrimLayer
 import io.github.jacobpeterson.trimlab.model.UnitSystem
 import io.github.jacobpeterson.trimlab.model.Wall
 import io.github.jacobpeterson.trimlab.model.WallDesign
+import io.github.jacobpeterson.trimlab.model.WallFinish
 import io.github.jacobpeterson.trimlab.model.Wood
 import io.github.jacobpeterson.trimlab.model.trim.Balance
 import io.github.jacobpeterson.trimlab.model.trim.Baseboard
@@ -100,6 +101,8 @@ class DesignDocumentTest {
                 ),
             wallOverPhoto = true,
             photoLight = PhotoLight.RIGHT,
+            wallFinish = WallFinish.LIMEWASH,
+            lowerWallFinish = WallFinish.TRELLIS,
         )
 
     @Test
@@ -116,6 +119,17 @@ class DesignDocumentTest {
 
         assertTrue(finishes.all { it is Finish.Painted })
         assertEquals(Finish.Painted(navy, Sheen.SATIN), finishes.first())
+    }
+
+    @Test
+    fun aDesignSavedBeforeWallFinishesHasPaintedWalls() {
+        val before = everything.toDocument().replace(Regex(""","(w|lowerW)allFinish":"[A-Z]+""""), "")
+        assertFalse("allFinish" in before)
+
+        val design = designFromDocument(before)!!
+
+        assertEquals(WallFinish.PAINT, design.wallFinish)
+        assertEquals(WallFinish.PAINT, design.lowerWallFinish)
     }
 
     @Test

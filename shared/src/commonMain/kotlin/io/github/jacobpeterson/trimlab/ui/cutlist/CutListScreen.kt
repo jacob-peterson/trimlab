@@ -25,19 +25,26 @@ import io.github.jacobpeterson.tapeline.MeasurementFormat
 import io.github.jacobpeterson.tapeline.format
 import io.github.jacobpeterson.trimlab.cutlist.Cut
 import io.github.jacobpeterson.trimlab.cutlist.EndCut
+import io.github.jacobpeterson.trimlab.cutlist.Limewash
 import io.github.jacobpeterson.trimlab.cutlist.Material
 import io.github.jacobpeterson.trimlab.cutlist.Notch
 import io.github.jacobpeterson.trimlab.cutlist.Paint
 import io.github.jacobpeterson.trimlab.cutlist.Purchase
 import io.github.jacobpeterson.trimlab.cutlist.Surface
+import io.github.jacobpeterson.trimlab.cutlist.Wallpaper
+import io.github.jacobpeterson.trimlab.cutlist.WallpaperRollLength
+import io.github.jacobpeterson.trimlab.cutlist.WallpaperRollWidth
 import io.github.jacobpeterson.trimlab.cutlist.WoodFinish
 import io.github.jacobpeterson.trimlab.cutlist.buyList
+import io.github.jacobpeterson.trimlab.cutlist.limewashes
 import io.github.jacobpeterson.trimlab.cutlist.paints
+import io.github.jacobpeterson.trimlab.cutlist.wallpapers
 import io.github.jacobpeterson.trimlab.cutlist.woodFinishes
 import io.github.jacobpeterson.trimlab.editor.EditorState
 import io.github.jacobpeterson.trimlab.layout.Part
 import io.github.jacobpeterson.trimlab.model.UnitSystem
 import io.github.jacobpeterson.trimlab.model.WallDesign
+import io.github.jacobpeterson.trimlab.model.WallFinish
 import io.github.jacobpeterson.trimlab.ui.EditingScreen
 import io.github.jacobpeterson.trimlab.ui.SampleDesigns
 import io.github.jacobpeterson.trimlab.ui.canvas.WallCanvas
@@ -62,6 +69,8 @@ fun CutListScreen(
     val format = remember(design.units) { MeasurementFormat(system = design.units.toTapeline()) }
     val buyList = remember(state.cutList) { state.cutList.buyList() }
     val paints = remember(design) { design.paints() }
+    val limewashes = remember(design) { design.limewashes() }
+    val wallpapers = remember(design) { design.wallpapers() }
     val woodFinishes = remember(design) { design.woodFinishes() }
     val saved = LocalSavedColors.current.colors
     val sides = Modifier.padding(contentPadding)
@@ -81,6 +90,7 @@ fun CutListScreen(
                 color = MaterialTheme.colorScheme.onSurfaceVariant,
                 modifier = sides,
             )
+            WallpaperSection(wallpapers, design, saved, format, sides)
             return@EditingScreen
         }
         state.cutList.byLayer.forEach { (layer, cuts) ->
@@ -94,7 +104,9 @@ fun CutListScreen(
         }
         Section("Paint", sides) {
             paints.forEach { PaintRow(it, design, saved) }
+            limewashes.forEach { LimewashRow(it, design, saved) }
         }
+        WallpaperSection(wallpapers, design, saved, format, sides)
         if (woodFinishes.isNotEmpty()) {
             Section("Wood", sides) {
                 woodFinishes.forEach { WoodRow(it, design) }
@@ -166,6 +178,46 @@ private fun PaintRow(
         paint.surfaces.joinToString(", ") { design.nameOf(it) },
         tag = PAINT,
     )
+}
+
+@Composable
+private fun LimewashRow(
+    limewash: Limewash,
+    design: WallDesign,
+    saved: List<PaintColor>,
+) {
+    Line(
+        colorName(limewash.color, saved),
+        WallFinish.LIMEWASH.displayName,
+        limewash.surfaces.joinToString(", ") { design.nameOf(it) },
+        tag = PAINT,
+    )
+}
+
+@Composable
+private fun WallpaperSection(
+    wallpapers: List<Wallpaper>,
+    design: WallDesign,
+    saved: List<PaintColor>,
+    format: MeasurementFormat,
+    modifier: Modifier,
+) {
+    if (wallpapers.isEmpty()) return
+    Section("Wallpaper", modifier) {
+        wallpapers.forEach { paper ->
+            Line(
+                if (paper.rolls == 1) "1 roll" else "${paper.rolls} rolls",
+                "${paper.pattern.displayName}, ${colorName(paper.color, saved)}",
+                paper.surfaces.joinToString(", ") { design.nameOf(it) },
+                tag = WALLPAPER,
+            )
+        }
+        Text(
+            "For rolls ${WallpaperRollWidth.format(format)} × ${WallpaperRollLength.format(format)}",
+            style = MaterialTheme.typography.bodySmall,
+            color = MaterialTheme.colorScheme.onSurfaceVariant,
+        )
+    }
 }
 
 @Composable
@@ -294,6 +346,7 @@ internal const val PURCHASE = "purchase"
 internal const val OFFCUT = "offcut"
 internal const val PAINT = "paint"
 internal const val WOOD = "wood"
+internal const val WALLPAPER = "wallpaper"
 
 @Preview(widthDp = 400, heightDp = 900)
 @Composable

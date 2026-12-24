@@ -15,7 +15,9 @@ import io.github.jacobpeterson.trimlab.model.TrimLayer
 import io.github.jacobpeterson.trimlab.model.UnitSystem
 import io.github.jacobpeterson.trimlab.model.Wall
 import io.github.jacobpeterson.trimlab.model.WallDesign
+import io.github.jacobpeterson.trimlab.model.WallFinish
 import io.github.jacobpeterson.trimlab.model.Wood
+import io.github.jacobpeterson.trimlab.model.lowerWall
 import io.github.jacobpeterson.trimlab.model.trim.Baseboard
 import io.github.jacobpeterson.trimlab.model.trim.ChairRail
 import io.github.jacobpeterson.trimlab.model.trim.PictureFrame
@@ -1016,5 +1018,38 @@ class WallEditorTest {
         assertEquals(Wood.WALNUT, finish())
         editor.undo()
         assertEquals(Finish.Painted(TrimLayer.DefaultColor), finish())
+    }
+
+    @Test
+    fun theLowerWallFollowsTheUpperUntilItIsChanged() {
+        val editor = WallEditor(empty)
+        editor.addLayer(rail)
+        editor.setWallFinish(WallFinish.LEAVES)
+        assertEquals(
+            null,
+            editor.state.value.design
+                .lowerWall(),
+        )
+
+        editor.setLowerWallFinish(WallFinish.PAINT)
+        editor.setWallFinish(WallFinish.LIMEWASH)
+
+        val design = editor.state.value.design
+        assertEquals(WallFinish.LIMEWASH, design.wallFinish)
+        assertEquals(WallFinish.PAINT, design.lowerWall()?.finish)
+        assertEquals(design.wallColor, design.lowerWall()?.color)
+    }
+
+    @Test
+    fun aNewLowerWallColorKeepsTheWallpaperItHad() {
+        val editor = WallEditor(empty)
+        editor.addLayer(rail)
+        editor.setWallFinish(WallFinish.LEAVES)
+
+        editor.setColor(Surface.LowerWall, red)
+
+        assertEquals(WallFinish.LEAVES, editor.state.value.design.lowerWallFinish)
+        editor.undo()
+        assertEquals(null, editor.state.value.design.lowerWallColor)
     }
 }

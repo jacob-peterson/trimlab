@@ -8,8 +8,8 @@ import io.github.jacobpeterson.trimlab.model.Rgb
 import io.github.jacobpeterson.trimlab.model.Sheen
 import io.github.jacobpeterson.trimlab.model.TrimLayer
 import io.github.jacobpeterson.trimlab.model.WallDesign
+import io.github.jacobpeterson.trimlab.model.WallFinish
 import io.github.jacobpeterson.trimlab.model.Wood
-import io.github.jacobpeterson.trimlab.model.lowerWall
 
 sealed interface Surface {
     data object Wall : Surface
@@ -38,10 +38,7 @@ data class WoodFinish(
 
 fun WallDesign.paints(): List<Paint> {
     val painted =
-        listOfNotNull(
-            Triple(wallColor, wallSheen, Surface.Wall),
-            lowerWall()?.let { Triple(it.color, wallSheen, Surface.LowerWall) },
-        ) +
+        wallAreas().filter { it.finish == WallFinish.PAINT }.map { Triple(it.color, wallSheen, it.surface) } +
             cutLayers()
                 .filter { it.finish is Finish.Painted }
                 .map { Triple(it.color, it.sheen, Surface.Layer(it.id)) } +

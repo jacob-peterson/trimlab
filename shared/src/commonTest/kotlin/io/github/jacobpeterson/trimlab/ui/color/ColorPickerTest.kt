@@ -28,6 +28,7 @@ import io.github.jacobpeterson.trimlab.model.Finish
 import io.github.jacobpeterson.trimlab.model.Rgb
 import io.github.jacobpeterson.trimlab.model.TrimLayer
 import io.github.jacobpeterson.trimlab.model.WallDesign
+import io.github.jacobpeterson.trimlab.model.WallFinish
 import io.github.jacobpeterson.trimlab.model.Wood
 import io.github.jacobpeterson.trimlab.scene.SceneElement.Fill
 import io.github.jacobpeterson.trimlab.ui.ComposeUiTest
@@ -58,6 +59,21 @@ class ColorPickerTest : ComposeUiTest() {
             assertEquals(Fill(state.scene.bounds, Rgb(0xB7C4A8)), state.scene.elements.first())
             onNodeWithContentDescription("Sage").assertIsSelected()
             assertTrue(state.canUndo)
+        }
+
+    @Test
+    fun theWallTakesAFinishAndKeepsItsColor() =
+        runComposeUiTest {
+            val viewModel = showPickers()
+
+            onNodeWithContentDescription("Paint").assertIsSelected()
+            onNodeWithContentDescription("Limewash").performScrollTo().performClick()
+            waitForIdle()
+
+            val design = viewModel.state.value.design
+            assertEquals(WallFinish.LIMEWASH, design.wallFinish)
+            assertEquals(WallDesign.DefaultWallColor, design.wallColor)
+            onNodeWithContentDescription("Limewash").assertIsSelected()
         }
 
     @Test

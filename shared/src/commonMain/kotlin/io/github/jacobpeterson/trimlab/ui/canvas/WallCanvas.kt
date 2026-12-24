@@ -19,6 +19,7 @@ import androidx.compose.ui.graphics.ShaderBrush
 import androidx.compose.ui.graphics.drawscope.DrawScope
 import androidx.compose.ui.graphics.drawscope.Stroke
 import androidx.compose.ui.graphics.drawscope.clipPath
+import androidx.compose.ui.graphics.drawscope.withTransform
 import androidx.compose.ui.layout.ScaleFactor
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.Density
@@ -40,6 +41,7 @@ import io.github.jacobpeterson.trimlab.scene.SceneBuilder
 import io.github.jacobpeterson.trimlab.scene.SceneElement
 import io.github.jacobpeterson.trimlab.scene.SceneElement.Around
 import io.github.jacobpeterson.trimlab.scene.SceneElement.CastShadow
+import io.github.jacobpeterson.trimlab.scene.SceneElement.Cloud
 import io.github.jacobpeterson.trimlab.scene.SceneElement.Fill
 import io.github.jacobpeterson.trimlab.scene.SceneElement.Floor
 import io.github.jacobpeterson.trimlab.scene.SceneElement.Grain
@@ -47,6 +49,7 @@ import io.github.jacobpeterson.trimlab.scene.SceneElement.Light
 import io.github.jacobpeterson.trimlab.scene.SceneElement.Line
 import io.github.jacobpeterson.trimlab.scene.SceneElement.Molding
 import io.github.jacobpeterson.trimlab.scene.SceneElement.Polygon
+import io.github.jacobpeterson.trimlab.scene.SceneElement.Print
 import io.github.jacobpeterson.trimlab.scene.SceneElement.Shadow
 import io.github.jacobpeterson.trimlab.scene.ScenePiece
 import io.github.jacobpeterson.trimlab.scene.ShadeStop
@@ -159,11 +162,7 @@ internal fun DrawScope.drawElements(
             }
 
             is Shadow -> {
-                drawFade(
-                    viewport,
-                    element.rect,
-                    listOf(Color.Black.copy(alpha = element.opacity), Color.Transparent),
-                )
+                drawFade(viewport, element.rect, listOf(Color.Black.copy(alpha = element.opacity), Color.Transparent))
             }
 
             is Light -> {
@@ -189,6 +188,14 @@ internal fun DrawScope.drawElements(
 
             is Grain -> {
                 drawGrain(viewport, element)
+            }
+
+            is Cloud -> {
+                drawCloud(viewport, element)
+            }
+
+            is Print -> {
+                drawPrint(viewport, element)
             }
 
             is CastShadow -> {
@@ -225,6 +232,39 @@ private fun DrawScope.drawPolygon(
     polygon: Polygon,
 ) {
     drawPath(viewport.outlineThrough(polygon.corners), polygon.color.toColor())
+}
+
+private fun Viewport.outlineThroughAll(shapes: List<List<Point>>): Path =
+    Path().apply {
+        shapes.forEach { shape ->
+            addLine(shape.map(::toScreen))
+            close()
+        }
+    }
+
+private fun DrawScope.drawPrint(
+    viewport: Viewport,
+    print: Print,
+) = clipPath(viewport.outlineOf(print.within)) {
+    drawPath(viewport.outlineThroughAll(print.shapes), print.ink.toColor())
+}
+
+private fun DrawScope.drawCloud(
+    viewport: Viewport,
+    cloud: Cloud,
+) = clipPath(viewport.outlineOf(cloud.within)) {
+    cloud.patches.forEach { patch ->
+        val center = viewport.toScreen(patch.center).toOffset()
+        val radius = viewport.toScreen(patch.length)
+        val tint = if (patch.tone < 0) Color.Black else Color.White
+        val fade = listOf(tint.copy(alpha = abs(patch.tone)), tint.copy(alpha = 0f))
+        withTransform({
+            rotate(patch.degrees, center)
+            scale(1f, patch.breadth.ticks.toFloat() / patch.length.ticks, center)
+        }) {
+            drawCircle(Brush.radialGradient(fade, center, radius), radius, center)
+        }
+    }
 }
 
 private fun Viewport.outlineThrough(corners: List<Point>): Path =

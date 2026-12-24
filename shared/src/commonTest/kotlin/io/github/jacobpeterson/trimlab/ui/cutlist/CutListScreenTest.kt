@@ -16,6 +16,7 @@ import androidx.compose.ui.unit.dp
 import io.github.jacobpeterson.trimlab.editor.EditorState
 import io.github.jacobpeterson.trimlab.model.Finish
 import io.github.jacobpeterson.trimlab.model.Rgb
+import io.github.jacobpeterson.trimlab.model.WallFinish
 import io.github.jacobpeterson.trimlab.ui.ComposeUiTest
 import io.github.jacobpeterson.trimlab.ui.SampleDesigns
 import io.github.jacobpeterson.trimlab.ui.color.LocalSavedColors
@@ -98,6 +99,25 @@ class CutListScreenTest : ComposeUiTest() {
             assertEquals(listOf("Natural oak | Satin | Vertical slats"), onAllNodesWithTag(WOOD).lines())
             assertEquals(
                 listOf("Greige | Eggshell | Wall", "Warm white | Semi-gloss | Baseboard"),
+                onAllNodesWithTag(PAINT).lines(),
+            )
+        }
+
+    @Test
+    fun wallpaperIsCountedInRollsEvenOnABareWall() =
+        runComposeUiTest {
+            show(SampleDesigns.state(SampleDesigns.emptyWall.copy(wallFinish = WallFinish.LEAVES)))
+
+            assertEquals(listOf("3 rolls | Leaf wallpaper, Greige | Wall"), onAllNodesWithTag(WALLPAPER).lines())
+        }
+
+    @Test
+    fun limewashIsListedWithThePaint() =
+        runComposeUiTest {
+            show(SampleDesigns.state(SampleDesigns.chairRailWall.copy(wallFinish = WallFinish.LIMEWASH)))
+
+            assertEquals(
+                listOf("Warm white | Semi-gloss | Baseboard, Chair rail", "Greige | Limewash | Wall"),
                 onAllNodesWithTag(PAINT).lines(),
             )
         }

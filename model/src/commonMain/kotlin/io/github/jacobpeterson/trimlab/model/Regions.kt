@@ -54,12 +54,13 @@ internal fun WallDesign.tallestBaseboard(): Length =
 data class LowerWall(
     val top: Length,
     val color: Rgb,
+    val finish: WallFinish = WallFinish.PAINT,
 )
 
 fun WallDesign.lowerWall(): LowerWall? {
     val color = lowerWallColor ?: return null
     val top = lowestRailBottom()?.coerceIn(Length.Zero, wall.height) ?: return null
-    return LowerWall(top, color)
+    return LowerWall(top, color, lowerWallFinish)
 }
 
 fun WallDesign.hasRail(): Boolean = rails().isNotEmpty()
