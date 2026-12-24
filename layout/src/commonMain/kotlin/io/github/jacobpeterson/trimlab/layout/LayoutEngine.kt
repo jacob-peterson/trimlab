@@ -13,6 +13,7 @@ import io.github.jacobpeterson.trimlab.model.trim.Casing
 import io.github.jacobpeterson.trimlab.model.trim.ChairRail
 import io.github.jacobpeterson.trimlab.model.trim.Crown
 import io.github.jacobpeterson.trimlab.model.trim.GridPanel
+import io.github.jacobpeterson.trimlab.model.trim.Mantel
 import io.github.jacobpeterson.trimlab.model.trim.PanelSpec
 import io.github.jacobpeterson.trimlab.model.trim.PictureFrame
 import io.github.jacobpeterson.trimlab.model.trim.RunSpec
@@ -28,10 +29,10 @@ fun WallDesign.layout(): Layout {
             val band =
                 Rect(wallBounds.left, spec.bottomOn(wall), wallBounds.right, spec.topOn(wall)).intersect(wallBounds)
                     ?: return@flatMap emptyList()
-            val stops = openings.filter { it.kind in spec.stopsAt }.map { outlineOf(it) }
+            val stops = openings.filter { it.kind in spec.stopsAt }.flatMap { outlinesOf(it) }
             band.between(stops).map { Piece(layer, it) }
         }
-    return Layout(wall, panels + runs + casingPieces(), openings)
+    return Layout(wall, panels + runs + casingPieces() + mantelPieces(), openings)
 }
 
 private fun WallDesign.casings(): List<Pair<TrimLayer, Casing>> =
@@ -50,6 +51,29 @@ private fun WallDesign.casingPieces(): List<Piece> =
             }
     }
 
+private fun WallDesign.mantels(): List<Pair<TrimLayer, Mantel>> =
+    layers.mapNotNull { layer -> (layer.spec as? Mantel)?.let { layer to it } }
+
+private fun WallDesign.mantelPieces(): List<Piece> =
+    mantels().flatMap { (layer, mantel) ->
+        openings
+            .filter { it.kind == OpeningKind.FIREPLACE }
+            .flatMap { opening ->
+                mantel.around(opening).mapNotNull { (rect, part) ->
+                    rect
+                        .intersect(wall.bounds)
+                        ?.let { Piece(layer, it, part, mirrored = rect.left == opening.right, uncut = rect) }
+                }
+            }
+    }
+
+private fun WallDesign.outlinesOf(opening: Opening): List<Rect> =
+    if (opening.kind == OpeningKind.FIREPLACE) {
+        mantels().firstOrNull()?.let { (_, mantel) -> mantel.outlines(opening) } ?: listOf(opening.bounds)
+    } else {
+        listOf(outlineOf(opening))
+    }
+
 private fun WallDesign.outlineOf(opening: Opening): Rect {
     val casing = casings().maxByOrNull { (_, casing) -> casing.width }?.second
     return if (casing != null && opening.kind in Casing.Cased) casing.outline(opening) else opening.bounds
@@ -58,10 +82,12 @@ private fun WallDesign.outlineOf(opening: Opening): Rect {
 private val RunSpec.stopsAt: Set<OpeningKind>
     get() =
         when (this) {
-            is Baseboard -> setOf(OpeningKind.DOOR, OpeningKind.DOORWAY)
-            is ChairRail -> setOf(OpeningKind.DOOR, OpeningKind.DOORWAY, OpeningKind.WINDOW)
+            is Baseboard -> setOf(OpeningKind.DOOR, OpeningKind.DOORWAY, OpeningKind.FIREPLACE)
+            is ChairRail -> PanelStops
             is Crown -> emptySet()
         }
+
+private val PanelStops = Casing.Cased + OpeningKind.FIREPLACE
 
 private val Opening.bounds: Rect get() = Rect(left, bottom, right, top)
 
@@ -76,11 +102,13 @@ private fun WallDesign.panelPieces(
     spec: PanelSpec,
 ): List<Piece> {
     val region = regionOf(spec) ?: return emptyList()
-    val stops = openings.filter { it.kind in Casing.Cased }.map { outlineOf(it) }
+    val outlines = openings.filter { it.kind in PanelStops }.map { outlinesOf(it) }
+    val stops = outlines.flatten()
     return when (spec) {
         is PictureFrame -> {
-            spec.boxesIn(region, region.between(stops)).map { Piece(layer, it, Part.BOX) } +
-                spec.boxesOverAndUnder(region, stops).map { Piece(layer, it, Part.BOX, cutShort = true) }
+            val clear = outlines.map { it.reduce(Rect::joinedWith) }
+            spec.boxesIn(region, region.between(clear)).map { Piece(layer, it, Part.BOX) } +
+                spec.boxesOverAndUnder(region, clear).map { Piece(layer, it, Part.BOX, cutShort = true) }
         }
 
         is BoardAndBatten -> {

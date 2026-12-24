@@ -11,6 +11,7 @@ import io.github.jacobpeterson.trimlab.model.UnitSystem
 import io.github.jacobpeterson.trimlab.model.WallDesign
 import io.github.jacobpeterson.trimlab.model.trim.BeadBoard
 import io.github.jacobpeterson.trimlab.model.trim.Casing
+import io.github.jacobpeterson.trimlab.model.trim.Mantel
 import io.github.jacobpeterson.trimlab.model.trim.PictureFrame
 import io.github.jacobpeterson.trimlab.model.trim.Shiplap
 
@@ -68,8 +69,8 @@ fun Layout.cutList(precision: Precision): CutList =
 
 private fun Piece.cuts(): List<Cut> =
     when (part) {
-        Part.RUN, Part.RAIL, Part.CAP -> {
-            listOf(Cut(Material(layer.id, part, bounds.height), bounds.width, 1, EndCut.SQUARE))
+        Part.RUN, Part.RAIL, Part.CAP, Part.MANTEL_HEADER, Part.MANTEL_SHELF -> {
+            listOf(Cut(Material(layer.id, part, boardFace), bounds.width, 1, EndCut.SQUARE))
         }
 
         Part.BOARD -> {
@@ -78,7 +79,7 @@ private fun Piece.cuts(): List<Cut> =
             listOf(Cut(Material(layer.id, part, face), bounds.width, 1, EndCut.SQUARE, cuts))
         }
 
-        Part.BATTEN, Part.SLAT -> {
+        Part.BATTEN, Part.SLAT, Part.MANTEL_LEG -> {
             listOf(Cut(Material(layer.id, part, bounds.width), bounds.height, 1, EndCut.SQUARE))
         }
 
@@ -109,6 +110,9 @@ private fun Piece.cuts(): List<Cut> =
             emptyList()
         }
     }
+
+private val Piece.boardFace: Length
+    get() = (layer.spec as? Mantel)?.shelfDepth?.takeIf { part == Part.MANTEL_SHELF } ?: bounds.height
 
 private val Piece.casing: Material
     get() = Material(layer.id, Part.CASING_SIDE, (layer.spec as? Casing)?.width ?: minOf(bounds.width, bounds.height))

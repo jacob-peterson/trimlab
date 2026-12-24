@@ -14,6 +14,7 @@ import io.github.jacobpeterson.trimlab.model.UnitSystem
 import io.github.jacobpeterson.trimlab.model.WallFinish
 import io.github.jacobpeterson.trimlab.model.WallPhoto
 import io.github.jacobpeterson.trimlab.model.trim.Balance
+import io.github.jacobpeterson.trimlab.model.trim.MantelStyle
 import io.github.jacobpeterson.trimlab.model.trim.Profile
 import io.github.jacobpeterson.trimlab.model.trim.Region
 import io.github.jacobpeterson.trimlab.model.trim.TrimSpec
@@ -103,6 +104,11 @@ sealed interface EditorAction {
 
     data class SetLowerWallColor(
         val color: Rgb,
+    ) : EditorAction
+
+    data class SetMantelStyle(
+        val layer: LayerId,
+        val style: MantelStyle,
     ) : EditorAction
 
     data class SetWallFinish(

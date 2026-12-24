@@ -20,6 +20,8 @@ import io.github.jacobpeterson.trimlab.model.Wood
 import io.github.jacobpeterson.trimlab.model.lowerWall
 import io.github.jacobpeterson.trimlab.model.trim.Baseboard
 import io.github.jacobpeterson.trimlab.model.trim.ChairRail
+import io.github.jacobpeterson.trimlab.model.trim.Mantel
+import io.github.jacobpeterson.trimlab.model.trim.MantelStyle
 import io.github.jacobpeterson.trimlab.model.trim.PictureFrame
 import io.github.jacobpeterson.trimlab.model.trim.Profile
 import io.github.jacobpeterson.trimlab.model.trim.Slats
@@ -1051,5 +1053,35 @@ class WallEditorTest {
         assertEquals(WallFinish.LEAVES, editor.state.value.design.lowerWallFinish)
         editor.undo()
         assertEquals(null, editor.state.value.design.lowerWallColor)
+    }
+
+    @Test
+    fun addingAMantelAndItsFireplaceIsOneStep() {
+        val editor = WallEditor(empty)
+        editor.addLayer(Mantel.of(MantelStyle.SURROUND))
+        assertEquals(1, editor.state.value.design.openings.size)
+
+        editor.undo()
+
+        assertEquals(empty, editor.state.value.design)
+    }
+
+    @Test
+    fun aMantelChangesStyleAndKeepsItsProfile() {
+        val editor = WallEditor(empty)
+        editor.addLayer(Mantel.of(MantelStyle.SURROUND, Profile.ROUNDED))
+        val mantel =
+            editor.state.value.design.layers
+                .single()
+                .id
+
+        editor.setMantelStyle(mantel, MantelStyle.BEAM)
+
+        assertEquals(
+            Mantel.of(MantelStyle.BEAM, Profile.ROUNDED),
+            editor.state.value.design.layers
+                .single()
+                .spec,
+        )
     }
 }

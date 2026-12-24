@@ -59,6 +59,7 @@ Measuring with the camera also shipped in 0.2. It leaves the app in 0.3.
 - Two more panels: vertical slats with even gaps, and grid panels, which are battens and rails that make squares or rectangles.
 - Wood finishes beside paint on every trim: natural oak, walnut and black-stained, with grain running the long way down each piece and no two neighbours quite the same shade. New slats start in oak. The cut list names the wood apart from the paint.
 - Limewash and wallpaper as wall finishes beside paint, above and below a rail separately. Wallpaper comes in stripes, trellis, leaves and grasscloth, in any wall color. The cut list counts the rolls, allowing for matching the pattern but not for doors and windows.
+- Fireplaces as openings, drawn as a brick firebox inside a tile border, and mantels as trim around them: a full surround with legs, header and shelf, or a floating beam. Other trim stops at the mantel. A mantel added to a wall without a fireplace brings one. A shelf less than 12" above the firebox is flagged.
 - The photo is a layer like any other. Hide it to see the flat drawing, delete it to go back to a drawn wall, and add one later from the Add sheet.
 
 **Later**

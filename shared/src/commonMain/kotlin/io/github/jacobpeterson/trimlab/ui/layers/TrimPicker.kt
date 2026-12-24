@@ -37,6 +37,7 @@ import io.github.jacobpeterson.trimlab.model.WallDesign
 import io.github.jacobpeterson.trimlab.model.newOpening
 import io.github.jacobpeterson.trimlab.model.trim.PanelSpec
 import io.github.jacobpeterson.trimlab.model.trim.TrimKind
+import io.github.jacobpeterson.trimlab.model.withTrim
 import io.github.jacobpeterson.trimlab.scene.Scene
 import io.github.jacobpeterson.trimlab.scene.SceneBuilder
 import io.github.jacobpeterson.trimlab.ui.AppIcon
@@ -133,7 +134,7 @@ private fun TrimCard(
     val preview =
         remember(design, spec, finish, enabled) {
             val added = listOf(TrimLayer(PreviewLayer, spec, finish)).filter { enabled }
-            SceneBuilder().build(design.copy(layers = design.layers + added))
+            SceneBuilder().build(added.fold(design, WallDesign::withTrim))
         }
     PreviewCard(
         design,
@@ -295,7 +296,8 @@ private val Groups: List<Pair<String, List<Card>>> =
                 TrimKind.SLATS,
                 TrimKind.GRID_PANEL,
             ).map(Card::Trim),
-        "Openings" to OpeningKind.entries.map(Card::Hole),
+        "Fireplace" to listOf(Card.Hole(OpeningKind.FIREPLACE), Card.Trim(TrimKind.MANTEL)),
+        "Openings" to (OpeningKind.entries - OpeningKind.FIREPLACE).map(Card::Hole),
     )
 
 private val PreviewLayer = LayerId("preview")

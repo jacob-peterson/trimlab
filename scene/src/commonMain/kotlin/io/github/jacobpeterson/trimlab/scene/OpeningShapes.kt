@@ -7,6 +7,8 @@ import io.github.jacobpeterson.trimlab.model.OpeningKind
 import io.github.jacobpeterson.trimlab.model.Rgb
 import io.github.jacobpeterson.trimlab.scene.SceneElement.Fill
 import io.github.jacobpeterson.trimlab.scene.SceneElement.Line
+import io.github.jacobpeterson.trimlab.scene.SceneElement.Polygon
+import io.github.jacobpeterson.trimlab.scene.SceneElement.Shadow
 
 internal fun Opening.drawn(): List<SceneElement> {
     val rect = Rect(left, bottom, right, top)
@@ -15,6 +17,7 @@ internal fun Opening.drawn(): List<SceneElement> {
         OpeningKind.DOOR -> rect.door(color)
         OpeningKind.DOORWAY -> rect.doorway(color)
         OpeningKind.WINDOW -> rect.window(color)
+        OpeningKind.FIREPLACE -> rect.fireplace(color, tileBorder)
         OpeningKind.OUTLET -> rect.outlet(color)
     }
 }
@@ -55,6 +58,65 @@ private fun Rect.window(color: Rgb): List<SceneElement> {
     ).filterNot { it.rect.isEmpty } + edges(OpeningEdge)
 }
 
+private fun Rect.fireplace(
+    tile: Rgb,
+    border: Length,
+): List<SceneElement> {
+    val firebox = Rect(left + border, bottom, right - border, top - border)
+    val back =
+        Rect(
+            firebox.left + firebox.width / FIREBOX_SPLAY,
+            bottom + firebox.height / FIREBOX_SPLAY,
+            firebox.right - firebox.width / FIREBOX_SPLAY,
+            firebox.top,
+        )
+    val hearth =
+        listOf(
+            Point(firebox.left, bottom),
+            Point(back.left, back.bottom),
+            Point(back.right, back.bottom),
+            Point(firebox.right, bottom),
+        )
+    return listOf(Fill(this, tile)) + grout(firebox, tile.toward(Black, GROUT_SHADE)) +
+        Fill(firebox, FireboxSide) + Fill(back, FireboxBack) + back.bricks() +
+        Polygon(hearth, FireboxFloor) + Shadow(firebox, FIREBOX_SHADOW) +
+        firebox.edges(FireboxFrame) + edges(OpeningEdge)
+}
+
+private fun Rect.grout(
+    firebox: Rect,
+    color: Rgb,
+): List<Line> {
+    val beside =
+        steps(bottom + TileSize, firebox.top, TileSize).flatMap { y ->
+            listOf(
+                Line(Point(left, y), Point(firebox.left, y), color),
+                Line(Point(firebox.right, y), Point(right, y), color),
+            )
+        }
+    val above =
+        (steps(firebox.left, firebox.right, TileSize) + firebox.right).map { x ->
+            Line(Point(x, firebox.top), Point(x, top), color)
+        }
+    return beside + above
+}
+
+private fun Rect.bricks(): List<Line> =
+    steps(bottom, top, BrickHeight).flatMapIndexed { row, y ->
+        val course = Line(Point(left, y), Point(right, y), FireboxMortar)
+        val first = left + if (row % 2 == 0) BrickLength else BrickLength / 2
+        listOf(course) +
+            steps(first, right, BrickLength).map { x ->
+                Line(Point(x, y), Point(x, minOf(y + BrickHeight, top)), FireboxMortar)
+            }
+    }
+
+private fun steps(
+    from: Length,
+    until: Length,
+    step: Length,
+): List<Length> = generateSequence(from) { it + step }.takeWhile { it < until }.toList()
+
 private fun Rect.outlet(color: Rgb): List<SceneElement> {
     val slotWidth = width / OUTLET_SLOT_SHARE
     val slotHeight = height / OUTLET_SLOT_SHARE
@@ -79,6 +141,17 @@ private val OpeningEdge = Rgb(0x8C8478)
 private val DoorStile = Length.inches(5)
 private val KnobHeight = Length.inches(36)
 private val KnobSize = Length.inches(2)
+private val FireboxSide = Rgb(0x2A2421)
+private val FireboxBack = Rgb(0x4A3D36)
+private val FireboxFloor = Rgb(0x5A4C43)
+private val FireboxMortar = Rgb(0x362C27)
+private val FireboxFrame = Rgb(0x1C1917)
+private val TileSize = Length.inches(3)
+private val BrickHeight = Length.inches(2, 1, 2)
+private val BrickLength = Length.inches(8)
+private const val FIREBOX_SPLAY = 7
+private const val FIREBOX_SHADOW = 0.6f
+private const val GROUT_SHADE = 14
 private const val DOOR_STILE_SHARE = 6
 private const val LOCK_RAIL_DIVISIONS = 5
 private const val SOCKET_SPACING = 3

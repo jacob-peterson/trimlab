@@ -67,6 +67,7 @@ import io.github.jacobpeterson.trimlab.model.trim.Casing
 import io.github.jacobpeterson.trimlab.model.trim.ChairRail
 import io.github.jacobpeterson.trimlab.model.trim.Crown
 import io.github.jacobpeterson.trimlab.model.trim.GridPanel
+import io.github.jacobpeterson.trimlab.model.trim.Mantel
 import io.github.jacobpeterson.trimlab.model.trim.PanelSpec
 import io.github.jacobpeterson.trimlab.model.trim.PictureFrame
 import io.github.jacobpeterson.trimlab.model.trim.Shiplap
@@ -300,6 +301,7 @@ internal fun TrimLayer.summary(
         is ChairRail -> "${spec.railHeight.format(format)} rail at ${spec.centerHeight.format(format)}"
         is Crown -> "${spec.drop.format(format)} drop"
         is Casing -> "${spec.width.format(format)} wide"
+        is Mantel -> "${spec.style.displayName}, ${spec.shelfDepth.format(format)} deep"
         is PanelSpec -> spec.contents(state, id) + whereabouts(spec, state, format)
     }
 

@@ -32,6 +32,8 @@ import io.github.jacobpeterson.trimlab.model.hasRail
 import io.github.jacobpeterson.trimlab.model.measurementsOf
 import io.github.jacobpeterson.trimlab.model.rangeOf
 import io.github.jacobpeterson.trimlab.model.trim.Balance
+import io.github.jacobpeterson.trimlab.model.trim.Mantel
+import io.github.jacobpeterson.trimlab.model.trim.MantelStyle
 import io.github.jacobpeterson.trimlab.model.trim.PanelSpec
 import io.github.jacobpeterson.trimlab.model.trim.Region
 import io.github.jacobpeterson.trimlab.model.trim.Shiplap
@@ -62,6 +64,15 @@ internal fun LayerSettings(
     val stocks = layer.stockSizes
     Column(modifier.fillMaxWidth().testTag(LAYER_SETTINGS), verticalArrangement = Arrangement.spacedBy(12.dp)) {
         Column(Modifier.padding(contentPadding), verticalArrangement = Arrangement.spacedBy(12.dp)) {
+            if (spec is Mantel) {
+                Section("Style") {
+                    Segmented(
+                        MantelStyle.entries,
+                        spec.style,
+                        { it.displayName },
+                    ) { onAction(EditorAction.SetMantelStyle(layer.id, it)) }
+                }
+            }
             val values =
                 state.design.measurementsOf(layer).filterKeys { measurement ->
                     stocks.none { it.measurement == measurement }
@@ -250,6 +261,15 @@ private fun BaseboardSettingsPreview() =
 private fun SlatsSettingsPreview() =
     TrimLabPreview {
         val state = SampleDesigns.state(SampleDesigns.slatsWall, selection = SampleDesigns.slats)
+        LayerSettings(state, state.selectedLayer!!, {
+        }, { _, _ -> }, {}, Modifier.padding(vertical = 16.dp), PaddingValues(horizontal = 16.dp))
+    }
+
+@Preview(widthDp = 360, heightDp = 720)
+@Composable
+private fun MantelSettingsPreview() =
+    TrimLabPreview {
+        val state = SampleDesigns.state(SampleDesigns.fireplaceWall, selection = SampleDesigns.mantel)
         LayerSettings(state, state.selectedLayer!!, {
         }, { _, _ -> }, {}, Modifier.padding(vertical = 16.dp), PaddingValues(horizontal = 16.dp))
     }

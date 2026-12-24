@@ -166,17 +166,50 @@ class SceneBuilder {
 
     private fun Piece.shapes(): List<SceneElement> =
         when (part) {
-            Part.RUN -> bands(Edge.TOP)
-            Part.BOX -> frame((layer.spec as? PictureFrame)?.moldingWidth ?: Length.Zero)
-            Part.BACKING -> listOf(Fill(bounds, layer.color))
-            Part.RAIL, Part.CAP -> bands(Edge.TOP) + bounds.outline(shade)
-            Part.BATTEN, Part.SLAT -> bands(Edge.LEFT) + bounds.outline(shade)
-            Part.BEADED_BOARD -> beadedBoard()
-            Part.BEAD -> listOf(bounds.centreLine(shade))
-            Part.BOARD -> notchedBoard()
-            Part.CASING_LEG, Part.CASING_SIDE -> bands(if (mirrored) Edge.RIGHT else Edge.LEFT) + bounds.outline(shade)
-            Part.CASING_HEAD -> mitered(Edge.TOP)
-            Part.CASING_SILL -> mitered(Edge.BOTTOM)
+            Part.RUN -> {
+                bands(Edge.TOP)
+            }
+
+            Part.BOX -> {
+                frame((layer.spec as? PictureFrame)?.moldingWidth ?: Length.Zero)
+            }
+
+            Part.BACKING -> {
+                listOf(Fill(bounds, layer.color))
+            }
+
+            Part.RAIL, Part.CAP, Part.MANTEL_HEADER, Part.MANTEL_SHELF -> {
+                bands(Edge.TOP) + bounds.outline(shade)
+            }
+
+            Part.BATTEN, Part.SLAT -> {
+                bands(Edge.LEFT) + bounds.outline(shade)
+            }
+
+            Part.BEADED_BOARD -> {
+                beadedBoard()
+            }
+
+            Part.BEAD -> {
+                listOf(bounds.centreLine(shade))
+            }
+
+            Part.BOARD -> {
+                notchedBoard()
+            }
+
+            Part.CASING_LEG, Part.CASING_SIDE, Part.MANTEL_LEG -> {
+                bands(if (mirrored) Edge.RIGHT else Edge.LEFT) +
+                    bounds.outline(shade)
+            }
+
+            Part.CASING_HEAD -> {
+                mitered(Edge.TOP)
+            }
+
+            Part.CASING_SILL -> {
+                mitered(Edge.BOTTOM)
+            }
         }
 
     private fun Piece.bands(
@@ -193,7 +226,7 @@ class SceneBuilder {
 
     private fun Piece.shadow(wall: Rect): Shadow? =
         when (part) {
-            Part.RUN, Part.RAIL, Part.CAP -> {
+            Part.RUN, Part.RAIL, Part.CAP, Part.MANTEL_SHELF -> {
                 bounds
                     .copy(
                         top = bounds.bottom,

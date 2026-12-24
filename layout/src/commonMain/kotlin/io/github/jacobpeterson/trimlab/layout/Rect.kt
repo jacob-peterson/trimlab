@@ -23,6 +23,9 @@ data class Rect(
             top = minOf(top, other.top),
         ).takeUnless { it.isEmpty }
 
+    fun joinedWith(other: Rect): Rect =
+        Rect(minOf(left, other.left), minOf(bottom, other.bottom), maxOf(right, other.right), maxOf(top, other.top))
+
     fun minus(other: Rect): List<Rect> {
         val cut = intersect(other) ?: return listOf(this)
         return listOf(

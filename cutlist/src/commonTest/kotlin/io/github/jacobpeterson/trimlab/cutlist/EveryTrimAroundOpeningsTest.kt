@@ -98,6 +98,10 @@ class EveryTrimAroundOpeningsTest {
                     assertTrue(cuts.of(Part.BATTEN).all { it.length < Length.inches(24) })
                 }
 
+                TrimKind.MANTEL -> {
+                    assertEquals(emptyList(), cuts)
+                }
+
                 TrimKind.CASING -> {
                     assertEquals(
                         listOf(EndCut.MITER_AND_SQUARE to 2, EndCut.MITER to 5),

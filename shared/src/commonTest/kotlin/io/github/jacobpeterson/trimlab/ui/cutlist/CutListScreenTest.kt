@@ -25,6 +25,7 @@ import io.github.jacobpeterson.trimlab.ui.color.SavedColorStore
 import io.github.jacobpeterson.trimlab.ui.color.SavedColors
 import kotlin.test.Test
 import kotlin.test.assertEquals
+import kotlin.test.assertTrue
 import androidx.compose.ui.test.ComposeUiTest as Ui
 
 @OptIn(ExperimentalTestApi::class)
@@ -101,6 +102,19 @@ class CutListScreenTest : ComposeUiTest() {
                 listOf("Greige | Eggshell | Wall", "Warm white | Semi-gloss | Baseboard"),
                 onAllNodesWithTag(PAINT).lines(),
             )
+        }
+
+    @Test
+    fun aMantelIsCutIntoLegsAHeaderAndAShelfOfItsOwnDepth() =
+        runComposeUiTest {
+            show(SampleDesigns.state(SampleDesigns.fireplaceWall))
+
+            val lines = onAllNodesWithTag(CUT).lines()
+            listOf(
+                "5 1/2\" mantel leg",
+                "7 1/4\" mantel header",
+                "7 1/4\" × 1 1/2\" mantel shelf",
+            ).forEach { piece -> assertTrue(lines.any { piece in it }, "$piece in $lines") }
         }
 
     @Test

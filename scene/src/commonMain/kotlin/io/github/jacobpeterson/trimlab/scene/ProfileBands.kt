@@ -60,9 +60,6 @@ private fun Rect.slice(
         Edge.RIGHT -> copy(left = right - end, right = right - start)
     }
 
-private fun Rect.joinedWith(other: Rect): Rect =
-    Rect(minOf(left, other.left), minOf(bottom, other.bottom), maxOf(right, other.right), maxOf(top, other.top))
-
 private fun Rgb.lit(
     a: SectionPoint,
     b: SectionPoint,

@@ -5,6 +5,7 @@ import io.github.jacobpeterson.trimlab.model.trim.Baseboard
 import io.github.jacobpeterson.trimlab.model.trim.Casing
 import io.github.jacobpeterson.trimlab.model.trim.ChairRail
 import io.github.jacobpeterson.trimlab.model.trim.Crown
+import io.github.jacobpeterson.trimlab.model.trim.Mantel
 import io.github.jacobpeterson.trimlab.model.trim.PanelSpec
 import io.github.jacobpeterson.trimlab.model.trim.WainscotSpec
 
@@ -42,6 +43,10 @@ fun WallDesign.rangeOf(
             Length.Zero..wall.width
         }
 
+        is Mantel -> {
+            Length.Zero..if (measurement in UpTheWall) wall.height else wall.width
+        }
+
         is PanelSpec -> {
             panelRangeOf(spec, measurement)
         }
@@ -64,6 +69,8 @@ fun WallDesign.allows(
     measurement: Measurement,
     value: Length,
 ): Boolean = value > Length.Zero && rangeOf(layer, measurement)?.contains(value) == true
+
+private val UpTheWall = setOf(Measurement.MANTEL_RISE, Measurement.SHELF_THICKNESS)
 
 private val Measurement.runsAcross: Boolean
     get() =

@@ -63,6 +63,7 @@ class WithoutTheKeypadTest : ComposeUiTest() {
             SampleDesigns.slatsWall to SampleDesigns.slats,
             SampleDesigns.gridPanelWall to SampleDesigns.gridPanel,
             SampleDesigns.casingWall to SampleDesigns.casing,
+            SampleDesigns.fireplaceWall to SampleDesigns.mantel,
         )
 
     @Test

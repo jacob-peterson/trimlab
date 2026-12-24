@@ -10,6 +10,7 @@ import io.github.jacobpeterson.trimlab.model.Wall
 import io.github.jacobpeterson.trimlab.model.WallDesign
 import io.github.jacobpeterson.trimlab.model.Wood
 import io.github.jacobpeterson.trimlab.model.trim.TrimKind
+import io.github.jacobpeterson.trimlab.model.withTrim
 import io.github.jacobpeterson.trimlab.scene.SceneElement.Around
 import io.github.jacobpeterson.trimlab.scene.SceneElement.Grain
 import io.github.jacobpeterson.trimlab.scene.view.between
@@ -26,7 +27,11 @@ class GrainSceneTest {
         finish: Finish,
         on: Wall = wall,
     ) = SceneBuilder().build(
-        WallDesign(on, listOf(TrimLayer(LayerId("trim"), kind.forWall(wall), finish)), UnitSystem.IMPERIAL),
+        WallDesign(
+            on,
+            emptyList(),
+            UnitSystem.IMPERIAL,
+        ).withTrim(TrimLayer(LayerId("trim"), kind.forWall(wall), finish)),
     )
 
     private fun List<SceneElement>.grain(): List<Grain> =

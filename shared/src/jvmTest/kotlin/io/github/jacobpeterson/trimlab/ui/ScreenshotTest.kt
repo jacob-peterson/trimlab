@@ -38,7 +38,10 @@ import io.github.jacobpeterson.trimlab.model.WallFinish
 import io.github.jacobpeterson.trimlab.model.WallPhoto
 import io.github.jacobpeterson.trimlab.model.Wood
 import io.github.jacobpeterson.trimlab.model.trim.Crown
+import io.github.jacobpeterson.trimlab.model.trim.Mantel
+import io.github.jacobpeterson.trimlab.model.trim.MantelStyle
 import io.github.jacobpeterson.trimlab.model.trim.TrimKind
+import io.github.jacobpeterson.trimlab.model.withTrim
 import io.github.jacobpeterson.trimlab.ui.canvas.WallCanvas
 import io.github.jacobpeterson.trimlab.ui.color.ColorPicker
 import io.github.jacobpeterson.trimlab.ui.color.ColorPickerDialog
@@ -155,6 +158,38 @@ class ScreenshotTest {
                 Row(Modifier.weight(1f)) {
                     OnAPhoto(SampleDesigns.slatsWall.madeOf(Wood.NATURAL_OAK), Modifier.weight(1f))
                     OnAPhoto(SampleDesigns.beadBoardWall.madeOf(Wood.WALNUT), Modifier.weight(1f))
+                }
+            }
+        }
+
+    @Test
+    fun everyMantel() =
+        capture("mantels", WoodWalls, dark = false) {
+            val beam =
+                SampleDesigns.fireplaceWall.let { design ->
+                    design.copy(
+                        layers =
+                            design.layers.map {
+                                if (it.spec is Mantel) {
+                                    it.copy(spec = Mantel.of(MantelStyle.BEAM), finish = Wood.WALNUT)
+                                } else {
+                                    it
+                                }
+                            },
+                    )
+                }
+            Column(it) {
+                Row(Modifier.weight(1f)) {
+                    WallCanvas(SampleDesigns.fireplaceWall, Modifier.weight(1f).fillMaxSize())
+                    WallCanvas(beam, Modifier.weight(1f).fillMaxSize())
+                }
+                Row(Modifier.weight(1f)) {
+                    WallCanvas(SampleDesigns.shiplapWall.withTheFireplace(), Modifier.weight(1f).fillMaxSize())
+                    WallCanvas(SampleDesigns.pictureFrameWall.withTheFireplace(), Modifier.weight(1f).fillMaxSize())
+                }
+                Row(Modifier.weight(1f)) {
+                    OnAPhoto(SampleDesigns.fireplaceWall, Modifier.weight(1f))
+                    OnAPhoto(beam, Modifier.weight(1f))
                 }
             }
         }
@@ -427,7 +462,11 @@ private fun designWith(kind: TrimKind): WallDesign =
         TrimKind.SLATS -> SampleDesigns.slatsWall
         TrimKind.GRID_PANEL -> SampleDesigns.gridPanelWall
         TrimKind.CASING -> SampleDesigns.casingWall
+        TrimKind.MANTEL -> SampleDesigns.fireplaceWall
     }
+
+private fun WallDesign.withTheFireplace(): WallDesign =
+    withTrim(SampleDesigns.fireplaceWall.layer(SampleDesigns.mantel)!!)
 
 private fun WallDesign.withCrown(): WallDesign =
     copy(layers = layers + TrimLayer(LayerId("crown"), Crown.forWall(wall), TrimLayer.DefaultColor))

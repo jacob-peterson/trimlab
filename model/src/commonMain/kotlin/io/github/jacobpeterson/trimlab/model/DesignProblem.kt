@@ -47,6 +47,11 @@ sealed interface DesignProblem {
         override val layerId: LayerId,
     ) : DesignProblem
 
+    data class ShelfTooCloseToFire(
+        override val layerId: LayerId,
+        val clearance: Length,
+    ) : DesignProblem
+
     data class OpeningSizeNotPositive(
         val openingId: OpeningId,
     ) : DesignProblem {

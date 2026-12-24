@@ -16,6 +16,7 @@ enum class TrimKind(
     SLATS("slats"),
     GRID_PANEL("grid-panel"),
     CASING("casing"),
+    MANTEL("mantel"),
     ;
 
     val usualWood: Wood? get() = if (this == SLATS) Wood.NATURAL_OAK else null
@@ -32,5 +33,6 @@ enum class TrimKind(
             SLATS -> Slats.forWall(wall)
             GRID_PANEL -> GridPanel.forWall(wall)
             CASING -> Casing.forWall(wall)
+            MANTEL -> Mantel.of(MantelStyle.SURROUND)
         }
 }

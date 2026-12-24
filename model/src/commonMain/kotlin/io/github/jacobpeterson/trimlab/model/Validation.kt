@@ -7,6 +7,7 @@ import io.github.jacobpeterson.trimlab.model.trim.BoardAndBatten
 import io.github.jacobpeterson.trimlab.model.trim.ChairRail
 import io.github.jacobpeterson.trimlab.model.trim.Crown
 import io.github.jacobpeterson.trimlab.model.trim.GridPanel
+import io.github.jacobpeterson.trimlab.model.trim.Mantel
 import io.github.jacobpeterson.trimlab.model.trim.PictureFrame
 import io.github.jacobpeterson.trimlab.model.trim.RunSpec
 import io.github.jacobpeterson.trimlab.model.trim.Slats
@@ -26,8 +27,25 @@ fun WallDesign.validate(): List<DesignProblem> =
         addAll(crownOverlaps())
         addAll(smallBoxes())
         addAll(crampedBattens())
+        addAll(misplacedMantels())
         addAll(misplacedOpenings())
         addAll(overlappingOpenings())
+    }
+
+private fun WallDesign.misplacedMantels(): List<DesignProblem> =
+    layers.flatMap { layer ->
+        val mantel = layer.spec as? Mantel ?: return@flatMap emptyList()
+        val fireplaces = openings.filter { it.kind == OpeningKind.FIREPLACE }
+        val clearance = fireplaces.minOfOrNull { it.tileBorder + mantel.rise } ?: return@flatMap emptyList()
+        val overshoot = fireplaces.maxOf { it.top } + mantel.height - wall.height
+        listOfNotNull(
+            DesignProblem
+                .ShelfTooCloseToFire(layer.id, Mantel.ShelfClearance)
+                .takeIf { clearance < Mantel.ShelfClearance },
+            DesignProblem
+                .LayerOutOfBounds(layer.id, Side.TOP, overshoot)
+                .takeIf { overshoot > Length.Zero },
+        )
     }
 
 private fun WallDesign.misplacedOpenings(): List<DesignProblem> =

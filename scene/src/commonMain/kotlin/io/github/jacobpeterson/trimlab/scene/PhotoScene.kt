@@ -9,6 +9,7 @@ import io.github.jacobpeterson.trimlab.model.Opening
 import io.github.jacobpeterson.trimlab.model.Rgb
 import io.github.jacobpeterson.trimlab.model.trim.BeadBoard
 import io.github.jacobpeterson.trimlab.model.trim.Crown
+import io.github.jacobpeterson.trimlab.model.trim.Mantel
 import io.github.jacobpeterson.trimlab.model.trim.PictureFrame
 import io.github.jacobpeterson.trimlab.model.trim.SectionPoint
 import io.github.jacobpeterson.trimlab.scene.SceneElement.Around
@@ -52,7 +53,7 @@ private val Piece.frameOpening: Rect?
 
 private val Piece.depth: Length
     get() {
-        val deepest = if (layer.spec is Crown) CrownDepth else BoardDepth
+        val deepest = if (layer.spec is Crown || layer.spec is Mantel) CrownDepth else BoardDepth
         val share = layer.spec.section.maxOf { it.depth }
         return minOf(Length((width.ticks * share).toLong()), deepest)
     }
@@ -60,7 +61,7 @@ private val Piece.depth: Length
 private val Piece.width: Length
     get() =
         when (part) {
-            Part.BATTEN, Part.SLAT, Part.CASING_LEG, Part.CASING_SIDE, Part.BEAD -> bounds.width
+            Part.BATTEN, Part.SLAT, Part.CASING_LEG, Part.CASING_SIDE, Part.MANTEL_LEG, Part.BEAD -> bounds.width
             Part.BOX -> (layer.spec as? PictureFrame)?.moldingWidth ?: Length.Zero
             else -> bounds.height
         }
@@ -70,7 +71,7 @@ private fun Piece.modeled(): List<SceneElement> =
         Part.BOX -> frame()
         Part.BEAD -> listOf(molding(beadAndGrooves().corners(Edge.LEFT), Edge.LEFT, RoundedBead))
         Part.BATTEN, Part.SLAT -> listOf(molding(bounds.corners(Edge.LEFT), Edge.LEFT))
-        Part.CASING_LEG, Part.CASING_SIDE -> side().let { listOf(molding(bounds.corners(it), it)) }
+        Part.CASING_LEG, Part.CASING_SIDE, Part.MANTEL_LEG -> side().let { listOf(molding(bounds.corners(it), it)) }
         Part.CASING_HEAD -> listOf(molding(miteredCorners(Edge.TOP, bounds), Edge.TOP))
         Part.CASING_SILL -> listOf(molding(miteredCorners(Edge.BOTTOM, bounds), Edge.BOTTOM))
         Part.BEADED_BOARD -> (listOf(Fill(bounds, paint)) + joints()).around(notches, bounds)

@@ -24,6 +24,8 @@ import io.github.jacobpeterson.trimlab.model.newOpening
 import io.github.jacobpeterson.trimlab.model.repainted
 import io.github.jacobpeterson.trimlab.model.spanOf
 import io.github.jacobpeterson.trimlab.model.trim.Balance
+import io.github.jacobpeterson.trimlab.model.trim.Mantel
+import io.github.jacobpeterson.trimlab.model.trim.MantelStyle
 import io.github.jacobpeterson.trimlab.model.trim.MoldingSpec
 import io.github.jacobpeterson.trimlab.model.trim.PanelSpec
 import io.github.jacobpeterson.trimlab.model.trim.PictureFrame
@@ -33,6 +35,7 @@ import io.github.jacobpeterson.trimlab.model.trim.Shiplap
 import io.github.jacobpeterson.trimlab.model.trim.TrimSpec
 import io.github.jacobpeterson.trimlab.model.trim.WainscotSpec
 import io.github.jacobpeterson.trimlab.model.validate
+import io.github.jacobpeterson.trimlab.model.withTrim
 import io.github.jacobpeterson.trimlab.scene.SceneBuilder
 import io.github.jacobpeterson.trimlab.scene.handles.Guide
 import io.github.jacobpeterson.trimlab.scene.handles.HandleId
@@ -87,7 +90,7 @@ class WallEditor(
         val layer = TrimLayer(design.freshLayerId(spec), spec, finish)
         selection = layer.id
         selectedOpening = null
-        edit(design.copy(layers = design.layers + layer))
+        edit(design.withTrim(layer))
     }
 
     fun addOpening(
@@ -406,6 +409,14 @@ private fun WallDesign.withLowerWall(
     color: Rgb = lowerWallColor ?: wallColor,
     finish: WallFinish = if (lowerWallColor == null) wallFinish else lowerWallFinish,
 ) = copy(lowerWallColor = color, lowerWallFinish = finish)
+
+fun WallEditor.setMantelStyle(
+    layer: LayerId,
+    style: MantelStyle,
+) {
+    val design = state.value.design
+    edit(design.withSpec(layer) { (it as? Mantel)?.let { mantel -> Mantel.of(style, mantel.profile) } } ?: return)
+}
 
 fun WallEditor.setPhotoLight(light: PhotoLight) = edit(state.value.design.copy(photoLight = light))
 

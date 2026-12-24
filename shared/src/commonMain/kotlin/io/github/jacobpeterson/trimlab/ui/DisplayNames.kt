@@ -12,6 +12,7 @@ import io.github.jacobpeterson.trimlab.model.TrimLayer
 import io.github.jacobpeterson.trimlab.model.WallDesign
 import io.github.jacobpeterson.trimlab.model.WallFinish
 import io.github.jacobpeterson.trimlab.model.Wood
+import io.github.jacobpeterson.trimlab.model.trim.MantelStyle
 import io.github.jacobpeterson.trimlab.model.trim.Profile
 import io.github.jacobpeterson.trimlab.model.trim.Region
 import io.github.jacobpeterson.trimlab.model.trim.Slats
@@ -50,6 +51,11 @@ internal val Measurement.displayName: String
             Measurement.SLAT_GAP -> "Gap between slats"
             Measurement.ROW_SPACING -> "Row spacing"
             Measurement.CASING_WIDTH -> "Casing width"
+            Measurement.MANTEL_LEG_WIDTH -> "Leg width"
+            Measurement.MANTEL_RISE -> "Shelf above tile"
+            Measurement.SHELF_THICKNESS -> "Shelf thickness"
+            Measurement.SHELF_OVERHANG -> "Shelf overhang"
+            Measurement.SHELF_DEPTH -> "Shelf depth"
         }
 
 internal val TrimKind.displayName: String
@@ -65,6 +71,7 @@ internal val TrimKind.displayName: String
             TrimKind.SLATS -> "Vertical slats"
             TrimKind.GRID_PANEL -> "Grid panels"
             TrimKind.CASING -> "Casing"
+            TrimKind.MANTEL -> "Mantel"
         }
 
 internal val Profile.displayName: String
@@ -74,6 +81,13 @@ internal val Profile.displayName: String
             Profile.BEVELED -> "Beveled"
             Profile.ROUNDED -> "Rounded"
             Profile.COLONIAL -> "Colonial"
+        }
+
+internal val MantelStyle.displayName: String
+    get() =
+        when (this) {
+            MantelStyle.SURROUND -> "Surround"
+            MantelStyle.BEAM -> "Beam"
         }
 
 internal val Wood.displayName: String
@@ -194,7 +208,15 @@ internal val OpeningKind.displayName: String
             OpeningKind.DOOR -> "Door"
             OpeningKind.DOORWAY -> "Doorway"
             OpeningKind.WINDOW -> "Window"
+            OpeningKind.FIREPLACE -> "Fireplace"
             OpeningKind.OUTLET -> "Outlet"
+        }
+
+private val DesignProblem.Side.beyond: String
+    get() =
+        when (this) {
+            DesignProblem.Side.TOP -> "above the ceiling"
+            DesignProblem.Side.BOTTOM -> "below the floor"
         }
 
 internal fun DesignProblem.message(
@@ -215,13 +237,7 @@ internal fun DesignProblem.message(
         }
 
         is DesignProblem.LayerOutOfBounds -> {
-            when (side) {
-                DesignProblem.Side.TOP -> "${design.nameOf(layerId)} runs ${overshoot.format(format)} above the ceiling"
-
-                DesignProblem.Side.BOTTOM -> "${design.nameOf(
-                    layerId,
-                )} runs ${overshoot.format(format)} below the floor"
-            }
+            "${design.nameOf(layerId)} runs ${overshoot.format(format)} ${side.beyond}"
         }
 
         is DesignProblem.RailOverlapsBaseboard -> {
@@ -240,6 +256,10 @@ internal fun DesignProblem.message(
 
         is DesignProblem.BoxTooSmall -> {
             "${design.nameOf(layerId)} are too small for ${moldingWidth.format(format)} molding"
+        }
+
+        is DesignProblem.ShelfTooCloseToFire -> {
+            "${design.nameOf(layerId)} shelf should sit at least ${clearance.format(format)} above the firebox"
         }
 
         is DesignProblem.OpeningSizeNotPositive -> {

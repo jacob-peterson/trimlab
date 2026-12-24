@@ -42,9 +42,11 @@ import io.github.jacobpeterson.trimlab.cutlist.wallpapers
 import io.github.jacobpeterson.trimlab.cutlist.woodFinishes
 import io.github.jacobpeterson.trimlab.editor.EditorState
 import io.github.jacobpeterson.trimlab.layout.Part
+import io.github.jacobpeterson.trimlab.model.LayerId
 import io.github.jacobpeterson.trimlab.model.UnitSystem
 import io.github.jacobpeterson.trimlab.model.WallDesign
 import io.github.jacobpeterson.trimlab.model.WallFinish
+import io.github.jacobpeterson.trimlab.model.trim.Mantel
 import io.github.jacobpeterson.trimlab.ui.EditingScreen
 import io.github.jacobpeterson.trimlab.ui.SampleDesigns
 import io.github.jacobpeterson.trimlab.ui.canvas.WallCanvas
@@ -274,11 +276,7 @@ internal fun WallDesign.nameOf(
     val piece =
         when (material.part) {
             Part.RUN -> {
-                layer(material.layer)
-                    ?.spec
-                    ?.kind
-                    ?.displayName
-                    ?.lowercase() ?: "trim"
+                nameOfRun(material.layer)
             }
 
             Part.BOX -> {
@@ -320,8 +318,31 @@ internal fun WallDesign.nameOf(
             Part.CASING_LEG, Part.CASING_SIDE, Part.CASING_HEAD, Part.CASING_SILL -> {
                 "casing"
             }
+
+            Part.MANTEL_LEG, Part.MANTEL_HEADER, Part.MANTEL_SHELF -> {
+                nameOfMantelPiece(material, format)
+            }
         }
     return "${material.face.format(format)} $piece"
+}
+
+private fun WallDesign.nameOfRun(layer: LayerId): String =
+    layer(layer)
+        ?.spec
+        ?.kind
+        ?.displayName
+        ?.lowercase() ?: "trim"
+
+private fun WallDesign.nameOfMantelPiece(
+    material: Material,
+    format: MeasurementFormat,
+): String {
+    val mantel = layer(material.layer)?.spec as? Mantel
+    return when (material.part) {
+        Part.MANTEL_LEG -> "mantel leg"
+        Part.MANTEL_HEADER -> "mantel header"
+        else -> mantel?.let { "× ${it.shelfThickness.format(format)} mantel shelf" } ?: "mantel shelf"
+    }
 }
 
 private fun WallDesign.nameOf(surface: Surface): String =

@@ -23,6 +23,8 @@ import io.github.jacobpeterson.trimlab.model.trim.Casing
 import io.github.jacobpeterson.trimlab.model.trim.ChairRail
 import io.github.jacobpeterson.trimlab.model.trim.Crown
 import io.github.jacobpeterson.trimlab.model.trim.GridPanel
+import io.github.jacobpeterson.trimlab.model.trim.Mantel
+import io.github.jacobpeterson.trimlab.model.trim.MantelStyle
 import io.github.jacobpeterson.trimlab.model.trim.PictureFrame
 import io.github.jacobpeterson.trimlab.model.trim.Profile
 import io.github.jacobpeterson.trimlab.model.trim.Region
@@ -80,6 +82,7 @@ class DesignDocumentTest {
                         top = Length.inches(50),
                     ),
                     Shiplap(Length.inches(5, 1, 2), Length.inches(0, 1, 8), Balance.TOP, Region.ABOVE_RAIL),
+                    Mantel.of(MantelStyle.BEAM, Profile.ROUNDED).copy(shelfDepth = Length.inches(9)),
                 ).mapIndexed { index, spec ->
                     TrimLayer(
                         LayerId("layer-$index"),

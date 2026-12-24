@@ -23,4 +23,9 @@ enum class Measurement {
     SLAT_GAP,
     ROW_SPACING,
     CASING_WIDTH,
+    MANTEL_LEG_WIDTH,
+    MANTEL_RISE,
+    SHELF_THICKNESS,
+    SHELF_OVERHANG,
+    SHELF_DEPTH,
 }

@@ -1,6 +1,7 @@
 package io.github.jacobpeterson.trimlab.model
 
 import io.github.jacobpeterson.tapeline.Length
+import io.github.jacobpeterson.trimlab.model.trim.Mantel
 import kotlin.jvm.JvmInline
 
 @JvmInline
@@ -17,11 +18,12 @@ enum class OpeningKind(
     DOOR(Length.inches(36), Length.inches(80), Length.Zero, Rgb(0xE6E0D4)),
     DOORWAY(Length.inches(60), Length.inches(82), Length.Zero, Rgb(0xCFC8BC)),
     WINDOW(Length.inches(36), Length.inches(48), Length.inches(36), Rgb(0xF4F2EE)),
+    FIREPLACE(Length.inches(48), Length.inches(36), Length.Zero, Rgb(0xD5CFC4)),
     OUTLET(Length.inches(2, 3, 4), Length.inches(4, 1, 2), Length.inches(12), Rgb(0xF2F0EA)),
     ;
 
     val painted: Boolean get() = this == DOOR || this == WINDOW
-    val standsOnFloor: Boolean get() = this == DOOR || this == DOORWAY
+    val standsOnFloor: Boolean get() = this == DOOR || this == DOORWAY || this == FIREPLACE
 }
 
 data class Opening(
@@ -38,6 +40,7 @@ data class Opening(
     val coversPhoto: Boolean get() = overPhoto && kind != OpeningKind.DOORWAY
     val right: Length get() = left + width
     val top: Length get() = bottom + height
+    val tileBorder: Length get() = minOf(WidestTileBorder, width / 4, height / 4)
 }
 
 fun WallDesign.freshOpeningId(kind: OpeningKind): OpeningId {
@@ -63,4 +66,13 @@ fun WallDesign.newOpening(
 fun Opening.overlaps(other: Opening): Boolean =
     left < other.right && other.left < right && bottom < other.top && other.bottom < top
 
+fun WallDesign.withTrim(layer: TrimLayer): WallDesign {
+    val fireplace =
+        newOpening(OpeningKind.FIREPLACE).takeIf {
+            layer.spec is Mantel && openings.none { it.kind == OpeningKind.FIREPLACE }
+        }
+    return copy(layers = layers + layer, openings = openings + listOfNotNull(fireplace))
+}
+
+private val WidestTileBorder = Length.inches(6)
 private val PlacementStep = Length.inches(12)

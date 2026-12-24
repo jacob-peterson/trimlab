@@ -8,6 +8,7 @@ import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
+import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
@@ -44,6 +45,13 @@ internal fun OpeningSettings(
             Section("Size") {
                 OpeningValueRow(state, OpeningValue.width(opening), onAction)
                 OpeningValueRow(state, OpeningValue.height(opening), onAction)
+                if (opening.kind == OpeningKind.FIREPLACE) {
+                    Text(
+                        "Includes the tile around the firebox",
+                        style = MaterialTheme.typography.bodySmall,
+                        color = MaterialTheme.colorScheme.onSurfaceVariant,
+                    )
+                }
             }
             Section("Position") {
                 OpeningValueRow(state, OpeningValue.fromLeft(opening), onAction)
@@ -107,6 +115,7 @@ private val OpeningKind.colorLabel: String?
         when (this) {
             OpeningKind.WINDOW -> "Frame color"
             OpeningKind.DOOR, OpeningKind.OUTLET -> "Color"
+            OpeningKind.FIREPLACE -> "Tile color"
             OpeningKind.DOORWAY -> null
         }
 

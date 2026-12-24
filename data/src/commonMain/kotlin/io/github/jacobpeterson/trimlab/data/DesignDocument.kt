@@ -23,6 +23,8 @@ import io.github.jacobpeterson.trimlab.model.trim.Casing
 import io.github.jacobpeterson.trimlab.model.trim.ChairRail
 import io.github.jacobpeterson.trimlab.model.trim.Crown
 import io.github.jacobpeterson.trimlab.model.trim.GridPanel
+import io.github.jacobpeterson.trimlab.model.trim.Mantel
+import io.github.jacobpeterson.trimlab.model.trim.MantelStyle
 import io.github.jacobpeterson.trimlab.model.trim.PanelSpec
 import io.github.jacobpeterson.trimlab.model.trim.PictureFrame
 import io.github.jacobpeterson.trimlab.model.trim.Profile
@@ -125,6 +127,18 @@ private sealed interface SpecDocument {
     @SerialName("casing")
     data class CasingDocument(
         val width: Long,
+        override val profile: Profile,
+    ) : SpecDocument
+
+    @Serializable
+    @SerialName("mantel")
+    data class MantelDocument(
+        val style: MantelStyle,
+        val legWidth: Long,
+        val rise: Long,
+        val shelfThickness: Long,
+        val shelfOverhang: Long,
+        val shelfDepth: Long,
         override val profile: Profile,
     ) : SpecDocument
 
@@ -282,6 +296,18 @@ private fun TrimSpec.document(): SpecDocument =
             SpecDocument.CasingDocument(width.ticks, profile)
         }
 
+        is Mantel -> {
+            SpecDocument.MantelDocument(
+                style,
+                legWidth.ticks,
+                rise.ticks,
+                shelfThickness.ticks,
+                shelfOverhang.ticks,
+                shelfDepth.ticks,
+                profile,
+            )
+        }
+
         is PanelSpec -> {
             panelDocument()
         }
@@ -362,6 +388,18 @@ private fun SpecDocument.spec(): TrimSpec =
 
         is SpecDocument.CasingDocument -> {
             Casing(Length(width), profile)
+        }
+
+        is SpecDocument.MantelDocument -> {
+            Mantel(
+                style,
+                Length(legWidth),
+                Length(rise),
+                Length(shelfThickness),
+                Length(shelfOverhang),
+                Length(shelfDepth),
+                profile,
+            )
         }
 
         is SpecDocument.PanelDocument -> {

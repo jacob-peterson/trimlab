@@ -18,6 +18,8 @@ import io.github.jacobpeterson.trimlab.model.trim.BoardAndBatten
 import io.github.jacobpeterson.trimlab.model.trim.Casing
 import io.github.jacobpeterson.trimlab.model.trim.ChairRail
 import io.github.jacobpeterson.trimlab.model.trim.GridPanel
+import io.github.jacobpeterson.trimlab.model.trim.Mantel
+import io.github.jacobpeterson.trimlab.model.trim.MantelStyle
 import io.github.jacobpeterson.trimlab.model.trim.PictureFrame
 import io.github.jacobpeterson.trimlab.model.trim.Region
 import io.github.jacobpeterson.trimlab.model.trim.Shiplap
@@ -154,6 +156,18 @@ internal object SampleDesigns {
                     Opening(OpeningId("door"), OpeningKind.DOOR, Length.inches(12)),
                     Opening(OpeningId("window"), OpeningKind.WINDOW, Length.inches(84)),
                 ),
+        )
+
+    val mantel = LayerId("mantel")
+
+    val fireplaceWall =
+        emptyWall.copy(
+            layers =
+                listOf(
+                    TrimLayer(baseboard, Baseboard.forWall(wall), TrimLayer.DefaultColor),
+                    TrimLayer(mantel, Mantel.of(MantelStyle.SURROUND), TrimLayer.DefaultColor),
+                ),
+            openings = listOf(Opening(OpeningId("fireplace"), OpeningKind.FIREPLACE, Length.inches(48))),
         )
 
     val outletWall =
