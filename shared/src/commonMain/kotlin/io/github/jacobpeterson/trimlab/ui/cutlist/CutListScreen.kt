@@ -322,36 +322,8 @@ internal fun WallDesign.nameOf(
                 "molding"
             }
 
-            Part.BATTEN -> {
-                "batten"
-            }
-
-            Part.SLAT -> {
-                "slat"
-            }
-
-            Part.RAIL -> {
-                "rail"
-            }
-
-            Part.BOARD -> {
-                "board"
-            }
-
             Part.BEADED_BOARD -> {
                 "bead board"
-            }
-
-            Part.BEAD -> {
-                "bead"
-            }
-
-            Part.CAP -> {
-                "cap"
-            }
-
-            Part.BACKING -> {
-                "backing"
             }
 
             Part.CASING_LEG, Part.CASING_SIDE, Part.CASING_HEAD, Part.CASING_SILL -> {
@@ -360,6 +332,15 @@ internal fun WallDesign.nameOf(
 
             Part.SHELF -> {
                 nameOfShelf(material.layer, format)
+            }
+
+            Part.BATTEN, Part.SLAT, Part.RAIL, Part.BOARD, Part.BEAD, Part.CAP, Part.BACKING,
+            Part.CABINET_BACK, Part.CABINET_SIDE, Part.CABINET_SHELF, Part.CABINET_STILE, Part.CABINET_RAIL,
+            Part.COUNTERTOP, Part.DOOR_PANEL, Part.DOOR_STILE, Part.DOOR_RAIL, Part.DOOR_PULL,
+            -> {
+                material.part.name
+                    .lowercase()
+                    .replace('_', ' ')
             }
 
             Part.MANTEL_LEG, Part.MANTEL_HEADER, Part.MANTEL_SHELF -> {

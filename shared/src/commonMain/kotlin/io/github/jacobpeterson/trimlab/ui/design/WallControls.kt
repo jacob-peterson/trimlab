@@ -44,6 +44,7 @@ import io.github.jacobpeterson.tapeline.spoken
 import io.github.jacobpeterson.trimlab.editor.EditorState
 import io.github.jacobpeterson.trimlab.model.Measurement
 import io.github.jacobpeterson.trimlab.model.Opening
+import io.github.jacobpeterson.trimlab.model.trim.BuiltIn
 import io.github.jacobpeterson.trimlab.model.trim.Crown
 import io.github.jacobpeterson.trimlab.model.trim.Mantel
 import io.github.jacobpeterson.trimlab.model.trim.PictureFrame
@@ -244,6 +245,10 @@ private fun Handle.shownValue(
             (spec as? Shelves)?.shownAt(handle, moving = state.dragging == handle, written)
         }
 
+        is HandleId.BuiltInPosition, is HandleId.BuiltInWidth -> {
+            (spec as? BuiltIn)?.placeAt(handle)?.let(written)
+        }
+
         is HandleId.MantelShelf -> {
             (spec as? Mantel)?.rise?.let(written)
         }
@@ -280,6 +285,8 @@ private fun PictureFrame.shownAt(
         is HandleId.RowSplit -> upperRowHeights.getOrNull(handle.split)?.let(written)
         else -> null
     }
+
+private fun BuiltIn.placeAt(handle: HandleId): Length = if (handle is HandleId.BuiltInWidth) width else left
 
 private fun Shelves.shownAt(
     handle: HandleId,
@@ -424,6 +431,22 @@ internal val HandleId.dimension: Dimension?
 
             is HandleId.ShelfGap -> {
                 Dimension.Of(layer, Measurement.SHELF_GAP)
+            }
+
+            is HandleId.BuiltInPosition -> {
+                Dimension.Of(layer, Measurement.BUILT_IN_FROM_LEFT)
+            }
+
+            is HandleId.BuiltInWidth -> {
+                Dimension.Of(layer, Measurement.BUILT_IN_WIDTH)
+            }
+
+            is HandleId.BuiltInHeight -> {
+                Dimension.Of(layer, Measurement.BUILT_IN_HEIGHT)
+            }
+
+            is HandleId.CabinetHeight -> {
+                Dimension.Of(layer, Measurement.CABINET_HEIGHT)
             }
 
             is HandleId.MantelShelf -> {

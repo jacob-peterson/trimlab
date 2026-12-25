@@ -55,11 +55,7 @@ class EveryTrimAroundOpeningsTest {
         for (kind in TrimKind.entries) {
             val cuts = cuts(kind, listOf(door, window, outlet))
             when (kind) {
-                TrimKind.BASEBOARD -> {
-                    assertEquals(listOf(Length.inches(10), Length.inches(94)), cuts.map { it.length })
-                }
-
-                TrimKind.CHAIR_RAIL -> {
+                TrimKind.BASEBOARD, TrimKind.CHAIR_RAIL -> {
                     assertEquals(listOf(Length.inches(10), Length.inches(94)), cuts.map { it.length })
                 }
 
@@ -105,6 +101,15 @@ class EveryTrimAroundOpeningsTest {
                 TrimKind.SHELVES -> {
                     assertEquals(listOf(Length.inches(36)), cuts.map { it.length }.distinct())
                     assertEquals(2, cuts.of(Part.SHELF).count)
+                }
+
+                TrimKind.BUILT_IN -> {
+                    assertEquals(2 * 2, cuts.of(Part.DOOR_PANEL).count)
+                    assertEquals(listOf(Length.inches(17)), cuts.of(Part.COUNTERTOP).map { it.material.face })
+                    assertEquals(
+                        setOf(Length.inches(16), Length.inches(11, 1, 4)),
+                        cuts.of(Part.CABINET_SIDE).mapTo(mutableSetOf()) { it.material.face },
+                    )
                 }
 
                 TrimKind.CASING -> {

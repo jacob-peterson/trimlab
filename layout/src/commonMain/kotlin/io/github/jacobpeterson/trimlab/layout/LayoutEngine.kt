@@ -5,10 +5,12 @@ import io.github.jacobpeterson.trimlab.model.Opening
 import io.github.jacobpeterson.trimlab.model.OpeningKind
 import io.github.jacobpeterson.trimlab.model.TrimLayer
 import io.github.jacobpeterson.trimlab.model.WallDesign
+import io.github.jacobpeterson.trimlab.model.fitted
 import io.github.jacobpeterson.trimlab.model.spanOf
 import io.github.jacobpeterson.trimlab.model.trim.Baseboard
 import io.github.jacobpeterson.trimlab.model.trim.BeadBoard
 import io.github.jacobpeterson.trimlab.model.trim.BoardAndBatten
+import io.github.jacobpeterson.trimlab.model.trim.BuiltIn
 import io.github.jacobpeterson.trimlab.model.trim.Casing
 import io.github.jacobpeterson.trimlab.model.trim.ChairRail
 import io.github.jacobpeterson.trimlab.model.trim.Crown
@@ -30,10 +32,10 @@ fun WallDesign.layout(): Layout {
             val band =
                 Rect(wallBounds.left, spec.bottomOn(wall), wallBounds.right, spec.topOn(wall)).intersect(wallBounds)
                     ?: return@flatMap emptyList()
-            val stops = openings.filter { it.kind in spec.stopsAt }.flatMap { outlinesOf(it) }
+            val stops = openings.filter { it.kind in spec.stopsAt }.flatMap { outlinesOf(it) } + builtInsStopping(spec)
             band.between(stops).map { Piece(layer, it) }
         }
-    return Layout(wall, panels + runs + casingPieces() + mantelPieces() + shelfPieces(), openings)
+    return Layout(wall, panels + runs + casingPieces() + mantelPieces() + shelfPieces() + builtInPieces(), openings)
 }
 
 private fun WallDesign.casings(): List<Pair<TrimLayer, Casing>> =
@@ -85,6 +87,20 @@ private fun WallDesign.shelfPieces(): List<Piece> =
             .mapNotNull { board -> board.intersect(wall.bounds)?.let { Piece(layer, it, Part.SHELF, uncut = board) } }
     }
 
+private fun WallDesign.builtIns(): List<Pair<TrimLayer, BuiltIn>> =
+    layers.mapNotNull { layer -> (layer.spec as? BuiltIn)?.let { layer to fitted(it) } }
+
+private fun WallDesign.builtInsStopping(run: RunSpec): List<Rect> =
+    if (run is Crown) emptyList() else builtIns().map { (_, builtIn) -> builtIn.outline }
+
+private fun WallDesign.builtInPieces(): List<Piece> =
+    builtIns().flatMap { (layer, builtIn) ->
+        val area = builtIn.outline.intersect(wall.bounds)
+        builtIn.parts().mapNotNull { (rect, part) ->
+            rect.intersect(wall.bounds)?.let { Piece(layer, it, part, uncut = rect, area = area) }
+        }
+    }
+
 private fun WallDesign.outlinesOf(opening: Opening): List<Rect> =
     if (opening.kind == OpeningKind.FIREPLACE) {
         mantels().firstOrNull()?.let { (_, mantel) -> mantel.outlines(opening) } ?: listOf(opening.bounds)
@@ -120,7 +136,9 @@ private fun WallDesign.panelPieces(
     spec: PanelSpec,
 ): List<Piece> {
     val region = regionOf(spec) ?: return emptyList()
-    val outlines = openings.filter { it.kind in PanelStops }.map { outlinesOf(it) }
+    val outlines =
+        openings.filter { it.kind in PanelStops }.map { outlinesOf(it) } +
+            builtIns().map { (_, builtIn) -> listOf(builtIn.outline) }
     val stops = outlines.flatten()
     return when (spec) {
         is PictureFrame -> {

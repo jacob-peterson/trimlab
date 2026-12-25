@@ -20,6 +20,8 @@ import io.github.jacobpeterson.trimlab.model.trim.Balance
 import io.github.jacobpeterson.trimlab.model.trim.Baseboard
 import io.github.jacobpeterson.trimlab.model.trim.BeadBoard
 import io.github.jacobpeterson.trimlab.model.trim.BoardAndBatten
+import io.github.jacobpeterson.trimlab.model.trim.BuiltIn
+import io.github.jacobpeterson.trimlab.model.trim.BuiltInStyle
 import io.github.jacobpeterson.trimlab.model.trim.Casing
 import io.github.jacobpeterson.trimlab.model.trim.ChairRail
 import io.github.jacobpeterson.trimlab.model.trim.Crown
@@ -156,6 +158,21 @@ private sealed interface SpecDocument {
         val gap: Long,
         val thickness: Long,
         val depth: Long,
+        override val profile: Profile = Profile.FLAT,
+    ) : SpecDocument
+
+    @Serializable
+    @SerialName("built-in")
+    data class BuiltInDocument(
+        val style: BuiltInStyle,
+        val left: Long,
+        val width: Long,
+        val height: Long,
+        val cabinetHeight: Long,
+        val bays: Int,
+        val shelves: Int,
+        val cabinetDepth: Long,
+        val shelfDepth: Long,
         override val profile: Profile = Profile.FLAT,
     ) : SpecDocument
 
@@ -341,6 +358,20 @@ private fun TrimSpec.document(): SpecDocument =
             )
         }
 
+        is BuiltIn -> {
+            SpecDocument.BuiltInDocument(
+                style,
+                left.ticks,
+                width.ticks,
+                height.ticks,
+                cabinetHeight.ticks,
+                bays,
+                shelves,
+                cabinetDepth.ticks,
+                shelfDepth.ticks,
+            )
+        }
+
         is PanelSpec -> {
             panelDocument()
         }
@@ -444,6 +475,20 @@ private fun SpecDocument.spec(): TrimSpec =
                 Length(gap),
                 Length(thickness),
                 Length(depth),
+            )
+        }
+
+        is SpecDocument.BuiltInDocument -> {
+            BuiltIn(
+                style,
+                Length(left),
+                Length(width),
+                Length(height),
+                Length(cabinetHeight),
+                bays,
+                shelves,
+                Length(cabinetDepth),
+                Length(shelfDepth),
             )
         }
 

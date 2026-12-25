@@ -28,6 +28,7 @@ import androidx.compose.ui.unit.dp
 import io.github.jacobpeterson.tapeline.Length
 import io.github.jacobpeterson.trimlab.data.SavedDesign
 import io.github.jacobpeterson.trimlab.editor.EditorState
+import io.github.jacobpeterson.trimlab.model.Finish
 import io.github.jacobpeterson.trimlab.model.LayerId
 import io.github.jacobpeterson.trimlab.model.Opening
 import io.github.jacobpeterson.trimlab.model.OpeningId
@@ -42,6 +43,8 @@ import io.github.jacobpeterson.trimlab.model.WallFinish
 import io.github.jacobpeterson.trimlab.model.WallPhoto
 import io.github.jacobpeterson.trimlab.model.Wood
 import io.github.jacobpeterson.trimlab.model.trim.Baseboard
+import io.github.jacobpeterson.trimlab.model.trim.BuiltIn
+import io.github.jacobpeterson.trimlab.model.trim.BuiltInStyle
 import io.github.jacobpeterson.trimlab.model.trim.Casing
 import io.github.jacobpeterson.trimlab.model.trim.ChairRail
 import io.github.jacobpeterson.trimlab.model.trim.Crown
@@ -308,6 +311,50 @@ class ScreenshotTest {
                 Row(Modifier.weight(1f)) {
                     WallCanvas(onSlats, Modifier.weight(1f).fillMaxSize())
                     OnAPhoto(SampleDesigns.shelvesWall, Modifier.weight(1f))
+                }
+            }
+        }
+
+    @Test
+    fun builtIns() =
+        capture("built-ins", DpSize(1200.dp, 1200.dp), dark = false) {
+            val builtIn = SampleDesigns.builtInWall.layer(SampleDesigns.builtIn)!!
+            val spec = builtIn.spec as BuiltIn
+
+            fun WallDesign.with(
+                id: String,
+                finish: Finish = builtIn.finish,
+                change: BuiltIn.() -> BuiltIn = { this },
+            ) = withTrim(builtIn.copy(id = LayerId(id), spec = spec.change(), finish = finish))
+            val flanking =
+                SampleDesigns.fireplaceWall
+                    .with("left")
+                    .with("right")
+                    .withCrown()
+            val oak = SampleDesigns.emptyWall.with("oak", Wood.NATURAL_OAK)
+            val navy = Finish.Painted(Rgb(0x2C3E50))
+            val low = SampleDesigns.emptyWall.with("low", navy) { withStyle(BuiltInStyle.CABINETS) }
+            val bookcase = SampleDesigns.boardAndBattenWall.with("tall") { withStyle(BuiltInStyle.BOOKCASE) }
+            val studio = SampleDesigns.emptyWall.copy(wall = Room.STUDIO.wall)
+            val besideAFireplace =
+                SampleDesigns.emptyWall
+                    .copy(wall = Room.EMPTY.wall)
+                    .withTheFireplace()
+                    .withTrim(TrimLayer(LayerId("left"), BuiltIn.forWall(Room.EMPTY.wall), builtIn.finish))
+                    .withTrim(TrimLayer(LayerId("right"), BuiltIn.forWall(Room.EMPTY.wall), builtIn.finish))
+            Column(it) {
+                listOf(flanking, oak, low, bookcase).chunked(2).forEach { pair ->
+                    Row(Modifier.weight(1f)) {
+                        pair.forEach { design -> WallCanvas(design, Modifier.weight(1f).fillMaxSize()) }
+                    }
+                }
+                Row(Modifier.weight(1f)) {
+                    InARoom(besideAFireplace, Room.EMPTY, Modifier.weight(1f))
+                    InARoom(
+                        studio.with("low", navy) { withStyle(BuiltInStyle.CABINETS) },
+                        Room.STUDIO,
+                        Modifier.weight(1f),
+                    )
                 }
             }
         }
@@ -736,6 +783,7 @@ private fun designWith(kind: TrimKind): WallDesign =
         TrimKind.CASING -> SampleDesigns.casingWall
         TrimKind.MANTEL -> SampleDesigns.fireplaceWall
         TrimKind.SHELVES -> SampleDesigns.shelvesWall
+        TrimKind.BUILT_IN -> SampleDesigns.builtInWall
     }
 
 private fun WallDesign.withTheFireplace(): WallDesign =

@@ -32,7 +32,12 @@ enum class Measurement {
     SHELF_GAP,
     SHELVES_FROM_LEFT,
     SHELVES_FROM_FLOOR,
+    BUILT_IN_WIDTH,
+    BUILT_IN_HEIGHT,
+    CABINET_HEIGHT,
+    CABINET_DEPTH,
+    BUILT_IN_FROM_LEFT,
     ;
 
-    val isPosition: Boolean get() = this == SHELVES_FROM_LEFT || this == SHELVES_FROM_FLOOR
+    val isPosition: Boolean get() = this in setOf(SHELVES_FROM_LEFT, SHELVES_FROM_FLOOR, BUILT_IN_FROM_LEFT)
 }

@@ -48,7 +48,7 @@ class ShelvesTest {
         val design = empty.copy(layers = listOf(layer(shelves)))
 
         assertEquals(
-            listOf(DesignProblem.ShelvesCrossOpening(LayerId("shelves"), window.id)),
+            listOf(DesignProblem.LayerCrossesOpening(LayerId("shelves"), window.id)),
             design.copy(openings = listOf(window)).validate(),
         )
         assertEquals(emptyList(), design.copy(openings = listOf(outlet)).validate())

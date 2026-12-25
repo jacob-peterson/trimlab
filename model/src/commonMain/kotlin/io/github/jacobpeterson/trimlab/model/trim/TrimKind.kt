@@ -18,7 +18,10 @@ enum class TrimKind(
     CASING("casing"),
     MANTEL("mantel"),
     SHELVES("shelves"),
+    BUILT_IN("built-in"),
     ;
+
+    val mayRepeat: Boolean get() = this == BUILT_IN
 
     val usualWood: Wood? get() = if (this == SLATS || this == SHELVES) Wood.NATURAL_OAK else null
 
@@ -36,5 +39,6 @@ enum class TrimKind(
             CASING -> Casing.forWall(wall)
             MANTEL -> Mantel.of(MantelStyle.SURROUND)
             SHELVES -> Shelves.forWall(wall)
+            BUILT_IN -> BuiltIn.forWall(wall)
         }
 }

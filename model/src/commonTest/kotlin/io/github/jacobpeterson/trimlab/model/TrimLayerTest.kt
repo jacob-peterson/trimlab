@@ -4,6 +4,7 @@ import io.github.jacobpeterson.tapeline.Length
 import io.github.jacobpeterson.trimlab.model.trim.Baseboard
 import io.github.jacobpeterson.trimlab.model.trim.BeadBoard
 import io.github.jacobpeterson.trimlab.model.trim.BoardAndBatten
+import io.github.jacobpeterson.trimlab.model.trim.BuiltIn
 import io.github.jacobpeterson.trimlab.model.trim.Casing
 import io.github.jacobpeterson.trimlab.model.trim.ChairRail
 import io.github.jacobpeterson.trimlab.model.trim.Crown
@@ -59,6 +60,7 @@ class TrimLayerTest {
                 Casing.forWall(wall),
                 Mantel.of(MantelStyle.SURROUND),
                 Shelves.forWall(wall),
+                BuiltIn.forWall(wall),
             )
 
         val names =
@@ -76,6 +78,7 @@ class TrimLayerTest {
                     is Casing -> "casing"
                     is Mantel -> "mantel"
                     is Shelves -> "shelves"
+                    is BuiltIn -> "built-in"
                 }
             }
 
@@ -93,6 +96,7 @@ class TrimLayerTest {
                 "casing",
                 "mantel",
                 "shelves",
+                "built-in",
             ),
             names,
         )

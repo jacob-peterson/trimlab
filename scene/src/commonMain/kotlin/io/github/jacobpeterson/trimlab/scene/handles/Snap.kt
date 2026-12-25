@@ -27,6 +27,7 @@ enum class Geometry {
     CENTRED,
     EQUAL_ROWS,
     UPPER_THIRD,
+    CEILING,
     CEILING_HEIGHT,
     CENTRE_BEAD,
     FLOOR,

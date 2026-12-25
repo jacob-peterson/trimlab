@@ -37,6 +37,7 @@ import io.github.jacobpeterson.trimlab.scene.handles.SnapRules
 import io.github.jacobpeterson.trimlab.scene.handles.battenSpacingHandles
 import io.github.jacobpeterson.trimlab.scene.handles.beadSpacingHandles
 import io.github.jacobpeterson.trimlab.scene.handles.boardFaceHandles
+import io.github.jacobpeterson.trimlab.scene.handles.builtInHandles
 import io.github.jacobpeterson.trimlab.scene.handles.guidesFor
 import io.github.jacobpeterson.trimlab.scene.handles.mantelShelfHandles
 import io.github.jacobpeterson.trimlab.scene.handles.openingHandles
@@ -142,6 +143,7 @@ class SceneBuilder {
             beadSpacingHandles(grid) +
             mantelShelfHandles(railCeiling, grid) +
             shelvesHandles(grid) +
+            builtInHandles(railCeiling, grid) +
             openingHandles(grid)
     }
 
@@ -182,7 +184,7 @@ class SceneBuilder {
             }
 
             Part.BOX -> {
-                frame((layer.spec as? PictureFrame)?.moldingWidth ?: Length.Zero)
+                frame()
             }
 
             Part.BACKING -> {
@@ -220,6 +222,12 @@ class SceneBuilder {
 
             Part.CASING_SILL -> {
                 mitered(Edge.BOTTOM)
+            }
+
+            Part.CABINET_BACK, Part.CABINET_SIDE, Part.CABINET_SHELF, Part.CABINET_STILE, Part.CABINET_RAIL,
+            Part.COUNTERTOP, Part.DOOR_PANEL, Part.DOOR_STILE, Part.DOOR_RAIL, Part.DOOR_PULL,
+            -> {
+                cabinetry(layer.color)
             }
         }
 
@@ -283,7 +291,8 @@ class SceneBuilder {
 
     private val Piece.shade: Rgb get() = layer.color.toward(Black, DARK_PERCENT)
 
-    private fun Piece.frame(molding: Length): List<SceneElement> {
+    private fun Piece.frame(): List<SceneElement> {
+        val molding = (layer.spec as? PictureFrame)?.moldingWidth ?: Length.Zero
         val color = layer.color
         val opening = bounds.opening(molding) ?: return listOf(Fill(bounds, color)) + bounds.outline(shade)
         val strips =

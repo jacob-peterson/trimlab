@@ -8,6 +8,7 @@ import io.github.jacobpeterson.trimlab.layout.Rect
 import io.github.jacobpeterson.trimlab.model.Opening
 import io.github.jacobpeterson.trimlab.model.Rgb
 import io.github.jacobpeterson.trimlab.model.trim.BeadBoard
+import io.github.jacobpeterson.trimlab.model.trim.BuiltIn
 import io.github.jacobpeterson.trimlab.model.trim.Crown
 import io.github.jacobpeterson.trimlab.model.trim.Mantel
 import io.github.jacobpeterson.trimlab.model.trim.PictureFrame
@@ -43,11 +44,16 @@ internal val Opening.rect: Rect get() = Rect(left, bottom, right, top)
 private fun List<Piece>.shadows(): List<CastShadow> =
     filter { it.part != Part.BEAD }.groupBy { it.layer.id }.values.map { pieces ->
         CastShadow(
-            pieces.flatMap { piece ->
-                piece.bounds.without(piece.notches).map { Caster(it, piece.frameOpening) }
-            },
+            pieces.flatMap { it.casters }.distinct(),
             pieces.maxOf { it.depth },
         )
+    }
+
+private val Piece.casters: List<Caster>
+    get() {
+        val freestanding =
+            area?.takeIf { layer.spec is BuiltIn } ?: return bounds.without(notches).map { Caster(it, frameOpening) }
+        return listOf(Caster(freestanding))
     }
 
 private val Piece.frameOpening: Rect?
@@ -56,6 +62,7 @@ private val Piece.frameOpening: Rect?
 private val Piece.depth: Length
     get() {
         (layer.spec as? Shelves)?.let { return it.depth / SHELF_SHADOW_SHARE }
+        (layer.spec as? BuiltIn)?.let { return it.shelfDepth / SHELF_SHADOW_SHARE }
         val deepest = if (layer.spec.standsProud) CrownDepth else BoardDepth
         val share = layer.spec.section.maxOf { it.depth }
         return minOf(Length((width.ticks * share).toLong()), deepest)
@@ -80,6 +87,7 @@ private fun Piece.modeled(): List<SceneElement> =
         Part.CASING_HEAD -> listOf(molding(miteredCorners(Edge.TOP, bounds), Edge.TOP))
         Part.CASING_SILL -> listOf(molding(miteredCorners(Edge.BOTTOM, bounds), Edge.BOTTOM))
         Part.BEADED_BOARD -> (listOf(Fill(bounds, paint)) + joints()).around(notches, bounds)
+        in CabinetParts -> cabinetry(paint)
         else -> listOf(molding(bounds.corners(Edge.TOP), Edge.TOP)).around(notches, bounds)
     }
 
@@ -162,7 +170,7 @@ private val CrownDepth = Length.inches(1, 1, 2)
 private val BeadAndGrooves = Length.inches(0, 1, 2)
 private val JointSlope = Length.inches(0, 1, 8)
 private val OutOfJoint = listOf(SectionPoint(0.0, -1.2), SectionPoint(1.0, 0.0))
-private val RoundedBead =
+internal val RoundedBead =
     listOf(
         SectionPoint(0.0, 0.0),
         SectionPoint(0.15, -0.3),

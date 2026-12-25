@@ -101,7 +101,7 @@ private fun Piece.grain(seed: Int): List<SceneElement> {
     ) = listOf(Grain(corners, along, wood.grain, seed)).around(notches, bounds)
 
     return when (part) {
-        Part.BEAD -> {
+        Part.BEAD, Part.CABINET_SIDE, Part.DOOR_PULL -> {
             emptyList()
         }
 
@@ -112,7 +112,9 @@ private fun Piece.grain(seed: Int): List<SceneElement> {
                 }
         }
 
-        Part.BATTEN, Part.SLAT, Part.CASING_LEG, Part.CASING_SIDE, Part.MANTEL_LEG, Part.BEADED_BOARD, Part.BACKING -> {
+        Part.BATTEN, Part.SLAT, Part.CASING_LEG, Part.CASING_SIDE, Part.MANTEL_LEG, Part.BEADED_BOARD, Part.BACKING,
+        Part.CABINET_BACK, Part.CABINET_STILE, Part.DOOR_STILE, Part.DOOR_PANEL,
+        -> {
             board(bounds.corners(Edge.LEFT), Axis.VERTICAL)
         }
 
@@ -124,7 +126,9 @@ private fun Piece.grain(seed: Int): List<SceneElement> {
             board(miteredCorners(Edge.BOTTOM, bounds), Axis.HORIZONTAL)
         }
 
-        Part.RUN, Part.RAIL, Part.BOARD, Part.CAP, Part.MANTEL_HEADER, Part.MANTEL_SHELF, Part.SHELF -> {
+        Part.RUN, Part.RAIL, Part.BOARD, Part.CAP, Part.MANTEL_HEADER, Part.MANTEL_SHELF, Part.SHELF,
+        Part.CABINET_SHELF, Part.CABINET_RAIL, Part.COUNTERTOP, Part.DOOR_RAIL,
+        -> {
             board(bounds.corners(Edge.TOP), Axis.HORIZONTAL)
         }
     }

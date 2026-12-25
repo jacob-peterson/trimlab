@@ -25,6 +25,8 @@ import io.github.jacobpeterson.trimlab.model.newOpening
 import io.github.jacobpeterson.trimlab.model.repainted
 import io.github.jacobpeterson.trimlab.model.spanOf
 import io.github.jacobpeterson.trimlab.model.trim.Balance
+import io.github.jacobpeterson.trimlab.model.trim.BuiltIn
+import io.github.jacobpeterson.trimlab.model.trim.BuiltInStyle
 import io.github.jacobpeterson.trimlab.model.trim.Mantel
 import io.github.jacobpeterson.trimlab.model.trim.MantelStyle
 import io.github.jacobpeterson.trimlab.model.trim.MoldingSpec
@@ -432,7 +434,28 @@ fun WallEditor.setShelfCount(
     count: Int,
 ) {
     val design = state.value.design
-    val next = design.withShelves(layer) { it.withCount(count, design.wall) } ?: return
+    val next =
+        design.withShelves(layer) { it.withCount(count, design.wall) }
+            ?: design.withBuiltIn(layer) { it.withShelves(count) }
+            ?: return
+    if (next != design) edit(next)
+}
+
+fun WallEditor.setBuiltInStyle(
+    layer: LayerId,
+    style: BuiltInStyle,
+) {
+    val design = state.value.design
+    val next = design.withBuiltIn(layer) { it.withStyle(style) } ?: return
+    if (next != design) edit(next)
+}
+
+fun WallEditor.setBayCount(
+    layer: LayerId,
+    count: Int,
+) {
+    val design = state.value.design
+    val next = design.withBuiltIn(layer) { it.withBays(count) } ?: return
     if (next != design) edit(next)
 }
 
@@ -472,6 +495,10 @@ private fun WallDesign.moved(
         is HandleId.ShelvesHeight -> withShelves(handle.layer) { it.copy(bottom = to) }
         is HandleId.ShelfWidth -> withShelves(handle.layer) { it.copy(width = to - it.left) }
         is HandleId.ShelfGap -> withShelves(handle.layer) { it.withLowestAt(to).evenlySpaced(units.snapGrid) }
+        is HandleId.BuiltInPosition -> withBuiltIn(handle.layer) { it.copy(left = to - it.width / 2) }
+        is HandleId.BuiltInWidth -> withBuiltIn(handle.layer) { it.withWidth(to - it.left) }
+        is HandleId.BuiltInHeight -> withBuiltIn(handle.layer) { it.copy(height = to) }
+        is HandleId.CabinetHeight -> withBuiltIn(handle.layer) { it.copy(cabinetHeight = to) }
         is HandleId.BoxCount -> withFrame(handle.layer) { it.widenedBy(to - from, wall.width) }
         is HandleId.RowSplit -> withFrame(handle.layer) { it.withSplitMoved(handle.split, to - from) }
         is HandleId.OpeningPosition -> withOpening(handle.opening) { it.copy(left = to - it.width / 2) }
@@ -480,6 +507,11 @@ private fun WallDesign.moved(
         is HandleId.OpeningHeight -> withOpening(handle.opening) { it.copy(height = to - it.bottom) }
         is HandleId.TileWidth -> withOpening(handle.opening) { it.copy(tileWidth = to - it.left) }
     } ?: this
+
+private fun WallDesign.withBuiltIn(
+    id: LayerId,
+    change: (BuiltIn) -> BuiltIn,
+): WallDesign? = withSpec(id) { (it as? BuiltIn)?.let(change) }
 
 private fun WallDesign.withShelves(
     id: LayerId,

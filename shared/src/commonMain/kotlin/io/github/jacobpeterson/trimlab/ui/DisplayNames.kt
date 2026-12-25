@@ -12,6 +12,8 @@ import io.github.jacobpeterson.trimlab.model.TrimLayer
 import io.github.jacobpeterson.trimlab.model.WallDesign
 import io.github.jacobpeterson.trimlab.model.WallFinish
 import io.github.jacobpeterson.trimlab.model.Wood
+import io.github.jacobpeterson.trimlab.model.trim.BuiltIn
+import io.github.jacobpeterson.trimlab.model.trim.BuiltInStyle
 import io.github.jacobpeterson.trimlab.model.trim.MantelStyle
 import io.github.jacobpeterson.trimlab.model.trim.Profile
 import io.github.jacobpeterson.trimlab.model.trim.Region
@@ -19,6 +21,7 @@ import io.github.jacobpeterson.trimlab.model.trim.Shelves
 import io.github.jacobpeterson.trimlab.model.trim.Slats
 import io.github.jacobpeterson.trimlab.model.trim.Standard
 import io.github.jacobpeterson.trimlab.model.trim.TrimKind
+import io.github.jacobpeterson.trimlab.model.trim.TrimSpec
 import io.github.jacobpeterson.trimlab.scene.Dimension
 import io.github.jacobpeterson.trimlab.scene.handles.Geometry
 import io.github.jacobpeterson.trimlab.scene.handles.Guide
@@ -61,6 +64,11 @@ internal val Measurement.displayName: String
             Measurement.SHELF_GAP -> "Space between shelves"
             Measurement.SHELVES_FROM_LEFT -> "From left"
             Measurement.SHELVES_FROM_FLOOR -> "From floor"
+            Measurement.BUILT_IN_WIDTH -> "Width"
+            Measurement.BUILT_IN_HEIGHT -> "Height"
+            Measurement.CABINET_HEIGHT -> "Cabinet height"
+            Measurement.CABINET_DEPTH -> "Cabinet depth"
+            Measurement.BUILT_IN_FROM_LEFT -> "From left"
         }
 
 internal val TrimKind.displayName: String
@@ -78,6 +86,7 @@ internal val TrimKind.displayName: String
             TrimKind.CASING -> "Casing"
             TrimKind.MANTEL -> "Mantel"
             TrimKind.SHELVES -> "Floating shelves"
+            TrimKind.BUILT_IN -> "Built-in cabinets"
         }
 
 internal val Profile.displayName: String
@@ -96,6 +105,14 @@ internal val MantelStyle.displayName: String
         when (this) {
             MantelStyle.SURROUND -> "Surround"
             MantelStyle.BEAM -> "Beam"
+        }
+
+internal val BuiltInStyle.displayName: String
+    get() =
+        when (this) {
+            BuiltInStyle.SHELVES_OVER_CABINETS -> "Both"
+            BuiltInStyle.CABINETS -> "Cabinets"
+            BuiltInStyle.BOOKCASE -> "Shelves"
         }
 
 internal val Wood.displayName: String
@@ -176,6 +193,10 @@ internal val HandleId.displayName: String
             is HandleId.ShelvesHeight -> "Shelf height"
             is HandleId.ShelfWidth -> Measurement.SHELF_WIDTH.displayName
             is HandleId.ShelfGap -> Measurement.SHELF_GAP.displayName
+            is HandleId.BuiltInPosition -> "Cabinet position"
+            is HandleId.BuiltInWidth -> "Cabinet width"
+            is HandleId.BuiltInHeight -> "Shelves height"
+            is HandleId.CabinetHeight -> Measurement.CABINET_HEIGHT.displayName
             is HandleId.TileWidth -> "Border width"
             is HandleId.MantelShelf -> Measurement.MANTEL_RISE.displayName
         }
@@ -198,6 +219,7 @@ internal val Guide.displayName: String
                     Geometry.CENTRED -> "centred"
                     Geometry.EQUAL_ROWS -> "equal rows"
                     Geometry.UPPER_THIRD -> "upper box 1/3"
+                    Geometry.CEILING -> "to the ceiling"
                     Geometry.CEILING_HEIGHT -> "standard ceiling"
                     Geometry.CENTRE_BEAD -> "centre bead"
                     Geometry.FLOOR -> "floor"
@@ -251,11 +273,13 @@ private fun DesignProblem.OfOpening.openingMessage(design: WallDesign): String {
     }
 }
 
+private val TrimSpec?.isPlural: Boolean get() = this is Shelves || this is BuiltIn
+
 private fun DesignProblem.LayerOutOfBounds.overshootMessage(
     design: WallDesign,
     format: MeasurementFormat,
 ): String {
-    val verb = if (design.layer(layerId)?.spec is Shelves) "run" else "runs"
+    val verb = if (design.layer(layerId)?.spec.isPlural) "run" else "runs"
     return "${design.nameOf(layerId)} $verb ${overshoot.format(format)} ${side.beyond}"
 }
 
@@ -302,7 +326,7 @@ internal fun DesignProblem.message(
             "${design.nameOf(layerId)} shelf should sit at least ${clearance.format(format)} above the firebox"
         }
 
-        is DesignProblem.ShelvesCrossOpening -> {
+        is DesignProblem.LayerCrossesOpening -> {
             "${design.nameOf(layerId)} and ${design.nameOf(openingId)} overlap"
         }
 

@@ -1,6 +1,7 @@
 package io.github.jacobpeterson.trimlab.ui.layers
 
 import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxWidth
@@ -16,8 +17,10 @@ import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
 import io.github.jacobpeterson.trimlab.editor.EditorState
+import io.github.jacobpeterson.trimlab.model.LayerId
 import io.github.jacobpeterson.trimlab.model.TrimLayer
 import io.github.jacobpeterson.trimlab.model.spanOf
+import io.github.jacobpeterson.trimlab.model.trim.BuiltIn
 import io.github.jacobpeterson.trimlab.model.trim.PictureFrame
 import io.github.jacobpeterson.trimlab.model.trim.Shelves
 import io.github.jacobpeterson.trimlab.ui.EditorAction
@@ -55,6 +58,21 @@ internal fun ShelfCountStepper(
         { onAction(EditorAction.SetShelfCount(layer.id, it)) },
         modifier,
     )
+}
+
+@Composable
+internal fun BuiltInCountSteppers(
+    layer: LayerId,
+    builtIn: BuiltIn,
+    onAction: (EditorAction) -> Unit,
+    modifier: Modifier = Modifier,
+) = Column(modifier, verticalArrangement = Arrangement.spacedBy(12.dp)) {
+    CountStepper("Sections", builtIn.bays, builtIn.mostBays, { onAction(EditorAction.SetBayCount(layer, it)) })
+    if (builtIn.hasShelves) {
+        CountStepper("Shelves", builtIn.shelves, builtIn.mostShelves, {
+            onAction(EditorAction.SetShelfCount(layer, it))
+        })
+    }
 }
 
 @Composable
@@ -120,6 +138,13 @@ private fun ShelfCountStepperPreview() =
     TrimLabPreview {
         val state = SampleDesigns.state(SampleDesigns.shelvesWall, selection = SampleDesigns.shelves)
         ShelfCountStepper(state, state.selectedLayer!!, onAction = {})
+    }
+
+@Preview(widthDp = 360)
+@Composable
+private fun BuiltInCountSteppersPreview() =
+    TrimLabPreview {
+        BuiltInCountSteppers(SampleDesigns.builtIn, BuiltIn.forWall(SampleDesigns.builtInWall.wall), onAction = {})
     }
 
 @Preview(widthDp = 360)

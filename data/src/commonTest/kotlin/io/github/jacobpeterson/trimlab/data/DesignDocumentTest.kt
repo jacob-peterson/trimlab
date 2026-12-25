@@ -19,6 +19,8 @@ import io.github.jacobpeterson.trimlab.model.trim.Balance
 import io.github.jacobpeterson.trimlab.model.trim.Baseboard
 import io.github.jacobpeterson.trimlab.model.trim.BeadBoard
 import io.github.jacobpeterson.trimlab.model.trim.BoardAndBatten
+import io.github.jacobpeterson.trimlab.model.trim.BuiltIn
+import io.github.jacobpeterson.trimlab.model.trim.BuiltInStyle
 import io.github.jacobpeterson.trimlab.model.trim.Casing
 import io.github.jacobpeterson.trimlab.model.trim.ChairRail
 import io.github.jacobpeterson.trimlab.model.trim.Crown
@@ -92,6 +94,17 @@ class DesignDocumentTest {
                         gap = Length.inches(11),
                         thickness = Length.inches(2),
                         depth = Length.inches(8),
+                    ),
+                    BuiltIn(
+                        style = BuiltInStyle.BOOKCASE,
+                        left = Length.inches(3),
+                        width = Length.inches(60),
+                        height = Length.inches(90),
+                        cabinetHeight = Length.inches(30),
+                        bays = 3,
+                        shelves = 4,
+                        cabinetDepth = Length.inches(18),
+                        shelfDepth = Length.inches(10),
                     ),
                 ).mapIndexed { index, spec ->
                     TrimLayer(

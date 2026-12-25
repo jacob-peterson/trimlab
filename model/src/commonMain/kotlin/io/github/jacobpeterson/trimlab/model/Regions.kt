@@ -2,6 +2,7 @@ package io.github.jacobpeterson.trimlab.model
 
 import io.github.jacobpeterson.tapeline.Length
 import io.github.jacobpeterson.trimlab.model.trim.Baseboard
+import io.github.jacobpeterson.trimlab.model.trim.BuiltIn
 import io.github.jacobpeterson.trimlab.model.trim.ChairRail
 import io.github.jacobpeterson.trimlab.model.trim.Crown
 import io.github.jacobpeterson.trimlab.model.trim.PanelSpec
@@ -36,7 +37,7 @@ internal fun topRangeOf(
 ): ClosedRange<Length> = minOf(span.start + spec.lowestTop, span.endInclusive)..span.endInclusive
 
 fun WallDesign.measurementsOf(layer: TrimLayer): Map<Measurement, Length> {
-    val spec = layer.spec
+    val spec = (layer.spec as? BuiltIn)?.let(::fitted) ?: layer.spec
     val top = (spec as? WainscotSpec)?.takeUnless { hasRail() }?.let { spanOf(it) }?.endInclusive
     return if (top == null) spec.measurements else mapOf(Measurement.PANEL_HEIGHT to top) + spec.measurements
 }

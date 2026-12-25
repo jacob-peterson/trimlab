@@ -63,6 +63,8 @@ import io.github.jacobpeterson.trimlab.model.spanOf
 import io.github.jacobpeterson.trimlab.model.trim.Baseboard
 import io.github.jacobpeterson.trimlab.model.trim.BeadBoard
 import io.github.jacobpeterson.trimlab.model.trim.BoardAndBatten
+import io.github.jacobpeterson.trimlab.model.trim.BuiltIn
+import io.github.jacobpeterson.trimlab.model.trim.BuiltInStyle
 import io.github.jacobpeterson.trimlab.model.trim.Casing
 import io.github.jacobpeterson.trimlab.model.trim.ChairRail
 import io.github.jacobpeterson.trimlab.model.trim.Crown
@@ -303,8 +305,17 @@ internal fun TrimLayer.summary(
         is Casing -> "${spec.width.format(format)} wide"
         is Mantel -> "${spec.style.displayName}, ${spec.shelfDepth.format(format)} deep"
         is Shelves -> "${count(spec.count, "shelf", "shelves")}, ${spec.width.format(format)} wide"
+        is BuiltIn -> "${spec.style.contents}, ${spec.width.format(format)} wide"
         is PanelSpec -> spec.contents(state, id) + whereabouts(spec, state, format)
     }
+
+private val BuiltInStyle.contents: String
+    get() =
+        when (this) {
+            BuiltInStyle.SHELVES_OVER_CABINETS -> "Shelves over cabinets"
+            BuiltInStyle.CABINETS -> "Cabinets"
+            BuiltInStyle.BOOKCASE -> "Shelves"
+        }
 
 private fun PanelSpec.contents(
     state: EditorState,

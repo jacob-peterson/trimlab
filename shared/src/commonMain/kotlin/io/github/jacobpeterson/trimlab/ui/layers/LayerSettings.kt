@@ -32,6 +32,8 @@ import io.github.jacobpeterson.trimlab.model.hasRail
 import io.github.jacobpeterson.trimlab.model.measurementsOf
 import io.github.jacobpeterson.trimlab.model.rangeOf
 import io.github.jacobpeterson.trimlab.model.trim.Balance
+import io.github.jacobpeterson.trimlab.model.trim.BuiltIn
+import io.github.jacobpeterson.trimlab.model.trim.BuiltInStyle
 import io.github.jacobpeterson.trimlab.model.trim.Mantel
 import io.github.jacobpeterson.trimlab.model.trim.MantelStyle
 import io.github.jacobpeterson.trimlab.model.trim.PanelSpec
@@ -72,6 +74,16 @@ internal fun LayerSettings(
                         { it.displayName },
                     ) { onAction(EditorAction.SetMantelStyle(layer.id, it)) }
                 }
+            }
+            if (spec is BuiltIn) {
+                Section("Style") {
+                    Segmented(
+                        BuiltInStyle.entries,
+                        spec.style,
+                        { it.displayName },
+                    ) { onAction(EditorAction.SetBuiltInStyle(layer.id, it)) }
+                }
+                BuiltInCountSteppers(layer.id, spec, onAction)
             }
             ShelfCountStepper(state, layer, onAction)
             val values =
@@ -280,6 +292,15 @@ private fun SlatsSettingsPreview() =
 private fun ShelvesSettingsPreview() =
     TrimLabPreview {
         val state = SampleDesigns.state(SampleDesigns.shelvesWall, selection = SampleDesigns.shelves)
+        LayerSettings(state, state.selectedLayer!!, {
+        }, { _, _ -> }, {}, Modifier.padding(vertical = 16.dp), PaddingValues(horizontal = 16.dp))
+    }
+
+@Preview(widthDp = 360, heightDp = 1000)
+@Composable
+private fun BuiltInSettingsPreview() =
+    TrimLabPreview {
+        val state = SampleDesigns.state(SampleDesigns.builtInWall, selection = SampleDesigns.builtIn)
         LayerSettings(state, state.selectedLayer!!, {
         }, { _, _ -> }, {}, Modifier.padding(vertical = 16.dp), PaddingValues(horizontal = 16.dp))
     }

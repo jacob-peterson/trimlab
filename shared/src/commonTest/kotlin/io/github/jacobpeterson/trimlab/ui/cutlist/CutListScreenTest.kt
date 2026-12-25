@@ -114,6 +114,19 @@ class CutListScreenTest : ComposeUiTest() {
         }
 
     @Test
+    fun builtInsAreCutIntoCasesFramesShelvesAndDoorParts() =
+        runComposeUiTest {
+            show(SampleDesigns.state(SampleDesigns.builtInWall))
+
+            val lines = onAllNodesWithTag(CUT).lines()
+            val parts =
+                listOf("back", "side", "shelf", "stile", "rail").map { "cabinet $it" } +
+                    listOf("countertop", "door panel", "door stile", "door rail")
+            parts.forEach { part -> assertTrue(lines.any { part in it }, "$part in $lines") }
+            assertTrue(lines.none { "pull" in it }, "$lines")
+        }
+
+    @Test
     fun aMantelIsCutIntoLegsAHeaderAndAShelfOfItsOwnDepth() =
         runComposeUiTest {
             show(SampleDesigns.state(SampleDesigns.fireplaceWall))

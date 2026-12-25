@@ -15,6 +15,7 @@ import io.github.jacobpeterson.trimlab.model.Wall
 import io.github.jacobpeterson.trimlab.model.WallFinish
 import io.github.jacobpeterson.trimlab.model.WallPhoto
 import io.github.jacobpeterson.trimlab.model.trim.Balance
+import io.github.jacobpeterson.trimlab.model.trim.BuiltInStyle
 import io.github.jacobpeterson.trimlab.model.trim.MantelStyle
 import io.github.jacobpeterson.trimlab.model.trim.Profile
 import io.github.jacobpeterson.trimlab.model.trim.Region
@@ -107,6 +108,16 @@ sealed interface EditorAction {
     ) : EditorAction
 
     data class SetShelfCount(
+        val layer: LayerId,
+        val count: Int,
+    ) : EditorAction
+
+    data class SetBuiltInStyle(
+        val layer: LayerId,
+        val style: BuiltInStyle,
+    ) : EditorAction
+
+    data class SetBayCount(
         val layer: LayerId,
         val count: Int,
     ) : EditorAction

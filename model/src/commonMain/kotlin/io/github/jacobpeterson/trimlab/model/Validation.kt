@@ -29,6 +29,7 @@ fun WallDesign.validate(): List<DesignProblem> =
         addAll(crampedBattens())
         addAll(misplacedMantels())
         addAll(misplacedShelves())
+        addAll(misplacedBuiltIns())
         addAll(misplacedOpenings())
         addAll(overlappingOpenings())
     }

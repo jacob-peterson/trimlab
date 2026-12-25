@@ -52,7 +52,7 @@ sealed interface DesignProblem {
         val clearance: Length,
     ) : DesignProblem
 
-    data class ShelvesCrossOpening(
+    data class LayerCrossesOpening(
         override val layerId: LayerId,
         val openingId: OpeningId,
     ) : DesignProblem

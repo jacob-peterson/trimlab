@@ -82,7 +82,7 @@ internal fun TrimPicker(
                                     design = state.design,
                                     kind = card.kind,
                                     finish = finish,
-                                    enabled = card.kind !in present,
+                                    enabled = card.kind.mayRepeat || card.kind !in present,
                                     photo = photo,
                                     onClick = {
                                         onAction(
@@ -264,7 +264,7 @@ private val Groups: List<Pair<String, List<Card>>> =
                 TrimKind.GRID_PANEL,
             ).map(Card::Trim),
         "Fireplace" to listOf(Card.Hole(OpeningKind.FIREPLACE), Card.Trim(TrimKind.MANTEL)),
-        "Shelves" to listOf(Card.Trim(TrimKind.SHELVES)),
+        "Shelves and cabinets" to listOf(Card.Trim(TrimKind.SHELVES), Card.Trim(TrimKind.BUILT_IN)),
         "Openings" to (OpeningKind.entries - OpeningKind.FIREPLACE).map(Card::Hole),
     )
 

@@ -15,6 +15,7 @@ import io.github.jacobpeterson.trimlab.model.Wood
 import io.github.jacobpeterson.trimlab.model.trim.Baseboard
 import io.github.jacobpeterson.trimlab.model.trim.BeadBoard
 import io.github.jacobpeterson.trimlab.model.trim.BoardAndBatten
+import io.github.jacobpeterson.trimlab.model.trim.BuiltIn
 import io.github.jacobpeterson.trimlab.model.trim.Casing
 import io.github.jacobpeterson.trimlab.model.trim.ChairRail
 import io.github.jacobpeterson.trimlab.model.trim.GridPanel
@@ -25,6 +26,7 @@ import io.github.jacobpeterson.trimlab.model.trim.Region
 import io.github.jacobpeterson.trimlab.model.trim.Shelves
 import io.github.jacobpeterson.trimlab.model.trim.Shiplap
 import io.github.jacobpeterson.trimlab.model.trim.Slats
+import io.github.jacobpeterson.trimlab.model.withTrim
 import io.github.jacobpeterson.trimlab.scene.handles.HandleId
 
 internal object SampleDesigns {
@@ -190,6 +192,13 @@ internal object SampleDesigns {
                     TrimLayer(shelves, Shelves.forWall(wall), Wood.NATURAL_OAK),
                 ),
         )
+
+    val builtIn = LayerId("built-in")
+
+    val builtInWall =
+        emptyWall
+            .copy(layers = listOf(TrimLayer(baseboard, Baseboard.forWall(wall), TrimLayer.DefaultColor)))
+            .withTrim(TrimLayer(builtIn, BuiltIn.forWall(wall), TrimLayer.DefaultColor))
 
     val outletWall =
         chairRailWall.copy(openings = listOf(Opening(OpeningId("outlet"), OpeningKind.OUTLET, Length.inches(60))))

@@ -1,6 +1,7 @@
 package io.github.jacobpeterson.trimlab.model
 
 import io.github.jacobpeterson.tapeline.Length
+import io.github.jacobpeterson.trimlab.model.trim.BuiltIn
 import io.github.jacobpeterson.trimlab.model.trim.Mantel
 import io.github.jacobpeterson.trimlab.model.trim.Shelves
 import kotlin.jvm.JvmInline
@@ -78,7 +79,12 @@ fun WallDesign.withTrim(layer: TrimLayer): WallDesign {
         newOpening(OpeningKind.FIREPLACE).takeIf {
             layer.spec is Mantel && openings.none { it.kind == OpeningKind.FIREPLACE }
         }
-    val placed = (layer.spec as? Shelves)?.let { layer.copy(spec = placed(it)) } ?: layer
+    val placed =
+        when (val spec = layer.spec) {
+            is Shelves -> layer.copy(spec = placed(spec))
+            is BuiltIn -> layer.copy(spec = placed(spec))
+            else -> layer
+        }
     return copy(layers = layers + placed, openings = openings + listOfNotNull(fireplace))
 }
 
