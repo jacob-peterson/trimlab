@@ -6,9 +6,12 @@ import io.github.jacobpeterson.trimlab.model.trim.BuiltIn
 import io.github.jacobpeterson.trimlab.model.trim.Casing
 import io.github.jacobpeterson.trimlab.model.trim.ChairRail
 import io.github.jacobpeterson.trimlab.model.trim.Crown
+import io.github.jacobpeterson.trimlab.model.trim.DeviceSpec
 import io.github.jacobpeterson.trimlab.model.trim.Mantel
 import io.github.jacobpeterson.trimlab.model.trim.PanelSpec
 import io.github.jacobpeterson.trimlab.model.trim.Shelves
+import io.github.jacobpeterson.trimlab.model.trim.Speakers
+import io.github.jacobpeterson.trimlab.model.trim.Television
 import io.github.jacobpeterson.trimlab.model.trim.WainscotSpec
 
 fun WallDesign.rangeOf(
@@ -36,7 +39,7 @@ fun WallDesign.rangeOf(
         }
 
         is Mantel -> {
-            Length.Zero..if (measurement in UpTheWall) wall.height else wall.width
+            Length.Zero..wall.reachOf(measurement)
         }
 
         is Shelves -> {
@@ -45,6 +48,10 @@ fun WallDesign.rangeOf(
 
         is BuiltIn -> {
             builtInRangeOf(fitted(spec), measurement)
+        }
+
+        is DeviceSpec -> {
+            deviceRangeOf(spec, measurement)
         }
 
         is PanelSpec -> {
@@ -122,6 +129,48 @@ private fun WallDesign.builtInRangeOf(
             Length.Zero..wall.width
         }
     }
+
+private fun WallDesign.deviceRangeOf(
+    device: DeviceSpec,
+    measurement: Measurement,
+): ClosedRange<Length> =
+    when (measurement) {
+        Measurement.DEVICE_FROM_LEFT -> Length.Zero..maxOf(Length.Zero, wall.width - device.width)
+        Measurement.DEVICE_FROM_FLOOR -> Length.Zero..maxOf(Length.Zero, wall.height - device.height)
+        else -> sizeRangeOf(device, measurement)
+    }
+
+private fun WallDesign.sizeRangeOf(
+    device: DeviceSpec,
+    measurement: Measurement,
+): ClosedRange<Length> =
+    when (device) {
+        is Television -> Television.LeastScreen..largestScreen(device)
+        is Speakers -> Length.Zero..mostFor(device, measurement)
+    }
+
+private fun WallDesign.largestScreen(television: Television): Length {
+    val widest = minOf(roomAround(television), television.mostWidth(wall.height - television.bottom))
+    return maxOf(Television.LeastScreen, television.widestScreenIn(widest))
+}
+
+private fun WallDesign.mostFor(
+    speakers: Speakers,
+    measurement: Measurement,
+): Length {
+    val room = roomAround(speakers)
+    val most =
+        when (measurement) {
+            Measurement.SPEAKER_HEIGHT -> wall.height - speakers.bottom
+            Measurement.SPEAKER_GAP -> room - speakers.speakerWidth * 2
+            else -> if (speakers.isPair) (room - speakers.gap) / 2 else room
+        }
+    return maxOf(Length.Zero, most)
+}
+
+private fun WallDesign.roomAround(device: DeviceSpec): Length = minOf(device.centre, wall.width - device.centre) * 2
+
+private fun Wall.reachOf(measurement: Measurement): Length = if (measurement in UpTheWall) height else width
 
 private val UpTheWall = setOf(Measurement.MANTEL_RISE, Measurement.SHELF_THICKNESS)
 

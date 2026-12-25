@@ -10,6 +10,7 @@ import io.github.jacobpeterson.trimlab.model.TrimLayer
 import io.github.jacobpeterson.trimlab.model.WallDesign
 import io.github.jacobpeterson.trimlab.model.WallFinish
 import io.github.jacobpeterson.trimlab.model.Wood
+import io.github.jacobpeterson.trimlab.model.trim.DeviceSpec
 
 sealed interface Surface {
     data object Wall : Surface
@@ -61,5 +62,5 @@ fun WallDesign.woodFinishes(): List<WoodFinish> =
 
 private fun WallDesign.cutLayers(): List<TrimLayer> {
     val cut = layout().pieces.mapTo(mutableSetOf()) { it.layer.id }
-    return layers.filter { it.id in cut }
+    return layers.filter { it.id in cut && it.spec !is DeviceSpec }
 }

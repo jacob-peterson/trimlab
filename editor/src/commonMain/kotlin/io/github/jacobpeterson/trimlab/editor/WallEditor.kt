@@ -19,6 +19,7 @@ import io.github.jacobpeterson.trimlab.model.Wall
 import io.github.jacobpeterson.trimlab.model.WallDesign
 import io.github.jacobpeterson.trimlab.model.WallFinish
 import io.github.jacobpeterson.trimlab.model.allows
+import io.github.jacobpeterson.trimlab.model.arranged
 import io.github.jacobpeterson.trimlab.model.ceiling
 import io.github.jacobpeterson.trimlab.model.measurementsOf
 import io.github.jacobpeterson.trimlab.model.newOpening
@@ -27,6 +28,7 @@ import io.github.jacobpeterson.trimlab.model.spanOf
 import io.github.jacobpeterson.trimlab.model.trim.Balance
 import io.github.jacobpeterson.trimlab.model.trim.BuiltIn
 import io.github.jacobpeterson.trimlab.model.trim.BuiltInStyle
+import io.github.jacobpeterson.trimlab.model.trim.DeviceSpec
 import io.github.jacobpeterson.trimlab.model.trim.Mantel
 import io.github.jacobpeterson.trimlab.model.trim.MantelStyle
 import io.github.jacobpeterson.trimlab.model.trim.MoldingSpec
@@ -36,6 +38,8 @@ import io.github.jacobpeterson.trimlab.model.trim.Profile
 import io.github.jacobpeterson.trimlab.model.trim.Region
 import io.github.jacobpeterson.trimlab.model.trim.Shelves
 import io.github.jacobpeterson.trimlab.model.trim.Shiplap
+import io.github.jacobpeterson.trimlab.model.trim.SpeakerStyle
+import io.github.jacobpeterson.trimlab.model.trim.Speakers
 import io.github.jacobpeterson.trimlab.model.trim.TrimSpec
 import io.github.jacobpeterson.trimlab.model.trim.WainscotSpec
 import io.github.jacobpeterson.trimlab.model.validate
@@ -89,7 +93,7 @@ class WallEditor(
 
     fun addLayer(
         spec: TrimSpec,
-        finish: Finish = spec.kind.usualWood ?: Finish.Painted(TrimLayer.DefaultColor),
+        finish: Finish = spec.kind.usualFinish ?: Finish.Painted(TrimLayer.DefaultColor),
     ) {
         val layer = TrimLayer(design.freshLayerId(spec), spec, finish)
         selection = layer.id
@@ -459,6 +463,16 @@ fun WallEditor.setBayCount(
     if (next != design) edit(next)
 }
 
+fun WallEditor.setSpeakerStyle(
+    layer: LayerId,
+    style: SpeakerStyle,
+) {
+    val design = state.value.design
+    val next =
+        design.withSpec(layer) { (it as? Speakers)?.let { speakers -> design.arranged(speakers.copy(style = style)) } }
+    if (next != null && next != design) edit(next)
+}
+
 fun WallEditor.setPhotoLight(light: PhotoLight) = edit(state.value.design.copy(photoLight = light))
 
 fun WallEditor.endScrub() {
@@ -499,6 +513,9 @@ private fun WallDesign.moved(
         is HandleId.BuiltInWidth -> withBuiltIn(handle.layer) { it.withWidth(to - it.left) }
         is HandleId.BuiltInHeight -> withBuiltIn(handle.layer) { it.copy(height = to) }
         is HandleId.CabinetHeight -> withBuiltIn(handle.layer) { it.copy(cabinetHeight = to) }
+        is HandleId.DevicePosition -> withDevice(handle.layer) { it.movedTo(left = it.left + (to - from)) }
+        is HandleId.DeviceHeight -> withDevice(handle.layer) { it.movedTo(bottom = to) }
+        is HandleId.DeviceWidth -> withDevice(handle.layer) { it.widenedTo((to - it.centre) * 2) }
         is HandleId.BoxCount -> withFrame(handle.layer) { it.widenedBy(to - from, wall.width) }
         is HandleId.RowSplit -> withFrame(handle.layer) { it.withSplitMoved(handle.split, to - from) }
         is HandleId.OpeningPosition -> withOpening(handle.opening) { it.copy(left = to - it.width / 2) }
@@ -512,6 +529,11 @@ private fun WallDesign.withBuiltIn(
     id: LayerId,
     change: (BuiltIn) -> BuiltIn,
 ): WallDesign? = withSpec(id) { (it as? BuiltIn)?.let(change) }
+
+private fun WallDesign.withDevice(
+    id: LayerId,
+    change: (DeviceSpec) -> DeviceSpec,
+): WallDesign? = withSpec(id) { (it as? DeviceSpec)?.let(change) }
 
 private fun WallDesign.withShelves(
     id: LayerId,

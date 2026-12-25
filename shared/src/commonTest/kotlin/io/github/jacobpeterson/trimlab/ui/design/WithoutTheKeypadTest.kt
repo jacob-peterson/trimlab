@@ -36,6 +36,7 @@ import io.github.jacobpeterson.trimlab.ui.SampleDesigns
 import io.github.jacobpeterson.trimlab.ui.WallEditorViewModel
 import io.github.jacobpeterson.trimlab.ui.cutlist.displayName
 import io.github.jacobpeterson.trimlab.ui.displayName
+import io.github.jacobpeterson.trimlab.ui.inInches
 import io.github.jacobpeterson.trimlab.ui.layers.LayerPanel
 import io.github.jacobpeterson.trimlab.ui.layers.stockSizes
 import io.github.jacobpeterson.trimlab.ui.layers.stockSizesTag
@@ -66,6 +67,8 @@ class WithoutTheKeypadTest : ComposeUiTest() {
             SampleDesigns.fireplaceWall to SampleDesigns.mantel,
             SampleDesigns.shelvesWall to SampleDesigns.shelves,
             SampleDesigns.builtInWall to SampleDesigns.builtIn,
+            SampleDesigns.televisionWall to SampleDesigns.television,
+            SampleDesigns.televisionWall to SampleDesigns.speakers,
         )
 
     @Test
@@ -125,6 +128,7 @@ class WithoutTheKeypadTest : ComposeUiTest() {
         measurement: Measurement,
         size: Length,
     ): String {
+        if (measurement == Measurement.SCREEN_SIZE) return size.inInches
         val shown = size.format(MeasurementFormat())
         val sawn =
             setOf(

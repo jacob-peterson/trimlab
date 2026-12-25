@@ -19,6 +19,7 @@ import io.github.jacobpeterson.trimlab.model.trim.BuiltInStyle
 import io.github.jacobpeterson.trimlab.model.trim.MantelStyle
 import io.github.jacobpeterson.trimlab.model.trim.Profile
 import io.github.jacobpeterson.trimlab.model.trim.Region
+import io.github.jacobpeterson.trimlab.model.trim.SpeakerStyle
 import io.github.jacobpeterson.trimlab.model.trim.TrimSpec
 import io.github.jacobpeterson.trimlab.scene.handles.HandleId
 import io.github.jacobpeterson.trimlab.scene.view.WallHole
@@ -120,6 +121,11 @@ sealed interface EditorAction {
     data class SetBayCount(
         val layer: LayerId,
         val count: Int,
+    ) : EditorAction
+
+    data class SetSpeakerStyle(
+        val layer: LayerId,
+        val style: SpeakerStyle,
     ) : EditorAction
 
     data class SetMantelStyle(

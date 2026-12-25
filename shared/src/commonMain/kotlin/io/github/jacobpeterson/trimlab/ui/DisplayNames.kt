@@ -1,5 +1,7 @@
 package io.github.jacobpeterson.trimlab.ui
 
+import io.github.jacobpeterson.tapeline.ImperialStyle
+import io.github.jacobpeterson.tapeline.Length
 import io.github.jacobpeterson.tapeline.MeasurementFormat
 import io.github.jacobpeterson.tapeline.format
 import io.github.jacobpeterson.trimlab.model.DesignProblem
@@ -19,7 +21,10 @@ import io.github.jacobpeterson.trimlab.model.trim.Profile
 import io.github.jacobpeterson.trimlab.model.trim.Region
 import io.github.jacobpeterson.trimlab.model.trim.Shelves
 import io.github.jacobpeterson.trimlab.model.trim.Slats
+import io.github.jacobpeterson.trimlab.model.trim.SpeakerStyle
+import io.github.jacobpeterson.trimlab.model.trim.Speakers
 import io.github.jacobpeterson.trimlab.model.trim.Standard
+import io.github.jacobpeterson.trimlab.model.trim.Television
 import io.github.jacobpeterson.trimlab.model.trim.TrimKind
 import io.github.jacobpeterson.trimlab.model.trim.TrimSpec
 import io.github.jacobpeterson.trimlab.scene.Dimension
@@ -69,6 +74,12 @@ internal val Measurement.displayName: String
             Measurement.CABINET_HEIGHT -> "Cabinet height"
             Measurement.CABINET_DEPTH -> "Cabinet depth"
             Measurement.BUILT_IN_FROM_LEFT -> "From left"
+            Measurement.SCREEN_SIZE -> "Screen size"
+            Measurement.SPEAKER_GAP -> "Space between"
+            Measurement.SPEAKER_WIDTH -> "Width"
+            Measurement.SPEAKER_HEIGHT -> "Height"
+            Measurement.DEVICE_FROM_LEFT -> "From left"
+            Measurement.DEVICE_FROM_FLOOR -> "From floor"
         }
 
 internal val TrimKind.displayName: String
@@ -87,6 +98,8 @@ internal val TrimKind.displayName: String
             TrimKind.MANTEL -> "Mantel"
             TrimKind.SHELVES -> "Floating shelves"
             TrimKind.BUILT_IN -> "Built-in cabinets"
+            TrimKind.TELEVISION -> "TV"
+            TrimKind.SPEAKERS -> "Speakers"
         }
 
 internal val Profile.displayName: String
@@ -114,6 +127,19 @@ internal val BuiltInStyle.displayName: String
             BuiltInStyle.CABINETS -> "Cabinets"
             BuiltInStyle.BOOKCASE -> "Shelves"
         }
+
+internal val SpeakerStyle.displayName: String
+    get() =
+        when (this) {
+            SpeakerStyle.SOUNDBAR -> "Soundbar"
+            SpeakerStyle.BOOKSHELF -> "Bookshelf"
+            SpeakerStyle.TOWERS -> "Towers"
+        }
+
+internal val Television.sizeName: String get() = screenSize.inInches
+
+internal val Length.inInches: String
+    get() = format(MeasurementFormat(imperialStyle = ImperialStyle.DecimalInches))
 
 internal val Wood.displayName: String
     get() =
@@ -197,6 +223,9 @@ internal val HandleId.displayName: String
             is HandleId.BuiltInWidth -> "Cabinet width"
             is HandleId.BuiltInHeight -> "Shelves height"
             is HandleId.CabinetHeight -> Measurement.CABINET_HEIGHT.displayName
+            is HandleId.DevicePosition -> "Position"
+            is HandleId.DeviceHeight -> "Height on the wall"
+            is HandleId.DeviceWidth -> "Size"
             is HandleId.TileWidth -> "Border width"
             is HandleId.MantelShelf -> Measurement.MANTEL_RISE.displayName
         }
@@ -223,6 +252,7 @@ internal val Guide.displayName: String
                     Geometry.CEILING_HEIGHT -> "standard ceiling"
                     Geometry.CENTRE_BEAD -> "centre bead"
                     Geometry.FLOOR -> "floor"
+                    Geometry.EYE_LEVEL -> "eye level"
                     Geometry.WALL_EDGE -> "edge of the wall"
                     Geometry.IN_LINE -> "in line"
                     Geometry.SQUARE -> "squares"
@@ -273,7 +303,7 @@ private fun DesignProblem.OfOpening.openingMessage(design: WallDesign): String {
     }
 }
 
-private val TrimSpec?.isPlural: Boolean get() = this is Shelves || this is BuiltIn
+private val TrimSpec?.isPlural: Boolean get() = this is Shelves || this is BuiltIn || this is Speakers
 
 private fun DesignProblem.LayerOutOfBounds.overshootMessage(
     design: WallDesign,

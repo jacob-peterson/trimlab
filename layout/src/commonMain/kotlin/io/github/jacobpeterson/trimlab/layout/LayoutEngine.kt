@@ -14,6 +14,7 @@ import io.github.jacobpeterson.trimlab.model.trim.BuiltIn
 import io.github.jacobpeterson.trimlab.model.trim.Casing
 import io.github.jacobpeterson.trimlab.model.trim.ChairRail
 import io.github.jacobpeterson.trimlab.model.trim.Crown
+import io.github.jacobpeterson.trimlab.model.trim.DeviceSpec
 import io.github.jacobpeterson.trimlab.model.trim.GridPanel
 import io.github.jacobpeterson.trimlab.model.trim.Mantel
 import io.github.jacobpeterson.trimlab.model.trim.PanelSpec
@@ -35,7 +36,8 @@ fun WallDesign.layout(): Layout {
             val stops = openings.filter { it.kind in spec.stopsAt }.flatMap { outlinesOf(it) } + builtInsStopping(spec)
             band.between(stops).map { Piece(layer, it) }
         }
-    return Layout(wall, panels + runs + casingPieces() + mantelPieces() + shelfPieces() + builtInPieces(), openings)
+    val standing = casingPieces() + mantelPieces() + shelfPieces() + builtInPieces() + devicePieces()
+    return Layout(wall, panels + runs + standing, openings)
 }
 
 private fun WallDesign.casings(): List<Pair<TrimLayer, Casing>> =
@@ -98,6 +100,13 @@ private fun WallDesign.builtInPieces(): List<Piece> =
         val area = builtIn.outline.intersect(wall.bounds)
         builtIn.parts().mapNotNull { (rect, part) ->
             rect.intersect(wall.bounds)?.let { Piece(layer, it, part, uncut = rect, area = area) }
+        }
+    }
+
+private fun WallDesign.devicePieces(): List<Piece> =
+    layers.flatMap { layer ->
+        (layer.spec as? DeviceSpec)?.parts().orEmpty().mapNotNull { (rect, part) ->
+            rect.intersect(wall.bounds)?.let { Piece(layer, it, part, uncut = rect) }
         }
     }
 

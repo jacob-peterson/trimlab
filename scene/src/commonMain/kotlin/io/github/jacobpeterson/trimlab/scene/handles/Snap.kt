@@ -31,6 +31,7 @@ enum class Geometry {
     CEILING_HEIGHT,
     CENTRE_BEAD,
     FLOOR,
+    EYE_LEVEL,
     WALL_EDGE,
     IN_LINE,
     SQUARE,

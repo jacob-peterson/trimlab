@@ -33,6 +33,9 @@ import io.github.jacobpeterson.trimlab.model.trim.Region
 import io.github.jacobpeterson.trimlab.model.trim.Shelves
 import io.github.jacobpeterson.trimlab.model.trim.Shiplap
 import io.github.jacobpeterson.trimlab.model.trim.Slats
+import io.github.jacobpeterson.trimlab.model.trim.SpeakerStyle
+import io.github.jacobpeterson.trimlab.model.trim.Speakers
+import io.github.jacobpeterson.trimlab.model.trim.Television
 import kotlin.test.Test
 import kotlin.test.assertEquals
 import kotlin.test.assertFalse
@@ -105,6 +108,15 @@ class DesignDocumentTest {
                         shelves = 4,
                         cabinetDepth = Length.inches(18),
                         shelfDepth = Length.inches(10),
+                    ),
+                    Television(Length.inches(75), Length.inches(30), Length.inches(28)),
+                    Speakers(
+                        SpeakerStyle.TOWERS,
+                        left = Length.inches(12),
+                        bottom = Length.Zero,
+                        speakerWidth = Length.inches(8),
+                        height = Length.inches(38),
+                        gap = Length.inches(90),
                     ),
                 ).mapIndexed { index, spec ->
                     TrimLayer(

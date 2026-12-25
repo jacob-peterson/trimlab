@@ -52,6 +52,8 @@ import io.github.jacobpeterson.trimlab.model.trim.Mantel
 import io.github.jacobpeterson.trimlab.model.trim.MantelStyle
 import io.github.jacobpeterson.trimlab.model.trim.Profile
 import io.github.jacobpeterson.trimlab.model.trim.Shelves
+import io.github.jacobpeterson.trimlab.model.trim.SpeakerStyle
+import io.github.jacobpeterson.trimlab.model.trim.Speakers
 import io.github.jacobpeterson.trimlab.model.trim.TrimKind
 import io.github.jacobpeterson.trimlab.model.withTrim
 import io.github.jacobpeterson.trimlab.ui.canvas.WallCanvas
@@ -355,6 +357,64 @@ class ScreenshotTest {
                         Room.STUDIO,
                         Modifier.weight(1f),
                     )
+                }
+            }
+        }
+
+    @Test
+    fun televisionAndSpeakers() =
+        capture("tv-and-speakers", DpSize(1200.dp, 1200.dp), dark = false) {
+            fun WallDesign.with(
+                kind: TrimKind,
+                finish: Finish = kind.usualFinish!!,
+            ) = withTrim(TrimLayer(LayerId(kind.slug), kind.forWall(wall), finish))
+
+            fun WallDesign.withSpeakers(
+                style: SpeakerStyle,
+                finish: Finish = TrimKind.SPEAKERS.usualFinish!!,
+            ) = withTrim(TrimLayer(LayerId(style.name), Speakers.forWall(wall, style), finish))
+            val everySpeaker =
+                SampleDesigns.boardAndBattenWall
+                    .with(TrimKind.TELEVISION)
+                    .withSpeakers(SpeakerStyle.SOUNDBAR)
+                    .withSpeakers(SpeakerStyle.TOWERS)
+            val overTheFireplace =
+                SampleDesigns.fireplaceWall
+                    .with(TrimKind.TELEVISION, Wood.NATURAL_OAK)
+                    .withSpeakers(SpeakerStyle.SOUNDBAR)
+            val lowCabinets =
+                SampleDesigns.emptyWall
+                    .withTrim(
+                        TrimLayer(
+                            SampleDesigns.builtIn,
+                            BuiltIn.forWall(SampleDesigns.emptyWall.wall).withStyle(BuiltInStyle.CABINETS),
+                            Finish.Painted(Rgb(0x2C3E50)),
+                        ),
+                    ).with(TrimKind.TELEVISION)
+                    .withSpeakers(SpeakerStyle.BOOKSHELF, Wood.WALNUT)
+            val slats =
+                SampleDesigns.slatsWall
+                    .with(TrimKind.TELEVISION)
+                    .withSpeakers(SpeakerStyle.TOWERS, Wood.WALNUT)
+            val studio =
+                SampleDesigns.emptyWall
+                    .copy(wall = Room.STUDIO.wall)
+                    .with(TrimKind.TELEVISION)
+                    .withSpeakers(SpeakerStyle.SOUNDBAR)
+            val empty =
+                SampleDesigns.emptyWall
+                    .copy(wall = Room.EMPTY.wall)
+                    .with(TrimKind.TELEVISION)
+                    .withSpeakers(SpeakerStyle.TOWERS)
+            Column(it) {
+                listOf(everySpeaker, overTheFireplace, lowCabinets, slats).chunked(2).forEach { pair ->
+                    Row(Modifier.weight(1f)) {
+                        pair.forEach { design -> WallCanvas(design, Modifier.weight(1f).fillMaxSize()) }
+                    }
+                }
+                Row(Modifier.weight(1f)) {
+                    InARoom(studio, Room.STUDIO, Modifier.weight(1f))
+                    InARoom(empty, Room.EMPTY, Modifier.weight(1f))
                 }
             }
         }
@@ -784,6 +844,7 @@ private fun designWith(kind: TrimKind): WallDesign =
         TrimKind.MANTEL -> SampleDesigns.fireplaceWall
         TrimKind.SHELVES -> SampleDesigns.shelvesWall
         TrimKind.BUILT_IN -> SampleDesigns.builtInWall
+        TrimKind.TELEVISION, TrimKind.SPEAKERS -> SampleDesigns.televisionWall
     }
 
 private fun WallDesign.withTheFireplace(): WallDesign =

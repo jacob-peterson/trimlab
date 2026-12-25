@@ -26,6 +26,7 @@ import io.github.jacobpeterson.trimlab.model.trim.Region
 import io.github.jacobpeterson.trimlab.model.trim.Shelves
 import io.github.jacobpeterson.trimlab.model.trim.Shiplap
 import io.github.jacobpeterson.trimlab.model.trim.Slats
+import io.github.jacobpeterson.trimlab.model.trim.TrimKind
 import io.github.jacobpeterson.trimlab.model.withTrim
 import io.github.jacobpeterson.trimlab.scene.handles.HandleId
 
@@ -199,6 +200,21 @@ internal object SampleDesigns {
         emptyWall
             .copy(layers = listOf(TrimLayer(baseboard, Baseboard.forWall(wall), TrimLayer.DefaultColor)))
             .withTrim(TrimLayer(builtIn, BuiltIn.forWall(wall), TrimLayer.DefaultColor))
+
+    val television = LayerId("television")
+
+    val speakers = LayerId("speakers")
+
+    val televisionWall =
+        emptyWall
+            .copy(layers = listOf(TrimLayer(baseboard, Baseboard.forWall(wall), TrimLayer.DefaultColor)))
+            .withDevice(television, TrimKind.TELEVISION)
+            .withDevice(speakers, TrimKind.SPEAKERS)
+
+    private fun WallDesign.withDevice(
+        id: LayerId,
+        kind: TrimKind,
+    ) = withTrim(TrimLayer(id, kind.forWall(wall), kind.usualFinish!!))
 
     val outletWall =
         chairRailWall.copy(openings = listOf(Opening(OpeningId("outlet"), OpeningKind.OUTLET, Length.inches(60))))

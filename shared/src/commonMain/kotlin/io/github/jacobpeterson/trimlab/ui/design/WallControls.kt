@@ -46,9 +46,12 @@ import io.github.jacobpeterson.trimlab.model.Measurement
 import io.github.jacobpeterson.trimlab.model.Opening
 import io.github.jacobpeterson.trimlab.model.trim.BuiltIn
 import io.github.jacobpeterson.trimlab.model.trim.Crown
+import io.github.jacobpeterson.trimlab.model.trim.DeviceSpec
 import io.github.jacobpeterson.trimlab.model.trim.Mantel
 import io.github.jacobpeterson.trimlab.model.trim.PictureFrame
 import io.github.jacobpeterson.trimlab.model.trim.Shelves
+import io.github.jacobpeterson.trimlab.model.trim.Speakers
+import io.github.jacobpeterson.trimlab.model.trim.Television
 import io.github.jacobpeterson.trimlab.scene.Axis
 import io.github.jacobpeterson.trimlab.scene.Dimension
 import io.github.jacobpeterson.trimlab.scene.Point
@@ -65,6 +68,7 @@ import io.github.jacobpeterson.trimlab.ui.canvas.wallViewport
 import io.github.jacobpeterson.trimlab.ui.cutlist.displayName
 import io.github.jacobpeterson.trimlab.ui.displayName
 import io.github.jacobpeterson.trimlab.ui.message
+import io.github.jacobpeterson.trimlab.ui.sizeName
 import io.github.jacobpeterson.trimlab.ui.theme.TrimLabPreview
 import kotlin.math.roundToInt
 import kotlin.math.roundToLong
@@ -133,11 +137,11 @@ internal fun WallControls(
                         .layoutId(handle.id)
                         .reservedFromBackGesture(with(density) { TouchReach.toPx() })
                         .adjustable(handle, handle.shownValue(state) { it.spoken(format) }, send),
-                    highlighted = lit != null && handle.id.dimension == lit,
+                    highlighted = lit != null && state.dimensionOf(handle.id) == lit,
                 )
             }
             valued.forEach { handle ->
-                val dimension = handle.id.dimension
+                val dimension = state.dimensionOf(handle.id)
                 ValuePill(
                     text = handle.shownValue(state) { it.format(format) },
                     description = handle.id.displayName,
@@ -249,6 +253,10 @@ private fun Handle.shownValue(
             (spec as? BuiltIn)?.placeAt(handle)?.let(written)
         }
 
+        is HandleId.DevicePosition, is HandleId.DeviceWidth -> {
+            (spec as? DeviceSpec)?.shownAt(handle, moving = state.dragging == handle, written)
+        }
+
         is HandleId.MantelShelf -> {
             (spec as? Mantel)?.rise?.let(written)
         }
@@ -284,6 +292,20 @@ private fun PictureFrame.shownAt(
         is HandleId.TopMargin -> written(topMargin)
         is HandleId.RowSplit -> upperRowHeights.getOrNull(handle.split)?.let(written)
         else -> null
+    }
+
+private fun DeviceSpec.shownAt(
+    handle: HandleId,
+    moving: Boolean,
+    written: (Length) -> String,
+): String =
+    when {
+        handle is HandleId.DevicePosition && standsOnFloor -> written(left)
+        handle is HandleId.DevicePosition && moving -> "${written(left)} across, ${written(bottom)} up"
+        handle is HandleId.DevicePosition -> written(bottom)
+        this is Television -> sizeName
+        this is Speakers && isPair -> written(gap)
+        else -> written(width)
     }
 
 private fun BuiltIn.placeAt(handle: HandleId): Length = if (handle is HandleId.BuiltInWidth) width else left
@@ -361,6 +383,20 @@ private val Handle.gripHalfHeight: Dp get() = if (crossing == null) GripHalf els
 private val Handle.gripAxes: Set<Axis> get() = if (crossing == null) setOf(axis) else setOf(axis, axis.crossing)
 
 private val Length.inches: Float get() = (ticks.toDouble() / Length.TICKS_PER_INCH).toFloat()
+
+private fun EditorState.dimensionOf(handle: HandleId): Dimension? {
+    val layer = handle.layer?.let(design::layer) ?: return handle.dimension
+    val device = layer.spec as? DeviceSpec ?: return handle.dimension
+    val measurement =
+        when {
+            handle !is HandleId.DeviceWidth && device.standsOnFloor -> Measurement.DEVICE_FROM_LEFT
+            handle !is HandleId.DeviceWidth -> Measurement.DEVICE_FROM_FLOOR
+            device is Television -> Measurement.SCREEN_SIZE
+            device is Speakers && device.isPair -> Measurement.SPEAKER_GAP
+            else -> Measurement.SPEAKER_WIDTH
+        }
+    return Dimension.Of(layer.id, measurement)
+}
 
 internal val HandleId.dimension: Dimension?
     get() =
@@ -457,7 +493,9 @@ internal val HandleId.dimension: Dimension?
                 Dimension.Of(layer, Measurement.BEAD_SPACING)
             }
 
-            is HandleId.BoxCount, is HandleId.RowSplit, is HandleId.OfOpening -> {
+            is HandleId.DevicePosition, is HandleId.DeviceHeight, is HandleId.DeviceWidth,
+            is HandleId.BoxCount, is HandleId.RowSplit, is HandleId.OfOpening,
+            -> {
                 null
             }
         }

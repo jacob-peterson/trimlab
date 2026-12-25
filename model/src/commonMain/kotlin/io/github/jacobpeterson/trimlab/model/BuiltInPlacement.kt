@@ -28,24 +28,30 @@ internal fun WallDesign.misplacedBuiltIns(): List<DesignProblem> =
 private fun BuiltIn.covers(opening: Opening): Boolean =
     left < opening.right && opening.left < right && opening.bottom < top
 
-private data class Space(
+internal data class Space(
     val left: Length,
     val right: Length,
 ) {
     val width: Length get() = right - left
+
+    val centre: Length get() = left + width / 2
 }
 
-private fun WallDesign.freeSpaces(): List<Space> {
-    val taken = (openings.filter { it.kind != OpeningKind.OUTLET }.map { trimmed(it) } + builtIns().map { it.space })
+private fun WallDesign.freeSpaces(): List<Space> = freeSpacesBetween(takenSpaces())
+
+internal fun WallDesign.takenSpaces(): List<Space> =
+    openings.filter { it.kind != OpeningKind.OUTLET }.map { trimmed(it) } + builtIns().map { it.space }
+
+internal fun WallDesign.freeSpacesBetween(taken: List<Space>): List<Space> {
     val sorted = taken.sortedBy { it.left }
     val starts = sorted.runningFold(Length.Zero) { start, space -> maxOf(start, space.right) }
     val ends = sorted.map { it.left } + wall.width
     return starts.zip(ends) { start, end -> Space(start, minOf(end, wall.width)) }.filter { it.width > Length.Zero }
 }
 
-private val BuiltIn.space: Space get() = Space(left, right)
+internal val BuiltIn.space: Space get() = Space(left, right)
 
-private fun WallDesign.trimmed(opening: Opening): Space {
+internal fun WallDesign.trimmed(opening: Opening): Space {
     val reaches =
         layers.mapNotNull { layer ->
             when (val spec = layer.spec) {

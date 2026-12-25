@@ -39,6 +39,7 @@ import io.github.jacobpeterson.trimlab.model.trim.Standard
 import io.github.jacobpeterson.trimlab.ui.EditorAction
 import io.github.jacobpeterson.trimlab.ui.SampleDesigns
 import io.github.jacobpeterson.trimlab.ui.canvas.toTapeline
+import io.github.jacobpeterson.trimlab.ui.inInches
 import io.github.jacobpeterson.trimlab.ui.theme.TrimLabPreview
 import kotlin.math.roundToInt
 
@@ -112,6 +113,7 @@ private fun Standard.StockSizes.labelFor(
     size: Length,
     format: MeasurementFormat,
 ): String {
+    if (measurement == Measurement.SCREEN_SIZE) return size.inInches
     val lumber = Lumber.withFace(size)?.takeIf { measurement in BoughtAsLumber }
     return if (lumber == null) size.format(format) else "${lumber.nominal} · ${size.format(format)}"
 }

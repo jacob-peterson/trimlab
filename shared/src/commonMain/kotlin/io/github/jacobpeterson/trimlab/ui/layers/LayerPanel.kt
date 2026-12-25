@@ -75,6 +75,8 @@ import io.github.jacobpeterson.trimlab.model.trim.PictureFrame
 import io.github.jacobpeterson.trimlab.model.trim.Shelves
 import io.github.jacobpeterson.trimlab.model.trim.Shiplap
 import io.github.jacobpeterson.trimlab.model.trim.Slats
+import io.github.jacobpeterson.trimlab.model.trim.Speakers
+import io.github.jacobpeterson.trimlab.model.trim.Television
 import io.github.jacobpeterson.trimlab.model.trim.WainscotSpec
 import io.github.jacobpeterson.trimlab.ui.AppIcon
 import io.github.jacobpeterson.trimlab.ui.EditorAction
@@ -86,6 +88,7 @@ import io.github.jacobpeterson.trimlab.ui.cutlist.nameOf
 import io.github.jacobpeterson.trimlab.ui.design.displayName
 import io.github.jacobpeterson.trimlab.ui.displayName
 import io.github.jacobpeterson.trimlab.ui.nameOf
+import io.github.jacobpeterson.trimlab.ui.sizeName
 import io.github.jacobpeterson.trimlab.ui.theme.TrimLabPreview
 
 @Composable
@@ -306,7 +309,16 @@ internal fun TrimLayer.summary(
         is Mantel -> "${spec.style.displayName}, ${spec.shelfDepth.format(format)} deep"
         is Shelves -> "${count(spec.count, "shelf", "shelves")}, ${spec.width.format(format)} wide"
         is BuiltIn -> "${spec.style.contents}, ${spec.width.format(format)} wide"
+        is Television -> "${spec.sizeName} screen, ${spec.width.format(format)} wide"
+        is Speakers -> spec.contents(format)
         is PanelSpec -> spec.contents(state, id) + whereabouts(spec, state, format)
+    }
+
+private fun Speakers.contents(format: MeasurementFormat): String =
+    if (isPair) {
+        "${style.displayName}, ${gap.format(format)} apart"
+    } else {
+        "${style.displayName}, ${width.format(format)} wide"
     }
 
 private val BuiltInStyle.contents: String

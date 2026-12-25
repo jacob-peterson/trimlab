@@ -25,6 +25,7 @@ import io.github.jacobpeterson.trimlab.model.trim.BuiltInStyle
 import io.github.jacobpeterson.trimlab.model.trim.Casing
 import io.github.jacobpeterson.trimlab.model.trim.ChairRail
 import io.github.jacobpeterson.trimlab.model.trim.Crown
+import io.github.jacobpeterson.trimlab.model.trim.DeviceSpec
 import io.github.jacobpeterson.trimlab.model.trim.GridPanel
 import io.github.jacobpeterson.trimlab.model.trim.Mantel
 import io.github.jacobpeterson.trimlab.model.trim.MantelStyle
@@ -35,6 +36,9 @@ import io.github.jacobpeterson.trimlab.model.trim.Region
 import io.github.jacobpeterson.trimlab.model.trim.Shelves
 import io.github.jacobpeterson.trimlab.model.trim.Shiplap
 import io.github.jacobpeterson.trimlab.model.trim.Slats
+import io.github.jacobpeterson.trimlab.model.trim.SpeakerStyle
+import io.github.jacobpeterson.trimlab.model.trim.Speakers
+import io.github.jacobpeterson.trimlab.model.trim.Television
 import io.github.jacobpeterson.trimlab.model.trim.TrimSpec
 import kotlinx.serialization.SerialName
 import kotlinx.serialization.Serializable
@@ -173,6 +177,27 @@ private sealed interface SpecDocument {
         val shelves: Int,
         val cabinetDepth: Long,
         val shelfDepth: Long,
+        override val profile: Profile = Profile.FLAT,
+    ) : SpecDocument
+
+    @Serializable
+    @SerialName("television")
+    data class TelevisionDocument(
+        val screenSize: Long,
+        val left: Long,
+        val bottom: Long,
+        override val profile: Profile = Profile.FLAT,
+    ) : SpecDocument
+
+    @Serializable
+    @SerialName("speakers")
+    data class SpeakersDocument(
+        val style: SpeakerStyle,
+        val left: Long,
+        val bottom: Long,
+        val speakerWidth: Long,
+        val height: Long,
+        val gap: Long,
         override val profile: Profile = Profile.FLAT,
     ) : SpecDocument
 
@@ -316,6 +341,24 @@ private fun TrimLayer.document() =
 private fun LayerDocument.layer() =
     TrimLayer(LayerId(id), spec.spec(), wood ?: Finish.Painted(rgb(color), sheen), overPhoto)
 
+private fun DeviceSpec.deviceDocument(): SpecDocument =
+    when (this) {
+        is Television -> {
+            SpecDocument.TelevisionDocument(screenSize.ticks, left.ticks, bottom.ticks)
+        }
+
+        is Speakers -> {
+            SpecDocument.SpeakersDocument(
+                style,
+                left.ticks,
+                bottom.ticks,
+                speakerWidth.ticks,
+                height.ticks,
+                gap.ticks,
+            )
+        }
+    }
+
 private fun TrimSpec.document(): SpecDocument =
     when (this) {
         is Baseboard -> {
@@ -370,6 +413,10 @@ private fun TrimSpec.document(): SpecDocument =
                 cabinetDepth.ticks,
                 shelfDepth.ticks,
             )
+        }
+
+        is DeviceSpec -> {
+            deviceDocument()
         }
 
         is PanelSpec -> {
@@ -490,6 +537,14 @@ private fun SpecDocument.spec(): TrimSpec =
                 Length(cabinetDepth),
                 Length(shelfDepth),
             )
+        }
+
+        is SpecDocument.TelevisionDocument -> {
+            Television(Length(screenSize), Length(left), Length(bottom))
+        }
+
+        is SpecDocument.SpeakersDocument -> {
+            Speakers(style, Length(left), Length(bottom), Length(speakerWidth), Length(height), Length(gap))
         }
 
         is SpecDocument.PanelDocument -> {

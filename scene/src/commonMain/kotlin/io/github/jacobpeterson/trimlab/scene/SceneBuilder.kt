@@ -38,6 +38,7 @@ import io.github.jacobpeterson.trimlab.scene.handles.battenSpacingHandles
 import io.github.jacobpeterson.trimlab.scene.handles.beadSpacingHandles
 import io.github.jacobpeterson.trimlab.scene.handles.boardFaceHandles
 import io.github.jacobpeterson.trimlab.scene.handles.builtInHandles
+import io.github.jacobpeterson.trimlab.scene.handles.deviceHandles
 import io.github.jacobpeterson.trimlab.scene.handles.guidesFor
 import io.github.jacobpeterson.trimlab.scene.handles.mantelShelfHandles
 import io.github.jacobpeterson.trimlab.scene.handles.openingHandles
@@ -106,9 +107,11 @@ class SceneBuilder {
     }
 
     private fun Layout.drawn(): List<SceneElement> {
+        val (devices, trim) = pieces.partition { it.part in DeviceParts }
         val drawn =
-            pieces.withGrain { it.shapes() } + openings.flatMap { it.drawn() } +
-                pieces.mapNotNull { it.shadow(bounds) }
+            trim.withGrain { it.shapes() } + openings.flatMap { it.drawn() } +
+                trim.mapNotNull { it.shadow(bounds) } +
+                devices.shadows() + devices.flatMap { it.shapes() }
         val cutOff = openings.any { it.pastLeft > Length.Zero || it.pastRight(wall) > Length.Zero }
         return if (cutOff) listOf(Around(emptyList(), bounds, drawn)) else drawn
     }
@@ -144,6 +147,7 @@ class SceneBuilder {
             mantelShelfHandles(railCeiling, grid) +
             shelvesHandles(grid) +
             builtInHandles(railCeiling, grid) +
+            deviceHandles(grid) +
             openingHandles(grid)
     }
 
@@ -216,18 +220,18 @@ class SceneBuilder {
                     bounds.outline(shade)
             }
 
-            Part.CASING_HEAD -> {
-                mitered(Edge.TOP)
-            }
-
-            Part.CASING_SILL -> {
-                mitered(Edge.BOTTOM)
+            Part.CASING_HEAD, Part.CASING_SILL -> {
+                mitered(headOrSillEdge)
             }
 
             Part.CABINET_BACK, Part.CABINET_SIDE, Part.CABINET_SHELF, Part.CABINET_STILE, Part.CABINET_RAIL,
             Part.COUNTERTOP, Part.DOOR_PANEL, Part.DOOR_STILE, Part.DOOR_RAIL, Part.DOOR_PULL,
             -> {
                 cabinetry(layer.color)
+            }
+
+            Part.TELEVISION, Part.SPEAKER, Part.SOUNDBAR -> {
+                device(layer.color)
             }
         }
 
@@ -238,6 +242,8 @@ class SceneBuilder {
         val bands = layer.spec.section.bands(rect, from, layer.color, layer.sheen)
         return if (bands.size > 1) listOf(Fill(rect, layer.color)) + bands else bands
     }
+
+    private val Piece.headOrSillEdge: Edge get() = if (part == Part.CASING_HEAD) Edge.TOP else Edge.BOTTOM
 
     private fun Piece.mitered(outside: Edge): List<SceneElement> =
         bands(outside).map { Polygon(miteredCorners(outside, it.rect), it.color) } +

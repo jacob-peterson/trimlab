@@ -4,6 +4,8 @@ import io.github.jacobpeterson.tapeline.Length
 import io.github.jacobpeterson.trimlab.model.trim.BuiltIn
 import io.github.jacobpeterson.trimlab.model.trim.Mantel
 import io.github.jacobpeterson.trimlab.model.trim.Shelves
+import io.github.jacobpeterson.trimlab.model.trim.Speakers
+import io.github.jacobpeterson.trimlab.model.trim.Television
 import kotlin.jvm.JvmInline
 
 @JvmInline
@@ -83,6 +85,8 @@ fun WallDesign.withTrim(layer: TrimLayer): WallDesign {
         when (val spec = layer.spec) {
             is Shelves -> layer.copy(spec = placed(spec))
             is BuiltIn -> layer.copy(spec = placed(spec))
+            is Television -> layer.copy(spec = placed(spec))
+            is Speakers -> layer.copy(spec = arranged(spec))
             else -> layer
         }
     return copy(layers = layers + placed, openings = openings + listOfNotNull(fireplace))

@@ -1,5 +1,8 @@
 package io.github.jacobpeterson.trimlab.model.trim
 
+import io.github.jacobpeterson.trimlab.model.Finish
+import io.github.jacobpeterson.trimlab.model.Rgb
+import io.github.jacobpeterson.trimlab.model.Sheen
 import io.github.jacobpeterson.trimlab.model.Wall
 import io.github.jacobpeterson.trimlab.model.Wood
 
@@ -19,11 +22,19 @@ enum class TrimKind(
     MANTEL("mantel"),
     SHELVES("shelves"),
     BUILT_IN("built-in"),
+    TELEVISION("television"),
+    SPEAKERS("speakers"),
     ;
 
-    val mayRepeat: Boolean get() = this == BUILT_IN
+    val mayRepeat: Boolean get() = this == BUILT_IN || this == SPEAKERS
 
-    val usualWood: Wood? get() = if (this == SLATS || this == SHELVES) Wood.NATURAL_OAK else null
+    val usualFinish: Finish?
+        get() =
+            when (this) {
+                SLATS, SHELVES -> Wood.NATURAL_OAK
+                TELEVISION, SPEAKERS -> MatteBlack
+                else -> null
+            }
 
     fun forWall(wall: Wall): TrimSpec =
         when (this) {
@@ -40,5 +51,9 @@ enum class TrimKind(
             MANTEL -> Mantel.of(MantelStyle.SURROUND)
             SHELVES -> Shelves.forWall(wall)
             BUILT_IN -> BuiltIn.forWall(wall)
+            TELEVISION -> Television.forWall(wall)
+            SPEAKERS -> Speakers.forWall(wall)
         }
 }
+
+private val MatteBlack = Finish.Painted(Rgb(0x1F1F21), Sheen.SATIN)

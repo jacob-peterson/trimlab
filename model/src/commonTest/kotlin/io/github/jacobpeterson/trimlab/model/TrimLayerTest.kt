@@ -16,6 +16,8 @@ import io.github.jacobpeterson.trimlab.model.trim.Profile
 import io.github.jacobpeterson.trimlab.model.trim.Shelves
 import io.github.jacobpeterson.trimlab.model.trim.Shiplap
 import io.github.jacobpeterson.trimlab.model.trim.Slats
+import io.github.jacobpeterson.trimlab.model.trim.Speakers
+import io.github.jacobpeterson.trimlab.model.trim.Television
 import io.github.jacobpeterson.trimlab.model.trim.TrimSpec
 import kotlin.test.Test
 import kotlin.test.assertEquals
@@ -61,6 +63,8 @@ class TrimLayerTest {
                 Mantel.of(MantelStyle.SURROUND),
                 Shelves.forWall(wall),
                 BuiltIn.forWall(wall),
+                Television.forWall(wall),
+                Speakers.forWall(wall),
             )
 
         val names =
@@ -79,6 +83,8 @@ class TrimLayerTest {
                     is Mantel -> "mantel"
                     is Shelves -> "shelves"
                     is BuiltIn -> "built-in"
+                    is Television -> "television"
+                    is Speakers -> "speakers"
                 }
             }
 
@@ -97,6 +103,8 @@ class TrimLayerTest {
                 "mantel",
                 "shelves",
                 "built-in",
+                "television",
+                "speakers",
             ),
             names,
         )

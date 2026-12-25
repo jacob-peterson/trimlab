@@ -110,6 +110,18 @@ sealed interface HandleId {
         override val layer: LayerId,
     ) : HandleId
 
+    data class DevicePosition(
+        override val layer: LayerId,
+    ) : HandleId
+
+    data class DeviceHeight(
+        override val layer: LayerId,
+    ) : HandleId
+
+    data class DeviceWidth(
+        override val layer: LayerId,
+    ) : HandleId
+
     data class BeadSpacing(
         override val layer: LayerId,
     ) : HandleId

@@ -39,6 +39,8 @@ import io.github.jacobpeterson.trimlab.model.trim.MantelStyle
 import io.github.jacobpeterson.trimlab.model.trim.PanelSpec
 import io.github.jacobpeterson.trimlab.model.trim.Region
 import io.github.jacobpeterson.trimlab.model.trim.Shiplap
+import io.github.jacobpeterson.trimlab.model.trim.SpeakerStyle
+import io.github.jacobpeterson.trimlab.model.trim.Speakers
 import io.github.jacobpeterson.trimlab.ui.AppIcon
 import io.github.jacobpeterson.trimlab.ui.EditorAction
 import io.github.jacobpeterson.trimlab.ui.SampleDesigns
@@ -84,6 +86,15 @@ internal fun LayerSettings(
                     ) { onAction(EditorAction.SetBuiltInStyle(layer.id, it)) }
                 }
                 BuiltInCountSteppers(layer.id, spec, onAction)
+            }
+            if (spec is Speakers) {
+                Section("Style") {
+                    Segmented(
+                        SpeakerStyle.entries,
+                        spec.style,
+                        { it.displayName },
+                    ) { onAction(EditorAction.SetSpeakerStyle(layer.id, it)) }
+                }
             }
             ShelfCountStepper(state, layer, onAction)
             val values =
@@ -301,6 +312,24 @@ private fun ShelvesSettingsPreview() =
 private fun BuiltInSettingsPreview() =
     TrimLabPreview {
         val state = SampleDesigns.state(SampleDesigns.builtInWall, selection = SampleDesigns.builtIn)
+        LayerSettings(state, state.selectedLayer!!, {
+        }, { _, _ -> }, {}, Modifier.padding(vertical = 16.dp), PaddingValues(horizontal = 16.dp))
+    }
+
+@Preview(widthDp = 360, heightDp = 720)
+@Composable
+private fun TelevisionSettingsPreview() =
+    TrimLabPreview {
+        val state = SampleDesigns.state(SampleDesigns.televisionWall, selection = SampleDesigns.television)
+        LayerSettings(state, state.selectedLayer!!, {
+        }, { _, _ -> }, {}, Modifier.padding(vertical = 16.dp), PaddingValues(horizontal = 16.dp))
+    }
+
+@Preview(widthDp = 360, heightDp = 860)
+@Composable
+private fun SpeakersSettingsPreview() =
+    TrimLabPreview {
+        val state = SampleDesigns.state(SampleDesigns.televisionWall, selection = SampleDesigns.speakers)
         LayerSettings(state, state.selectedLayer!!, {
         }, { _, _ -> }, {}, Modifier.padding(vertical = 16.dp), PaddingValues(horizontal = 16.dp))
     }

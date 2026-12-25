@@ -118,7 +118,7 @@ private fun Piece.cuts(): List<Cut> =
             listOf(tonguedCut())
         }
 
-        Part.BACKING, Part.BEAD, Part.DOOR_PULL -> {
+        Part.BACKING, Part.BEAD, Part.DOOR_PULL, Part.TELEVISION, Part.SPEAKER, Part.SOUNDBAR -> {
             emptyList()
         }
     }
