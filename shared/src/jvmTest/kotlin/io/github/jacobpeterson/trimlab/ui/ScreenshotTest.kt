@@ -40,6 +40,9 @@ import io.github.jacobpeterson.trimlab.model.WallDesign
 import io.github.jacobpeterson.trimlab.model.WallFinish
 import io.github.jacobpeterson.trimlab.model.WallPhoto
 import io.github.jacobpeterson.trimlab.model.Wood
+import io.github.jacobpeterson.trimlab.model.trim.Baseboard
+import io.github.jacobpeterson.trimlab.model.trim.Casing
+import io.github.jacobpeterson.trimlab.model.trim.ChairRail
 import io.github.jacobpeterson.trimlab.model.trim.Crown
 import io.github.jacobpeterson.trimlab.model.trim.Mantel
 import io.github.jacobpeterson.trimlab.model.trim.MantelStyle
@@ -60,6 +63,7 @@ import io.github.jacobpeterson.trimlab.ui.design.StartScreen
 import io.github.jacobpeterson.trimlab.ui.designs.DesignsScreen
 import io.github.jacobpeterson.trimlab.ui.layers.AddTrimSheet
 import io.github.jacobpeterson.trimlab.ui.layers.LayerSettings
+import io.github.jacobpeterson.trimlab.ui.layers.ProfilePicker
 import io.github.jacobpeterson.trimlab.ui.layers.WallSection
 import io.github.jacobpeterson.trimlab.ui.licences.LicencesScreen
 import io.github.jacobpeterson.trimlab.ui.licences.licences
@@ -218,6 +222,33 @@ class ScreenshotTest {
                 }
             }
         }
+
+    @Test
+    fun everyProfileIconInLightAndDark() {
+        val wall = SampleDesigns.chairRailWall.wall
+        val moldings =
+            listOf(
+                Baseboard.forWall(wall),
+                ChairRail.forWall(wall, Length.inches(3)),
+                Crown.forWall(wall),
+                Casing.forWall(wall),
+            )
+        for (dark in listOf(false, true)) {
+            capture("profile-icons-${if (dark) "dark" else "light"}", DpSize(360.dp, 520.dp), dark) {
+                Surface(it) {
+                    Column {
+                        for (molding in moldings) {
+                            ProfilePicker(
+                                TrimLayer(LayerId("molding"), molding, TrimLayer.DefaultColor),
+                                onAction = {},
+                                Modifier.padding(8.dp),
+                            )
+                        }
+                    }
+                }
+            }
+        }
+    }
 
     @Test
     fun floatingShelves() =

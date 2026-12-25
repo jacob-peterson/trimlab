@@ -1,7 +1,6 @@
 package io.github.jacobpeterson.trimlab.ui.layers
 
 import androidx.compose.runtime.getValue
-import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.test.ExperimentalTestApi
 import androidx.compose.ui.test.assertIsNotSelected
 import androidx.compose.ui.test.assertIsSelected
@@ -10,9 +9,13 @@ import androidx.compose.ui.test.onNodeWithText
 import androidx.compose.ui.test.performClick
 import androidx.compose.ui.test.v2.runComposeUiTest
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
+import io.github.jacobpeterson.tapeline.Length
 import io.github.jacobpeterson.trimlab.model.LayerId
 import io.github.jacobpeterson.trimlab.model.TrimLayer
 import io.github.jacobpeterson.trimlab.model.WallDesign
+import io.github.jacobpeterson.trimlab.model.trim.Baseboard
+import io.github.jacobpeterson.trimlab.model.trim.Casing
+import io.github.jacobpeterson.trimlab.model.trim.ChairRail
 import io.github.jacobpeterson.trimlab.model.trim.Crown
 import io.github.jacobpeterson.trimlab.model.trim.Profile
 import io.github.jacobpeterson.trimlab.ui.ComposeUiTest
@@ -101,53 +104,18 @@ class ProfilePickerTest : ComposeUiTest() {
         }
 
     @Test
-    fun aSideProfileRunsFromTheTopOfTheBackDownTheFaceToTheBottomOfTheBack() {
-        Profile.entries.forEach { profile ->
-            val outline = profile.crossSection.sideOutline(WIDTH, HEIGHT)
-            val back = outline.maxOf { it.x }
+    fun everyKindOfMoldingHasItsOwnIconForEachProfile() {
+        val wall = SampleDesigns.chairRailWall.wall
+        val moldings =
+            listOf(
+                Baseboard.forWall(wall),
+                ChairRail.forWall(wall, Length.inches(3)),
+                Crown.forWall(wall),
+                Casing.forWall(wall),
+            )
+        val icons = moldings.flatMap { molding -> Profile.entries.map { molding.iconFor(it) } }
 
-            assertEquals(Offset(back, 0f), outline.first())
-            assertEquals(Offset(back, HEIGHT), outline.last())
-            assertEquals(outline.map { it.y }.sorted(), outline.map { it.y })
-        }
-    }
-
-    @Test
-    fun everySideProfileIsCentredAcrossItsButton() {
-        Profile.entries.forEach { profile ->
-            val outline = profile.crossSection.sideOutline(WIDTH, HEIGHT)
-
-            assertEquals(WIDTH - outline.maxOf { it.x }, outline.minOf { it.x }, 0.001f, "$profile")
-        }
-    }
-
-    @Test
-    fun theDeepestProfileFillsTheWidthAndTheOthersStandNarrower() {
-        val widths =
-            Profile.entries.associateWith { profile ->
-                profile.crossSection.sideOutline(WIDTH, HEIGHT).let { outline ->
-                    outline.maxOf { it.x } -
-                        outline.minOf { it.x }
-                }
-            }
-
-        assertEquals(WIDTH, widths.getValue(Profile.ROUNDED), 0.001f)
-        assertTrue(widths.getValue(Profile.FLAT) < widths.getValue(Profile.COLONIAL))
-        assertTrue(widths.getValue(Profile.COLONIAL) < WIDTH)
-    }
-
-    @Test
-    fun aColonialProfileHasFlatFilletsWhereARoundedOneCurvesThroughout() {
-        fun Profile.fillets() =
-            crossSection
-                .sideOutline(WIDTH, HEIGHT)
-                .drop(1)
-                .dropLast(1)
-                .zipWithNext()
-                .count { (a, b) -> a.x == b.x }
-
-        assertTrue(Profile.COLONIAL.fillets() >= 2)
-        assertEquals(0, Profile.ROUNDED.fillets())
+        assertEquals(moldings.size * Profile.entries.size, icons.toSet().size)
     }
 
     private fun Ui.showSettings(
@@ -169,9 +137,4 @@ class ProfilePickerTest : ComposeUiTest() {
             .layer(layer)
             ?.spec
             ?.profile
-
-    private companion object {
-        const val WIDTH = 28f
-        const val HEIGHT = 48f
-    }
 }
