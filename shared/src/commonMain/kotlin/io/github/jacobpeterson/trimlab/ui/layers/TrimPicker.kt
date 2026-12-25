@@ -213,7 +213,6 @@ internal fun AddTrimSheet(
     modifier: Modifier = Modifier,
     contentPadding: PaddingValues = PaddingValues(),
     photo: RoomPhoto? = null,
-    onPhoto: (() -> Unit)? = null,
 ) {
     Column(modifier.testTag(ADD_TRIM_SHEET)) {
         ScreenHeader("Add", onClose, Modifier.padding(contentPadding))
@@ -224,38 +223,7 @@ internal fun AddTrimSheet(
                 .bottomInsetPadding()
                 .padding(bottom = 12.dp),
         ) {
-            if (onPhoto != null) {
-                PhotoCard(
-                    onClick = {
-                        onClose()
-                        onPhoto()
-                    },
-                    modifier = Modifier.padding(contentPadding).padding(top = 8.dp),
-                )
-            }
             TrimPicker(state, onAction, contentPadding = contentPadding, photo = photo, onAdded = onClose)
-        }
-    }
-}
-
-@Composable
-private fun PhotoCard(
-    onClick: () -> Unit,
-    modifier: Modifier = Modifier,
-) = OutlinedCard(onClick = onClick, modifier = modifier.fillMaxWidth()) {
-    Row(
-        Modifier.padding(16.dp),
-        horizontalArrangement = Arrangement.spacedBy(16.dp),
-        verticalAlignment = Alignment.CenterVertically,
-    ) {
-        AppIcon(AppIcon.PHOTO, contentDescription = null, tint = MaterialTheme.colorScheme.primary)
-        Column {
-            Text(ADD_PHOTO, style = MaterialTheme.typography.labelLarge)
-            Text(
-                "Design the trim right on your own wall",
-                style = MaterialTheme.typography.bodySmall,
-                color = MaterialTheme.colorScheme.onSurfaceVariant,
-            )
         }
     }
 }
@@ -270,7 +238,6 @@ internal fun AddButton(
     }
 }
 
-internal const val ADD_PHOTO = "Photo of your wall"
 internal const val ADD_BUTTON = "add"
 internal const val ADD_TRIM_SHEET = "add-trim-sheet"
 
@@ -328,7 +295,6 @@ private fun AddTrimSheetPreview() =
                 PaddingValues(
                     horizontal = 16.dp,
                 ),
-            onPhoto = {},
         )
     }
 
@@ -350,7 +316,3 @@ private fun AddButtonPreview() =
     TrimLabPreview {
         AddButton(onClick = {}, modifier = Modifier.padding(16.dp))
     }
-
-@Preview(widthDp = 360)
-@Composable
-private fun PhotoCardPreview() = TrimLabPreview { PhotoCard(onClick = {}) }

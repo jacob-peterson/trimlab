@@ -55,7 +55,7 @@ Measuring with the camera also shipped in 0.2. It leaves the app in 0.3.
 
 - Take or choose a photo of the wall and drag its four corners onto the wall's corners. The design is warped onto it in perspective, so you see your real room with the new trim.
 - Trim goes behind what stands in front of the wall, like a couch: the phone finds it in the photo, and you paint in what it missed or rub out what it got wrong.
-- The photo is where you design: a new design asks for a photo first, with a drawn wall as the other choice, and trim is selected and dragged right on it.
+- The photo is where you design: a new design asks for a photo first, with five ready-made rooms to pick from instead, and trim is selected and dragged right on it.
 - Two more panels: vertical slats with even gaps, and grid panels, which are battens and rails that make squares or rectangles.
 - Wood finishes beside paint on every trim: natural oak, walnut and black-stained, with grain running the long way down each piece and no two neighbours quite the same shade. New slats start in oak. The cut list names the wood apart from the paint.
 - Limewash and wallpaper as wall finishes beside paint, above and below a rail separately. Wallpaper comes in stripes, trellis, leaves and grasscloth, in any wall color. The cut list counts the rolls, allowing for matching the pattern but not for doors and windows.
@@ -63,7 +63,8 @@ Measuring with the camera also shipped in 0.2. It leaves the app in 0.3.
 - Fireplaces as openings, drawn as a brick firebox inside a border of any width in tile, brick or stone, and mantels as trim around them: a full surround with legs, header and shelf, or a floating beam. Other trim stops at the mantel. A mantel added to a wall without a fireplace brings one. Drag the shelf up and down; it snaps to 12" above the firebox, and anything lower is flagged.
 - Doors, windows, doorways and fireplaces can run past either side of the wall, for one that is only partly in the photo. At least 3" stays on the wall, they snap flush with its edge, and the cut list still counts their casing or mantel whole. Outlets stay on the wall.
 - Wooden floating shelves: any number of boards in a stack, in oak to begin with. Drag the stack anywhere on the wall, its end to change the width, and the lowest shelf to change the spacing. New shelves look for a spot clear of doors and windows, and the cut list counts the boards.
-- The photo is a layer like any other. Hide it to see the flat drawing, delete it to go back to a drawn wall, and add one later from the Add sheet.
+- Five rooms to design in without a photo of your own, each with its wall corners, wall size and furniture already marked. Picking one brings its wall size unless you set your own. The photos are free to use under the Unsplash and Pexels licenses, and the licences screen credits the photographers. The furniture masks were cut with the subject detection in macOS.
+- A design always has a photo: the photo layer can be changed but not hidden or deleted. An older design with trim and no photo opens in the bright studio.
 
 **Later**
 

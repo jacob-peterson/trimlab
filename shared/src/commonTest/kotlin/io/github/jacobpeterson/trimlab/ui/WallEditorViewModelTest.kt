@@ -167,7 +167,7 @@ class WallEditorViewModelTest {
         }
 
     @Test
-    fun aDeletedPhotoComesBackWithItsLatestCorners() =
+    fun aClearedPhotoComesBackWithItsLatestCorners() =
         runTest {
             Dispatchers.setMain(UnconfinedTestDispatcher(testScheduler))
             try {
@@ -177,7 +177,7 @@ class WallEditorViewModelTest {
                 viewModel.onAction(EditorAction.SetPhoto(SamplePhoto.photo))
                 viewModel.onAction(EditorAction.SetPhotoCorners(StartingCorners))
 
-                viewModel.onAction(EditorAction.DeletePhoto)
+                viewModel.onAction(EditorAction.ClearDesign)
                 assertNull(viewModel.photo.value)
                 assertEquals(emptyMap(), designs.photos)
 

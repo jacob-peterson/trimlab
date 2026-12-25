@@ -82,6 +82,7 @@ import io.github.jacobpeterson.trimlab.ui.photo.PhotoPicking
 import io.github.jacobpeterson.trimlab.ui.photo.PhotoPickingDialog
 import io.github.jacobpeterson.trimlab.ui.photo.PhotoSection
 import io.github.jacobpeterson.trimlab.ui.photo.PhotoTool
+import io.github.jacobpeterson.trimlab.ui.photo.Room
 import io.github.jacobpeterson.trimlab.ui.photo.RoomPhoto
 import io.github.jacobpeterson.trimlab.ui.photo.WALL_CORNERS
 import io.github.jacobpeterson.trimlab.ui.photo.WALL_SIZE
@@ -117,12 +118,9 @@ fun DesignScreen(
     onDesigns: () -> Unit = {},
     photo: WallPhoto? = null,
     picking: PhotoPicking? = null,
-    photoShown: Boolean = true,
-    onPhotoShown: (Boolean) -> Unit = {},
     photoOpen: Boolean = false,
     onPhotoOpen: (Boolean) -> Unit = {},
-    drawnWall: Boolean = true,
-    onDrawnWall: (Boolean) -> Unit = {},
+    onRoom: (Room) -> Unit = {},
     onCorners: () -> Unit = {},
     onForeground: () -> Unit = {},
     onSharePhoto: ((jpeg: ByteArray) -> Unit)? = null,
@@ -137,8 +135,8 @@ fun DesignScreen(
     var pickingPhoto by rememberSaveable { mutableStateOf(false) }
     val image = rememberImage(photo?.image)
     val foreground = rememberImage(photo?.foreground)
-    val inRoom = photo != null && photoShown
-    val starting = picking != null && photo == null && !drawnWall && state.design.isBlank
+    val inRoom = photo != null
+    val starting = picking != null && photo == null
     var touched by remember { mutableStateOf<Dimension?>(null) }
     NavigationBackHandler(
         state = rememberNavigationEventState(NavigationEventInfo.None),
@@ -203,8 +201,6 @@ fun DesignScreen(
                 }
             }
         }
-    val pickPhoto: (() -> Unit)? =
-        picking?.let { { if (it.take == null) it.choose() else pickingPhoto = true } }
     val nothingSelected = state.selection == null && state.selectedOpening == null
     val showWall = wallOpen && !photoOpen && nothingSelected
     val showPhoto = photoOpen && nothingSelected
@@ -215,9 +211,8 @@ fun DesignScreen(
     }
     val typing =
         keypad?.takeIf { state.measuresSelected(it) }
-    val take = picking?.take
-    if (pickingPhoto && take != null) {
-        PhotoPickingDialog(take, picking.choose, onDismiss = { pickingPhoto = false })
+    if (pickingPhoto && picking != null) {
+        PhotoPickingDialog(picking, onRoom, onDismiss = { pickingPhoto = false })
     }
     val menu = remember { MutableTransitionState(adding) }
     menu.targetState = adding
@@ -240,7 +235,6 @@ fun DesignScreen(
                     name = name,
                     onDesigns = onDesigns,
                     onClear = {
-                        onDrawnWall(photo == null)
                         onAction(EditorAction.ClearDesign)
                         offerUndo("Design cleared")
                     },
@@ -267,7 +261,7 @@ fun DesignScreen(
             if (starting) {
                 StartScreen(
                     picking,
-                    onDrawnWall = { onDrawnWall(true) },
+                    onRoom = onRoom,
                     modifier = Modifier.padding(padding).fillMaxSize().behindGlass(backdrop),
                     contentPadding = contentPadding,
                 )
@@ -297,7 +291,7 @@ fun DesignScreen(
                 val sideWidth = minOf(SidePanelWidth, maxWidth / 2)
                 val wallSpot: @Composable (Modifier) -> Unit = { placed ->
                     Box(placed) {
-                        if (photo != null && photoShown) {
+                        if (photo != null) {
                             if (image != null) {
                                 EditablePhoto(
                                     state = state,
@@ -372,8 +366,6 @@ fun DesignScreen(
                                 if (image != null) {
                                     PhotoSection(
                                         photo = image,
-                                        shown = photoShown,
-                                        onShown = onPhotoShown,
                                         open = showPhoto,
                                         onToggle = {
                                             if (!showPhoto) onAction(EditorAction.Select(null))
@@ -385,16 +377,10 @@ fun DesignScreen(
                                                 PhotoTool(IN_FRONT, onForeground),
                                                 find?.let { PhotoTool(FIND_OPENINGS, it) },
                                                 PhotoTool(WALL_SIZE, onWallSize),
-                                                pickPhoto?.let { PhotoTool(CHANGE_PHOTO, it) },
+                                                picking?.let { PhotoTool(CHANGE_PHOTO) { pickingPhoto = true } },
                                             ),
                                         light = state.design.photoLight,
                                         onLight = { onAction(EditorAction.SetPhotoLight(it)) },
-                                        onDelete = {
-                                            onDrawnWall(true)
-                                            onPhotoOpen(false)
-                                            onAction(EditorAction.DeletePhoto)
-                                            offerUndo("Photo deleted")
-                                        },
                                         contentPadding = contentPadding,
                                     )
                                 }
@@ -429,12 +415,11 @@ fun DesignScreen(
             onClose = { adding = false },
             contentPadding = contentPadding,
             photo =
-                if (photo != null && photoShown && image != null) {
+                if (photo != null && image != null) {
                     rememberPreviewPhoto(image, photo.corners, foreground)
                 } else {
                     null
                 },
-            onPhoto = pickPhoto.takeIf { photo == null },
         )
     }
 }
@@ -447,7 +432,6 @@ private fun AddMenu(
     onClose: () -> Unit,
     contentPadding: PaddingValues,
     photo: RoomPhoto?,
-    onPhoto: (() -> Unit)?,
 ) {
     val open = menu.targetState
     var offered by remember { mutableStateOf(state) }
@@ -459,7 +443,6 @@ private fun AddMenu(
             onClose = onClose,
             contentPadding = contentPadding,
             photo = photo,
-            onPhoto = onPhoto,
         )
     }
 }
@@ -581,7 +564,6 @@ private fun AddMenuPreview() =
             onClose = {},
             contentPadding = PaddingValues(horizontal = 16.dp),
             photo = null,
-            onPhoto = {},
         )
     }
 

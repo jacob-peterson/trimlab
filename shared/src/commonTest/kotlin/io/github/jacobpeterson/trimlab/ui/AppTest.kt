@@ -11,6 +11,8 @@ import androidx.compose.ui.test.assertIsSelected
 import androidx.compose.ui.test.hasContentDescription
 import androidx.compose.ui.test.hasTestTag
 import androidx.compose.ui.test.hasText
+import androidx.compose.ui.test.onAllNodesWithTag
+import androidx.compose.ui.test.onAllNodesWithText
 import androidx.compose.ui.test.onNodeWithContentDescription
 import androidx.compose.ui.test.onNodeWithTag
 import androidx.compose.ui.test.onNodeWithText
@@ -28,7 +30,6 @@ import io.github.jacobpeterson.trimlab.data.SavedDesign
 import io.github.jacobpeterson.trimlab.model.Measurement
 import io.github.jacobpeterson.trimlab.model.OpeningKind
 import io.github.jacobpeterson.trimlab.model.UnitSystem
-import io.github.jacobpeterson.trimlab.ui.design.DRAWN_WALL
 import io.github.jacobpeterson.trimlab.ui.design.Hint
 import io.github.jacobpeterson.trimlab.ui.design.InMemoryHints
 import io.github.jacobpeterson.trimlab.ui.design.MEASUREMENT_FIELD
@@ -40,6 +41,7 @@ import io.github.jacobpeterson.trimlab.ui.layers.ADD_BUTTON
 import io.github.jacobpeterson.trimlab.ui.layers.stockSizesTag
 import io.github.jacobpeterson.trimlab.ui.licences.LICENCES
 import io.github.jacobpeterson.trimlab.ui.licences.licences
+import io.github.jacobpeterson.trimlab.ui.photo.Room
 import io.github.jacobpeterson.trimlab.ui.wallsize.HEIGHT_FIELD
 import kotlin.test.Test
 import kotlin.test.assertEquals
@@ -65,6 +67,7 @@ class AppTest : ComposeUiTest() {
     fun theWallKeepsItsWidthWhenTheKeypadOpens() =
         runComposeUiTest {
             showApp()
+            waitUntil(timeoutMillis = 5_000) { onAllNodesWithTag(WALL).fetchSemanticsNodes().isNotEmpty() }
             val before = onNodeWithTag(WALL).fetchSemanticsNode().boundsInRoot
 
             scrollClearOfTheControls(onNodeWithText("Baseboard")).performClick()
@@ -212,7 +215,7 @@ class AppTest : ComposeUiTest() {
     @Test
     fun tappingTheWallHeightPillOpensWallSizeOnTheHeightField() =
         runComposeUiTest {
-            showApp()
+            setContent { TrimLabApp(SampleDesigns.state(), onAction = {}, hints = InMemoryHints(Hint.DRAG)) }
             scrollClearOfTheControls(onNodeWithText("Wall")).performClick()
 
             tapPill("Wall height")
@@ -264,10 +267,16 @@ class AppTest : ComposeUiTest() {
             onNodeWithText(START).assertExists()
             onNodeWithTag(ADD_BUTTON).assertDoesNotExist()
 
-            onNodeWithText(DRAWN_WALL).performClick()
+            onNodeWithText(Room.ARMCHAIR.label).performScrollTo().performClick()
+            waitUntil(timeoutMillis = 5_000) { onAllNodesWithText(START).fetchSemanticsNodes().isEmpty() }
 
-            onNodeWithText(START).assertDoesNotExist()
-            onNodeWithText("A blank wall").assertExists()
+            assertEquals(
+                Room.ARMCHAIR.wall,
+                designs.saved
+                    .single()
+                    .design.wall,
+            )
+            assertEquals(1, designs.photos.size)
             onNodeWithTag(ADD_BUTTON).assertExists()
         }
 
@@ -430,7 +439,7 @@ class AppTest : ComposeUiTest() {
             showApp()
 
             openMenu("Clear design")
-            onNodeWithText("A blank wall").assertExists()
+            onNodeWithText(START).assertExists()
             onNodeWithText("Hallway").assertExists()
             assertEquals(SampleDesigns.emptyWall, designs.saved.single().design)
             onNodeWithContentDescription("More").performClick()

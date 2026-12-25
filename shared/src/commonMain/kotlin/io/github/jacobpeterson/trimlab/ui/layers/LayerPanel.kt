@@ -242,7 +242,6 @@ internal fun LayerRow(
     onClick: () -> Unit,
     overPhoto: Boolean? = null,
     onOverPhoto: (Boolean) -> Unit = {},
-    switchDescription: String = "$name on the photo",
     picture: ImageBitmap? = null,
 ) {
     val colors = MaterialTheme.colorScheme
@@ -286,7 +285,7 @@ internal fun LayerRow(
             Switch(
                 checked = overPhoto,
                 onCheckedChange = onOverPhoto,
-                modifier = Modifier.semantics { contentDescription = switchDescription },
+                modifier = Modifier.semantics { contentDescription = "$name on the photo" },
             )
         }
         AppIcon(AppIcon.EXPAND, contentDescription = null, modifier = Modifier.rotate(turn))

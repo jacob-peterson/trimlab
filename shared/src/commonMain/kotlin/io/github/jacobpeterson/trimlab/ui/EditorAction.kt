@@ -11,6 +11,7 @@ import io.github.jacobpeterson.trimlab.model.PhotoCorners
 import io.github.jacobpeterson.trimlab.model.PhotoLight
 import io.github.jacobpeterson.trimlab.model.Rgb
 import io.github.jacobpeterson.trimlab.model.UnitSystem
+import io.github.jacobpeterson.trimlab.model.Wall
 import io.github.jacobpeterson.trimlab.model.WallFinish
 import io.github.jacobpeterson.trimlab.model.WallPhoto
 import io.github.jacobpeterson.trimlab.model.trim.Balance
@@ -73,9 +74,8 @@ sealed interface EditorAction {
 
     class SetPhoto(
         val photo: WallPhoto,
+        val wall: Wall? = null,
     ) : EditorAction
-
-    data object DeletePhoto : EditorAction
 
     data class SetPhotoCorners(
         val corners: PhotoCorners,

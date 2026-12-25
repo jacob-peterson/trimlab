@@ -35,29 +35,23 @@ internal class PhotoTool(
 @Composable
 internal fun PhotoSection(
     photo: ImageBitmap,
-    shown: Boolean,
-    onShown: (Boolean) -> Unit,
     open: Boolean,
     onToggle: () -> Unit,
     tools: List<PhotoTool>,
     light: PhotoLight,
     onLight: (PhotoLight) -> Unit,
-    onDelete: () -> Unit,
     modifier: Modifier = Modifier,
     contentPadding: PaddingValues = PaddingValues(),
 ) {
     val inset = contentPadding.plusHorizontal(RowInset)
-    DeletableLayer(PHOTO_LAYER, onDelete, contentPadding, modifier) {
+    Column(modifier.padding(vertical = 2.dp)) {
         LayerRow(
             swatch = emptyList(),
             name = PHOTO_LAYER,
-            summary = if (shown) "Your wall" else "Hidden, showing a drawn wall",
+            summary = "The wall you design on",
             selected = open,
             inset = inset,
             onClick = onToggle,
-            overPhoto = shown,
-            onOverPhoto = onShown,
-            switchDescription = SHOW_PHOTO,
             picture = photo,
         )
         AnimatedVisibility(visible = open) {
@@ -66,7 +60,6 @@ internal fun PhotoSection(
                     tools.forEach { Tool(it) }
                 }
                 LightPicker(light, onLight, Modifier.padding(inset))
-                DeleteButton(onDelete, Modifier.align(Alignment.End).padding(inset))
             }
         }
     }
@@ -99,7 +92,6 @@ internal val PhotoLight.displayName: String
         }
 
 internal const val PHOTO_LAYER = "Photo"
-internal const val SHOW_PHOTO = "Show the photo"
 internal const val WALL_CORNERS = "The wall's corners"
 internal const val IN_FRONT = "What stands in front"
 internal const val FIND_OPENINGS = "Find openings"
@@ -118,15 +110,12 @@ private fun ClosedPhotoSectionPreview() = TrimLabPreview { PhotoSectionPreview(o
 private fun PhotoSectionPreview(open: Boolean) =
     PhotoSection(
         grayPhoto(),
-        shown = true,
-        onShown = {},
         open = open,
         onToggle = {},
         tools =
             listOf(WALL_CORNERS, IN_FRONT, FIND_OPENINGS, WALL_SIZE, CHANGE_PHOTO).map { PhotoTool(it, {}) },
         light = PhotoLight.AUTO,
         onLight = {},
-        onDelete = {},
         contentPadding = PaddingValues(horizontal = 16.dp),
     )
 

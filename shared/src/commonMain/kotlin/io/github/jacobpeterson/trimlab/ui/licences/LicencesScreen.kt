@@ -24,6 +24,7 @@ import com.mikepenz.aboutlibraries.ui.compose.style.LicenseHueResolver
 import com.mikepenz.aboutlibraries.ui.compose.variant.LibraryDetailMode
 import io.github.jacobpeterson.trimlab.ui.ScreenHeader
 import io.github.jacobpeterson.trimlab.ui.bottomInset
+import io.github.jacobpeterson.trimlab.ui.photo.RoomCredits
 import io.github.jacobpeterson.trimlab.ui.resources.Res
 import io.github.jacobpeterson.trimlab.ui.theme.TrimLabPreview
 import org.jetbrains.compose.resources.ExperimentalResourceApi
@@ -50,6 +51,12 @@ internal fun LicencesScreen(
         ScreenHeader("Open-source licences", onClose = onClose, modifier = sides)
         Text(
             "TrimLab is built with these libraries. Tap one to read its licence.",
+            style = MaterialTheme.typography.bodyMedium,
+            color = MaterialTheme.colorScheme.onSurfaceVariant,
+            modifier = sides,
+        )
+        Text(
+            RoomCredits,
             style = MaterialTheme.typography.bodyMedium,
             color = MaterialTheme.colorScheme.onSurfaceVariant,
             modifier = sides,

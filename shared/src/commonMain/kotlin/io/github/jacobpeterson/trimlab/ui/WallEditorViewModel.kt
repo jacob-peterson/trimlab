@@ -20,10 +20,12 @@ import io.github.jacobpeterson.trimlab.editor.setShelfCount
 import io.github.jacobpeterson.trimlab.editor.setUnits
 import io.github.jacobpeterson.trimlab.editor.setWallFinish
 import io.github.jacobpeterson.trimlab.model.PhotoCorners
+import io.github.jacobpeterson.trimlab.model.Wall
 import io.github.jacobpeterson.trimlab.model.WallDesign
 import io.github.jacobpeterson.trimlab.model.WallPhoto
 import io.github.jacobpeterson.trimlab.ui.photo.FoundInPhoto
 import io.github.jacobpeterson.trimlab.ui.photo.PhotoFinder
+import io.github.jacobpeterson.trimlab.ui.photo.photoOrRoom
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
@@ -102,8 +104,7 @@ class WallEditorViewModel(
             is EditorAction.DeleteLayer -> editor.deleteLayer(action.layer)
             EditorAction.ClearDesign -> movingThePhoto { editor.clear(evenIfBlank = _photo.value != null) }
             is EditorAction.SetWall -> setWall(action.width, action.height)
-            is EditorAction.SetPhoto -> changePhoto(action.photo)
-            EditorAction.DeletePhoto -> changePhoto(null)
+            is EditorAction.SetPhoto -> changePhoto(action.photo, action.wall)
             is EditorAction.SetPhotoCorners -> setPhotoCorners(action.corners)
             is EditorAction.SetPhotoForeground -> setPhotoForeground(action.foreground)
             is EditorAction.SetPhotoLight -> editor.setPhotoLight(action.light)
@@ -185,11 +186,13 @@ class WallEditorViewModel(
         }
     }
 
-    private fun changePhoto(photo: WallPhoto?) =
-        movingThePhoto {
-            editor.changePhoto()
-            photosByVersion[state.value.photoVersion] = photo
-        }
+    private fun changePhoto(
+        photo: WallPhoto,
+        wall: Wall?,
+    ) = movingThePhoto {
+        editor.changePhoto(wall)
+        photosByVersion[state.value.photoVersion] = photo
+    }
 
     private fun setWall(
         width: Length,
@@ -229,7 +232,7 @@ class WallEditorViewModel(
     }
 
     private suspend fun DesignStore.show(design: SavedDesign) {
-        val photo = photo(design.id)
+        val photo = photoOrRoom(design)
         saved = design.design
         photoVersion = 0
         photosByVersion.clear()

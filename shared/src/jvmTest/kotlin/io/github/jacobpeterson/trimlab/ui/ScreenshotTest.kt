@@ -1,6 +1,7 @@
 package io.github.jacobpeterson.trimlab.ui
 
 import androidx.compose.animation.core.MutableTransitionState
+import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Row
@@ -72,6 +73,7 @@ import io.github.jacobpeterson.trimlab.ui.licences.readLicences
 import io.github.jacobpeterson.trimlab.ui.photo.LocalPictureDispatcher
 import io.github.jacobpeterson.trimlab.ui.photo.PhotoPicking
 import io.github.jacobpeterson.trimlab.ui.photo.PhotoWall
+import io.github.jacobpeterson.trimlab.ui.photo.Room
 import io.github.jacobpeterson.trimlab.ui.photo.StartingCorners
 import io.github.jacobpeterson.trimlab.ui.photo.grayPhoto
 import io.github.jacobpeterson.trimlab.ui.photo.toPng
@@ -79,6 +81,7 @@ import io.github.jacobpeterson.trimlab.ui.theme.TrimLabTheme
 import io.github.takahirom.roborazzi.captureRoboImage
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.runBlocking
+import org.jetbrains.compose.resources.decodeToImageBitmap
 import kotlin.test.Test
 
 @OptIn(ExperimentalTestApi::class)
@@ -486,10 +489,34 @@ class ScreenshotTest {
                 Surface(it) {
                     StartScreen(
                         PhotoPicking(take = {}, choose = {}),
-                        onDrawnWall = {},
+                        onRoom = {},
                         modifier = Modifier.fillMaxSize(),
                         contentPadding = PaddingValues(horizontal = 16.dp),
                     )
+                }
+            }
+        }
+    }
+
+    @Test
+    fun rooms() {
+        val designs =
+            listOf(
+                SampleDesigns.boardAndBattenAloneWall,
+                SampleDesigns.pictureFrameWall,
+                SampleDesigns.shelvesWall,
+                SampleDesigns.slatsWall,
+                SampleDesigns.chairRailWall,
+                SampleDesigns.emptyWall,
+            )
+        capture("rooms", DpSize(800.dp, 900.dp), dark = false) { modifier ->
+            Surface(modifier) {
+                Column(Modifier.padding(8.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
+                    designs.zip(Room.entries + Room.STUDIO).chunked(2).forEach { pair ->
+                        Row(Modifier.weight(1f), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                            pair.forEach { (design, room) -> InARoom(design, room, Modifier.weight(1f)) }
+                        }
+                    }
                 }
             }
         }
@@ -664,6 +691,24 @@ private fun Design(
     contentPadding = PaddingValues(horizontal = 16.dp),
     hints = InMemoryHints(Hint.DRAG),
 )
+
+@Composable
+private fun InARoom(
+    design: WallDesign,
+    room: Room,
+    modifier: Modifier = Modifier,
+) {
+    val photo = remember { runBlocking { room.photo() } }
+    val foreground = remember { photo.foreground?.decodeToImageBitmap() }
+    PhotoWall(
+        SampleDesigns.state(design.copy(wall = room.wall)).scene,
+        design.units,
+        photo.image.decodeToImageBitmap(),
+        photo.corners,
+        modifier.fillMaxSize(),
+        foreground = foreground,
+    )
+}
 
 @Composable
 private fun OnAPhoto(

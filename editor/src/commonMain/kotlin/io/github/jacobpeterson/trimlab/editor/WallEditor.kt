@@ -133,9 +133,9 @@ class WallEditor(
         publish()
     }
 
-    fun changePhoto() {
+    fun changePhoto(wall: Wall? = null) {
         settleDrag()
-        history = history.record(history.present.copy(photo = ++photoVersions))
+        history = history.record(Version(wall?.let(design::stretchedTo) ?: design, ++photoVersions))
         publish()
     }
 

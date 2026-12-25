@@ -1,12 +1,15 @@
 package io.github.jacobpeterson.trimlab.ui.photo
 
+import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.material3.AlertDialog
+import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.tooling.preview.Preview
+import androidx.compose.ui.unit.dp
 import io.github.jacobpeterson.trimlab.ui.theme.TrimLabPreview
 
 class PhotoPicking(
@@ -22,8 +25,8 @@ internal expect fun rememberPhotoPicking(
 
 @Composable
 internal fun PhotoPickingDialog(
-    take: () -> Unit,
-    choose: () -> Unit,
+    picking: PhotoPicking,
+    onRoom: (Room) -> Unit,
     onDismiss: () -> Unit,
 ) {
     fun closing(action: () -> Unit) =
@@ -34,11 +37,17 @@ internal fun PhotoPickingDialog(
     AlertDialog(
         onDismissRequest = onDismiss,
         title = { Text("Photo of the wall") },
-        text = { Text("Stand back so the whole wall is in the photo, down to the floor and up to the ceiling.") },
+        text = {
+            Column(verticalArrangement = Arrangement.spacedBy(12.dp)) {
+                Text("Stand back so the whole wall is in the photo, down to the floor and up to the ceiling.")
+                Text(PICK_A_ROOM, style = MaterialTheme.typography.titleSmall)
+                RoomPicker(onRoom = { closing { onRoom(it) }() })
+            }
+        },
         confirmButton = {
             Column(horizontalAlignment = Alignment.End) {
-                TextButton(onClick = closing(take)) { Text("Take a photo") }
-                TextButton(onClick = closing(choose)) { Text("Choose a photo") }
+                picking.take?.let { TextButton(onClick = closing(it)) { Text("Take a photo") } }
+                TextButton(onClick = closing(picking.choose)) { Text("Choose a photo") }
                 TextButton(onClick = onDismiss) { Text("Cancel") }
             }
         },
@@ -64,9 +73,12 @@ internal fun CameraBlockedDialog(
     dismissButton = { TextButton(onClick = onDismiss) { Text("Close") } },
 )
 
-@Preview(widthDp = 400, heightDp = 400)
+internal const val PICK_A_ROOM = "Or pick a room"
+
+@Preview(widthDp = 400, heightDp = 600)
 @Composable
-private fun PhotoPickingDialogPreview() = TrimLabPreview { PhotoPickingDialog(take = {}, choose = {}, onDismiss = {}) }
+private fun PhotoPickingDialogPreview() =
+    TrimLabPreview { PhotoPickingDialog(PhotoPicking(take = {}, choose = {}), onRoom = {}, onDismiss = {}) }
 
 @Preview(widthDp = 400, heightDp = 400)
 @Composable

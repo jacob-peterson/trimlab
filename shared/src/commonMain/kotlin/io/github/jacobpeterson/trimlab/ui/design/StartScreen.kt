@@ -17,7 +17,6 @@ import androidx.compose.material3.Button
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.OutlinedButton
 import androidx.compose.material3.Text
-import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
@@ -26,13 +25,16 @@ import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
 import io.github.jacobpeterson.trimlab.ui.AppIcon
 import io.github.jacobpeterson.trimlab.ui.bottomInsetPadding
+import io.github.jacobpeterson.trimlab.ui.photo.PICK_A_ROOM
 import io.github.jacobpeterson.trimlab.ui.photo.PhotoPicking
+import io.github.jacobpeterson.trimlab.ui.photo.Room
+import io.github.jacobpeterson.trimlab.ui.photo.RoomPicker
 import io.github.jacobpeterson.trimlab.ui.theme.TrimLabPreview
 
 @Composable
 internal fun StartScreen(
     picking: PhotoPicking,
-    onDrawnWall: () -> Unit,
+    onRoom: (Room) -> Unit,
     modifier: Modifier = Modifier,
     contentPadding: PaddingValues = PaddingValues(),
 ) {
@@ -64,12 +66,16 @@ internal fun StartScreen(
             }
             OutlinedButton(onClick = picking.choose, modifier = wide) { Text("Choose a photo") }
         }
-        TextButton(onClick = onDrawnWall, modifier = wide) { Text(DRAWN_WALL) }
+        Text(
+            PICK_A_ROOM,
+            style = MaterialTheme.typography.titleSmall,
+            modifier = Modifier.padding(top = 12.dp),
+        )
+        RoomPicker(onRoom, wide)
     }
 }
 
 internal const val START = "Start with your wall"
-internal const val DRAWN_WALL = "Use a drawn wall instead"
 
 private val ButtonWidth = 360.dp
 
@@ -79,7 +85,7 @@ private fun StartScreenPreview() =
     TrimLabPreview {
         StartScreen(
             PhotoPicking(take = {}, choose = {}),
-            onDrawnWall = {},
+            onRoom = {},
             modifier = Modifier.fillMaxSize(),
             contentPadding = PaddingValues(horizontal = 16.dp),
         )

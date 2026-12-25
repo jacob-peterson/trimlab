@@ -15,6 +15,7 @@ import androidx.compose.runtime.key
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.produceState
 import androidx.compose.runtime.remember
+import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
@@ -53,14 +54,17 @@ import io.github.jacobpeterson.trimlab.ui.photo.ForegroundScreen
 import io.github.jacobpeterson.trimlab.ui.photo.PhotoFinder
 import io.github.jacobpeterson.trimlab.ui.photo.PhotoPicking
 import io.github.jacobpeterson.trimlab.ui.photo.StartingCorners
+import io.github.jacobpeterson.trimlab.ui.photo.photoOrRoom
 import io.github.jacobpeterson.trimlab.ui.photo.rememberOpenAppSettings
 import io.github.jacobpeterson.trimlab.ui.photo.rememberPhotoFinder
 import io.github.jacobpeterson.trimlab.ui.photo.rememberPhotoPicking
 import io.github.jacobpeterson.trimlab.ui.photo.rememberPhotoSharing
+import io.github.jacobpeterson.trimlab.ui.photo.wallIn
 import io.github.jacobpeterson.trimlab.ui.theme.TrimLabTheme
 import io.github.jacobpeterson.trimlab.ui.wallsize.WallSetupScreen
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.emptyFlow
+import kotlinx.coroutines.launch
 
 @Composable
 fun App(
@@ -70,7 +74,7 @@ fun App(
 ) {
     val opened by produceState<Pair<SavedDesign, WallPhoto?>?>(null, designs) {
         val last = designs.openLast(orStartWith = SampleDesigns.emptyWall)
-        value = last to designs.photo(last.id)
+        value = last to designs.photoOrRoom(last)
     }
     val (design, savedPhoto) = opened ?: return TrimLabTheme { Surface(Modifier.fillMaxSize()) {} }
     val finder = rememberPhotoFinder()
@@ -119,10 +123,9 @@ fun TrimLabApp(
     if (screen != Screen.DESIGN) modal = screen
     val modalOpen = remember { MutableTransitionState(screen != Screen.DESIGN) }
     modalOpen.targetState = screen != Screen.DESIGN
+    val scope = rememberCoroutineScope()
     var cameraBlocked by remember { mutableStateOf(false) }
-    var photoShown by rememberSaveable(open.id) { mutableStateOf(true) }
     var photoOpen by rememberSaveable(open.id) { mutableStateOf(false) }
-    var drawnWall by rememberSaveable(open.id) { mutableStateOf(!state.design.isBlank) }
     var placing by remember { mutableStateOf<WallPhoto?>(null) }
     val picking =
         photoPicking(
@@ -190,12 +193,12 @@ fun TrimLabApp(
                         onDesigns = { screen = Screen.DESIGNS },
                         photo = photo,
                         picking = picking,
-                        photoShown = photoShown,
-                        onPhotoShown = { photoShown = it },
                         photoOpen = photoOpen,
                         onPhotoOpen = { photoOpen = it },
-                        drawnWall = drawnWall,
-                        onDrawnWall = { drawnWall = it },
+                        onRoom = { room ->
+                            val wall = state.design.wallIn(room)
+                            scope.launch { onAction(EditorAction.SetPhoto(room.photo(), wall)) }
+                        },
                         onSharePhoto = onSharePhoto,
                         onCorners = {
                             placing = photo
@@ -246,7 +249,6 @@ fun TrimLabApp(
                                                     EditorAction.SetPhoto(WallPhoto(placed.image, it))
                                                 },
                                             )
-                                            photoShown = true
                                             photoOpen = true
                                             onAction(EditorAction.Select(null))
                                             screen = Screen.DESIGN
@@ -294,10 +296,7 @@ fun TrimLabApp(
                                 DesignsScreen(
                                     designs = listed,
                                     open = open.id,
-                                    onDelete = {
-                                        if (it == open.id) drawnWall = false
-                                        onAction(EditorAction.DeleteDesign(it))
-                                    },
+                                    onDelete = { onAction(EditorAction.DeleteDesign(it)) },
                                     onNew = {
                                         onAction(EditorAction.NewDesign(it))
                                         close()
