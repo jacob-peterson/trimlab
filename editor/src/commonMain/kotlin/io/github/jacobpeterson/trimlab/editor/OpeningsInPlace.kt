@@ -8,6 +8,7 @@ import io.github.jacobpeterson.trimlab.model.Wall
 import io.github.jacobpeterson.trimlab.model.WallDesign
 import io.github.jacobpeterson.trimlab.model.freshOpeningId
 import io.github.jacobpeterson.trimlab.model.overlaps
+import io.github.jacobpeterson.trimlab.model.trim.Shelves
 import io.github.jacobpeterson.trimlab.scene.handles.snapGrid
 import io.github.jacobpeterson.trimlab.scene.view.WallHole
 import kotlin.math.roundToLong
@@ -37,6 +38,12 @@ internal fun WallDesign.stretchedTo(next: Wall): WallDesign {
     fun up(place: Length) = next.height.share(place.ticks.toDouble() / wall.height.ticks, units)
     return copy(
         wall = next,
+        layers =
+            layers.map { layer ->
+                val shelves = layer.spec as? Shelves ?: return@map layer
+                val left = across(shelves.left + shelves.width / 2) - shelves.width / 2
+                layer.copy(spec = shelves.copy(left = left, bottom = up(shelves.bottom)))
+            },
         openings =
             openings.map {
                 if (it.kind == OpeningKind.OUTLET) {

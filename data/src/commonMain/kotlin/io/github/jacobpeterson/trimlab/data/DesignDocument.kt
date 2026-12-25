@@ -30,6 +30,7 @@ import io.github.jacobpeterson.trimlab.model.trim.PanelSpec
 import io.github.jacobpeterson.trimlab.model.trim.PictureFrame
 import io.github.jacobpeterson.trimlab.model.trim.Profile
 import io.github.jacobpeterson.trimlab.model.trim.Region
+import io.github.jacobpeterson.trimlab.model.trim.Shelves
 import io.github.jacobpeterson.trimlab.model.trim.Shiplap
 import io.github.jacobpeterson.trimlab.model.trim.Slats
 import io.github.jacobpeterson.trimlab.model.trim.TrimSpec
@@ -142,6 +143,19 @@ private sealed interface SpecDocument {
         val shelfOverhang: Long,
         val shelfDepth: Long,
         override val profile: Profile,
+    ) : SpecDocument
+
+    @Serializable
+    @SerialName("shelves")
+    data class ShelvesDocument(
+        val count: Int,
+        val left: Long,
+        val bottom: Long,
+        val width: Long,
+        val gap: Long,
+        val thickness: Long,
+        val depth: Long,
+        override val profile: Profile = Profile.FLAT,
     ) : SpecDocument
 
     @Serializable
@@ -312,6 +326,18 @@ private fun TrimSpec.document(): SpecDocument =
             )
         }
 
+        is Shelves -> {
+            SpecDocument.ShelvesDocument(
+                count,
+                left.ticks,
+                bottom.ticks,
+                width.ticks,
+                gap.ticks,
+                thickness.ticks,
+                depth.ticks,
+            )
+        }
+
         is PanelSpec -> {
             panelDocument()
         }
@@ -403,6 +429,18 @@ private fun SpecDocument.spec(): TrimSpec =
                 Length(shelfOverhang),
                 Length(shelfDepth),
                 profile,
+            )
+        }
+
+        is SpecDocument.ShelvesDocument -> {
+            Shelves(
+                count,
+                Length(left),
+                Length(bottom),
+                Length(width),
+                Length(gap),
+                Length(thickness),
+                Length(depth),
             )
         }
 

@@ -28,6 +28,7 @@ fun WallDesign.validate(): List<DesignProblem> =
         addAll(smallBoxes())
         addAll(crampedBattens())
         addAll(misplacedMantels())
+        addAll(misplacedShelves())
         addAll(misplacedOpenings())
         addAll(overlappingOpenings())
     }
@@ -126,7 +127,9 @@ private fun WallDesign.railOverlaps(): List<DesignProblem> {
 private fun TrimLayer.validateOn(wall: Wall): List<DesignProblem> =
     buildList {
         spec.measurements.forEach { (measurement, value) ->
-            if (value <= Length.Zero) add(DesignProblem.MeasurementNotPositive(id, measurement))
+            if (value < Length.Zero || (value == Length.Zero && !measurement.isPosition)) {
+                add(DesignProblem.MeasurementNotPositive(id, measurement))
+            }
         }
         val run = spec as? RunSpec ?: return@buildList
         val top = run.topOn(wall)

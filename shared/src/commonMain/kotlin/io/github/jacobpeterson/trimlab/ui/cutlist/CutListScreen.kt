@@ -47,6 +47,7 @@ import io.github.jacobpeterson.trimlab.model.UnitSystem
 import io.github.jacobpeterson.trimlab.model.WallDesign
 import io.github.jacobpeterson.trimlab.model.WallFinish
 import io.github.jacobpeterson.trimlab.model.trim.Mantel
+import io.github.jacobpeterson.trimlab.model.trim.Shelves
 import io.github.jacobpeterson.trimlab.ui.EditingScreen
 import io.github.jacobpeterson.trimlab.ui.SampleDesigns
 import io.github.jacobpeterson.trimlab.ui.canvas.WallCanvas
@@ -319,6 +320,10 @@ internal fun WallDesign.nameOf(
                 "casing"
             }
 
+            Part.SHELF -> {
+                nameOfShelf(material.layer, format)
+            }
+
             Part.MANTEL_LEG, Part.MANTEL_HEADER, Part.MANTEL_SHELF -> {
                 nameOfMantelPiece(material, format)
             }
@@ -332,6 +337,12 @@ private fun WallDesign.nameOfRun(layer: LayerId): String =
         ?.kind
         ?.displayName
         ?.lowercase() ?: "trim"
+
+private fun WallDesign.nameOfShelf(
+    layer: LayerId,
+    format: MeasurementFormat,
+): String =
+    (layer(layer)?.spec as? Shelves)?.let { "× ${it.thickness.format(format)} floating shelf" } ?: "floating shelf"
 
 private fun WallDesign.nameOfMantelPiece(
     material: Material,

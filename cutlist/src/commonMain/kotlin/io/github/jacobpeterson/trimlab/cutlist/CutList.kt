@@ -13,6 +13,7 @@ import io.github.jacobpeterson.trimlab.model.trim.BeadBoard
 import io.github.jacobpeterson.trimlab.model.trim.Casing
 import io.github.jacobpeterson.trimlab.model.trim.Mantel
 import io.github.jacobpeterson.trimlab.model.trim.PictureFrame
+import io.github.jacobpeterson.trimlab.model.trim.Shelves
 import io.github.jacobpeterson.trimlab.model.trim.Shiplap
 
 enum class EndCut(
@@ -69,7 +70,7 @@ fun Layout.cutList(precision: Precision): CutList =
 
 private fun Piece.cuts(): List<Cut> =
     when (part) {
-        Part.RUN, Part.RAIL, Part.CAP, Part.MANTEL_HEADER, Part.MANTEL_SHELF -> {
+        Part.RUN, Part.RAIL, Part.CAP, Part.MANTEL_HEADER, Part.MANTEL_SHELF, Part.SHELF -> {
             listOf(Cut(Material(layer.id, part, boardFace), bounds.width, 1, EndCut.SQUARE))
         }
 
@@ -112,7 +113,14 @@ private fun Piece.cuts(): List<Cut> =
     }
 
 private val Piece.boardFace: Length
-    get() = (layer.spec as? Mantel)?.shelfDepth?.takeIf { part == Part.MANTEL_SHELF } ?: bounds.height
+    get() {
+        val spec = layer.spec
+        return when {
+            spec is Shelves -> spec.depth
+            spec is Mantel && part == Part.MANTEL_SHELF -> spec.shelfDepth
+            else -> bounds.height
+        }
+    }
 
 private val Piece.casing: Material
     get() = Material(layer.id, Part.CASING_SIDE, (layer.spec as? Casing)?.width ?: minOf(bounds.width, bounds.height))

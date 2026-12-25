@@ -16,8 +16,10 @@ import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
 import io.github.jacobpeterson.trimlab.editor.EditorState
+import io.github.jacobpeterson.trimlab.model.TrimLayer
 import io.github.jacobpeterson.trimlab.model.spanOf
 import io.github.jacobpeterson.trimlab.model.trim.PictureFrame
+import io.github.jacobpeterson.trimlab.model.trim.Shelves
 import io.github.jacobpeterson.trimlab.ui.EditorAction
 import io.github.jacobpeterson.trimlab.ui.SampleDesigns
 import io.github.jacobpeterson.trimlab.ui.theme.TrimLabPreview
@@ -33,23 +35,53 @@ fun BoxRowsStepper(
     val frame = layer.spec as? PictureFrame ?: return
     val span = state.design.spanOf(frame.region) ?: return
     val most = frame.mostRowsIn(span.endInclusive - span.start)
-    val rows = frame.rows
+    CountStepper("Rows", frame.rows, most, {
+        onAction(EditorAction.SetBoxRows(layer.id, it))
+    }, modifier.padding(contentPadding))
+}
+
+@Composable
+internal fun ShelfCountStepper(
+    state: EditorState,
+    layer: TrimLayer,
+    onAction: (EditorAction) -> Unit,
+    modifier: Modifier = Modifier,
+) {
+    val shelves = layer.spec as? Shelves ?: return
+    CountStepper(
+        "Shelves",
+        shelves.count,
+        shelves.mostOn(state.design.wall),
+        { onAction(EditorAction.SetShelfCount(layer.id, it)) },
+        modifier,
+    )
+}
+
+@Composable
+private fun CountStepper(
+    name: String,
+    count: Int,
+    most: Int,
+    onChange: (Int) -> Unit,
+    modifier: Modifier = Modifier,
+) {
+    val noun = name.lowercase()
     Row(
-        modifier.padding(contentPadding).fillMaxWidth(),
+        modifier.fillMaxWidth(),
         horizontalArrangement = Arrangement.spacedBy(12.dp),
         verticalAlignment = Alignment.CenterVertically,
     ) {
-        Text("Rows", style = MaterialTheme.typography.bodyLarge, modifier = Modifier.weight(1f))
+        Text(name, style = MaterialTheme.typography.bodyLarge, modifier = Modifier.weight(1f))
         OutlinedButton(
-            onClick = { onAction(EditorAction.SetBoxRows(layer.id, rows - 1)) },
-            enabled = rows > 1,
-            modifier = Modifier.semantics { contentDescription = "Fewer rows" },
+            onClick = { onChange(count - 1) },
+            enabled = count > 1,
+            modifier = Modifier.semantics { contentDescription = "Fewer $noun" },
         ) { Text("−") }
-        Text("$rows", style = MaterialTheme.typography.titleMedium)
+        Text("$count", style = MaterialTheme.typography.titleMedium)
         OutlinedButton(
-            onClick = { onAction(EditorAction.SetBoxRows(layer.id, rows + 1)) },
-            enabled = rows < most,
-            modifier = Modifier.semantics { contentDescription = "More rows" },
+            onClick = { onChange(count + 1) },
+            enabled = count < most,
+            modifier = Modifier.semantics { contentDescription = "More $noun" },
         ) { Text("+") }
     }
 }
@@ -81,3 +113,15 @@ private fun FullBoxRowsStepperPreview() =
             },
         )
     }
+
+@Preview(widthDp = 360)
+@Composable
+private fun ShelfCountStepperPreview() =
+    TrimLabPreview {
+        val state = SampleDesigns.state(SampleDesigns.shelvesWall, selection = SampleDesigns.shelves)
+        ShelfCountStepper(state, state.selectedLayer!!, onAction = {})
+    }
+
+@Preview(widthDp = 360)
+@Composable
+private fun CountStepperPreview() = TrimLabPreview { CountStepper("Shelves", count = 2, most = 6, onChange = {}) }

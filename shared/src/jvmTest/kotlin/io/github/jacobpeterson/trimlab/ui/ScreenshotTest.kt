@@ -43,6 +43,7 @@ import io.github.jacobpeterson.trimlab.model.Wood
 import io.github.jacobpeterson.trimlab.model.trim.Crown
 import io.github.jacobpeterson.trimlab.model.trim.Mantel
 import io.github.jacobpeterson.trimlab.model.trim.MantelStyle
+import io.github.jacobpeterson.trimlab.model.trim.Shelves
 import io.github.jacobpeterson.trimlab.model.trim.TrimKind
 import io.github.jacobpeterson.trimlab.model.withTrim
 import io.github.jacobpeterson.trimlab.ui.canvas.WallCanvas
@@ -214,6 +215,26 @@ class ScreenshotTest {
                 Row(Modifier.weight(1f)) {
                     OnAPhoto(SampleDesigns.fireplaceWall, Modifier.weight(1f))
                     OnAPhoto(beam, Modifier.weight(1f))
+                }
+            }
+        }
+
+    @Test
+    fun floatingShelves() =
+        capture("floating-shelves", DpSize(800.dp, 600.dp), dark = false) {
+            val shelves = SampleDesigns.shelvesWall.layer(SampleDesigns.shelves)!!
+            val besideTheFireplace =
+                SampleDesigns.fireplaceWall
+                    .withTrim(shelves.copy(spec = Shelves.forWall(SampleDesigns.shelvesWall.wall).copy(count = 3)))
+            val onSlats = SampleDesigns.slatsWall.withTrim(shelves.copy(finish = Wood.WALNUT))
+            Column(it) {
+                Row(Modifier.weight(1f)) {
+                    WallCanvas(SampleDesigns.shelvesWall, Modifier.weight(1f).fillMaxSize())
+                    WallCanvas(besideTheFireplace, Modifier.weight(1f).fillMaxSize())
+                }
+                Row(Modifier.weight(1f)) {
+                    WallCanvas(onSlats, Modifier.weight(1f).fillMaxSize())
+                    OnAPhoto(SampleDesigns.shelvesWall, Modifier.weight(1f))
                 }
             }
         }
@@ -487,6 +508,7 @@ private fun designWith(kind: TrimKind): WallDesign =
         TrimKind.GRID_PANEL -> SampleDesigns.gridPanelWall
         TrimKind.CASING -> SampleDesigns.casingWall
         TrimKind.MANTEL -> SampleDesigns.fireplaceWall
+        TrimKind.SHELVES -> SampleDesigns.shelvesWall
     }
 
 private fun WallDesign.withTheFireplace(): WallDesign =

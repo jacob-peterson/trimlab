@@ -70,6 +70,7 @@ import io.github.jacobpeterson.trimlab.model.trim.GridPanel
 import io.github.jacobpeterson.trimlab.model.trim.Mantel
 import io.github.jacobpeterson.trimlab.model.trim.PanelSpec
 import io.github.jacobpeterson.trimlab.model.trim.PictureFrame
+import io.github.jacobpeterson.trimlab.model.trim.Shelves
 import io.github.jacobpeterson.trimlab.model.trim.Shiplap
 import io.github.jacobpeterson.trimlab.model.trim.Slats
 import io.github.jacobpeterson.trimlab.model.trim.WainscotSpec
@@ -302,6 +303,7 @@ internal fun TrimLayer.summary(
         is Crown -> "${spec.drop.format(format)} drop"
         is Casing -> "${spec.width.format(format)} wide"
         is Mantel -> "${spec.style.displayName}, ${spec.shelfDepth.format(format)} deep"
+        is Shelves -> "${count(spec.count, "shelf", "shelves")}, ${spec.width.format(format)} wide"
         is PanelSpec -> spec.contents(state, id) + whereabouts(spec, state, format)
     }
 

@@ -1,6 +1,7 @@
 package io.github.jacobpeterson.trimlab.editor
 
 import io.github.jacobpeterson.tapeline.Length
+import io.github.jacobpeterson.tapeline.Precision
 import io.github.jacobpeterson.trimlab.cutlist.Surface
 import io.github.jacobpeterson.trimlab.cutlist.cutList
 import io.github.jacobpeterson.trimlab.layout.Rect
@@ -31,6 +32,7 @@ import io.github.jacobpeterson.trimlab.model.trim.PanelSpec
 import io.github.jacobpeterson.trimlab.model.trim.PictureFrame
 import io.github.jacobpeterson.trimlab.model.trim.Profile
 import io.github.jacobpeterson.trimlab.model.trim.Region
+import io.github.jacobpeterson.trimlab.model.trim.Shelves
 import io.github.jacobpeterson.trimlab.model.trim.Shiplap
 import io.github.jacobpeterson.trimlab.model.trim.TrimSpec
 import io.github.jacobpeterson.trimlab.model.trim.WainscotSpec
@@ -418,6 +420,15 @@ fun WallEditor.setMantelStyle(
     edit(design.withSpec(layer) { (it as? Mantel)?.let { mantel -> Mantel.of(style, mantel.profile) } } ?: return)
 }
 
+fun WallEditor.setShelfCount(
+    layer: LayerId,
+    count: Int,
+) {
+    val design = state.value.design
+    val next = design.withShelves(layer) { it.withCount(count, design.wall) } ?: return
+    if (next != design) edit(next)
+}
+
 fun WallEditor.setPhotoLight(light: PhotoLight) = edit(state.value.design.copy(photoLight = light))
 
 fun WallEditor.endScrub() {
@@ -450,6 +461,10 @@ private fun WallDesign.moved(
         is HandleId.BoardFace -> withMeasurement(handle.layer, Measurement.BOARD_FACE, to)
         is HandleId.BeadSpacing -> withMeasurement(handle.layer, Measurement.BEAD_SPACING, to)
         is HandleId.MantelShelf -> withSpec(handle.layer) { (it as? Mantel)?.run { copy(rise = rise + (to - from)) } }
+        is HandleId.ShelvesPosition -> withShelves(handle.layer) { it.copy(left = to - it.width / 2) }
+        is HandleId.ShelvesHeight -> withShelves(handle.layer) { it.copy(bottom = to) }
+        is HandleId.ShelfWidth -> withShelves(handle.layer) { it.copy(width = to - it.left) }
+        is HandleId.ShelfGap -> withShelves(handle.layer) { it.withLowestAt(to).evenlySpaced(units.snapGrid) }
         is HandleId.BoxCount -> withFrame(handle.layer) { it.widenedBy(to - from, wall.width) }
         is HandleId.RowSplit -> withFrame(handle.layer) { it.withSplitMoved(handle.split, to - from) }
         is HandleId.OpeningPosition -> withOpening(handle.opening) { it.copy(left = to - it.width / 2) }
@@ -458,6 +473,13 @@ private fun WallDesign.moved(
         is HandleId.OpeningHeight -> withOpening(handle.opening) { it.copy(height = to - it.bottom) }
         is HandleId.TileWidth -> withOpening(handle.opening) { it.copy(tileWidth = to - it.left) }
     } ?: this
+
+private fun WallDesign.withShelves(
+    id: LayerId,
+    change: (Shelves) -> Shelves,
+): WallDesign? = withSpec(id) { (it as? Shelves)?.let(change) }
+
+private fun Shelves.evenlySpaced(grid: Precision): Shelves = copy(gap = gap.roundTo(grid))
 
 private fun WallDesign.freshLayerId(spec: TrimSpec): LayerId {
     val base = spec.kind.slug

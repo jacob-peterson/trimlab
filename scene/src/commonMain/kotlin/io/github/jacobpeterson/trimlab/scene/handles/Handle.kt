@@ -78,6 +78,22 @@ sealed interface HandleId {
         override val layer: LayerId,
     ) : HandleId
 
+    data class ShelvesPosition(
+        override val layer: LayerId,
+    ) : HandleId
+
+    data class ShelvesHeight(
+        override val layer: LayerId,
+    ) : HandleId
+
+    data class ShelfWidth(
+        override val layer: LayerId,
+    ) : HandleId
+
+    data class ShelfGap(
+        override val layer: LayerId,
+    ) : HandleId
+
     data class BeadSpacing(
         override val layer: LayerId,
     ) : HandleId

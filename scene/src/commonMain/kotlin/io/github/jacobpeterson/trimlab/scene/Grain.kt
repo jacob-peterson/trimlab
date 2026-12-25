@@ -124,7 +124,7 @@ private fun Piece.grain(seed: Int): List<SceneElement> {
             board(miteredCorners(Edge.BOTTOM, bounds), Axis.HORIZONTAL)
         }
 
-        Part.RUN, Part.RAIL, Part.BOARD, Part.CAP, Part.MANTEL_HEADER, Part.MANTEL_SHELF -> {
+        Part.RUN, Part.RAIL, Part.BOARD, Part.CAP, Part.MANTEL_HEADER, Part.MANTEL_SHELF, Part.SHELF -> {
             board(bounds.corners(Edge.TOP), Axis.HORIZONTAL)
         }
     }

@@ -102,6 +102,11 @@ class EveryTrimAroundOpeningsTest {
                     assertEquals(emptyList(), cuts)
                 }
 
+                TrimKind.SHELVES -> {
+                    assertEquals(listOf(Length.inches(36)), cuts.map { it.length }.distinct())
+                    assertEquals(2, cuts.of(Part.SHELF).count)
+                }
+
                 TrimKind.CASING -> {
                     assertEquals(
                         listOf(EndCut.MITER_AND_SQUARE to 2, EndCut.MITER to 5),

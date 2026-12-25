@@ -105,6 +105,15 @@ class CutListScreenTest : ComposeUiTest() {
         }
 
     @Test
+    fun shelvesAreCutFromBoardsOfTheirOwnDepth() =
+        runComposeUiTest {
+            show(SampleDesigns.state(SampleDesigns.shelvesWall))
+
+            val lines = onAllNodesWithTag(CUT).lines()
+            assertTrue(lines.any { "9 1/4\" × 1 1/2\" floating shelf" in it }, "$lines")
+        }
+
+    @Test
     fun aMantelIsCutIntoLegsAHeaderAndAShelfOfItsOwnDepth() =
         runComposeUiTest {
             show(SampleDesigns.state(SampleDesigns.fireplaceWall))

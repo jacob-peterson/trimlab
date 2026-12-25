@@ -42,6 +42,7 @@ enum class Part {
     MANTEL_LEG,
     MANTEL_HEADER,
     MANTEL_SHELF,
+    SHELF,
 }
 
 internal val Wall.bounds: Rect get() = Rect(Length.Zero, Length.Zero, width, height)

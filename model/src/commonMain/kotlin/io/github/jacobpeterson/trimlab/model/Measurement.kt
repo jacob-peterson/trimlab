@@ -28,4 +28,11 @@ enum class Measurement {
     SHELF_THICKNESS,
     SHELF_OVERHANG,
     SHELF_DEPTH,
+    SHELF_WIDTH,
+    SHELF_GAP,
+    SHELVES_FROM_LEFT,
+    SHELVES_FROM_FLOOR,
+    ;
+
+    val isPosition: Boolean get() = this == SHELVES_FROM_LEFT || this == SHELVES_FROM_FLOOR
 }

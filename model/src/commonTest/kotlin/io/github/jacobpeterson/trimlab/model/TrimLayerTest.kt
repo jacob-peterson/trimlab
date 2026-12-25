@@ -12,6 +12,7 @@ import io.github.jacobpeterson.trimlab.model.trim.Mantel
 import io.github.jacobpeterson.trimlab.model.trim.MantelStyle
 import io.github.jacobpeterson.trimlab.model.trim.PictureFrame
 import io.github.jacobpeterson.trimlab.model.trim.Profile
+import io.github.jacobpeterson.trimlab.model.trim.Shelves
 import io.github.jacobpeterson.trimlab.model.trim.Shiplap
 import io.github.jacobpeterson.trimlab.model.trim.Slats
 import io.github.jacobpeterson.trimlab.model.trim.TrimSpec
@@ -57,6 +58,7 @@ class TrimLayerTest {
                 GridPanel.forWall(wall),
                 Casing.forWall(wall),
                 Mantel.of(MantelStyle.SURROUND),
+                Shelves.forWall(wall),
             )
 
         val names =
@@ -73,6 +75,7 @@ class TrimLayerTest {
                     is GridPanel -> "grid panels"
                     is Casing -> "casing"
                     is Mantel -> "mantel"
+                    is Shelves -> "shelves"
                 }
             }
 
@@ -89,6 +92,7 @@ class TrimLayerTest {
                 "grid panels",
                 "casing",
                 "mantel",
+                "shelves",
             ),
             names,
         )

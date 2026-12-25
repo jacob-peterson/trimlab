@@ -297,6 +297,7 @@ private val Groups: List<Pair<String, List<Card>>> =
                 TrimKind.GRID_PANEL,
             ).map(Card::Trim),
         "Fireplace" to listOf(Card.Hole(OpeningKind.FIREPLACE), Card.Trim(TrimKind.MANTEL)),
+        "Shelves" to listOf(Card.Trim(TrimKind.SHELVES)),
         "Openings" to (OpeningKind.entries - OpeningKind.FIREPLACE).map(Card::Hole),
     )
 

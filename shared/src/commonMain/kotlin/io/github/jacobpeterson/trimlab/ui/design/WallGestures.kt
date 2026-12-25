@@ -105,7 +105,15 @@ private fun WallView.nearestHandle(
     reach: Float,
 ): Handle? {
     val pressed = toWall(position.toScreenPoint())?.let(state.scene::openingAt)
-    val slides = { id: HandleId -> id is HandleId.OpeningPosition && id.opening == pressed }
+    val point = toWall(position.toScreenPoint())
+    val slack = toWall(reach, position.toScreenPoint())
+    val slides = { id: HandleId ->
+        when (id) {
+            is HandleId.OpeningPosition -> id.opening == pressed
+            is HandleId.ShelvesPosition -> point != null && state.scene.isNear(id.layer, point, slack)
+            else -> false
+        }
+    }
     return handles
         .filter { slides(it.id) || distanceTo(it, state.scene.bounds, position) <= reach }
         .minWithOrNull(

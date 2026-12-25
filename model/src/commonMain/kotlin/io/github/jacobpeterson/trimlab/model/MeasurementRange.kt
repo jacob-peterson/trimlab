@@ -7,6 +7,7 @@ import io.github.jacobpeterson.trimlab.model.trim.ChairRail
 import io.github.jacobpeterson.trimlab.model.trim.Crown
 import io.github.jacobpeterson.trimlab.model.trim.Mantel
 import io.github.jacobpeterson.trimlab.model.trim.PanelSpec
+import io.github.jacobpeterson.trimlab.model.trim.Shelves
 import io.github.jacobpeterson.trimlab.model.trim.WainscotSpec
 
 fun WallDesign.rangeOf(
@@ -22,17 +23,7 @@ fun WallDesign.rangeOf(
         }
 
         is ChairRail -> {
-            val floor = tallestBaseboard()
-            val ceiling = ceiling()
-            when (measurement) {
-                Measurement.RAIL_HEIGHT -> {
-                    Length.Zero..minOf(spec.centerHeight - floor, ceiling - spec.centerHeight) * 2
-                }
-
-                else -> {
-                    floor + spec.railHeight / 2..ceiling - spec.railHeight / 2
-                }
-            }
+            railRangeOf(spec, measurement)
         }
 
         is Crown -> {
@@ -47,9 +38,26 @@ fun WallDesign.rangeOf(
             Length.Zero..if (measurement in UpTheWall) wall.height else wall.width
         }
 
+        is Shelves -> {
+            Length.Zero..maxOf(Length.Zero, wall.mostFor(spec, measurement))
+        }
+
         is PanelSpec -> {
             panelRangeOf(spec, measurement)
         }
+    }
+}
+
+private fun WallDesign.railRangeOf(
+    rail: ChairRail,
+    measurement: Measurement,
+): ClosedRange<Length> {
+    val floor = tallestBaseboard()
+    val ceiling = ceiling()
+    return if (measurement == Measurement.RAIL_HEIGHT) {
+        Length.Zero..minOf(rail.centerHeight - floor, ceiling - rail.centerHeight) * 2
+    } else {
+        floor + rail.railHeight / 2..ceiling - rail.railHeight / 2
     }
 }
 
@@ -68,7 +76,20 @@ fun WallDesign.allows(
     layer: LayerId,
     measurement: Measurement,
     value: Length,
-): Boolean = value > Length.Zero && rangeOf(layer, measurement)?.contains(value) == true
+): Boolean = (value > Length.Zero || measurement.isPosition) && rangeOf(layer, measurement)?.contains(value) == true
+
+private fun Wall.mostFor(
+    shelves: Shelves,
+    measurement: Measurement,
+): Length =
+    when (measurement) {
+        Measurement.SHELF_WIDTH -> width - shelves.left
+        Measurement.SHELVES_FROM_LEFT -> width - shelves.width
+        Measurement.SHELVES_FROM_FLOOR -> height - shelves.height
+        Measurement.SHELF_THICKNESS -> shelves.thickness + (height - shelves.top) / shelves.count
+        Measurement.SHELF_GAP -> shelves.gap + (height - shelves.top) / maxOf(1, shelves.count - 1)
+        else -> width
+    }
 
 private val UpTheWall = setOf(Measurement.MANTEL_RISE, Measurement.SHELF_THICKNESS)
 

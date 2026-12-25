@@ -22,6 +22,7 @@ import io.github.jacobpeterson.trimlab.model.trim.Mantel
 import io.github.jacobpeterson.trimlab.model.trim.MantelStyle
 import io.github.jacobpeterson.trimlab.model.trim.PictureFrame
 import io.github.jacobpeterson.trimlab.model.trim.Region
+import io.github.jacobpeterson.trimlab.model.trim.Shelves
 import io.github.jacobpeterson.trimlab.model.trim.Shiplap
 import io.github.jacobpeterson.trimlab.model.trim.Slats
 import io.github.jacobpeterson.trimlab.scene.handles.HandleId
@@ -168,6 +169,17 @@ internal object SampleDesigns {
                     TrimLayer(mantel, Mantel.of(MantelStyle.SURROUND), TrimLayer.DefaultColor),
                 ),
             openings = listOf(Opening(OpeningId("fireplace"), OpeningKind.FIREPLACE, Length.inches(48))),
+        )
+
+    val shelves = LayerId("shelves")
+
+    val shelvesWall =
+        emptyWall.copy(
+            layers =
+                listOf(
+                    TrimLayer(baseboard, Baseboard.forWall(wall), TrimLayer.DefaultColor),
+                    TrimLayer(shelves, Shelves.forWall(wall), Wood.NATURAL_OAK),
+                ),
         )
 
     val outletWall =

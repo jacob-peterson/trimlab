@@ -15,6 +15,7 @@ import io.github.jacobpeterson.trimlab.editor.setFinish
 import io.github.jacobpeterson.trimlab.editor.setLowerWallFinish
 import io.github.jacobpeterson.trimlab.editor.setMantelStyle
 import io.github.jacobpeterson.trimlab.editor.setPhotoLight
+import io.github.jacobpeterson.trimlab.editor.setShelfCount
 import io.github.jacobpeterson.trimlab.editor.setUnits
 import io.github.jacobpeterson.trimlab.editor.setWallFinish
 import io.github.jacobpeterson.trimlab.model.PhotoCorners
@@ -109,6 +110,7 @@ class WallEditorViewModel(
             is EditorAction.SetUnits -> editor.setUnits(action.units)
             is EditorAction.SetWallColor -> editor.setColor(Surface.Wall, action.color)
             is EditorAction.SetLowerWallColor -> editor.setColor(Surface.LowerWall, action.color)
+            is EditorAction.SetShelfCount -> editor.setShelfCount(action.layer, action.count)
             is EditorAction.SetMantelStyle -> editor.setMantelStyle(action.layer, action.style)
             is EditorAction.SetWallFinish -> editor.setWallFinish(action.finish)
             is EditorAction.SetLowerWallFinish -> editor.setLowerWallFinish(action.finish)

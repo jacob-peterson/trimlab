@@ -12,6 +12,8 @@ import io.github.jacobpeterson.trimlab.model.trim.Crown
 import io.github.jacobpeterson.trimlab.model.trim.Mantel
 import io.github.jacobpeterson.trimlab.model.trim.PictureFrame
 import io.github.jacobpeterson.trimlab.model.trim.SectionPoint
+import io.github.jacobpeterson.trimlab.model.trim.Shelves
+import io.github.jacobpeterson.trimlab.model.trim.TrimSpec
 import io.github.jacobpeterson.trimlab.scene.SceneElement.Around
 import io.github.jacobpeterson.trimlab.scene.SceneElement.CastShadow
 import io.github.jacobpeterson.trimlab.scene.SceneElement.Fill
@@ -53,10 +55,13 @@ private val Piece.frameOpening: Rect?
 
 private val Piece.depth: Length
     get() {
-        val deepest = if (layer.spec is Crown || layer.spec is Mantel) CrownDepth else BoardDepth
+        (layer.spec as? Shelves)?.let { return it.depth / SHELF_SHADOW_SHARE }
+        val deepest = if (layer.spec.standsProud) CrownDepth else BoardDepth
         val share = layer.spec.section.maxOf { it.depth }
         return minOf(Length((width.ticks * share).toLong()), deepest)
     }
+
+private val TrimSpec.standsProud: Boolean get() = this is Crown || this is Mantel
 
 private val Piece.width: Length
     get() =
@@ -144,6 +149,7 @@ private val Piece.paint: Rgb get() = layer.color.underRoomLight()
 
 internal fun Rgb.underRoomLight(): Rgb = toward(Black, ROOM_FOR_HIGHLIGHTS)
 
+private const val SHELF_SHADOW_SHARE = 3
 private const val TOP_LEFT = 0
 private const val BOTTOM_LEFT = 1
 private const val BOTTOM_RIGHT = 2

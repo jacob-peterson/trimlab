@@ -28,6 +28,7 @@ import io.github.jacobpeterson.trimlab.model.trim.MantelStyle
 import io.github.jacobpeterson.trimlab.model.trim.PictureFrame
 import io.github.jacobpeterson.trimlab.model.trim.Profile
 import io.github.jacobpeterson.trimlab.model.trim.Region
+import io.github.jacobpeterson.trimlab.model.trim.Shelves
 import io.github.jacobpeterson.trimlab.model.trim.Shiplap
 import io.github.jacobpeterson.trimlab.model.trim.Slats
 import kotlin.test.Test
@@ -83,6 +84,15 @@ class DesignDocumentTest {
                     ),
                     Shiplap(Length.inches(5, 1, 2), Length.inches(0, 1, 8), Balance.TOP, Region.ABOVE_RAIL),
                     Mantel.of(MantelStyle.BEAM, Profile.ROUNDED).copy(shelfDepth = Length.inches(9)),
+                    Shelves(
+                        count = 3,
+                        left = Length.Zero,
+                        bottom = Length.inches(40),
+                        width = Length.inches(30),
+                        gap = Length.inches(11),
+                        thickness = Length.inches(2),
+                        depth = Length.inches(8),
+                    ),
                 ).mapIndexed { index, spec ->
                     TrimLayer(
                         LayerId("layer-$index"),

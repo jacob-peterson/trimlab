@@ -106,6 +106,11 @@ sealed interface EditorAction {
         val color: Rgb,
     ) : EditorAction
 
+    data class SetShelfCount(
+        val layer: LayerId,
+        val count: Int,
+    ) : EditorAction
+
     data class SetMantelStyle(
         val layer: LayerId,
         val style: MantelStyle,

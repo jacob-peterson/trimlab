@@ -17,6 +17,7 @@ import io.github.jacobpeterson.trimlab.model.trim.Mantel
 import io.github.jacobpeterson.trimlab.model.trim.PanelSpec
 import io.github.jacobpeterson.trimlab.model.trim.PictureFrame
 import io.github.jacobpeterson.trimlab.model.trim.RunSpec
+import io.github.jacobpeterson.trimlab.model.trim.Shelves
 import io.github.jacobpeterson.trimlab.model.trim.Shiplap
 import io.github.jacobpeterson.trimlab.model.trim.Slats
 
@@ -32,7 +33,7 @@ fun WallDesign.layout(): Layout {
             val stops = openings.filter { it.kind in spec.stopsAt }.flatMap { outlinesOf(it) }
             band.between(stops).map { Piece(layer, it) }
         }
-    return Layout(wall, panels + runs + casingPieces() + mantelPieces(), openings)
+    return Layout(wall, panels + runs + casingPieces() + mantelPieces() + shelfPieces(), openings)
 }
 
 private fun WallDesign.casings(): List<Pair<TrimLayer, Casing>> =
@@ -65,6 +66,14 @@ private fun WallDesign.mantelPieces(): List<Piece> =
                         ?.let { Piece(layer, it, part, mirrored = rect.left == opening.right, uncut = rect) }
                 }
             }
+    }
+
+private fun WallDesign.shelfPieces(): List<Piece> =
+    layers.flatMap { layer ->
+        (layer.spec as? Shelves)
+            ?.boards()
+            .orEmpty()
+            .mapNotNull { board -> board.intersect(wall.bounds)?.let { Piece(layer, it, Part.SHELF, uncut = board) } }
     }
 
 private fun WallDesign.outlinesOf(opening: Opening): List<Rect> =

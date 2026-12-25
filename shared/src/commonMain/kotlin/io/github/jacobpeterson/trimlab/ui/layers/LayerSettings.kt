@@ -73,6 +73,7 @@ internal fun LayerSettings(
                     ) { onAction(EditorAction.SetMantelStyle(layer.id, it)) }
                 }
             }
+            ShelfCountStepper(state, layer, onAction)
             val values =
                 state.design.measurementsOf(layer).filterKeys { measurement ->
                     stocks.none { it.measurement == measurement }
@@ -90,7 +91,16 @@ internal fun LayerSettings(
                                 state.design
                                     .rangeOf(layer.id, measurement)
                                     ?.let {
-                                        maxOf(step, it.start)..it.endInclusive
+                                        (
+                                            if (measurement.isPosition) {
+                                                it.start
+                                            } else {
+                                                maxOf(
+                                                    step,
+                                                    it.start,
+                                                )
+                                            }
+                                        )..it.endInclusive
                                     }?.takeUnless { it.isEmpty() },
                             onEdit = { onEditMeasurement(layer.id, measurement) },
                             onChange = { onAction(EditorAction.SetMeasurement(layer.id, measurement, it)) },
@@ -261,6 +271,15 @@ private fun BaseboardSettingsPreview() =
 private fun SlatsSettingsPreview() =
     TrimLabPreview {
         val state = SampleDesigns.state(SampleDesigns.slatsWall, selection = SampleDesigns.slats)
+        LayerSettings(state, state.selectedLayer!!, {
+        }, { _, _ -> }, {}, Modifier.padding(vertical = 16.dp), PaddingValues(horizontal = 16.dp))
+    }
+
+@Preview(widthDp = 360, heightDp = 860)
+@Composable
+private fun ShelvesSettingsPreview() =
+    TrimLabPreview {
+        val state = SampleDesigns.state(SampleDesigns.shelvesWall, selection = SampleDesigns.shelves)
         LayerSettings(state, state.selectedLayer!!, {
         }, { _, _ -> }, {}, Modifier.padding(vertical = 16.dp), PaddingValues(horizontal = 16.dp))
     }

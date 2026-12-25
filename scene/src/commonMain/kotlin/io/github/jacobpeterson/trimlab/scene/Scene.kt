@@ -31,6 +31,12 @@ data class Scene(
 
     fun openingAt(point: Point): OpeningId? = openings.lastOrNull { it.rect.distanceTo(point) == Length.Zero }?.id
 
+    fun isNear(
+        layer: LayerId,
+        point: Point,
+        reach: Length,
+    ): Boolean = pieces.any { it.layer == layer && it.rect.distanceTo(point) <= reach }
+
     fun layerAt(
         point: Point,
         reach: Length = Length.Zero,

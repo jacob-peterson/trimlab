@@ -60,6 +60,7 @@ Measuring with the camera also shipped in 0.2. It leaves the app in 0.3.
 - Wood finishes beside paint on every trim: natural oak, walnut and black-stained, with grain running the long way down each piece and no two neighbours quite the same shade. New slats start in oak. The cut list names the wood apart from the paint.
 - Limewash and wallpaper as wall finishes beside paint, above and below a rail separately. Wallpaper comes in stripes, trellis, leaves and grasscloth, in any wall color. The cut list counts the rolls, allowing for matching the pattern but not for doors and windows.
 - Fireplaces as openings, drawn as a brick firebox inside a tile border of any width, and mantels as trim around them: a full surround with legs, header and shelf, or a floating beam. Other trim stops at the mantel. A mantel added to a wall without a fireplace brings one. Drag the shelf up and down; it snaps to 12" above the firebox, and anything lower is flagged.
+- Wooden floating shelves: any number of boards in a stack, in oak to begin with. Drag the stack anywhere on the wall, its end to change the width, and the lowest shelf to change the spacing. New shelves look for a spot clear of doors and windows, and the cut list counts the boards.
 - The photo is a layer like any other. Hide it to see the flat drawing, delete it to go back to a drawn wall, and add one later from the Add sheet.
 
 **Later**

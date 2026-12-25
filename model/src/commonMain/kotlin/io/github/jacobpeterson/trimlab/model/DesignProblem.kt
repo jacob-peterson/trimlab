@@ -52,27 +52,33 @@ sealed interface DesignProblem {
         val clearance: Length,
     ) : DesignProblem
 
-    data class OpeningSizeNotPositive(
+    data class ShelvesCrossOpening(
+        override val layerId: LayerId,
         val openingId: OpeningId,
-    ) : DesignProblem {
-        override val layerId: LayerId? = null
+    ) : DesignProblem
+
+    sealed interface OfOpening : DesignProblem {
+        val openingId: OpeningId
+
+        override val layerId: LayerId? get() = null
     }
+
+    data class OpeningSizeNotPositive(
+        override val openingId: OpeningId,
+    ) : OfOpening
 
     data class OpeningOutsideWall(
-        val openingId: OpeningId,
-    ) : DesignProblem {
-        override val layerId: LayerId? = null
-    }
+        override val openingId: OpeningId,
+    ) : OfOpening
 
     data class OpeningsOverlap(
-        val openingId: OpeningId,
+        override val openingId: OpeningId,
         val otherId: OpeningId,
-    ) : DesignProblem {
-        override val layerId: LayerId? = null
-    }
+    ) : OfOpening
 
     enum class Side {
         TOP,
         BOTTOM,
+        RIGHT,
     }
 }

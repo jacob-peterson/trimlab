@@ -41,6 +41,7 @@ import io.github.jacobpeterson.trimlab.scene.handles.panelTopHandles
 import io.github.jacobpeterson.trimlab.scene.handles.pictureFrameHandles
 import io.github.jacobpeterson.trimlab.scene.handles.rowSpacingHandles
 import io.github.jacobpeterson.trimlab.scene.handles.runEdgeHandles
+import io.github.jacobpeterson.trimlab.scene.handles.shelvesHandles
 import io.github.jacobpeterson.trimlab.scene.handles.slatGapHandles
 import io.github.jacobpeterson.trimlab.scene.handles.snapGrid
 import io.github.jacobpeterson.trimlab.scene.handles.wallHandles
@@ -134,6 +135,7 @@ class SceneBuilder {
             boardFaceHandles(grid) +
             beadSpacingHandles(grid) +
             mantelShelfHandles(railCeiling, grid) +
+            shelvesHandles(grid) +
             openingHandles(grid)
     }
 
@@ -181,7 +183,7 @@ class SceneBuilder {
                 listOf(Fill(bounds, layer.color))
             }
 
-            Part.RAIL, Part.CAP, Part.MANTEL_HEADER, Part.MANTEL_SHELF -> {
+            Part.RAIL, Part.CAP, Part.MANTEL_HEADER, Part.MANTEL_SHELF, Part.SHELF -> {
                 bands(Edge.TOP) + bounds.outline(shade)
             }
 
@@ -230,16 +232,11 @@ class SceneBuilder {
     private fun Piece.shadow(wall: Rect): Shadow? =
         when (part) {
             Part.RUN, Part.RAIL, Part.CAP, Part.MANTEL_SHELF -> {
-                bounds
-                    .copy(
-                        top = bounds.bottom,
-                        bottom =
-                            maxOf(
-                                wall.bottom,
-                                bounds.bottom - RunShadow,
-                            ),
-                    ).takeUnless { it.isEmpty }
-                    ?.let { Shadow(it, RUN_SHADOW_OPACITY) }
+                shadowBelow(RunShadow, wall)
+            }
+
+            Part.SHELF -> {
+                shadowBelow(ShelfShadow, wall)
             }
 
             Part.BOX -> {
@@ -253,6 +250,15 @@ class SceneBuilder {
                 null
             }
         }
+
+    private fun Piece.shadowBelow(
+        reach: Length,
+        wall: Rect,
+    ): Shadow? =
+        bounds
+            .copy(top = bounds.bottom, bottom = maxOf(wall.bottom, bounds.bottom - reach))
+            .takeUnless { it.isEmpty }
+            ?.let { Shadow(it, RUN_SHADOW_OPACITY) }
 
     private fun Piece.notchedBoard(): List<SceneElement> {
         val kept = bounds.without(notches)
@@ -291,6 +297,7 @@ class SceneBuilder {
         internal const val RUN_SHADOW_OPACITY = 0.28f
         internal const val BOX_SHADOW_OPACITY = 0.2f
         internal val RunShadow = Length.inches(0, 3, 4)
+        private val ShelfShadow = Length.inches(5)
         internal val BoxShadow = Length.inches(0, 1, 2)
         internal const val FLOOR_BACK_SHADE = 15
         internal const val FLOOR_SEAM_SHADE = 22

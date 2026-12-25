@@ -15,6 +15,7 @@ import io.github.jacobpeterson.trimlab.model.Wood
 import io.github.jacobpeterson.trimlab.model.trim.MantelStyle
 import io.github.jacobpeterson.trimlab.model.trim.Profile
 import io.github.jacobpeterson.trimlab.model.trim.Region
+import io.github.jacobpeterson.trimlab.model.trim.Shelves
 import io.github.jacobpeterson.trimlab.model.trim.Slats
 import io.github.jacobpeterson.trimlab.model.trim.Standard
 import io.github.jacobpeterson.trimlab.model.trim.TrimKind
@@ -56,6 +57,10 @@ internal val Measurement.displayName: String
             Measurement.SHELF_THICKNESS -> "Shelf thickness"
             Measurement.SHELF_OVERHANG -> "Shelf overhang"
             Measurement.SHELF_DEPTH -> "Shelf depth"
+            Measurement.SHELF_WIDTH -> "Shelf width"
+            Measurement.SHELF_GAP -> "Space between shelves"
+            Measurement.SHELVES_FROM_LEFT -> "From left"
+            Measurement.SHELVES_FROM_FLOOR -> "From floor"
         }
 
 internal val TrimKind.displayName: String
@@ -72,6 +77,7 @@ internal val TrimKind.displayName: String
             TrimKind.GRID_PANEL -> "Grid panels"
             TrimKind.CASING -> "Casing"
             TrimKind.MANTEL -> "Mantel"
+            TrimKind.SHELVES -> "Floating shelves"
         }
 
 internal val Profile.displayName: String
@@ -158,6 +164,10 @@ internal val HandleId.displayName: String
             is HandleId.OpeningSill -> "Opening sill height"
             is HandleId.OpeningWidth -> "Opening width"
             is HandleId.OpeningHeight -> "Opening height"
+            is HandleId.ShelvesPosition -> "Shelf position"
+            is HandleId.ShelvesHeight -> "Shelf height"
+            is HandleId.ShelfWidth -> Measurement.SHELF_WIDTH.displayName
+            is HandleId.ShelfGap -> Measurement.SHELF_GAP.displayName
             is HandleId.TileWidth -> "Tile width"
             is HandleId.MantelShelf -> Measurement.MANTEL_RISE.displayName
         }
@@ -220,7 +230,25 @@ private val DesignProblem.Side.beyond: String
         when (this) {
             DesignProblem.Side.TOP -> "above the ceiling"
             DesignProblem.Side.BOTTOM -> "below the floor"
+            DesignProblem.Side.RIGHT -> "past the end of the wall"
         }
+
+private fun DesignProblem.OfOpening.openingMessage(design: WallDesign): String {
+    val name = design.nameOf(openingId)
+    return when (this) {
+        is DesignProblem.OpeningSizeNotPositive -> "$name needs a width and a height"
+        is DesignProblem.OpeningOutsideWall -> "$name goes past the edge of the wall"
+        is DesignProblem.OpeningsOverlap -> "$name overlaps the ${design.nameOf(otherId).lowercase()}"
+    }
+}
+
+private fun DesignProblem.LayerOutOfBounds.overshootMessage(
+    design: WallDesign,
+    format: MeasurementFormat,
+): String {
+    val verb = if (design.layer(layerId)?.spec is Shelves) "run" else "runs"
+    return "${design.nameOf(layerId)} $verb ${overshoot.format(format)} ${side.beyond}"
+}
 
 internal fun DesignProblem.message(
     design: WallDesign,
@@ -240,7 +268,7 @@ internal fun DesignProblem.message(
         }
 
         is DesignProblem.LayerOutOfBounds -> {
-            "${design.nameOf(layerId)} runs ${overshoot.format(format)} ${side.beyond}"
+            overshootMessage(design, format)
         }
 
         is DesignProblem.RailOverlapsBaseboard -> {
@@ -265,15 +293,11 @@ internal fun DesignProblem.message(
             "${design.nameOf(layerId)} shelf should sit at least ${clearance.format(format)} above the firebox"
         }
 
-        is DesignProblem.OpeningSizeNotPositive -> {
-            "${design.nameOf(openingId)} needs a width and a height"
+        is DesignProblem.ShelvesCrossOpening -> {
+            "${design.nameOf(layerId)} and ${design.nameOf(openingId)} overlap"
         }
 
-        is DesignProblem.OpeningOutsideWall -> {
-            "${design.nameOf(openingId)} goes past the edge of the wall"
-        }
-
-        is DesignProblem.OpeningsOverlap -> {
-            "${design.nameOf(openingId)} overlaps the ${design.nameOf(otherId).lowercase()}"
+        is DesignProblem.OfOpening -> {
+            openingMessage(design)
         }
     }

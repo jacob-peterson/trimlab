@@ -117,7 +117,7 @@ private fun Opening.sizeHandles(
     return listOf(widen, heighten).map { it.withMagnetsInRange() }
 }
 
-private fun Handle.withMagnetsInRange(): Handle =
+internal fun Handle.withMagnetsInRange(): Handle =
     copy(rules = rules.copy(magnets = rules.magnets.filter { it.at in range }.distinctBy { it.at }))
 
 private const val GRIP_ABOVE_FLOOR_SHARE = 4
