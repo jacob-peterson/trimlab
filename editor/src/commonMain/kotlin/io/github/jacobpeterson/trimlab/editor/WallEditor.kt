@@ -405,6 +405,13 @@ fun WallEditor.setFinish(
 
 fun WallEditor.setWallFinish(finish: WallFinish) = edit(state.value.design.copy(wallFinish = finish))
 
+fun WallEditor.setBorderFinish(
+    opening: OpeningId,
+    finish: WallFinish?,
+) {
+    edit(state.value.design.withOpening(opening) { it.copy(borderFinish = finish) } ?: return)
+}
+
 fun WallEditor.setLowerWallFinish(finish: WallFinish) = edit(state.value.design.withLowerWall(finish = finish))
 
 private fun WallDesign.withLowerWall(

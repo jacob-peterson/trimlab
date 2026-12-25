@@ -4,11 +4,13 @@ import io.github.jacobpeterson.tapeline.Length
 import io.github.jacobpeterson.trimlab.layout.Layout
 import io.github.jacobpeterson.trimlab.layout.Rect
 import io.github.jacobpeterson.trimlab.model.LowerWall
+import io.github.jacobpeterson.trimlab.model.OpeningKind
 import io.github.jacobpeterson.trimlab.model.Rgb
 import io.github.jacobpeterson.trimlab.model.UnitSystem
 import io.github.jacobpeterson.trimlab.model.Wall
 import io.github.jacobpeterson.trimlab.model.WallDesign
 import io.github.jacobpeterson.trimlab.model.WallFinish
+import io.github.jacobpeterson.trimlab.model.newOpening
 import io.github.jacobpeterson.trimlab.scene.SceneElement.Cloud
 import io.github.jacobpeterson.trimlab.scene.SceneElement.Fill
 import io.github.jacobpeterson.trimlab.scene.SceneElement.Grain
@@ -51,6 +53,18 @@ class WallCoveringTest {
 
         assertEquals(design.wallColor, tint(WallFinish.PAINTED_BRICK))
         WallFinish.entries.filter { it.ownColor != null }.forEach { assertEquals(Rgb(0xFFFFFF), tint(it), "$it") }
+    }
+
+    @Test
+    fun aFireplaceBorderMatchesAWallOfTheSameStoneOnAPhoto() {
+        val fireplace = design.newOpening(OpeningKind.FIREPLACE).copy(borderFinish = WallFinish.STACKED_STONE)
+        val scene =
+            SceneBuilder().build(design.copy(wallFinish = WallFinish.STACKED_STONE, openings = listOf(fireplace)))
+
+        listOf(scene, scene.overPhoto()).forEach {
+            val (wall, border) = it.elements.filterIsInstance<Masonry>()
+            assertEquals(wall.copy(within = fireplace.rect), border)
+        }
     }
 
     @Test

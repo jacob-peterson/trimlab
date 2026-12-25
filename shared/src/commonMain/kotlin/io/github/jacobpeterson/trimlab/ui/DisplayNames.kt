@@ -53,7 +53,7 @@ internal val Measurement.displayName: String
             Measurement.ROW_SPACING -> "Row spacing"
             Measurement.CASING_WIDTH -> "Casing width"
             Measurement.MANTEL_LEG_WIDTH -> "Leg width"
-            Measurement.MANTEL_RISE -> "Shelf above tile"
+            Measurement.MANTEL_RISE -> "Shelf above border"
             Measurement.SHELF_THICKNESS -> "Shelf thickness"
             Measurement.SHELF_OVERHANG -> "Shelf overhang"
             Measurement.SHELF_DEPTH -> "Shelf depth"
@@ -176,7 +176,7 @@ internal val HandleId.displayName: String
             is HandleId.ShelvesHeight -> "Shelf height"
             is HandleId.ShelfWidth -> Measurement.SHELF_WIDTH.displayName
             is HandleId.ShelfGap -> Measurement.SHELF_GAP.displayName
-            is HandleId.TileWidth -> "Tile width"
+            is HandleId.TileWidth -> "Border width"
             is HandleId.MantelShelf -> Measurement.MANTEL_RISE.displayName
         }
 

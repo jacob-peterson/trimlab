@@ -153,7 +153,7 @@ fun LayerPanel(
                 }
                 DeletableLayer(name, delete, contentPadding) {
                     LayerRow(
-                        swatch = listOf(opening.color.toColor()),
+                        swatch = listOf(opening.shownColor.toColor()),
                         name = name,
                         summary = "${opening.width.format(format)} × ${opening.height.format(format)}",
                         selected = selected,

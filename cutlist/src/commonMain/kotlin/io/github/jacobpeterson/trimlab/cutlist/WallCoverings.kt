@@ -2,6 +2,7 @@ package io.github.jacobpeterson.trimlab.cutlist
 
 import io.github.jacobpeterson.tapeline.Length
 import io.github.jacobpeterson.trimlab.layout.Rect
+import io.github.jacobpeterson.trimlab.model.Opening
 import io.github.jacobpeterson.trimlab.model.Rgb
 import io.github.jacobpeterson.trimlab.model.WallDesign
 import io.github.jacobpeterson.trimlab.model.WallFinish
@@ -62,20 +63,44 @@ fun WallDesign.wallpapers(): List<Wallpaper> =
             Wallpaper(pattern, color, rollsFor(wall.width, areas), areas.map { it.surface })
         }
 
-fun WallDesign.masonry(): List<Masonry> {
-    val holes = openings.map { Rect(it.left, it.bottom, it.right, it.top) }
-    return wallAreas()
-        .filter { it.finish.masonry && !it.rect.isEmpty }
-        .groupBy { it.finish to it.finish.colorOver(it.color) }
-        .map { (finish, areas) ->
-            val (material, color) = finish
-            val covered =
-                areas.flatMap { area ->
-                    holes.fold(listOf(area.rect)) { kept, hole -> kept.flatMap { it.minus(hole) } }
-                }
-            Masonry(material, color, covered.sumOf { it.squareInches }, areas.map { it.surface })
+fun WallDesign.masonry(): List<Masonry> =
+    (wallMasonry() + borderMasonry())
+        .groupBy { it.material to it.color }
+        .map { (_, parts) ->
+            parts.first().copy(
+                squareInches = parts.sumOf { it.squareInches },
+                surfaces = parts.flatMap { it.surfaces },
+            )
         }
+
+private fun WallDesign.wallMasonry(): List<Masonry> {
+    val holes = openings.map { it.rect }
+    return wallAreas().filter { it.finish.masonry && !it.rect.isEmpty }.map { area ->
+        val covered = holes.fold(listOf(area.rect)) { kept, hole -> kept.flatMap { it.minus(hole) } }
+        Masonry(
+            area.finish,
+            area.finish.colorOver(area.color),
+            covered.sumOf { it.squareInches },
+            listOf(area.surface),
+        )
+    }
 }
+
+private fun WallDesign.borderMasonry(): List<Masonry> =
+    openings.mapNotNull { opening ->
+        val finish = opening.borderFinish ?: return@mapNotNull null
+        val border = opening.tileBorder
+        val firebox =
+            Rect(opening.left + border, opening.bottom, opening.right - border, opening.top - border)
+        Masonry(
+            finish,
+            opening.shownColor,
+            opening.rect.minus(firebox).sumOf { it.squareInches },
+            listOf(Surface.Opening(opening.id)),
+        )
+    }
+
+private val Opening.rect: Rect get() = Rect(left, bottom, right, top)
 
 private val Rect.squareInches: Double
     get() = width.ticks.toDouble() / OneInch.ticks * (height.ticks.toDouble() / OneInch.ticks)

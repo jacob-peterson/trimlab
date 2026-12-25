@@ -11,6 +11,7 @@ import io.github.jacobpeterson.trimlab.editor.EditorState
 import io.github.jacobpeterson.trimlab.editor.WallEditor
 import io.github.jacobpeterson.trimlab.editor.cancelScrub
 import io.github.jacobpeterson.trimlab.editor.endScrub
+import io.github.jacobpeterson.trimlab.editor.setBorderFinish
 import io.github.jacobpeterson.trimlab.editor.setFinish
 import io.github.jacobpeterson.trimlab.editor.setLowerWallFinish
 import io.github.jacobpeterson.trimlab.editor.setMantelStyle
@@ -115,6 +116,7 @@ class WallEditorViewModel(
             is EditorAction.SetWallFinish -> editor.setWallFinish(action.finish)
             is EditorAction.SetLowerWallFinish -> editor.setLowerWallFinish(action.finish)
             is EditorAction.SelectOpening -> editor.selectOpening(action.opening)
+            is EditorAction.SetBorderFinish -> editor.setBorderFinish(action.opening, action.finish)
             is EditorAction.SetOpeningColor -> editor.setColor(Surface.Opening(action.opening), action.color)
             is EditorAction.SetHandle -> editor.setHandle(action.handle, action.to)
             is EditorAction.SetLayerColor -> editor.setColor(Surface.Layer(action.layer), action.color)

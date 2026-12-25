@@ -38,8 +38,10 @@ data class Opening(
     val sheen: Sheen = Sheen.SEMI_GLOSS,
     val overPhoto: Boolean = true,
     val tileWidth: Length = DefaultTileWidth,
+    val borderFinish: WallFinish? = null,
 ) {
     val coversPhoto: Boolean get() = overPhoto && kind != OpeningKind.DOORWAY
+    val shownColor: Rgb get() = borderFinish?.colorOver(color) ?: color
     val right: Length get() = left + width
     val top: Length get() = bottom + height
     val tileBorder: Length get() = minOf(tileWidth, widestTile)

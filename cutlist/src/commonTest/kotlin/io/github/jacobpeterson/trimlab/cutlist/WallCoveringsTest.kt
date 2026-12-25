@@ -68,6 +68,42 @@ class WallCoveringsTest {
     }
 
     @Test
+    fun aFireplaceBorderIsBoughtWithTheWallItMatches() {
+        val fireplace =
+            Opening(
+                OpeningId("fireplace"),
+                OpeningKind.FIREPLACE,
+                left = Length.inches(48),
+                borderFinish = WallFinish.RED_BRICK,
+            )
+        val border = 48.0 * 36 - 36 * 30
+        val bordered = bare.copy(openings = listOf(fireplace))
+        val matching = bordered.copy(wallFinish = WallFinish.RED_BRICK).masonry().single()
+
+        assertEquals(border, bordered.masonry().single().squareInches)
+        assertEquals(144.0 * 96 - 36 * 30, matching.squareInches)
+        assertEquals(listOf(Surface.Wall, Surface.Opening(fireplace.id)), matching.surfaces)
+    }
+
+    @Test
+    fun aPaintedBrickBorderNeedsPaint() {
+        val color = Rgb(0x3E5641)
+        val fireplace =
+            Opening(
+                OpeningId("fireplace"),
+                OpeningKind.FIREPLACE,
+                left = Length.inches(48),
+                color = color,
+                borderFinish = WallFinish.PAINTED_BRICK,
+            )
+
+        assertEquals(
+            listOf(bare.wallColor, color),
+            bare.copy(openings = listOf(fireplace)).paints().map { it.color },
+        )
+    }
+
+    @Test
     fun paintedBrickNeedsPaintToo() {
         val painted = bare.copy(wallFinish = WallFinish.PAINTED_BRICK)
 

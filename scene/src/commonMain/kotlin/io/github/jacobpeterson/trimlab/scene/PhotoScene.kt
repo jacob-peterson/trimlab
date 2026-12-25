@@ -27,7 +27,7 @@ internal fun Layout.overPhoto(covering: List<SceneElement>): List<SceneElement> 
         shown.filter { it.part == Part.BACKING }.withGrain { listOf(Fill(it.bounds, it.paint)) } +
         boards.shadows().around(holes, bounds) +
         boards.withGrain { it.modeled() } +
-        openings.filter { it.coversPhoto }.flatMap { it.drawn() } +
+        openings.filter { it.coversPhoto }.flatMap { opening -> opening.drawn { it.underRoomLight() } } +
         trim.filter { it.part != Part.BACKING }.let { standing ->
             standing.shadows().around(holes, bounds) + standing.withGrain { it.modeled() }
         }

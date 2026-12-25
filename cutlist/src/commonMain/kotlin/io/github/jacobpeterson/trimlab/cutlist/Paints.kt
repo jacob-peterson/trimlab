@@ -45,7 +45,10 @@ fun WallDesign.paints(): List<Paint> {
             cutLayers()
                 .filter { it.finish is Finish.Painted }
                 .map { Triple(it.color, it.sheen, Surface.Layer(it.id)) } +
-            openings.filter { it.kind.painted }.map { Triple(it.color, it.sheen, Surface.Opening(it.id)) }
+            openings
+                .filter {
+                    it.kind.painted || it.borderFinish == WallFinish.PAINTED_BRICK
+                }.map { Triple(it.color, it.sheen, Surface.Opening(it.id)) }
     return painted
         .groupBy({ (color, sheen) -> color to sheen }, { it.third })
         .map { (paint, surfaces) -> Paint(paint.first, paint.second, surfaces) }

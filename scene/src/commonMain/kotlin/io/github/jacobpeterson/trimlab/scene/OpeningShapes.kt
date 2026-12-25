@@ -10,14 +10,14 @@ import io.github.jacobpeterson.trimlab.scene.SceneElement.Line
 import io.github.jacobpeterson.trimlab.scene.SceneElement.Polygon
 import io.github.jacobpeterson.trimlab.scene.SceneElement.Shadow
 
-internal fun Opening.drawn(): List<SceneElement> {
+internal fun Opening.drawn(lit: (Rgb) -> Rgb = { it }): List<SceneElement> {
     val rect = Rect(left, bottom, right, top)
     if (rect.isEmpty) return emptyList()
     return when (kind) {
         OpeningKind.DOOR -> rect.door(color)
         OpeningKind.DOORWAY -> rect.doorway(color)
         OpeningKind.WINDOW -> rect.window(color)
-        OpeningKind.FIREPLACE -> rect.fireplace(color, tileBorder)
+        OpeningKind.FIREPLACE -> border(rect, lit) + rect.fireplace(tileBorder)
         OpeningKind.OUTLET -> rect.outlet(color)
     }
 }
@@ -58,11 +58,24 @@ private fun Rect.window(color: Rgb): List<SceneElement> {
     ).filterNot { it.rect.isEmpty } + edges(OpeningEdge)
 }
 
-private fun Rect.fireplace(
-    tile: Rgb,
-    border: Length,
+private fun Opening.border(
+    rect: Rect,
+    lit: (Rgb) -> Rgb,
 ): List<SceneElement> {
-    val firebox = Rect(left + border, bottom, right - border, top - border)
+    val masonry = borderFinish?.masonryOn(rect, color, lit) ?: return rect.tiles(color, tileBorder)
+    return listOf(Fill(rect, lit(shownColor)), masonry)
+}
+
+private fun Rect.firebox(border: Length) = Rect(left + border, bottom, right - border, top - border)
+
+private fun Rect.tiles(
+    color: Rgb,
+    border: Length,
+): List<SceneElement> =
+    listOf(Fill(this, color)) + grout(firebox(border), color.toward(Black, GROUT_SHADE)) + edges(OpeningEdge)
+
+private fun Rect.fireplace(border: Length): List<SceneElement> {
+    val firebox = firebox(border)
     val back =
         Rect(
             firebox.left + firebox.width / FIREBOX_SPLAY,
@@ -77,10 +90,16 @@ private fun Rect.fireplace(
             Point(back.right, back.bottom),
             Point(firebox.right, bottom),
         )
-    return listOf(Fill(this, tile)) + grout(firebox, tile.toward(Black, GROUT_SHADE)) +
-        Fill(firebox, FireboxSide) + Fill(back, FireboxBack) + back.bricks() +
+    return listOf(Fill(firebox, FireboxSide), Fill(back, FireboxBack)) + back.bricks() +
         Polygon(hearth, FireboxFloor) + Shadow(firebox, FIREBOX_SHADOW) +
-        firebox.edges(FireboxFrame) + edges(OpeningEdge)
+        firebox.edges(FireboxFrame)
+}
+
+fun Rect.tiled(color: Rgb): List<SceneElement> {
+    val seam = color.toward(Black, GROUT_SHADE)
+    return listOf(Fill(this, color)) +
+        steps(left + TileSize, right, TileSize).map { Line(Point(it, bottom), Point(it, top), seam) } +
+        steps(bottom + TileSize, top, TileSize).map { Line(Point(left, it), Point(right, it), seam) }
 }
 
 private fun Rect.grout(

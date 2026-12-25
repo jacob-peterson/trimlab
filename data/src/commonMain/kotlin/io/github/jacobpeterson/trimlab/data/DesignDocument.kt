@@ -98,6 +98,7 @@ private data class OpeningDocument(
     val sheen: Sheen,
     val overPhoto: Boolean = false,
     val tileWidth: Long = DefaultTileWidth.ticks,
+    val borderFinish: WallFinish? = null,
 )
 
 @Serializable
@@ -253,6 +254,7 @@ private fun WallDesign.document() =
                     it.sheen,
                     it.overPhoto,
                     it.tileWidth.ticks,
+                    it.borderFinish,
                 )
             },
         wallOverPhoto = wallOverPhoto,
@@ -282,6 +284,7 @@ private fun DesignDocument.design() =
                     sheen = it.sheen,
                     overPhoto = it.overPhoto,
                     tileWidth = Length(it.tileWidth),
+                    borderFinish = it.borderFinish,
                 )
             },
         wallOverPhoto = wallOverPhoto,

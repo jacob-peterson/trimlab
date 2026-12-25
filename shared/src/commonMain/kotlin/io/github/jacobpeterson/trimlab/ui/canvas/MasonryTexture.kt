@@ -14,6 +14,7 @@ import androidx.compose.ui.unit.IntOffset
 import androidx.compose.ui.unit.IntSize
 import io.github.jacobpeterson.tapeline.Length
 import io.github.jacobpeterson.trimlab.model.WallFinish
+import io.github.jacobpeterson.trimlab.scene.Point
 import io.github.jacobpeterson.trimlab.scene.SceneElement.Masonry
 import io.github.jacobpeterson.trimlab.scene.view.Viewport
 import io.github.jacobpeterson.trimlab.ui.color.toColor
@@ -22,6 +23,7 @@ import io.github.jacobpeterson.trimlab.ui.resources.Res
 import kotlinx.coroutines.runBlocking
 import org.jetbrains.compose.resources.decodeToImageBitmap
 import kotlin.math.ceil
+import kotlin.math.floor
 
 internal class MasonryTexture(
     private val name: String,
@@ -59,16 +61,17 @@ internal fun DrawScope.drawMasonry(
     masonry: Masonry,
     shrunk: ScaleFactor,
 ) = clipPath(viewport.outlineOf(masonry.within)) {
-    val wall = viewport.toScreen(masonry.within)
+    val area = viewport.toScreen(masonry.within)
+    val origin = viewport.toScreen(WallOrigin)
     val across = viewport.toScreen(TileWidth)
     val tile = masonry.material.texture.tileFor(across * minOf(shrunk.scaleX, shrunk.scaleY))
     val scale = across / tile.width
-    val columns = ceil(wall.width / across).toInt()
-    val rows = ceil(wall.height / (tile.height * scale)).toInt()
-    val corners =
-        List(rows) { row -> List(columns) { IntOffset(it * tile.width, -(row + 1) * tile.height) } }.flatten()
+    val up = tile.height * scale
+    val columns = floor((area.left - origin.x) / across).toInt()..<ceil((area.right - origin.x) / across).toInt()
+    val rows = floor((area.top - origin.y) / up).toInt()..<ceil((area.bottom - origin.y) / up).toInt()
+    val corners = rows.flatMap { row -> columns.map { IntOffset(it * tile.width, row * tile.height) } }
     withTransform({
-        translate(wall.left, wall.bottom)
+        translate(origin.x, origin.y)
         scale(scale, scale, Offset.Zero)
     }) {
         corners.forEach { drawOverlapping(tile, it, masonry.tint.toColor()) }
@@ -108,4 +111,5 @@ private val Textures =
 
 private const val FULL_BORDER = 16
 private const val SMALLER_SIZES = 4
+private val WallOrigin = Point(Length.Zero, Length.Zero)
 private val TileWidth = Length.inches(128)

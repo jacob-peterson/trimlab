@@ -28,6 +28,7 @@ import io.github.jacobpeterson.trimlab.ui.AppIcon
 import io.github.jacobpeterson.trimlab.ui.EditorAction
 import io.github.jacobpeterson.trimlab.ui.SampleDesigns
 import io.github.jacobpeterson.trimlab.ui.canvas.toTapeline
+import io.github.jacobpeterson.trimlab.ui.color.BorderFinishPicker
 import io.github.jacobpeterson.trimlab.ui.color.ColorPicker
 import io.github.jacobpeterson.trimlab.ui.theme.TrimLabPreview
 
@@ -48,7 +49,7 @@ internal fun OpeningSettings(
                 if (opening.kind == OpeningKind.FIREPLACE) {
                     OpeningValueRow(state, OpeningValue.tile(opening), onAction)
                     Text(
-                        "Width and height include the tile",
+                        "Width and height include the border",
                         style = MaterialTheme.typography.bodySmall,
                         color = MaterialTheme.colorScheme.onSurfaceVariant,
                     )
@@ -59,7 +60,12 @@ internal fun OpeningSettings(
                 if (!opening.kind.standsOnFloor) OpeningValueRow(state, OpeningValue.sill(opening), onAction)
             }
         }
-        opening.kind.colorLabel?.let { label ->
+        if (opening.kind == OpeningKind.FIREPLACE) {
+            BorderFinishPicker(opening.borderFinish, opening.color, {
+                onAction(EditorAction.SetBorderFinish(opening.id, it))
+            }, contentPadding = contentPadding)
+        }
+        opening.kind.colorLabel?.takeIf { opening.borderFinish?.ownColor == null }?.let { label ->
             ColorPicker(label, opening.color, {
                 onAction(EditorAction.SetOpeningColor(opening.id, it))
             }, contentPadding = contentPadding)
@@ -107,7 +113,7 @@ private class OpeningValue(
         fun fromLeft(opening: Opening) =
             OpeningValue("From left", HandleId.OpeningPosition(opening.id), opening.width / 2)
 
-        fun tile(opening: Opening) = OpeningValue("Tile width", HandleId.TileWidth(opening.id), opening.left)
+        fun tile(opening: Opening) = OpeningValue("Border width", HandleId.TileWidth(opening.id), opening.left)
 
         fun sill(opening: Opening) = OpeningValue("Sill height", HandleId.OpeningSill(opening.id), Length.Zero)
     }
@@ -118,7 +124,7 @@ private val OpeningKind.colorLabel: String?
         when (this) {
             OpeningKind.WINDOW -> "Frame color"
             OpeningKind.DOOR, OpeningKind.OUTLET -> "Color"
-            OpeningKind.FIREPLACE -> "Tile color"
+            OpeningKind.FIREPLACE -> "Border color"
             OpeningKind.DOORWAY -> null
         }
 

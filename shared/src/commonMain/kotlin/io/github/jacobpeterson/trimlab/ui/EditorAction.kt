@@ -128,6 +128,11 @@ sealed interface EditorAction {
         val opening: OpeningId?,
     ) : EditorAction
 
+    data class SetBorderFinish(
+        val opening: OpeningId,
+        val finish: WallFinish?,
+    ) : EditorAction
+
     data class SetOpeningColor(
         val opening: OpeningId,
         val color: Rgb,

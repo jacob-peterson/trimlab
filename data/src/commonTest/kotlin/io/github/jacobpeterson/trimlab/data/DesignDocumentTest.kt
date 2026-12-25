@@ -153,6 +153,7 @@ class DesignDocumentTest {
                 OpeningKind.FIREPLACE,
                 Length.inches(48),
                 tileWidth = Length.inches(9),
+                borderFinish = WallFinish.FIELDSTONE,
             )
         val design = everything.copy(openings = listOf(fireplace))
 

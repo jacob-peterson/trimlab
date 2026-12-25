@@ -23,12 +23,18 @@ fun WallFinish.covering(
     val color = lit(colorOver(paint))
     val texture =
         if (masonry) {
-            listOf(Masonry(wall, this, tint = if (ownColor == null) color else lit(White)))
+            listOf(masonryOn(wall, paint, lit))
         } else {
             textureOn(wall, color.ink)
         }
     return listOf(Fill(wall, color)) + texture
 }
+
+internal fun WallFinish.masonryOn(
+    area: Rect,
+    paint: Rgb,
+    lit: (Rgb) -> Rgb = { it },
+) = Masonry(area, this, tint = lit(if (ownColor == null) paint else White))
 
 private fun WallFinish.textureOn(
     wall: Rect,

@@ -365,6 +365,42 @@ class ScreenshotTest {
         }
 
     @Test
+    fun everyFireplaceBorder() =
+        capture("fireplace-borders", WoodWalls, dark = false) {
+            fun bordered(
+                finish: WallFinish?,
+                color: Rgb = OpeningKind.FIREPLACE.defaultColor,
+                design: WallDesign = SampleDesigns.fireplaceWall,
+            ) = design.copy(
+                openings =
+                    design.openings.map {
+                        it.copy(borderFinish = finish, color = color, tileWidth = Length.inches(9))
+                    },
+            )
+            Column(it) {
+                listOf(
+                    bordered(null) to bordered(WallFinish.RED_BRICK),
+                    bordered(WallFinish.WHITEWASHED_BRICK) to
+                        bordered(WallFinish.PAINTED_BRICK, Rgb(0x2C3A4F)),
+                    bordered(WallFinish.FIELDSTONE) to
+                        bordered(
+                            WallFinish.STACKED_STONE,
+                            design = SampleDesigns.fireplaceWall.copy(wallFinish = WallFinish.STACKED_STONE),
+                        ),
+                ).forEach { (left, right) ->
+                    Row(Modifier.weight(1f)) {
+                        WallCanvas(left, Modifier.weight(1f).fillMaxSize())
+                        WallCanvas(right, Modifier.weight(1f).fillMaxSize())
+                    }
+                }
+                Row(Modifier.weight(1f)) {
+                    WallCanvas(bordered(WallFinish.LIMESTONE), Modifier.weight(1f).fillMaxSize())
+                    OnAPhoto(bordered(WallFinish.STACKED_STONE), Modifier.weight(1f))
+                }
+            }
+        }
+
+    @Test
     fun brickInTheWallSettings() =
         capture("brick-settings", DpSize(400.dp, 420.dp), dark = false) {
             Surface(it) {

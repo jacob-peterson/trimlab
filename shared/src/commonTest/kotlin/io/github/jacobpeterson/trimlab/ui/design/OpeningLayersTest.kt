@@ -24,6 +24,7 @@ import io.github.jacobpeterson.trimlab.model.OpeningId
 import io.github.jacobpeterson.trimlab.model.OpeningKind
 import io.github.jacobpeterson.trimlab.model.Rgb
 import io.github.jacobpeterson.trimlab.model.WallDesign
+import io.github.jacobpeterson.trimlab.model.WallFinish
 import io.github.jacobpeterson.trimlab.scene.Point
 import io.github.jacobpeterson.trimlab.scene.handles.HandleId
 import io.github.jacobpeterson.trimlab.ui.ComposeUiTest
@@ -75,6 +76,36 @@ class OpeningLayersTest : ComposeUiTest() {
             )
             onNodeWithText("Frame color").assertExists()
             onNodeWithText("Sill height").assertExists()
+        }
+
+    @Test
+    fun aStoneFireplaceBorderHasNoColorToPick() =
+        runComposeUiTest {
+            val viewModel = show(SampleDesigns.fireplaceWall)
+            onNodeWithText("Fireplace").performSemanticsAction(SemanticsActions.OnClick)
+            waitForIdle()
+            onNodeWithText("Border color").assertExists()
+
+            onNodeWithContentDescription("Stacked stone").performSemanticsAction(SemanticsActions.OnClick)
+            waitForIdle()
+
+            assertEquals(
+                WallFinish.STACKED_STONE,
+                viewModel.state.value.design.openings
+                    .single()
+                    .borderFinish,
+            )
+            onNodeWithText("Border color").assertDoesNotExist()
+
+            onNodeWithContentDescription("Tile").performSemanticsAction(SemanticsActions.OnClick)
+            waitForIdle()
+
+            assertNull(
+                viewModel.state.value.design.openings
+                    .single()
+                    .borderFinish,
+            )
+            onNodeWithText("Border color").assertExists()
         }
 
     @Test
