@@ -5,6 +5,7 @@ import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
@@ -42,6 +43,7 @@ import io.github.jacobpeterson.trimlab.model.WallDesign
 import io.github.jacobpeterson.trimlab.model.WallFinish
 import io.github.jacobpeterson.trimlab.model.WallPhoto
 import io.github.jacobpeterson.trimlab.model.Wood
+import io.github.jacobpeterson.trimlab.model.style.WallStyle
 import io.github.jacobpeterson.trimlab.model.trim.Baseboard
 import io.github.jacobpeterson.trimlab.model.trim.BuiltIn
 import io.github.jacobpeterson.trimlab.model.trim.BuiltInStyle
@@ -415,6 +417,47 @@ class ScreenshotTest {
                 Row(Modifier.weight(1f)) {
                     InARoom(studio, Room.STUDIO, Modifier.weight(1f))
                     InARoom(empty, Room.EMPTY, Modifier.weight(1f))
+                }
+            }
+        }
+
+    @Test
+    fun everyStyle() = everyStyleOn("styles", SampleDesigns.emptyWall)
+
+    @Test
+    fun everyStyleAroundADoorAndAWindow() =
+        everyStyleOn(
+            "styles-around-openings",
+            SampleDesigns.casingWall.copy(wall = Wall(Length.feetAndInches(16), Length.feetAndInches(9))),
+        )
+
+    private fun everyStyleOn(
+        name: String,
+        wall: WallDesign,
+    ) = capture(name, DpSize(1200.dp, 1200.dp), dark = false) {
+        Column(it) {
+            WallStyle.entries.map { style -> style.on(wall) }.chunked(3).forEach { row ->
+                Row(Modifier.weight(1f)) {
+                    row.forEach { design -> WallCanvas(design, Modifier.weight(1f).fillMaxSize()) }
+                    repeat(3 - row.size) { Spacer(Modifier.weight(1f)) }
+                }
+            }
+        }
+    }
+
+    @Test
+    fun stylesInEveryRoom() =
+        capture("styles-in-rooms", DpSize(1200.dp, 2000.dp), dark = false) {
+            val shown = WallStyle.entries.zip(List(WallStyle.entries.size) { n -> Room.entries[n % Room.entries.size] })
+            Column(it) {
+                shown.chunked(2).forEach { row ->
+                    Row(Modifier.weight(1f)) {
+                        row.forEach { (style, room) ->
+                            val design = style.on(SampleDesigns.emptyWall.copy(wall = room.wall))
+                            InARoom(design, room, Modifier.weight(1f))
+                        }
+                        repeat(2 - row.size) { Spacer(Modifier.weight(1f)) }
+                    }
                 }
             }
         }

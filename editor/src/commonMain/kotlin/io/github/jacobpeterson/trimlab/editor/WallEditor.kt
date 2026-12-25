@@ -21,10 +21,12 @@ import io.github.jacobpeterson.trimlab.model.WallFinish
 import io.github.jacobpeterson.trimlab.model.allows
 import io.github.jacobpeterson.trimlab.model.arranged
 import io.github.jacobpeterson.trimlab.model.ceiling
+import io.github.jacobpeterson.trimlab.model.freshLayerId
 import io.github.jacobpeterson.trimlab.model.measurementsOf
 import io.github.jacobpeterson.trimlab.model.newOpening
 import io.github.jacobpeterson.trimlab.model.repainted
 import io.github.jacobpeterson.trimlab.model.spanOf
+import io.github.jacobpeterson.trimlab.model.style.WallStyle
 import io.github.jacobpeterson.trimlab.model.trim.Balance
 import io.github.jacobpeterson.trimlab.model.trim.BuiltIn
 import io.github.jacobpeterson.trimlab.model.trim.BuiltInStyle
@@ -397,6 +399,11 @@ class WallEditor(
     )
 }
 
+fun WallEditor.applyStyle(style: WallStyle) {
+    select(null)
+    edit(style.on(state.value.design))
+}
+
 fun WallEditor.setUnits(units: UnitSystem) {
     val design = state.value.design
     edit(design.copy(units = units))
@@ -541,16 +548,6 @@ private fun WallDesign.withShelves(
 ): WallDesign? = withSpec(id) { (it as? Shelves)?.let(change) }
 
 private fun Shelves.evenlySpaced(grid: Precision): Shelves = copy(gap = gap.roundTo(grid))
-
-private fun WallDesign.freshLayerId(spec: TrimSpec): LayerId {
-    val base = spec.kind.slug
-    val taken = layers.mapTo(mutableSetOf()) { it.id.value }
-    val name =
-        generateSequence(1) { it + 1 }
-            .map { n -> if (n == 1) base else "$base-$n" }
-            .first { it !in taken }
-    return LayerId(name)
-}
 
 private fun WallDesign.withLayer(
     id: LayerId,

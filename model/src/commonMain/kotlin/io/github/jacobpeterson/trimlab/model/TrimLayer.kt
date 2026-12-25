@@ -29,3 +29,13 @@ data class TrimLayer(
         val DefaultColor = Rgb(0xFAF8F4)
     }
 }
+
+fun WallDesign.freshLayerId(spec: TrimSpec): LayerId {
+    val base = spec.kind.slug
+    val taken = layers.mapTo(mutableSetOf()) { it.id.value }
+    val name =
+        generateSequence(1) { it + 1 }
+            .map { n -> if (n == 1) base else "$base-$n" }
+            .first { it !in taken }
+    return LayerId(name)
+}

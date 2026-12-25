@@ -71,6 +71,7 @@ import io.github.jacobpeterson.trimlab.ui.WALL
 import io.github.jacobpeterson.trimlab.ui.beneath
 import io.github.jacobpeterson.trimlab.ui.bottomControlsLift
 import io.github.jacobpeterson.trimlab.ui.canvas.WallPadding
+import io.github.jacobpeterson.trimlab.ui.displayName
 import io.github.jacobpeterson.trimlab.ui.layers.AddTrimSheet
 import io.github.jacobpeterson.trimlab.ui.layers.LayerPanel
 import io.github.jacobpeterson.trimlab.ui.layers.WallSection
@@ -411,7 +412,10 @@ fun DesignScreen(
         AddMenu(
             menu = menu,
             state = state,
-            onAction = onAction,
+            onAction = { action ->
+                onAction(action)
+                if (action is EditorAction.ApplyStyle) offerUndo("${action.style.displayName} applied")
+            },
             onClose = { adding = false },
             contentPadding = contentPadding,
             photo =

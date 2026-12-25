@@ -223,6 +223,10 @@ internal fun AddTrimSheet(
                 .bottomInsetPadding()
                 .padding(bottom = 12.dp),
         ) {
+            StylePicker(state.design, photo, onStyle = {
+                onAction(EditorAction.ApplyStyle(it))
+                onClose()
+            }, contentPadding = contentPadding)
             TrimPicker(state, onAction, contentPadding = contentPadding, photo = photo, onAdded = onClose)
         }
     }

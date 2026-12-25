@@ -14,6 +14,7 @@ import io.github.jacobpeterson.trimlab.model.TrimLayer
 import io.github.jacobpeterson.trimlab.model.WallDesign
 import io.github.jacobpeterson.trimlab.model.WallFinish
 import io.github.jacobpeterson.trimlab.model.Wood
+import io.github.jacobpeterson.trimlab.model.style.WallStyle
 import io.github.jacobpeterson.trimlab.model.trim.BuiltIn
 import io.github.jacobpeterson.trimlab.model.trim.BuiltInStyle
 import io.github.jacobpeterson.trimlab.model.trim.MantelStyle
@@ -100,6 +101,22 @@ internal val TrimKind.displayName: String
             TrimKind.BUILT_IN -> "Built-in cabinets"
             TrimKind.TELEVISION -> "TV"
             TrimKind.SPEAKERS -> "Speakers"
+        }
+
+internal val WallStyle.displayName: String
+    get() =
+        when (this) {
+            WallStyle.MODERN_FARMHOUSE -> "Modern farmhouse"
+            WallStyle.PARISIAN -> "Parisian apartment"
+            WallStyle.JAPANDI -> "Japandi media wall"
+            WallStyle.MOODY_LIBRARY -> "Moody library"
+            WallStyle.CLASSIC_COLONIAL -> "Classic colonial"
+            WallStyle.CRAFTSMAN -> "Craftsman"
+            WallStyle.WARM_MINIMAL -> "Warm minimal"
+            WallStyle.ENGLISH_COTTAGE -> "English cottage"
+            WallStyle.INDUSTRIAL_LOFT -> "Industrial loft"
+            WallStyle.COASTAL -> "Coastal"
+            WallStyle.COLOR_DRENCHED -> "Color drenched"
         }
 
 internal val Profile.displayName: String

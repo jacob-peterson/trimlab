@@ -35,6 +35,7 @@ import io.github.jacobpeterson.trimlab.model.LayerId
 import io.github.jacobpeterson.trimlab.model.Measurement
 import io.github.jacobpeterson.trimlab.model.OpeningKind
 import io.github.jacobpeterson.trimlab.model.WallDesign
+import io.github.jacobpeterson.trimlab.model.style.WallStyle
 import io.github.jacobpeterson.trimlab.ui.ComposeUiTest
 import io.github.jacobpeterson.trimlab.ui.EditorAction
 import io.github.jacobpeterson.trimlab.ui.PlatformModalStyle
@@ -96,6 +97,26 @@ class DesignScreenTest : ComposeUiTest() {
             assertEquals(1, viewModel.state.value.design.layers.size)
             onNodeWithText("A blank wall").assertDoesNotExist()
             onNodeWithTag(ADD_TRIM_SHEET).assertDoesNotExist()
+        }
+
+    @Test
+    fun pickingAStyleDressesTheWallAndTheSnackbarTakesItBack() =
+        runComposeUiTest {
+            val viewModel = showDesign(SampleDesigns.chairRailWall)
+
+            onNodeWithTag(ADD_BUTTON).performClick()
+            waitForIdle()
+            onNodeWithContentDescription("Use Modern farmhouse").assertIsDisplayed().performClick()
+            waitForIdle()
+
+            assertEquals(WallStyle.MODERN_FARMHOUSE.on(SampleDesigns.chairRailWall), viewModel.state.value.design)
+            onNodeWithTag(ADD_TRIM_SHEET).assertDoesNotExist()
+            onNodeWithText("Modern farmhouse applied").assertIsDisplayed()
+
+            onNodeWithText("Undo").performClick()
+            waitForIdle()
+
+            assertEquals(SampleDesigns.chairRailWall, viewModel.state.value.design)
         }
 
     @Test

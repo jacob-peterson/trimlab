@@ -38,7 +38,7 @@ fun EmptyWallInvite(
         ) {
             Text("A blank wall", style = MaterialTheme.typography.titleMedium)
             Text(
-                "Add trim, or a door, window or outlet, to start",
+                "Pick a style, or add trim, a door, a window or an outlet",
                 style = MaterialTheme.typography.bodyMedium,
                 color = MaterialTheme.colorScheme.onSurfaceVariant,
                 textAlign = TextAlign.Center,

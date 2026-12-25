@@ -14,6 +14,7 @@ import io.github.jacobpeterson.trimlab.model.UnitSystem
 import io.github.jacobpeterson.trimlab.model.Wall
 import io.github.jacobpeterson.trimlab.model.WallFinish
 import io.github.jacobpeterson.trimlab.model.WallPhoto
+import io.github.jacobpeterson.trimlab.model.style.WallStyle
 import io.github.jacobpeterson.trimlab.model.trim.Balance
 import io.github.jacobpeterson.trimlab.model.trim.BuiltInStyle
 import io.github.jacobpeterson.trimlab.model.trim.MantelStyle
@@ -48,6 +49,10 @@ sealed interface EditorAction {
     data class AddLayer(
         val spec: TrimSpec,
         val finish: Finish,
+    ) : EditorAction
+
+    data class ApplyStyle(
+        val style: WallStyle,
     ) : EditorAction
 
     data class AddOpening(

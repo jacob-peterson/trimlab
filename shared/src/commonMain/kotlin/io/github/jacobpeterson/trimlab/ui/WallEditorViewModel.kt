@@ -9,6 +9,7 @@ import io.github.jacobpeterson.trimlab.data.DesignStore
 import io.github.jacobpeterson.trimlab.data.SavedDesign
 import io.github.jacobpeterson.trimlab.editor.EditorState
 import io.github.jacobpeterson.trimlab.editor.WallEditor
+import io.github.jacobpeterson.trimlab.editor.applyStyle
 import io.github.jacobpeterson.trimlab.editor.cancelScrub
 import io.github.jacobpeterson.trimlab.editor.endScrub
 import io.github.jacobpeterson.trimlab.editor.setBayCount
@@ -101,6 +102,7 @@ class WallEditorViewModel(
             is EditorAction.RenameDesign -> rename(action.name)
             is EditorAction.Select -> editor.select(action.layer)
             is EditorAction.AddLayer -> editor.addLayer(action.spec, action.finish)
+            is EditorAction.ApplyStyle -> editor.applyStyle(action.style)
             is EditorAction.AddOpening -> editor.addOpening(action.kind, action.color)
             is EditorAction.AddOpeningsAt -> editor.addOpeningsAt(action.holes)
             is EditorAction.DeleteOpening -> editor.deleteOpening(action.opening)
