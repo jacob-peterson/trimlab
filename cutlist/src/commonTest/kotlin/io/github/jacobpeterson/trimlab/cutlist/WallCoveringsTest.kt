@@ -2,6 +2,9 @@ package io.github.jacobpeterson.trimlab.cutlist
 
 import io.github.jacobpeterson.tapeline.Length
 import io.github.jacobpeterson.trimlab.model.LayerId
+import io.github.jacobpeterson.trimlab.model.Opening
+import io.github.jacobpeterson.trimlab.model.OpeningId
+import io.github.jacobpeterson.trimlab.model.OpeningKind
 import io.github.jacobpeterson.trimlab.model.Rgb
 import io.github.jacobpeterson.trimlab.model.TrimLayer
 import io.github.jacobpeterson.trimlab.model.UnitSystem
@@ -25,6 +28,7 @@ class WallCoveringsTest {
     fun aPaintedWallNeedsNoOtherCovering() {
         assertEquals(emptyList(), bare.wallpapers())
         assertEquals(emptyList(), bare.limewashes())
+        assertEquals(emptyList(), bare.masonry())
     }
 
     @Test
@@ -44,6 +48,32 @@ class WallCoveringsTest {
 
         assertEquals(listOf(3), tall.copy(wallFinish = WallFinish.STRIPES).rolls())
         assertEquals(listOf(4), tall.copy(wallFinish = WallFinish.LEAVES).rolls())
+    }
+
+    @Test
+    fun stoneCoversTheWallAroundItsOpenings() {
+        val doorway =
+            Opening(
+                OpeningId("doorway"),
+                OpeningKind.DOORWAY,
+                left = Length.inches(24),
+                bottom = Length.Zero,
+                width = Length.inches(36),
+                height = Length.inches(80),
+            )
+        val stone = bare.copy(wallFinish = WallFinish.STACKED_STONE, openings = listOf(doorway)).masonry().single()
+
+        assertEquals(WallFinish.STACKED_STONE, stone.material)
+        assertEquals(144.0 * 96 - 36 * 80, stone.squareInches)
+    }
+
+    @Test
+    fun paintedBrickNeedsPaintToo() {
+        val painted = bare.copy(wallFinish = WallFinish.PAINTED_BRICK)
+
+        assertEquals(bare.wallColor, painted.masonry().single().color)
+        assertEquals(bare.paints(), painted.paints())
+        assertEquals(emptyList(), bare.copy(wallFinish = WallFinish.RED_BRICK).paints())
     }
 
     @Test

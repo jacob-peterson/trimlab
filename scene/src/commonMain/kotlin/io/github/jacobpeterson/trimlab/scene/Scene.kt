@@ -84,6 +84,8 @@ enum class Axis {
 }
 
 sealed interface SceneElement {
+    sealed interface Texture : SceneElement
+
     data class Fill(
         val rect: Rect,
         val color: Rgb,
@@ -133,7 +135,7 @@ sealed interface SceneElement {
         val color: Rgb,
         internal val seed: Int,
         internal val contrast: Float = 1f,
-    ) : SceneElement {
+    ) : Texture {
         private val growth by lazy { Growth(seed) }
 
         val tone: Float get() = growth.tone * contrast
@@ -143,7 +145,7 @@ sealed interface SceneElement {
 
     data class Cloud(
         val within: Rect,
-    ) : SceneElement {
+    ) : Texture {
         val patches: List<Patch> by lazy { patchesOn(within) }
     }
 
@@ -151,8 +153,16 @@ sealed interface SceneElement {
         val within: Rect,
         val pattern: WallFinish,
         val ink: Rgb,
-    ) : SceneElement {
+    ) : Texture {
         val shapes: List<List<Point>> by lazy { pattern.printOn(within) }
+    }
+
+    data class Masonry(
+        val within: Rect,
+        val material: WallFinish,
+        val tint: Rgb,
+    ) : Texture {
+        val shadeOnDarkPaint: Float get() = 1 - tint.brightness.toFloat()
     }
 
     data class CastShadow(

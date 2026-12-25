@@ -135,6 +135,14 @@ class CutListScreenTest : ComposeUiTest() {
         }
 
     @Test
+    fun brickIsMeasuredByAreaEvenOnABareWall() =
+        runComposeUiTest {
+            show(SampleDesigns.state(SampleDesigns.emptyWall.copy(wallFinish = WallFinish.RED_BRICK)))
+
+            assertEquals(listOf("96 sq ft | Red brick | Wall"), onAllNodesWithTag(MASONRY).lines())
+        }
+
+    @Test
     fun limewashIsListedWithThePaint() =
         runComposeUiTest {
             show(SampleDesigns.state(SampleDesigns.chairRailWall.copy(wallFinish = WallFinish.LIMEWASH)))

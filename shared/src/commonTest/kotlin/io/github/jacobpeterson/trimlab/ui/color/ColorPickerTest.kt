@@ -77,6 +77,20 @@ class ColorPickerTest : ComposeUiTest() {
         }
 
     @Test
+    fun aWallColorIsOfferedOnlyWhereItShows() =
+        runComposeUiTest {
+            showPickers()
+
+            onNodeWithContentDescription("Red brick").performScrollTo().performClick()
+            waitForIdle()
+            onNodeWithContentDescription("Sage").assertDoesNotExist()
+
+            onNodeWithContentDescription("Painted brick").performScrollTo().performClick()
+            waitForIdle()
+            onNodeWithContentDescription("Sage").assertExists()
+        }
+
+    @Test
     fun aSelectedLayerSwitchesBetweenWoodAndPaint() =
         runComposeUiTest {
             val viewModel = WallEditorViewModel(SampleDesigns.chairRailWall)

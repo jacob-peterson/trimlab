@@ -35,5 +35,7 @@ internal fun Rgb.brightened(percent: Int): Rgb {
     return Rgb((channel(16) shl 16) or (channel(8) shl 8) or channel(0))
 }
 
+internal val Rgb.brightness: Double get() = listOf(16, 8, 0).map { (hex shr it) and 0xFF }.average() / 0xFF
+
 internal val White = Rgb(0xFFFFFF)
 internal val Black = Rgb(0x000000)

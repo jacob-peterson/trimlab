@@ -2,6 +2,7 @@ package io.github.jacobpeterson.trimlab.ui.color
 
 import androidx.compose.foundation.horizontalScroll
 import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Row
@@ -19,6 +20,7 @@ import io.github.jacobpeterson.trimlab.model.Rgb
 import io.github.jacobpeterson.trimlab.model.WallFinish
 import io.github.jacobpeterson.trimlab.scene.covering
 import io.github.jacobpeterson.trimlab.ui.displayName
+import io.github.jacobpeterson.trimlab.ui.layers.shownFirst
 import io.github.jacobpeterson.trimlab.ui.theme.TrimLabPreview
 
 @Composable
@@ -30,21 +32,25 @@ internal fun WallFinishPicker(
     modifier: Modifier = Modifier,
     contentPadding: PaddingValues = PaddingValues(),
 ) {
+    val scroll = rememberScrollState()
+    val shownFirst = scroll.shownFirst()
     Column(modifier, verticalArrangement = Arrangement.spacedBy(6.dp)) {
         SwatchLabel(label, selected.displayName, Modifier.padding(contentPadding))
         Row(
-            Modifier.horizontalScroll(rememberScrollState()).padding(contentPadding).selectableGroup(),
+            Modifier.horizontalScroll(scroll).padding(contentPadding).selectableGroup(),
             horizontalArrangement = Arrangement.spacedBy(8.dp),
         ) {
             WallFinish.entries.forEach { finish ->
                 val sample = remember(finish, color) { finish.covering(Sample, color) }
-                Swatch(
-                    name = finish.displayName,
-                    fill = Modifier.sampleOf(sample, Sample),
-                    selected = finish == selected,
-                    clickLabel = "Use",
-                    onClick = { if (finish != selected) onPick(finish) },
-                )
+                Box(if (finish == selected) shownFirst else Modifier) {
+                    Swatch(
+                        name = finish.displayName,
+                        fill = Modifier.sampleOf(sample, Sample),
+                        selected = finish == selected,
+                        clickLabel = "Use",
+                        onClick = { if (finish != selected) onPick(finish) },
+                    )
+                }
             }
         }
     }

@@ -337,6 +337,48 @@ class ScreenshotTest {
         }
 
     @Test
+    fun everyBrickAndStone() =
+        capture("brick-and-stone", DpSize(800.dp, 1200.dp), dark = false) {
+            fun WallDesign.of(
+                finish: WallFinish,
+                color: Rgb = wallColor,
+            ) = copy(wallFinish = finish, wallColor = color)
+            Column(it) {
+                listOf(
+                    SampleDesigns.shelvesWall.of(WallFinish.RED_BRICK) to
+                        SampleDesigns.emptyWall.of(WallFinish.WHITEWASHED_BRICK),
+                    SampleDesigns.chairRailWall.of(WallFinish.PAINTED_BRICK, TrimLayer.DefaultColor) to
+                        SampleDesigns.shelvesWall.of(WallFinish.PAINTED_BRICK, Rgb(0x2C3A4F)),
+                    SampleDesigns.fireplaceWall.of(WallFinish.STACKED_STONE) to
+                        SampleDesigns.fireplaceWall.of(WallFinish.FIELDSTONE),
+                ).forEach { (left, right) ->
+                    Row(Modifier.weight(1f)) {
+                        WallCanvas(left, Modifier.weight(1f).fillMaxSize())
+                        WallCanvas(right, Modifier.weight(1f).fillMaxSize())
+                    }
+                }
+                Row(Modifier.weight(1f)) {
+                    WallCanvas(SampleDesigns.casingWall.of(WallFinish.LIMESTONE), Modifier.weight(1f).fillMaxSize())
+                    OnAPhoto(SampleDesigns.shelvesWall.of(WallFinish.RED_BRICK), Modifier.weight(1f))
+                }
+            }
+        }
+
+    @Test
+    fun brickInTheWallSettings() =
+        capture("brick-settings", DpSize(400.dp, 420.dp), dark = false) {
+            Surface(it) {
+                WallSection(
+                    SampleDesigns.state(SampleDesigns.emptyWall.copy(wallFinish = WallFinish.WHITEWASHED_BRICK)),
+                    open = true,
+                    onToggle = {},
+                    onAction = {},
+                    contentPadding = PaddingValues(horizontal = 16.dp),
+                )
+            }
+        }
+
+    @Test
     fun wallSettingsAboveAndBelowARail() =
         capture("wall-settings", DpSize(400.dp, 620.dp), dark = false) {
             Surface(it) {

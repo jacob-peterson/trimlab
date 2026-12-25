@@ -48,7 +48,11 @@ internal fun WallSection(
     val inset = contentPadding.plusHorizontal(WallInset)
     Column(modifier.fillMaxWidth().testTag(WALL_SECTION)) {
         LayerRow(
-            swatch = listOfNotNull(design.wallColor, design.lowerWall()?.color).map { it.toColor() },
+            swatch =
+                listOfNotNull(
+                    design.wallFinish.colorOver(design.wallColor),
+                    design.lowerWall()?.let { it.finish.colorOver(it.color) },
+                ).map { it.toColor() },
             name = "Wall",
             summary = "${design.wall.width.format(format)} × ${design.wall.height.format(format)}",
             selected = open,

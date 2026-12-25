@@ -55,6 +55,24 @@ private fun SceneElement.paintBetween(
             )
         }
 
+        this is SceneElement.Texture && to is SceneElement.Texture -> {
+            textureBetween(to, t)
+        }
+
+        this is SceneElement.CastShadow && to is SceneElement.CastShadow -> {
+            between(to, t)
+        }
+
+        else -> {
+            null
+        }
+    }
+
+private fun SceneElement.Texture.textureBetween(
+    to: SceneElement.Texture,
+    t: Float,
+): SceneElement? =
+    when {
         this is SceneElement.Grain && to is SceneElement.Grain -> {
             to.copy(corners = corners.zip(to.corners) { a, b -> a.between(b, t) }, color = color.between(to.color, t))
         }
@@ -67,8 +85,8 @@ private fun SceneElement.paintBetween(
             to.copy(within = within.between(to.within, t), ink = ink.between(to.ink, t))
         }
 
-        this is SceneElement.CastShadow && to is SceneElement.CastShadow -> {
-            between(to, t)
+        this is SceneElement.Masonry && to is SceneElement.Masonry -> {
+            to.copy(within = within.between(to.within, t), tint = tint.between(to.tint, t))
         }
 
         else -> {

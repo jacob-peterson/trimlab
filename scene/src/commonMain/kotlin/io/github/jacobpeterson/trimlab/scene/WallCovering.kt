@@ -7,6 +7,7 @@ import io.github.jacobpeterson.trimlab.model.WallFinish
 import io.github.jacobpeterson.trimlab.scene.SceneElement.Cloud
 import io.github.jacobpeterson.trimlab.scene.SceneElement.Fill
 import io.github.jacobpeterson.trimlab.scene.SceneElement.Grain
+import io.github.jacobpeterson.trimlab.scene.SceneElement.Masonry
 import io.github.jacobpeterson.trimlab.scene.SceneElement.Print
 import kotlin.math.PI
 import kotlin.math.cos
@@ -16,25 +17,32 @@ import kotlin.random.Random
 
 fun WallFinish.covering(
     wall: Rect,
-    color: Rgb,
-): List<SceneElement> = listOf(Fill(wall, color)) + textureOn(wall, color.ink)
+    paint: Rgb,
+    lit: (Rgb) -> Rgb = { it },
+): List<SceneElement> {
+    val color = lit(colorOver(paint))
+    val texture =
+        if (masonry) {
+            listOf(Masonry(wall, this, tint = if (ownColor == null) color else lit(White)))
+        } else {
+            textureOn(wall, color.ink)
+        }
+    return listOf(Fill(wall, color)) + texture
+}
 
 private fun WallFinish.textureOn(
     wall: Rect,
     ink: Rgb,
 ): List<SceneElement> =
     when (this) {
-        WallFinish.PAINT -> emptyList()
         WallFinish.LIMEWASH -> listOf(Cloud(wall))
         WallFinish.STRIPES, WallFinish.TRELLIS, WallFinish.LEAVES -> listOf(Print(wall, this, ink))
         WallFinish.GRASSCLOTH -> wall.dropsOfCloth().mapIndexed { drop, cloth -> cloth.woven(ink, drop) }
+        else -> emptyList()
     }
 
 private val Rgb.ink: Rgb
-    get() {
-        val channels = listOf(16, 8, 0).map { (hex shr it) and 0xFF }
-        return if (channels.average() > DARK_WALL) toward(Black, INK_ON_LIGHT) else toward(White, INK_ON_DARK)
-    }
+    get() = if (brightness > DARK_WALL) toward(Black, INK_ON_LIGHT) else toward(White, INK_ON_DARK)
 
 private fun Rect.dropsOfCloth(): List<Rect> =
     generateSequence(left) { it + ClothWidth }
@@ -79,7 +87,7 @@ internal fun WallFinish.printOn(wall: Rect): List<List<Point>> =
         WallFinish.STRIPES -> cells(wall, StripePair, wall.height).map { (_, _, corner) -> stripe(corner, wall.height) }
         WallFinish.TRELLIS -> cells(wall, TrellisWidth, repeat).flatMap { (_, _, corner) -> trellis(corner, repeat) }
         WallFinish.LEAVES -> cells(wall, SprigWidth, repeat).flatMap { (_, _, corner) -> sprigs(corner, repeat) }
-        WallFinish.PAINT, WallFinish.LIMEWASH, WallFinish.GRASSCLOTH -> emptyList()
+        else -> emptyList()
     }
 
 private val WallFinish.repeat: Length get() = checkNotNull(wallpaperRepeat)
@@ -183,7 +191,7 @@ private fun leaf(
     return edge(1) + edge(-1).reversed()
 }
 
-private const val DARK_WALL = 110
+private const val DARK_WALL = 110.0 / 0xFF
 private const val INK_ON_LIGHT = 16
 private const val INK_ON_DARK = 18
 private const val COLUMNS_APART = 1009

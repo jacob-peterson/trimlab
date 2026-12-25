@@ -26,6 +26,7 @@ import io.github.jacobpeterson.tapeline.format
 import io.github.jacobpeterson.trimlab.cutlist.Cut
 import io.github.jacobpeterson.trimlab.cutlist.EndCut
 import io.github.jacobpeterson.trimlab.cutlist.Limewash
+import io.github.jacobpeterson.trimlab.cutlist.Masonry
 import io.github.jacobpeterson.trimlab.cutlist.Material
 import io.github.jacobpeterson.trimlab.cutlist.Notch
 import io.github.jacobpeterson.trimlab.cutlist.Paint
@@ -37,6 +38,7 @@ import io.github.jacobpeterson.trimlab.cutlist.WallpaperRollWidth
 import io.github.jacobpeterson.trimlab.cutlist.WoodFinish
 import io.github.jacobpeterson.trimlab.cutlist.buyList
 import io.github.jacobpeterson.trimlab.cutlist.limewashes
+import io.github.jacobpeterson.trimlab.cutlist.masonry
 import io.github.jacobpeterson.trimlab.cutlist.paints
 import io.github.jacobpeterson.trimlab.cutlist.wallpapers
 import io.github.jacobpeterson.trimlab.cutlist.woodFinishes
@@ -59,6 +61,7 @@ import io.github.jacobpeterson.trimlab.ui.design.displayName
 import io.github.jacobpeterson.trimlab.ui.displayName
 import io.github.jacobpeterson.trimlab.ui.nameOf
 import io.github.jacobpeterson.trimlab.ui.theme.TrimLabPreview
+import kotlin.math.ceil
 
 @Composable
 fun CutListScreen(
@@ -74,6 +77,7 @@ fun CutListScreen(
     val paints = remember(design) { design.paints() }
     val limewashes = remember(design) { design.limewashes() }
     val wallpapers = remember(design) { design.wallpapers() }
+    val masonry = remember(design) { design.masonry() }
     val woodFinishes = remember(design) { design.woodFinishes() }
     val saved = LocalSavedColors.current.colors
     val sides = Modifier.padding(contentPadding)
@@ -94,6 +98,7 @@ fun CutListScreen(
                 modifier = sides,
             )
             WallpaperSection(wallpapers, design, saved, format, sides)
+            MasonrySection(masonry, design, saved, sides)
             return@EditingScreen
         }
         state.cutList.byLayer.forEach { (layer, cuts) ->
@@ -110,6 +115,7 @@ fun CutListScreen(
             limewashes.forEach { LimewashRow(it, design, saved) }
         }
         WallpaperSection(wallpapers, design, saved, format, sides)
+        MasonrySection(masonry, design, saved, sides)
         if (woodFinishes.isNotEmpty()) {
             Section("Wood", sides) {
                 woodFinishes.forEach { WoodRow(it, design) }
@@ -222,6 +228,38 @@ private fun WallpaperSection(
         )
     }
 }
+
+@Composable
+private fun MasonrySection(
+    masonry: List<Masonry>,
+    design: WallDesign,
+    saved: List<PaintColor>,
+    modifier: Modifier,
+) {
+    if (masonry.isEmpty()) return
+    Section("Brick and stone", modifier) {
+        masonry.forEach { material ->
+            val color = if (material.material.ownColor == null) ", ${colorName(material.color, saved)}" else ""
+            Line(
+                material.squareInches.areaIn(design.units),
+                material.material.displayName + color,
+                material.surfaces.joinToString(", ") { design.nameOf(it) },
+                tag = MASONRY,
+            )
+        }
+        Text(
+            "Not counting doors, windows and other openings. Buy about 10% extra for cuts.",
+            style = MaterialTheme.typography.bodySmall,
+            color = MaterialTheme.colorScheme.onSurfaceVariant,
+        )
+    }
+}
+
+private fun Double.areaIn(units: UnitSystem): String =
+    when (units) {
+        UnitSystem.IMPERIAL -> "${ceil(this / SQUARE_INCHES_PER_FOOT).toInt()} sq ft"
+        UnitSystem.METRIC -> "${ceil(this * SQUARE_METERS_PER_INCH * TENTHS) / TENTHS} m²"
+    }
 
 @Composable
 private fun WoodRow(
@@ -379,6 +417,10 @@ internal const val OFFCUT = "offcut"
 internal const val PAINT = "paint"
 internal const val WOOD = "wood"
 internal const val WALLPAPER = "wallpaper"
+internal const val MASONRY = "masonry"
+private const val SQUARE_INCHES_PER_FOOT = 144
+private const val SQUARE_METERS_PER_INCH = 0.00064516
+private const val TENTHS = 10
 
 @Preview(widthDp = 400, heightDp = 900)
 @Composable

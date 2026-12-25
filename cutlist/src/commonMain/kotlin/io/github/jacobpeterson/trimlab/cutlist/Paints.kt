@@ -38,7 +38,10 @@ data class WoodFinish(
 
 fun WallDesign.paints(): List<Paint> {
     val painted =
-        wallAreas().filter { it.finish == WallFinish.PAINT }.map { Triple(it.color, wallSheen, it.surface) } +
+        wallAreas()
+            .filter {
+                it.finish == WallFinish.PAINT || it.finish == WallFinish.PAINTED_BRICK
+            }.map { Triple(it.color, wallSheen, it.surface) } +
             cutLayers()
                 .filter { it.finish is Finish.Painted }
                 .map { Triple(it.color, it.sheen, Surface.Layer(it.id)) } +

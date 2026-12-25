@@ -96,23 +96,28 @@ fun WallColorPicker(
     val design = state.design
     val railed = design.hasRail()
     Column(modifier, verticalArrangement = Arrangement.spacedBy(12.dp)) {
-        ColorPicker(if (railed) "Wall above rail" else "Wall color", design.wallColor, {
-            onAction(EditorAction.SetWallColor(it))
-        }, contentPadding = contentPadding)
+        if (design.wallFinish.ownColor == null) {
+            ColorPicker(if (railed) "Wall above rail" else "Wall color", design.wallColor, {
+                onAction(EditorAction.SetWallColor(it))
+            }, contentPadding = contentPadding)
+        }
         WallFinishPicker(if (railed) "Finish above rail" else "Wall finish", design.wallFinish, design.wallColor, {
             onAction(EditorAction.SetWallFinish(it))
         }, contentPadding = contentPadding)
         if (!railed) return@Column
         val lower = design.lowerWall()
-        ColorPicker(
-            "Wall below rail",
-            lower?.color ?: design.wallColor,
-            { onAction(EditorAction.SetLowerWallColor(it)) },
-            contentPadding = contentPadding,
-        )
+        val lowerFinish = lower?.finish ?: design.wallFinish
+        if (lowerFinish.ownColor == null) {
+            ColorPicker(
+                "Wall below rail",
+                lower?.color ?: design.wallColor,
+                { onAction(EditorAction.SetLowerWallColor(it)) },
+                contentPadding = contentPadding,
+            )
+        }
         WallFinishPicker(
             "Finish below rail",
-            lower?.finish ?: design.wallFinish,
+            lowerFinish,
             lower?.color ?: design.wallColor,
             { onAction(EditorAction.SetLowerWallFinish(it)) },
             contentPadding = contentPadding,

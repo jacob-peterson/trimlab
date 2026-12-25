@@ -115,6 +115,12 @@ internal val WallFinish.displayName: String
             WallFinish.TRELLIS -> "Trellis wallpaper"
             WallFinish.LEAVES -> "Leaf wallpaper"
             WallFinish.GRASSCLOTH -> "Grasscloth wallpaper"
+            WallFinish.PAINTED_BRICK -> "Painted brick"
+            WallFinish.WHITEWASHED_BRICK -> "Whitewashed brick"
+            WallFinish.RED_BRICK -> "Red brick"
+            WallFinish.STACKED_STONE -> "Stacked stone"
+            WallFinish.FIELDSTONE -> "Fieldstone"
+            WallFinish.LIMESTONE -> "Limestone"
         }
 
 internal val Sheen.displayName: String

@@ -71,9 +71,9 @@ class SceneBuilder {
         val bounds = layout.bounds
         if (bounds.isEmpty) return Scene(bounds, emptyList())
 
-        fun covering(tint: (Rgb) -> Rgb) =
-            wallFinish.covering(bounds, tint(wallColor)) +
-                lowerWall?.let { it.finish.covering(bounds.copy(top = it.top), tint(it.color)) }.orEmpty()
+        fun covering(lit: (Rgb) -> Rgb) =
+            wallFinish.covering(bounds, wallColor, lit) +
+                lowerWall?.let { it.finish.covering(bounds.copy(top = it.top), it.color, lit) }.orEmpty()
 
         val overPhoto = layout.overPhoto(if (wallOverPhoto) covering { it.underRoomLight() } else emptyList())
         val elements =

@@ -47,10 +47,12 @@ import io.github.jacobpeterson.trimlab.scene.SceneElement.Floor
 import io.github.jacobpeterson.trimlab.scene.SceneElement.Grain
 import io.github.jacobpeterson.trimlab.scene.SceneElement.Light
 import io.github.jacobpeterson.trimlab.scene.SceneElement.Line
+import io.github.jacobpeterson.trimlab.scene.SceneElement.Masonry
 import io.github.jacobpeterson.trimlab.scene.SceneElement.Molding
 import io.github.jacobpeterson.trimlab.scene.SceneElement.Polygon
 import io.github.jacobpeterson.trimlab.scene.SceneElement.Print
 import io.github.jacobpeterson.trimlab.scene.SceneElement.Shadow
+import io.github.jacobpeterson.trimlab.scene.SceneElement.Texture
 import io.github.jacobpeterson.trimlab.scene.ScenePiece
 import io.github.jacobpeterson.trimlab.scene.ShadeStop
 import io.github.jacobpeterson.trimlab.scene.averagedOver
@@ -186,16 +188,8 @@ internal fun DrawScope.drawElements(
                 drawMolding(viewport, element, light, shrunk)
             }
 
-            is Grain -> {
-                drawGrain(viewport, element)
-            }
-
-            is Cloud -> {
-                drawCloud(viewport, element)
-            }
-
-            is Print -> {
-                drawPrint(viewport, element)
+            is Texture -> {
+                drawTexture(viewport, element, shrunk)
             }
 
             is CastShadow -> {
@@ -216,6 +210,17 @@ internal fun DrawScope.drawElements(
             }
         }
     }
+}
+
+private fun DrawScope.drawTexture(
+    viewport: Viewport,
+    texture: Texture,
+    shrunk: ScaleFactor,
+) = when (texture) {
+    is Grain -> drawGrain(viewport, texture)
+    is Cloud -> drawCloud(viewport, texture)
+    is Print -> drawPrint(viewport, texture)
+    is Masonry -> drawMasonry(viewport, texture, shrunk)
 }
 
 private fun DrawScope.drawWallRect(
@@ -374,7 +379,7 @@ private fun DrawScope.drawFade(
     )
 }
 
-private fun Viewport.outlineOf(rect: Rect): Path = Path().apply { addRect(toScreen(rect).toComposeRect()) }
+internal fun Viewport.outlineOf(rect: Rect): Path = Path().apply { addRect(toScreen(rect).toComposeRect()) }
 
 private fun Viewport.outlineOf(rects: List<Rect>): Path =
     rects.fold(Path()) { joined, rect -> joined + outlineOf(rect) }

@@ -12,6 +12,7 @@ import io.github.jacobpeterson.trimlab.model.WallFinish
 import io.github.jacobpeterson.trimlab.scene.SceneElement.Cloud
 import io.github.jacobpeterson.trimlab.scene.SceneElement.Fill
 import io.github.jacobpeterson.trimlab.scene.SceneElement.Grain
+import io.github.jacobpeterson.trimlab.scene.SceneElement.Masonry
 import io.github.jacobpeterson.trimlab.scene.SceneElement.Print
 import io.github.jacobpeterson.trimlab.scene.view.between
 import kotlin.test.Test
@@ -27,7 +28,7 @@ class WallCoveringTest {
 
     private fun scene(finish: WallFinish) = SceneBuilder().build(design.copy(wallFinish = finish))
 
-    private fun Scene.textures() = elements.filter { it is Cloud || it is Print || it is Grain }
+    private fun Scene.textures() = elements.filter { it is Cloud || it is Print || it is Grain || it is Masonry }
 
     @Test
     fun everyFinishButPaintTexturesTheWallAndThePhoto() {
@@ -35,8 +36,21 @@ class WallCoveringTest {
         textured.forEach {
             assertTrue(scene(it).textures().isNotEmpty(), "$it")
             assertTrue(scene(it).overPhoto().textures().isNotEmpty(), "$it in a photo")
-            assertEquals(Fill(bounds, design.wallColor), scene(it).elements.first(), "$it")
+            assertEquals(Fill(bounds, it.colorOver(design.wallColor)), scene(it).elements.first(), "$it")
         }
+    }
+
+    @Test
+    fun onlyPaintedBrickTakesTheColorOfTheWall() {
+        fun tint(finish: WallFinish) =
+            scene(finish)
+                .elements
+                .filterIsInstance<Masonry>()
+                .single()
+                .tint
+
+        assertEquals(design.wallColor, tint(WallFinish.PAINTED_BRICK))
+        WallFinish.entries.filter { it.ownColor != null }.forEach { assertEquals(Rgb(0xFFFFFF), tint(it), "$it") }
     }
 
     @Test
@@ -93,7 +107,7 @@ class WallCoveringTest {
 
     @Test
     fun aTexturedWallSlidesToANewSize() {
-        listOf(WallFinish.LIMEWASH, WallFinish.LEAVES).forEach { finish ->
+        listOf(WallFinish.LIMEWASH, WallFinish.LEAVES, WallFinish.RED_BRICK).forEach { finish ->
             val wider = design.copy(wall = design.wall.copy(width = Length.feetAndInches(14)), wallFinish = finish)
 
             assertNotNull(scene(finish).between(SceneBuilder().build(wider), 0.5f), "$finish")
