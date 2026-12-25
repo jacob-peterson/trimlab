@@ -19,6 +19,8 @@ data class Mantel(
 ) : MoldingSpec {
     override val kind: TrimKind get() = TrimKind.MANTEL
 
+    override val section: List<SectionPoint> get() = profile.casingSection
+
     override val standards: List<Standard> get() = emptyList()
 
     val reach: Length

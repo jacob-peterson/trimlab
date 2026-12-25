@@ -10,6 +10,16 @@ data class Crown(
 ) : RunSpec {
     override val kind: TrimKind get() = TrimKind.CROWN
 
+    override val section: List<SectionPoint> get() = profile.crownSection
+
+    override val mostCommonProfiles: List<Profile> get() =
+        (
+            listOf(
+                Profile.COLONIAL,
+                Profile.COVE,
+            ) + Profile.entries
+        ).distinct()
+
     override val standards: List<Standard> get() = Standards
 
     override fun bottomOn(wall: Wall): Length = wall.height - drop

@@ -1,13 +1,19 @@
 package io.github.jacobpeterson.trimlab.ui.layers
 
+import androidx.compose.foundation.layout.width
 import androidx.compose.runtime.getValue
+import androidx.compose.ui.Modifier
 import androidx.compose.ui.test.ExperimentalTestApi
+import androidx.compose.ui.test.assertIsDisplayed
+import androidx.compose.ui.test.assertIsNotDisplayed
 import androidx.compose.ui.test.assertIsNotSelected
 import androidx.compose.ui.test.assertIsSelected
 import androidx.compose.ui.test.onNodeWithTag
 import androidx.compose.ui.test.onNodeWithText
 import androidx.compose.ui.test.performClick
+import androidx.compose.ui.test.performScrollTo
 import androidx.compose.ui.test.v2.runComposeUiTest
+import androidx.compose.ui.unit.dp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import io.github.jacobpeterson.tapeline.Length
 import io.github.jacobpeterson.trimlab.model.LayerId
@@ -47,7 +53,7 @@ class ProfilePickerTest : ComposeUiTest() {
             val before = viewModel.state.value.scene
             onNodeWithText("Colonial").assertIsSelected()
 
-            onNodeWithText("Beveled").performClick()
+            onNodeWithText("Beveled").performScrollTo().performClick()
             waitForIdle()
 
             assertEquals(Profile.BEVELED, viewModel.profileOf(SampleDesigns.baseboard))
@@ -62,7 +68,7 @@ class ProfilePickerTest : ComposeUiTest() {
         runComposeUiTest {
             val viewModel = showSettings(SampleDesigns.chairRail)
 
-            onNodeWithText("Colonial").assertIsSelected().performClick()
+            onNodeWithText("Colonial").assertIsSelected().performScrollTo().performClick()
             waitForIdle()
 
             assertEquals(Profile.COLONIAL, viewModel.profileOf(SampleDesigns.chairRail))
@@ -75,7 +81,7 @@ class ProfilePickerTest : ComposeUiTest() {
             val viewModel = showSettings(crown, crownWall)
 
             Profile.entries.forEach { profile ->
-                onNodeWithText(profile.displayName).performClick()
+                onNodeWithText(profile.displayName).performScrollTo().performClick()
                 waitForIdle()
                 assertEquals(profile, viewModel.profileOf(crown))
             }
@@ -92,6 +98,23 @@ class ProfilePickerTest : ComposeUiTest() {
             showSettings(SampleDesigns.baseboard)
 
             Profile.entries.forEach { onNodeWithTag(profileSampleTag(it), useUnmergedTree = true).assertExists() }
+        }
+
+    @Test
+    fun theChosenProfileIsScrolledIntoViewWhenThePickerOpens() =
+        runComposeUiTest {
+            val coved = Baseboard.forWall(SampleDesigns.chairRailWall.wall, Profile.COVE)
+            setContent {
+                ProfilePicker(
+                    TrimLayer(LayerId("coved"), coved, TrimLayer.DefaultColor),
+                    onAction = {},
+                    Modifier.width(300.dp),
+                )
+            }
+            waitForIdle()
+
+            onNodeWithText("Cove").assertIsSelected().assertIsDisplayed()
+            onNodeWithText("Colonial").assertIsNotDisplayed()
         }
 
     @Test

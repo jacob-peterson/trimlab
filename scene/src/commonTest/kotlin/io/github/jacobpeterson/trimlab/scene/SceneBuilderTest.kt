@@ -155,7 +155,12 @@ class SceneBuilderTest {
     @Test
     fun shadeStopsRunInOrderAcrossEveryProfile() {
         for (profile in Profile.entries) {
-            for (section in listOf(profile.crossSection, profile.baseboardSection)) {
+            for (section in listOf(
+                profile.crossSection,
+                profile.baseboardSection,
+                profile.crownSection,
+                profile.casingSection,
+            )) {
                 val eased = section.withEasedEdges(Length.inches(2))
                 val stops =
                     eased

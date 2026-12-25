@@ -11,6 +11,8 @@ data class Casing(
 ) : MoldingSpec {
     override val kind: TrimKind get() = TrimKind.CASING
 
+    override val section: List<SectionPoint> get() = profile.casingSection
+
     override val standards: List<Standard> get() = Standards
 
     override val measurements: Map<Measurement, Length> get() = mapOf(Measurement.CASING_WIDTH to width)

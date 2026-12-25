@@ -22,6 +22,8 @@ sealed interface TrimSpec {
 }
 
 sealed interface MoldingSpec : TrimSpec {
+    val mostCommonProfiles: List<Profile> get() = Profile.entries
+
     fun withProfile(profile: Profile): MoldingSpec
 }
 

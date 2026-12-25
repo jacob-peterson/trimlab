@@ -23,6 +23,9 @@ class SheenSceneTest {
     private val paint = Rgb(0x808080)
     private val glossiest = Sheen.entries.sortedBy { it.shine }
 
+    private val Profile.facesUp: Boolean
+        get() = crossSection.zipWithNext().any { (above, below) -> below.depth > above.depth }
+
     private val Rgb.level: Int get() = (hex shr 16) and 0xFF
 
     private fun scene(
@@ -49,8 +52,8 @@ class SheenSceneTest {
     }
 
     @Test
-    fun everyShapedProfileShinesMoreTheGlossierItsPaint() {
-        Profile.entries.filter { it != Profile.FLAT }.forEach { profile ->
+    fun everyProfileFacingTheLightShinesMoreTheGlossierItsPaint() {
+        Profile.entries.filter { it.facesUp }.forEach { profile ->
             val brightest = glossiest.map { sheen -> rail(profile, sheen).maxOf { it.color.level } }
 
             assertTrue(brightest.all { it > paint.level }, "$profile catches the light in every sheen: $brightest")

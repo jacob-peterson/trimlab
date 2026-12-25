@@ -1,5 +1,6 @@
 package io.github.jacobpeterson.trimlab.ui.layers
 
+import androidx.compose.foundation.ScrollState
 import androidx.compose.foundation.horizontalScroll
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.PaddingValues
@@ -58,13 +59,7 @@ fun StockSizeSelector(
     val format = remember(design.units) { MeasurementFormat(system = design.units.toTapeline()) }
 
     val scroll = rememberScrollState()
-    val lead = with(LocalDensity.current) { ChipLead.roundToPx() }
-    var selectedEnd by remember { mutableStateOf<Int?>(null) }
-    LaunchedEffect(selectedEnd) { selectedEnd?.let { scroll.scrollTo(it + lead - scroll.viewportSize) } }
-    val shownFirst =
-        Modifier.onPlaced {
-            if (selectedEnd == null) selectedEnd = it.positionInParent().x.roundToInt() + it.size.width
-        }
+    val shownFirst = scroll.shownFirst()
 
     Row(
         modifier
@@ -92,6 +87,16 @@ fun StockSizeSelector(
             label = { Text("Custom") },
             modifier = if (current !in stock.sizes) shownFirst else Modifier,
         )
+    }
+}
+
+@Composable
+internal fun ScrollState.shownFirst(vararg keys: Any?): Modifier {
+    val lead = with(LocalDensity.current) { ChipLead.roundToPx() }
+    var selectedEnd by remember(*keys) { mutableStateOf<Int?>(null) }
+    LaunchedEffect(selectedEnd) { selectedEnd?.let { scrollTo(it + lead - viewportSize) } }
+    return Modifier.onPlaced {
+        if (selectedEnd == null) selectedEnd = it.positionInParent().x.roundToInt() + it.size.width
     }
 }
 

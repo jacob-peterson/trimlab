@@ -83,10 +83,12 @@ internal val TrimKind.displayName: String
 internal val Profile.displayName: String
     get() =
         when (this) {
-            Profile.FLAT -> "Flat"
-            Profile.BEVELED -> "Beveled"
-            Profile.ROUNDED -> "Rounded"
             Profile.COLONIAL -> "Colonial"
+            Profile.CRAFTSMAN -> "Craftsman"
+            Profile.FLAT -> "Flat"
+            Profile.ROUNDED -> "Rounded"
+            Profile.BEVELED -> "Beveled"
+            Profile.COVE -> "Cove"
         }
 
 internal val MantelStyle.displayName: String

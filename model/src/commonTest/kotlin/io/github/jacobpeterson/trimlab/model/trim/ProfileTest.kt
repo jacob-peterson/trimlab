@@ -7,9 +7,11 @@ import kotlin.test.assertEquals
 import kotlin.test.assertTrue
 
 class ProfileTest {
+    private fun Profile.sections() = listOf(crossSection, baseboardSection, crownSection, casingSection)
+
     @Test
     fun everySectionSpansTheWholeFaceFromEdgeToEdge() {
-        val sections = Profile.entries.flatMap { listOf(it to it.crossSection, it to it.baseboardSection) }
+        val sections = Profile.entries.flatMap { profile -> profile.sections().map { profile to it } }
         sections.forEach { (profile, section) ->
             assertEquals(0.0, section.first().across, "$profile")
             assertEquals(1.0, section.last().across, "$profile")
@@ -46,31 +48,51 @@ class ProfileTest {
     }
 
     @Test
-    fun colonialIsABeadOverACoveOverASmallerBead() {
+    fun aColonialRailIsABullnoseOverAnOgeeOverABottomLip() {
         val section = Profile.COLONIAL.crossSection
+        val ogee = section.filter { it.across in 0.36..0.81 }
 
-        fun deepestBetween(range: ClosedFloatingPointRange<Double>) =
-            section.filter { it.across in range }.maxOf { it.depth }
-
-        fun shallowestBetween(range: ClosedFloatingPointRange<Double>) =
-            section.filter { it.across in range }.minOf { it.depth }
-
-        val topBead = deepestBetween(0.0..0.36)
-        val cove = shallowestBetween(0.43..0.66)
-        val lowerBead = deepestBetween(0.66..0.9)
-
-        assertEquals(section.maxOf { it.depth }, topBead)
-        assertTrue(cove < lowerBead && lowerBead < topBead)
+        assertTrue(section.maxBy { it.depth }.across < 0.28, "bullnose")
+        assertTrue(ogee.zipWithNext().all { (above, below) -> below.depth < above.depth }, "ogee")
+        assertTrue(section.last().depth > ogee.last().depth, "lip")
     }
 
     @Test
-    fun colonialHasFlatFilletsUnderTheTopBeadAndAtTheBottomLip() {
-        val fillets =
-            Profile.COLONIAL.crossSection
-                .zipWithNext()
-                .filter { (a, b) -> a.depth == b.depth }
+    fun aCraftsmanMoldingIsASquareCapOverAFlatBoard() {
+        Profile.CRAFTSMAN.sections().forEach { section ->
+            val (outer, _, _, inner) = section
 
-        assertEquals(listOf(0.37, 0.91), fillets.map { (a, _) -> a.across })
+            assertEquals(listOf(outer.depth, inner.depth), section.map { it.depth }.distinct())
+            assertTrue(outer.depth > inner.depth)
+        }
+    }
+
+    @Test
+    fun aCoveCrownDipsInTheMiddle() {
+        val section = Profile.COVE.crownSection
+        val deepest = section.minBy { it.depth }
+
+        assertEquals(0.52, deepest.across, 0.01)
+    }
+
+    @Test
+    fun profilesAreOfferedMostCommonFirst() {
+        val wall = Wall(Length.feetAndInches(12), Length.feetAndInches(8))
+        val usual =
+            listOf(
+                Profile.COLONIAL,
+                Profile.CRAFTSMAN,
+                Profile.FLAT,
+                Profile.ROUNDED,
+                Profile.BEVELED,
+                Profile.COVE,
+            )
+
+        assertEquals(usual, Baseboard.forWall(wall).mostCommonProfiles)
+        assertEquals(
+            listOf(Profile.COLONIAL, Profile.COVE) + usual.drop(1).dropLast(1),
+            Crown.forWall(wall).mostCommonProfiles,
+        )
     }
 
     @Test
@@ -84,22 +106,25 @@ class ProfileTest {
     }
 
     @Test
-    fun aColonialBaseboardHasABeadProudOfItsFaceOverAFilletAndACove() {
+    fun aColonialBaseboardHasABeadOverAGrooveOverAnOgeeOntoItsFace() {
         val section = Profile.COLONIAL.baseboardSection
-        val face = section.last().depth
-        val head = section.filter { it.across < 1.0 / 3 }
+        val bead = section.filter { it.across < 0.12 }.maxOf { it.depth }
+        val groove = section.filter { it.across in 0.12..0.16 }.map { it.depth }
+        val ogee = section.filter { it.across in 0.16..1.0 / 3 }
 
-        assertTrue(head.filter { it.across < 0.13 }.maxOf { it.depth } > face, "bead")
-        assertTrue(head.zipWithNext().any { (a, b) -> a.depth == b.depth && a.depth < face }, "fillet")
-        assertTrue(head.filter { it.across > 0.16 }.minOf { it.depth } < face, "cove")
+        assertEquals(groove.min(), groove.max(), 1e-9, "groove")
+        assertTrue(groove.first() < bead, "bead")
+        assertTrue(ogee.zipWithNext().all { (above, below) -> below.depth > above.depth }, "ogee")
+        assertEquals(section.last().depth, section.maxOf { it.depth })
     }
 
     @Test
-    fun baseboardsUseTheirOwnSectionsAndTheRailsTheirs() {
+    fun everyMoldingUsesItsOwnSections() {
         Profile.entries.forEach { profile ->
             assertEquals(profile.baseboardSection, Baseboard(Length.inches(5), profile).section)
             assertEquals(profile.crossSection, ChairRail(Length.inches(32), Length.inches(3), profile).section)
-            assertEquals(profile.crossSection, Crown(Length.inches(4), profile).section)
+            assertEquals(profile.crownSection, Crown(Length.inches(4), profile).section)
+            assertEquals(profile.casingSection, Casing(Length.inches(3), profile).section)
         }
     }
 

@@ -46,6 +46,7 @@ import io.github.jacobpeterson.trimlab.model.trim.ChairRail
 import io.github.jacobpeterson.trimlab.model.trim.Crown
 import io.github.jacobpeterson.trimlab.model.trim.Mantel
 import io.github.jacobpeterson.trimlab.model.trim.MantelStyle
+import io.github.jacobpeterson.trimlab.model.trim.Profile
 import io.github.jacobpeterson.trimlab.model.trim.Shelves
 import io.github.jacobpeterson.trimlab.model.trim.TrimKind
 import io.github.jacobpeterson.trimlab.model.withTrim
@@ -234,7 +235,7 @@ class ScreenshotTest {
                 Casing.forWall(wall),
             )
         for (dark in listOf(false, true)) {
-            capture("profile-icons-${if (dark) "dark" else "light"}", DpSize(360.dp, 520.dp), dark) {
+            capture("profile-icons-${if (dark) "dark" else "light"}", DpSize(480.dp, 520.dp), dark) {
                 Surface(it) {
                     Column {
                         for (molding in moldings) {
@@ -249,6 +250,44 @@ class ScreenshotTest {
             }
         }
     }
+
+    @Test
+    fun everyProfileOnTheWall() =
+        capture("profiles", DpSize(900.dp, 900.dp), dark = false) {
+            val design = SampleDesigns.casingWall
+            Column(it) {
+                Profile.entries.forEach { profile ->
+                    val layers =
+                        listOf(Crown.forWall(design.wall, profile), Baseboard.forWall(design.wall, profile))
+                            .map { spec ->
+                                TrimLayer(LayerId(spec.kind.slug), spec, TrimLayer.DefaultColor)
+                            }
+                    val shaped =
+                        design.copy(
+                            wall = Wall(Length.inches(30), Length.inches(14)),
+                            openings = emptyList(),
+                            layers = layers,
+                        )
+                    Row(Modifier.weight(1f)) {
+                        WallCanvas(shaped, Modifier.weight(1f).fillMaxSize())
+                        WallCanvas(
+                            shaped.copy(
+                                layers =
+                                    listOf(
+                                        TrimLayer(
+                                            LayerId("rail"),
+                                            ChairRail(Length.inches(7), Length.inches(5), profile),
+                                            TrimLayer.DefaultColor,
+                                        ),
+                                    ),
+                            ),
+                            Modifier.weight(1f).fillMaxSize(),
+                        )
+                        OnAPhoto(shaped, Modifier.weight(1f))
+                    }
+                }
+            }
+        }
 
     @Test
     fun floatingShelves() =

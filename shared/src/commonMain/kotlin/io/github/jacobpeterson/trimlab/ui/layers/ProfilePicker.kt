@@ -46,15 +46,17 @@ internal fun ProfilePicker(
     contentPadding: PaddingValues = PaddingValues(),
 ) {
     val spec = layer.spec as? MoldingSpec ?: return
+    val scroll = rememberScrollState()
+    val shownFirst = scroll.shownFirst(layer.id)
     Column(modifier, verticalArrangement = Arrangement.spacedBy(6.dp)) {
         Text("Profile", style = MaterialTheme.typography.labelLarge, modifier = Modifier.padding(contentPadding))
         Row(
-            Modifier.horizontalScroll(rememberScrollState()).padding(contentPadding).selectableGroup(),
+            Modifier.horizontalScroll(scroll).padding(contentPadding).selectableGroup(),
             horizontalArrangement = Arrangement.spacedBy(4.dp),
         ) {
-            Profile.entries.forEach { profile ->
+            spec.mostCommonProfiles.forEach { profile ->
                 val selected = profile == spec.profile
-                ProfileOption(profile, spec.iconFor(profile), selected) {
+                ProfileOption(profile, spec.iconFor(profile), selected, if (selected) shownFirst else Modifier) {
                     if (!selected) onAction(EditorAction.SetProfile(layer.id, profile))
                 }
             }
@@ -67,11 +69,12 @@ private fun ProfileOption(
     profile: Profile,
     icon: DrawableResource,
     selected: Boolean,
+    modifier: Modifier = Modifier,
     onClick: () -> Unit,
 ) {
     val colors = MaterialTheme.colorScheme
     Column(
-        Modifier
+        modifier
             .clip(OptionShape)
             .selectable(selected = selected, role = Role.RadioButton, onClick = onClick)
             .border(2.dp, if (selected) colors.primary else Color.Transparent, OptionShape)

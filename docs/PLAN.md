@@ -195,7 +195,7 @@ Notes on the model:
 
 - **Regions, not absolute positions.** Wainscoting and board and batten fill a region bounded by the floor, the baseboard top, the chair rail or the ceiling. Moving the chair rail then reflows the boxes below it with no extra code.
 - **Standards are design conventions, not limits.** Each trim type lists the rules of thumb for its measurements, like a chair rail centred 1/3 of the way up the wall. A standard gives a new layer its default value and becomes a magnet on that measurement's handle, so each rule is written once. Stock sizes are a standard too: they give a selector its options instead of giving a handle its magnets. Validation never enforces one.
-- **Profiles are a small enum** (flat, ogee, colonial, cove) that only changes shading. Each profile has a simple cross-section, a few points across the molding's face, and its highlight and shadow bands come from that shape.
+- **Profiles are a small enum** (colonial, craftsman, flat, rounded, beveled, cove, listed most common first) that only changes shading. Each profile has a simple cross-section for each kind of molding, a few points across its face, and its highlight and shadow bands come from that shape.
 - **Validation returns problems, not exceptions:** a box narrower than its molding, battens that no longer fit, a rail above the wall. The UI shows them as warnings on the scene.
 
 ## Shared layout math and cut lists
