@@ -123,7 +123,9 @@ private fun WallDesign.panelPieces(
         }
 
         is Slats -> {
-            spec.slatsIn(region, stops).map { Piece(layer, it, Part.SLAT) }
+            spec.slatsByArea(region, stops).flatMap { (area, slats) ->
+                slats.map { Piece(layer, it, Part.SLAT, area = area) }
+            }
         }
 
         is GridPanel -> {

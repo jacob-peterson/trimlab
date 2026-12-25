@@ -21,6 +21,7 @@ data class Piece(
     val cutShort: Boolean = false,
     val mirrored: Boolean = false,
     val uncut: Rect = bounds,
+    val area: Rect? = null,
 )
 
 enum class Part {

@@ -95,6 +95,7 @@ class SceneBuilder {
                     it.layer.id,
                     it.bounds,
                     it.notches,
+                    it.area,
                 )
             }
         val openings = layout.openings.map { SceneOpening(it.id, it.rect) }

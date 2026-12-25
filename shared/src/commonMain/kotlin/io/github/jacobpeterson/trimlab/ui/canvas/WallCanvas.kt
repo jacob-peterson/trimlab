@@ -384,7 +384,8 @@ private fun Viewport.silhouette(
     margin: Float,
 ): Path =
     pieces
-        .flatMap { it.visible }
+        .flatMap { it.outlined }
+        .distinct()
         .map { toScreen(it).toComposeRect().inflate(margin) }
         .fold(Path()) { joined, rect -> joined + Path().apply { addRect(rect) } }
 

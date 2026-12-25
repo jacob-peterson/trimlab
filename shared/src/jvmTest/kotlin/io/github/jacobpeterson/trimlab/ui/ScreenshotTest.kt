@@ -28,6 +28,9 @@ import io.github.jacobpeterson.tapeline.Length
 import io.github.jacobpeterson.trimlab.data.SavedDesign
 import io.github.jacobpeterson.trimlab.editor.EditorState
 import io.github.jacobpeterson.trimlab.model.LayerId
+import io.github.jacobpeterson.trimlab.model.Opening
+import io.github.jacobpeterson.trimlab.model.OpeningId
+import io.github.jacobpeterson.trimlab.model.OpeningKind
 import io.github.jacobpeterson.trimlab.model.PhotoCorners
 import io.github.jacobpeterson.trimlab.model.PhotoPoint
 import io.github.jacobpeterson.trimlab.model.Rgb
@@ -160,6 +163,17 @@ class ScreenshotTest {
                     OnAPhoto(SampleDesigns.beadBoardWall.madeOf(Wood.WALNUT), Modifier.weight(1f))
                 }
             }
+        }
+
+    @Test
+    fun slatsSelectedAroundAWindow() =
+        capture("slats-selected", Phone, dark = false) {
+            val window =
+                Opening(OpeningId("window"), OpeningKind.WINDOW, Length.inches(54))
+            Design(
+                SampleDesigns.state(SampleDesigns.slatsWall.copy(openings = listOf(window)), SampleDesigns.slats),
+                it,
+            )
         }
 
     @Test

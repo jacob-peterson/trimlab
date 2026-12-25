@@ -48,8 +48,9 @@ data class ScenePiece(
     val layer: LayerId,
     val rect: Rect,
     val notches: List<Rect> = emptyList(),
+    val area: Rect? = null,
 ) {
-    val visible: List<Rect> get() = rect.without(notches)
+    val outlined: List<Rect> get() = area?.let(::listOf) ?: rect.without(notches)
 }
 
 internal fun Rect.without(notches: List<Rect>): List<Rect> =
