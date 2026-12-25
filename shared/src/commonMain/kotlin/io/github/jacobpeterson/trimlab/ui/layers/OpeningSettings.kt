@@ -20,9 +20,13 @@ import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
 import io.github.jacobpeterson.tapeline.Length
 import io.github.jacobpeterson.tapeline.MeasurementFormat
+import io.github.jacobpeterson.tapeline.format
 import io.github.jacobpeterson.trimlab.editor.EditorState
 import io.github.jacobpeterson.trimlab.model.Opening
 import io.github.jacobpeterson.trimlab.model.OpeningKind
+import io.github.jacobpeterson.trimlab.model.WallDesign
+import io.github.jacobpeterson.trimlab.model.pastLeft
+import io.github.jacobpeterson.trimlab.model.pastRight
 import io.github.jacobpeterson.trimlab.scene.handles.HandleId
 import io.github.jacobpeterson.trimlab.ui.AppIcon
 import io.github.jacobpeterson.trimlab.ui.EditorAction
@@ -58,6 +62,7 @@ internal fun OpeningSettings(
             Section("Position") {
                 OpeningValueRow(state, OpeningValue.fromLeft(opening), onAction)
                 if (!opening.kind.standsOnFloor) OpeningValueRow(state, OpeningValue.sill(opening), onAction)
+                PastTheWall(state.design, opening)
             }
         }
         if (opening.kind == OpeningKind.FIREPLACE) {
@@ -76,6 +81,23 @@ internal fun OpeningSettings(
             Text("Delete")
         }
     }
+}
+
+@Composable
+private fun PastTheWall(
+    design: WallDesign,
+    opening: Opening,
+) {
+    val format = remember(design.units) { MeasurementFormat(system = design.units.toTapeline()) }
+    listOf("left" to opening.pastLeft, "right" to opening.pastRight(design.wall))
+        .filter { (_, past) -> past > Length.Zero }
+        .forEach { (side, past) ->
+            Text(
+                "${past.format(format)} is past the $side edge of the wall",
+                style = MaterialTheme.typography.bodySmall,
+                color = MaterialTheme.colorScheme.onSurfaceVariant,
+            )
+        }
 }
 
 @Composable
@@ -174,3 +196,8 @@ private fun DoorSettingsPreview() =
             PaddingValues(horizontal = 16.dp),
         )
     }
+
+@Preview(widthDp = 360)
+@Composable
+private fun PastTheWallPreview() =
+    TrimLabPreview { PastTheWall(SampleDesigns.cutOffWall, SampleDesigns.cutOffWall.openings.first()) }

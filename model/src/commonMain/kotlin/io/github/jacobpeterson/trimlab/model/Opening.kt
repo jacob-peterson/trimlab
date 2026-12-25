@@ -24,6 +24,7 @@ enum class OpeningKind(
     ;
 
     val painted: Boolean get() = this == DOOR || this == WINDOW
+    val mayRunPastTheWall: Boolean get() = this != OUTLET
     val standsOnFloor: Boolean get() = this == DOOR || this == DOORWAY || this == FIREPLACE
 }
 
@@ -44,6 +45,7 @@ data class Opening(
     val shownColor: Rgb get() = borderFinish?.colorOver(color) ?: color
     val right: Length get() = left + width
     val top: Length get() = bottom + height
+    val leastOnWall: Length get() = if (kind.mayRunPastTheWall) minOf(width, LeastOnWall) else width
     val tileBorder: Length get() = minOf(tileWidth, widestTile)
     val widestTile: Length get() = minOf(width / 3, height / 2)
 }
@@ -80,5 +82,10 @@ fun WallDesign.withTrim(layer: TrimLayer): WallDesign {
     return copy(layers = layers + placed, openings = openings + listOfNotNull(fireplace))
 }
 
+val Opening.pastLeft: Length get() = maxOf(-left, Length.Zero)
+
+fun Opening.pastRight(wall: Wall): Length = maxOf(right - wall.width, Length.Zero)
+
 val DefaultTileWidth: Length = Length.inches(6)
+private val LeastOnWall = Length.inches(3)
 internal val PlacementStep = Length.inches(12)

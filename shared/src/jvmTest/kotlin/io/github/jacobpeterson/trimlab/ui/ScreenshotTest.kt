@@ -365,6 +365,40 @@ class ScreenshotTest {
         }
 
     @Test
+    fun openingsPastTheEdgesOfTheWall() =
+        capture("cut-off-openings", DpSize(800.dp, 700.dp), dark = false) {
+            val fireplace =
+                SampleDesigns.fireplaceWall.let { design ->
+                    design.copy(
+                        openings =
+                            design.openings.map {
+                                it.copy(left = Length.inches(118), borderFinish = WallFinish.STACKED_STONE)
+                            },
+                    )
+                }
+            Column(it) {
+                Row(Modifier.weight(1f)) {
+                    WallCanvas(SampleDesigns.cutOffWall, Modifier.weight(1f).fillMaxSize())
+                    WallCanvas(fireplace, Modifier.weight(1f).fillMaxSize())
+                }
+                Row(Modifier.weight(1f)) {
+                    OnAPhoto(SampleDesigns.cutOffWall, Modifier.weight(1f))
+                    OnAPhoto(fireplace, Modifier.weight(1f))
+                }
+            }
+        }
+
+    @Test
+    fun aCutOffDoorSelected() =
+        capture("cut-off-door-settings", Phone, dark = false) {
+            val door =
+                SampleDesigns.cutOffWall.openings
+                    .first()
+                    .id
+            Design(SampleDesigns.state(SampleDesigns.cutOffWall, opening = door), it)
+        }
+
+    @Test
     fun everyFireplaceBorder() =
         capture("fireplace-borders", WoodWalls, dark = false) {
             fun bordered(

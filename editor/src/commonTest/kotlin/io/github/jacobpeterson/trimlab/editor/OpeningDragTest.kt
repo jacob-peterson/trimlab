@@ -96,6 +96,65 @@ class OpeningDragTest {
     }
 
     @Test
+    fun openingsSlidePastTheWallUntilOnlyALittleShows() {
+        val editor = WallEditor(design)
+
+        editor.drag(HandleId.OpeningPosition(door), -Length.inches(100))
+        editor.drag(HandleId.OpeningPosition(window), Length.inches(300))
+
+        assertEquals(Length.inches(3), editor.opening(door).right)
+        assertEquals(Length.inches(141), editor.opening(window).left)
+        assertEquals(emptyList(), editor.state.value.problems)
+    }
+
+    @Test
+    fun anOpeningSnapsFlushWithTheEdgeOfTheWall() {
+        val editor = WallEditor(design)
+
+        val guide = editor.drag(HandleId.OpeningPosition(door), Length.inches(17), Length.inches(2))
+
+        assertEquals(Guide.FromGeometry(Geometry.WALL_EDGE, Length.inches(18)), guide)
+        assertEquals(Length.Zero, editor.opening(door).left)
+    }
+
+    @Test
+    fun gripsStayOnThePartOfAnOpeningThatShows() {
+        val editor = WallEditor(design)
+        editor.drag(HandleId.OpeningPosition(window), Length.inches(144))
+
+        val grips =
+            editor.state.value.scene.handles
+                .filter { it.id is HandleId.OfOpening && (it.id as HandleId.OfOpening).opening == window && it.gripped }
+
+        assertEquals(
+            listOf(HandleId.OpeningPosition(window), HandleId.OpeningSill(window), HandleId.OpeningHeight(window)),
+            grips.map { it.id },
+        )
+        assertEquals(setOf(Length.inches(135)), grips.map { it.at.x }.toSet())
+    }
+
+    @Test
+    fun anOutletStaysOnTheWall() {
+        val outlet = Opening(OpeningId("outlet"), OpeningKind.OUTLET, Length.inches(60))
+        val editor = WallEditor(design.copy(openings = listOf(outlet)))
+
+        editor.drag(HandleId.OpeningPosition(outlet.id), -Length.inches(10))
+
+        assertEquals(Length.Zero, editor.opening(outlet.id).left)
+    }
+
+    @Test
+    fun anOpeningPastTheWallKeepsItsShareWhenTheWallIsMeasured() {
+        val editor = WallEditor(design)
+        editor.drag(HandleId.OpeningPosition(window), Length.inches(144))
+
+        editor.setWall(Length.inches(288), Length.feetAndInches(8), openingsStretch = true)
+
+        assertEquals(Length.inches(252), editor.opening(window).left)
+        assertEquals(Length.inches(324), editor.opening(window).right)
+    }
+
+    @Test
     fun anOutletMovesBothWaysInOneUndoableDrag() {
         val outlet = Opening(OpeningId("outlet"), OpeningKind.OUTLET, Length.inches(60))
         val editor = WallEditor(design.copy(openings = design.openings + outlet))

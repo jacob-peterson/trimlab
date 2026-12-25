@@ -56,10 +56,7 @@ private fun WallDesign.misplacedOpenings(): List<DesignProblem> =
                 DesignProblem.OpeningSizeNotPositive(opening.id)
             }
 
-            opening.left < Length.Zero ||
-                opening.bottom < Length.Zero ||
-                opening.right > wall.width ||
-                opening.top > wall.height -> {
+            opening.isBeside(wall) || opening.bottom < Length.Zero || opening.top > wall.height -> {
                 DesignProblem.OpeningOutsideWall(opening.id)
             }
 
@@ -67,6 +64,13 @@ private fun WallDesign.misplacedOpenings(): List<DesignProblem> =
                 null
             }
         }
+    }
+
+private fun Opening.isBeside(wall: Wall): Boolean =
+    if (kind.mayRunPastTheWall) {
+        right <= Length.Zero || left >= wall.width
+    } else {
+        left < Length.Zero || right > wall.width
     }
 
 private fun WallDesign.overlappingOpenings(): List<DesignProblem> =

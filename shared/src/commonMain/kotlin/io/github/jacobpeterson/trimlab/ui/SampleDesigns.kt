@@ -159,6 +159,15 @@ internal object SampleDesigns {
                 ),
         )
 
+    val cutOffWall =
+        casingWall.copy(
+            openings =
+                listOf(
+                    Opening(OpeningId("door"), OpeningKind.DOOR, -Length.inches(14)),
+                    Opening(OpeningId("window"), OpeningKind.WINDOW, Length.inches(126)),
+                ),
+        )
+
     val mantel = LayerId("mantel")
 
     val fireplaceWall =

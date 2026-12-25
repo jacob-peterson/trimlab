@@ -24,10 +24,11 @@ internal fun Layout.mantelShelfHandles(
         val lowest = fireplace.top + Length(grid.stepTicks)
         val range = lowest..maxOf(lowest, ceiling - mantel.shelfThickness)
         val safe = fireplace.top - fireplace.tileBorder + Mantel.ShelfClearance
+        val shown = shelf.bounds.intersect(bounds) ?: return@mapNotNull null
         Handle(
             id = HandleId.MantelShelf(shelf.layer.id),
             axis = Axis.VERTICAL,
-            at = Point(shelf.uncut.left + shelf.uncut.width / 2, shelf.uncut.bottom),
+            at = Point(shown.left + shown.width / 2, shelf.uncut.bottom),
             value = shelf.uncut.bottom,
             range = range,
             rules =
@@ -35,6 +36,6 @@ internal fun Layout.mantelShelfHandles(
                     grid,
                     listOf(Guide.FromGeometry(Geometry.FIRE_CLEARANCE, safe)).filter { it.at in range },
                 ),
-            span = shelf.bounds.left..shelf.bounds.right,
+            span = shown.left..shown.right,
         )
     }

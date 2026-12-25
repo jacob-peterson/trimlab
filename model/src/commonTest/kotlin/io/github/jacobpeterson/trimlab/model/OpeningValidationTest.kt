@@ -41,19 +41,28 @@ class OpeningValidationTest {
     }
 
     @Test
-    fun anOpeningPastTheRightEndIsOutside() {
+    fun aDoorMayRunPastEitherEndOfTheWall() {
         assertEquals(
-            listOf(DesignProblem.OpeningOutsideWall(OpeningId("door"))),
-            design(door("door", Length.inches(120))).validate(),
+            emptyList(),
+            design(door("left", -Length.inches(20)), door("right", Length.inches(120))).validate(),
         )
     }
 
     @Test
-    fun anOpeningLeftOfTheWallIsOutside() {
-        assertEquals(
-            listOf(DesignProblem.OpeningOutsideWall(OpeningId("door"))),
-            design(door("door", -Length.inches(1))).validate(),
-        )
+    fun aDoorWithNothingOnTheWallIsOutside() {
+        listOf(-Length.inches(36), wall.width).forEach { left ->
+            assertEquals(
+                listOf(DesignProblem.OpeningOutsideWall(OpeningId("door"))),
+                design(door("door", left)).validate(),
+            )
+        }
+    }
+
+    @Test
+    fun anOutletPastTheEndIsOutside() {
+        val outlet = Opening(OpeningId("outlet"), OpeningKind.OUTLET, -Length.inches(1))
+
+        assertEquals(listOf(DesignProblem.OpeningOutsideWall(OpeningId("outlet"))), design(outlet).validate())
     }
 
     @Test

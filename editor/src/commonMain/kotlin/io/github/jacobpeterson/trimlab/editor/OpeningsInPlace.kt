@@ -68,4 +68,7 @@ internal fun WallDesign.stretchedTo(next: Wall): WallDesign {
 private fun Length.share(
     part: Double,
     units: UnitSystem,
-): Length = minOf(Length((ticks * part).roundToLong()).roundTo(units.snapGrid), this)
+): Length {
+    val place = Length((ticks * part).roundToLong()).roundTo(units.snapGrid)
+    return if (part > 1) place else minOf(place, this)
+}

@@ -60,6 +60,23 @@ class OpeningCutsTest {
     }
 
     @Test
+    fun aDoorPartlyOffTheWallIsStillCasedWhole() {
+        val base = Material(LayerId("base"), Part.RUN, Length.inches(4))
+        val trim = arrayOf("base" to Baseboard(Length.inches(4)), "casing" to Casing(Length.inches(2, 1, 2)))
+        val whole = cuts(*trim, openings = listOf(door)).filter { it.material == casing }
+
+        listOf(-Length.inches(20), Length.inches(128)).forEach { left ->
+            val cutOff = cuts(*trim, openings = listOf(door.copy(left = left)))
+
+            assertEquals(whole, cutOff.filter { it.material == casing })
+            assertEquals(
+                listOf(Length.inches(144 - 16) - Length.inches(2, 1, 2)),
+                cutOff.filter { it.material == base }.map { it.length },
+            )
+        }
+    }
+
+    @Test
     fun aWindowIsFourMiteredPiecesFromTheSameStock() {
         assertEquals(
             listOf(

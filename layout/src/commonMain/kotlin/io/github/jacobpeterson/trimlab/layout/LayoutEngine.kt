@@ -46,11 +46,20 @@ private fun WallDesign.casingPieces(): List<Piece> =
             .flatMap { opening ->
                 casing.around(opening).mapNotNull { (rect, part) ->
                     rect
-                        .intersect(wall.bounds)
+                        .intersect(wall.bounds.reaching(opening, rect))
                         ?.let { Piece(layer, it, part, mirrored = rect.left == opening.right, uncut = rect) }
                 }
             }
     }
+
+private fun Rect.reaching(
+    opening: Opening,
+    trim: Rect,
+): Rect =
+    copy(
+        left = if (opening.left < left) minOf(left, trim.left) else left,
+        right = if (opening.right > right) maxOf(right, trim.right) else right,
+    )
 
 private fun WallDesign.mantels(): List<Pair<TrimLayer, Mantel>> =
     layers.mapNotNull { layer -> (layer.spec as? Mantel)?.let { layer to it } }
@@ -62,7 +71,7 @@ private fun WallDesign.mantelPieces(): List<Piece> =
             .flatMap { opening ->
                 mantel.around(opening).mapNotNull { (rect, part) ->
                     rect
-                        .intersect(wall.bounds)
+                        .intersect(wall.bounds.reaching(opening, rect))
                         ?.let { Piece(layer, it, part, mirrored = rect.left == opening.right, uncut = rect) }
                 }
             }

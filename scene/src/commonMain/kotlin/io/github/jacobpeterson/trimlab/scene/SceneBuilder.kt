@@ -15,11 +15,14 @@ import io.github.jacobpeterson.trimlab.model.Wall
 import io.github.jacobpeterson.trimlab.model.WallDesign
 import io.github.jacobpeterson.trimlab.model.WallFinish
 import io.github.jacobpeterson.trimlab.model.lowerWall
+import io.github.jacobpeterson.trimlab.model.pastLeft
+import io.github.jacobpeterson.trimlab.model.pastRight
 import io.github.jacobpeterson.trimlab.model.trim.Baseboard
 import io.github.jacobpeterson.trimlab.model.trim.ChairRail
 import io.github.jacobpeterson.trimlab.model.trim.Crown
 import io.github.jacobpeterson.trimlab.model.trim.PictureFrame
 import io.github.jacobpeterson.trimlab.model.trim.TrimSpec
+import io.github.jacobpeterson.trimlab.scene.SceneElement.Around
 import io.github.jacobpeterson.trimlab.scene.SceneElement.Fill
 import io.github.jacobpeterson.trimlab.scene.SceneElement.Floor
 import io.github.jacobpeterson.trimlab.scene.SceneElement.Light
@@ -91,20 +94,23 @@ class SceneBuilder {
                 )
             }
         val pieces =
-            layout.pieces.filter { it.part != Part.BEAD }.map {
-                ScenePiece(
-                    it.layer.id,
-                    it.bounds,
-                    it.notches,
-                    it.area,
-                )
+            layout.pieces.filter { it.part != Part.BEAD }.mapNotNull { piece ->
+                piece.bounds.intersect(bounds)?.let { ScenePiece(piece.layer.id, it, piece.notches, piece.area) }
             }
-        val openings = layout.openings.map { SceneOpening(it.id, it.rect) }
+        val openings =
+            layout.openings.mapNotNull { opening ->
+                opening.rect.intersect(bounds)?.let { SceneOpening(opening.id, it) }
+            }
         return Scene(bounds, elements, layout.handles(grid), pieces, openings, overPhoto)
     }
 
-    private fun Layout.drawn(): List<SceneElement> =
-        pieces.withGrain { it.shapes() } + openings.flatMap { it.drawn() } + pieces.mapNotNull { it.shadow(bounds) }
+    private fun Layout.drawn(): List<SceneElement> {
+        val drawn =
+            pieces.withGrain { it.shapes() } + openings.flatMap { it.drawn() } +
+                pieces.mapNotNull { it.shadow(bounds) }
+        val cutOff = openings.any { it.pastLeft > Length.Zero || it.pastRight(wall) > Length.Zero }
+        return if (cutOff) listOf(Around(emptyList(), bounds, drawn)) else drawn
+    }
 
     private fun Layout.handles(grid: Precision): List<Handle> {
         val railFloor =

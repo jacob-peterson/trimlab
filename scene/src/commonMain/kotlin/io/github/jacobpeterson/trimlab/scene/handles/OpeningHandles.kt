@@ -3,6 +3,7 @@ package io.github.jacobpeterson.trimlab.scene.handles
 import io.github.jacobpeterson.tapeline.Length
 import io.github.jacobpeterson.tapeline.Precision
 import io.github.jacobpeterson.trimlab.layout.Layout
+import io.github.jacobpeterson.trimlab.layout.Rect
 import io.github.jacobpeterson.trimlab.model.Opening
 import io.github.jacobpeterson.trimlab.model.OpeningKind
 import io.github.jacobpeterson.trimlab.scene.Axis
@@ -11,8 +12,16 @@ import io.github.jacobpeterson.trimlab.scene.Point
 internal fun Layout.openingHandles(grid: Precision): List<Handle> =
     openings.flatMap { opening ->
         val others = openings.filter { it.id != opening.id }
-        opening.handles(others, bounds.width, bounds.height, grid)
+        opening.handles(others, bounds.width, bounds.height, grid).map { it.gripsOn(bounds) }
     }
+
+private fun Handle.gripsOn(wall: Rect): Handle = copy(gripped = gripped && at.x in wall.left..wall.right)
+
+private fun Opening.middleOn(wallWidth: Length): Length {
+    val from = maxOf(left, Length.Zero)
+    val to = minOf(right, wallWidth)
+    return if (from < to) from + (to - from) / 2 else left + width / 2
+}
 
 private fun Opening.handles(
     others: List<Opening>,
@@ -21,17 +30,22 @@ private fun Opening.handles(
     grid: Precision,
 ): List<Handle> {
     val centreX = left + width / 2
+    val lowest = leastOnWall - width / 2
     val position =
         Handle(
             id = HandleId.OpeningPosition(id),
             axis = Axis.HORIZONTAL,
-            at = Point(centreX, bottom + height / 2),
+            at = Point(middleOn(wallWidth), bottom + height / 2),
             value = centreX,
-            range = width / 2..maxOf(width / 2, wallWidth - width / 2),
+            range = lowest..maxOf(lowest, wallWidth - leastOnWall + width / 2),
             rules =
                 SnapRules(
                     grid,
-                    listOf(Guide.FromGeometry(Geometry.CENTRED, wallWidth / 2)) +
+                    listOf(
+                        Guide.FromGeometry(Geometry.CENTRED, wallWidth / 2),
+                        Guide.FromGeometry(Geometry.WALL_EDGE, width / 2),
+                        Guide.FromGeometry(Geometry.WALL_EDGE, wallWidth - width / 2),
+                    ) +
                         others
                             .flatMap { other ->
                                 listOf(other.left + width / 2, other.left + other.width / 2, other.right - width / 2)
@@ -39,7 +53,7 @@ private fun Opening.handles(
                 ),
             span = bottom..top,
         ).withMagnetsInRange()
-    val sill = sill(others, wallHeight, grid)
+    val sill = sill(others, wallWidth, wallHeight, grid)
     val sizes = sizeHandles(others, wallWidth, wallHeight, grid)
     if (kind == OpeningKind.OUTLET) {
         return listOf(position.copy(crossing = sill?.id, gripClearance = width / 2)) +
@@ -65,6 +79,7 @@ private fun Opening.tileHandle(grid: Precision): Handle? {
 
 private fun Opening.sill(
     others: List<Opening>,
+    wallWidth: Length,
     wallHeight: Length,
     grid: Precision,
 ): Handle? {
@@ -72,7 +87,7 @@ private fun Opening.sill(
     return Handle(
         id = HandleId.OpeningSill(id),
         axis = Axis.VERTICAL,
-        at = Point(left + width / 2, bottom),
+        at = Point(middleOn(wallWidth), bottom),
         value = bottom,
         range = Length.Zero..maxOf(Length.Zero, wallHeight - height),
         rules =
@@ -94,21 +109,28 @@ private fun Opening.sizeHandles(
     grid: Precision,
 ): List<Handle> {
     val step = Length(grid.stepTicks)
+    val narrowest = maxOf(left + step, minOf(right, leastOnWall))
+    val widest = if (kind.mayRunPastTheWall) wallWidth + maxOf(left, Length.Zero) else wallWidth
     val widen =
         Handle(
             id = HandleId.OpeningWidth(id),
             axis = Axis.HORIZONTAL,
-            at = Point(right, bottom + height / 2),
+            at = Point(right, bottom + height / if (left < Length.Zero) GRIP_ABOVE_FLOOR_SHARE else 2),
             value = right,
-            range = left + step..maxOf(left + step, wallWidth),
-            rules = SnapRules(grid, others.map { Guide.FromGeometry(Geometry.IN_LINE, it.right) }),
+            range = narrowest..maxOf(narrowest, widest),
+            rules =
+                SnapRules(
+                    grid,
+                    listOf(Guide.FromGeometry(Geometry.WALL_EDGE, wallWidth)) +
+                        others.map { Guide.FromGeometry(Geometry.IN_LINE, it.right) },
+                ),
             span = bottom..top,
         )
     val heighten =
         Handle(
             id = HandleId.OpeningHeight(id),
             axis = Axis.VERTICAL,
-            at = Point(left + width / 2, top),
+            at = Point(middleOn(wallWidth), top),
             value = top,
             range = bottom + step..maxOf(bottom + step, wallHeight),
             rules = SnapRules(grid, others.map { Guide.FromGeometry(Geometry.IN_LINE, it.top) }),

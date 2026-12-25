@@ -201,6 +201,7 @@ internal val Guide.displayName: String
                     Geometry.CEILING_HEIGHT -> "standard ceiling"
                     Geometry.CENTRE_BEAD -> "centre bead"
                     Geometry.FLOOR -> "floor"
+                    Geometry.WALL_EDGE -> "edge of the wall"
                     Geometry.IN_LINE -> "in line"
                     Geometry.SQUARE -> "squares"
                     Geometry.FIRE_CLEARANCE -> "12\" above the firebox"
