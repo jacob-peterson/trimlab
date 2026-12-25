@@ -317,7 +317,7 @@ class ScreenshotTest {
                 SavedDesign(1, "Dining room", SampleDesigns.pictureFrameWall),
                 SavedDesign(2, "Hallway", SampleDesigns.boardAndBattenWall),
                 SavedDesign(3, "Bedroom", SampleDesigns.shiplapWall),
-                SavedDesign(4, "Doorway", SampleDesigns.chairRailWall),
+                SavedDesign(4, "Wall with Doorway", SampleDesigns.chairRailWall),
                 SavedDesign(5, "Living room", SampleDesigns.pictureFrameWall),
                 SavedDesign(
                     6,

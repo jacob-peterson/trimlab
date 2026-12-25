@@ -1,7 +1,9 @@
 package io.github.jacobpeterson.trimlab.ui.designs
 
 import androidx.compose.foundation.BorderStroke
+import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Row
@@ -135,39 +137,49 @@ private fun DesignCard(
         modifier = Modifier.fillMaxWidth().semantics { selected = isOpen },
         border = if (isOpen) BorderStroke(2.dp, colors.primary) else CardDefaults.outlinedCardBorder(),
     ) {
-        DesignPreview(
-            saved.design,
-            scene,
-            photo,
-            Modifier.fillMaxWidth().clearAndSetSemantics {},
-            ratio = CARD_PICTURE_RATIO,
+        Box {
+            DesignPreview(
+                saved.design,
+                scene,
+                photo,
+                Modifier.fillMaxWidth().clearAndSetSemantics {},
+                ratio = CARD_PICTURE_RATIO,
+            )
+            if (isOpen) OpenBadge(Modifier.align(Alignment.TopStart).padding(8.dp))
+        }
+        Text(
+            saved.name,
+            Modifier.padding(start = 12.dp, top = 8.dp, end = 12.dp),
+            style = MaterialTheme.typography.titleMedium,
+            maxLines = 1,
+            overflow = TextOverflow.Ellipsis,
         )
-        Row(verticalAlignment = Alignment.Top) {
-            Column(
-                Modifier.weight(1f).padding(start = 12.dp, top = 8.dp, bottom = 12.dp),
-                verticalArrangement = Arrangement.spacedBy(4.dp),
-            ) {
-                Text(
-                    saved.name,
-                    style = MaterialTheme.typography.titleMedium,
-                    maxLines = 2,
-                    overflow = TextOverflow.Ellipsis,
-                )
-                Text(
-                    saved.design.sizeText(),
-                    style = MaterialTheme.typography.bodyMedium,
-                    color = colors.onSurfaceVariant,
-                )
-                if (isOpen) {
-                    Text("Open now", style = MaterialTheme.typography.labelMedium, color = colors.primary)
-                }
-            }
+        Row(verticalAlignment = Alignment.CenterVertically) {
+            Text(
+                saved.design.sizeText(),
+                Modifier.weight(1f).padding(start = 12.dp),
+                style = MaterialTheme.typography.bodyMedium,
+                color = colors.onSurfaceVariant,
+                maxLines = 1,
+                overflow = TextOverflow.Ellipsis,
+            )
             IconButton(onClick = onDelete) {
                 AppIcon(AppIcon.DELETE, "Delete ${saved.name}", tint = colors.onSurfaceVariant)
             }
         }
     }
 }
+
+@Composable
+private fun OpenBadge(modifier: Modifier = Modifier) =
+    Text(
+        "Open now",
+        modifier
+            .background(MaterialTheme.colorScheme.primary, MaterialTheme.shapes.small)
+            .padding(horizontal = 8.dp, vertical = 4.dp),
+        style = MaterialTheme.typography.labelMedium,
+        color = MaterialTheme.colorScheme.onPrimary,
+    )
 
 @Composable
 private fun WallDesign.sizeText(): String {
@@ -198,3 +210,7 @@ private fun DesignsScreenPreview() =
             contentPadding = PaddingValues(horizontal = 16.dp),
         )
     }
+
+@Preview
+@Composable
+private fun OpenBadgePreview() = TrimLabPreview { OpenBadge() }
