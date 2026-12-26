@@ -14,6 +14,8 @@ class UndoStack<T> private constructor(
 
     val canRedo: Boolean get() = future.isNotEmpty()
 
+    val all: List<T> get() = past + present + future
+
     fun record(next: T): UndoStack<T> =
         if (next ==
             present

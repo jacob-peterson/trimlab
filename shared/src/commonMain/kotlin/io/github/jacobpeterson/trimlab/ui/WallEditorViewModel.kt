@@ -17,35 +17,22 @@ import io.github.jacobpeterson.trimlab.editor.setLowerWallFinish
 import io.github.jacobpeterson.trimlab.editor.setPhotoLight
 import io.github.jacobpeterson.trimlab.editor.setUnits
 import io.github.jacobpeterson.trimlab.editor.setWallFinish
-import io.github.jacobpeterson.trimlab.model.PhotoCorners
 import io.github.jacobpeterson.trimlab.model.Wall
 import io.github.jacobpeterson.trimlab.model.WallDesign
 import io.github.jacobpeterson.trimlab.model.WallPhoto
 import io.github.jacobpeterson.trimlab.ui.photo.FoundInPhoto
 import io.github.jacobpeterson.trimlab.ui.photo.PhotoFinder
-import io.github.jacobpeterson.trimlab.ui.photo.photoOrRoom
-import kotlinx.coroutines.flow.MutableStateFlow
+import io.github.jacobpeterson.trimlab.ui.photo.PhotoHistory
 import kotlinx.coroutines.flow.StateFlow
-import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.coroutines.flow.collectLatest
 import kotlinx.coroutines.flow.distinctUntilChanged
-import kotlinx.coroutines.flow.filter
 import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.flow.map
-import kotlinx.coroutines.flow.update
-import kotlinx.coroutines.flow.updateAndGet
 import kotlinx.coroutines.launch
-import kotlinx.coroutines.sync.Mutex
-import kotlinx.coroutines.sync.withLock
-
-data class OpenDesign(
-    val id: Long,
-    val name: String,
-)
 
 class WallEditorViewModel(
     initial: SavedDesign,
-    private val store: DesignStore? = null,
+    store: DesignStore? = null,
     finder: PhotoFinder? = null,
     photo: WallPhoto? = null,
 ) : ViewModel() {
@@ -55,30 +42,17 @@ class WallEditorViewModel(
 
     val state: StateFlow<EditorState> = editor.state
 
-    private val _open = MutableStateFlow(OpenDesign(initial.id, initial.name))
-    val open: StateFlow<OpenDesign> = _open.asStateFlow()
+    private val photos = PhotoHistory(photo)
+    val photo: StateFlow<WallPhoto?> = photos.current
 
-    private val _photo = MutableStateFlow(photo)
-    val photo: StateFlow<WallPhoto?> = _photo.asStateFlow()
-
-    private val saving = Mutex()
-    private var saved = initial.design
-    private var photoVersion = 0
-    private val photosByVersion = mutableMapOf<Int, WallPhoto?>()
+    private val session = DesignSession(initial, store, editor, photos)
+    val open: StateFlow<OpenDesign> = session.open
 
     init {
-        if (store != null) {
-            viewModelScope.launch {
-                state
-                    .filter { it.settled }
-                    .map { it.design }
-                    .distinctUntilChanged()
-                    .collect { saving.withLock { store.saveEdit() } }
-            }
-        }
+        launch { session.autosave() }
         if (finder != null) {
-            viewModelScope.launch {
-                _photo
+            launch {
+                photos.current
                     .map { photo -> photo?.takeIf { it.foreground == null } }
                     .distinctUntilChanged { before, after -> before?.image === after?.image }
                     .collectLatest { photo ->
@@ -90,9 +64,9 @@ class WallEditorViewModel(
 
     fun onAction(action: EditorAction) {
         when (action) {
-            is EditorAction.OpenDesign -> open(action.id)
-            is EditorAction.NewDesign -> startNew(action.name)
-            is EditorAction.DeleteDesign -> delete(action.id)
+            is EditorAction.OpenDesign -> launch { session.open(action.id) }
+            is EditorAction.NewDesign -> launch { session.startNew(action.name) }
+            is EditorAction.DeleteDesign -> launch { session.delete(action.id) }
             is EditorAction.RenameDesign -> rename(action.name)
             is EditorAction.Select -> editor.select(action.layer)
             is EditorAction.AddLayer -> editor.addLayer(action.spec, action.finish)
@@ -101,11 +75,11 @@ class WallEditorViewModel(
             is EditorAction.AddOpeningsAt -> editor.addOpeningsAt(action.holes)
             is EditorAction.DeleteOpening -> editor.deleteOpening(action.opening)
             is EditorAction.DeleteLayer -> editor.deleteLayer(action.layer)
-            EditorAction.ClearDesign -> movingThePhoto { editor.clear(evenIfBlank = _photo.value != null) }
+            EditorAction.ClearDesign -> movingThePhoto { editor.clear(evenIfBlank = photos.current.value != null) }
             is EditorAction.SetWall -> setWall(action.width, action.height)
             is EditorAction.SetPhoto -> changePhoto(action.photo, action.wall)
-            is EditorAction.SetPhotoCorners -> setPhotoCorners(action.corners)
-            is EditorAction.SetPhotoForeground -> setPhotoForeground(action.foreground)
+            is EditorAction.SetPhotoCorners -> launch { session.setPhotoCorners(action.corners) }
+            is EditorAction.SetPhotoForeground -> launch { session.setPhotoForeground(action.foreground) }
             is EditorAction.SetPhotoLight -> editor.setPhotoLight(action.light)
             is EditorAction.SetColor -> editor.setColor(action.surface, action.color)
             is EditorAction.SetSpec -> editor.setSpec(action.layer, action.spec)
@@ -133,49 +107,15 @@ class WallEditorViewModel(
         }
     }
 
-    private fun open(id: Long) {
-        if (store == null || id == _open.value.id) return
-        viewModelScope.launch { switchTo(store) { store.open(id) } }
-    }
-
-    private fun startNew(name: String) {
-        if (store == null || name.isBlank()) return
-        val blank = blankWall()
-        viewModelScope.launch { switchTo(store) { store.create(name.trim(), blank) } }
-    }
-
-    private suspend fun switchTo(
-        store: DesignStore,
-        next: suspend () -> SavedDesign?,
-    ) = saving.withLock {
-        editor.endDrag()
-        store.saveEdit()
-        next()?.let { store.show(it) }
-    }
-
-    private fun delete(id: Long) {
-        if (store == null) return
-        viewModelScope.launch {
-            saving.withLock {
-                store.delete(id)
-                if (id == _open.value.id) store.show(store.openLast(orStartWith = blankWall()))
-            }
-        }
+    private fun rename(name: String) {
+        if (name.isBlank()) return
+        val renamed = session.rename(name)
+        launch { session.saveName(renamed) }
     }
 
     private fun movingThePhoto(move: () -> Unit) {
         move()
-        viewModelScope.launch {
-            saving.withLock {
-                val version = state.value.photoVersion
-                if (version != photoVersion) {
-                    photosByVersion[photoVersion] = _photo.value
-                    photoVersion = version
-                    _photo.value = photosByVersion[version]
-                    store?.setPhoto(_open.value.id, _photo.value)
-                }
-            }
-        }
+        launch { session.followPhoto() }
     }
 
     private fun changePhoto(
@@ -183,70 +123,24 @@ class WallEditorViewModel(
         wall: Wall?,
     ) = movingThePhoto {
         editor.changePhoto(wall)
-        photosByVersion[state.value.photoVersion] = photo
+        photos.add(state.value.photoVersion, photo)
     }
 
     private fun setWall(
         width: Length,
         height: Length,
-    ) = editor.setWall(width, height, openingsStretch = _photo.value != null)
+    ) = editor.setWall(width, height, openingsStretch = photos.current.value != null)
 
     private suspend fun keep(
         found: FoundInPhoto,
         foundIn: ByteArray,
     ) {
         state.first { it.settled }
-        if (_photo.value?.image === foundIn) editor.addOpeningsAt(found.openings)
-        setPhotoForeground(found.foreground, foundIn)
+        if (photos.current.value?.image === foundIn) editor.addOpeningsAt(found.openings)
+        session.setPhotoForeground(found.foreground, foundIn)
     }
 
-    private fun setPhotoCorners(corners: PhotoCorners) {
-        viewModelScope.launch {
-            saving.withLock {
-                _photo.update { photo -> photo?.copy(corners = corners) }
-                store?.setPhotoCorners(_open.value.id, corners)
-            }
-        }
-    }
-
-    private fun setPhotoForeground(
-        foreground: ByteArray,
-        foundIn: ByteArray? = null,
-    ) {
-        viewModelScope.launch {
-            saving.withLock {
-                val photo = _photo.value ?: return@withLock
-                if (foundIn != null && (photo.foreground != null || photo.image !== foundIn)) return@withLock
-                _photo.value = photo.copy(foreground = foreground)
-                store?.setPhotoForeground(_open.value.id, foreground)
-            }
-        }
-    }
-
-    private suspend fun DesignStore.show(design: SavedDesign) {
-        val photo = photoOrRoom(design)
-        saved = design.design
-        photoVersion = 0
-        photosByVersion.clear()
-        _open.value = OpenDesign(design.id, design.name)
-        editor.open(design.design)
-        _photo.value = photo
-    }
-
-    private fun blankWall() = SampleDesigns.emptyWall.copy(units = state.value.design.units)
-
-    private suspend fun DesignStore.saveEdit() {
-        val edited = state.value.takeIf { it.settled }?.design ?: return
-        if (edited == saved) return
-        save(_open.value.id, edited)
-        saved = edited
-    }
-
-    private fun rename(name: String) {
-        if (name.isBlank()) return
-        val renamed = _open.updateAndGet { it.copy(name = name.trim()) }
-        viewModelScope.launch { store?.rename(renamed.id, renamed.name) }
+    private fun launch(work: suspend () -> Unit) {
+        viewModelScope.launch { work() }
     }
 }
-
-private val EditorState.settled: Boolean get() = dragging == null && scrubbing == null

@@ -143,6 +143,18 @@ class WallEditorTest {
     }
 
     @Test
+    fun aPhotoIsOutOfReachOnceItsStepCanNoLongerBeRedone() {
+        val editor = WallEditor(railed)
+        editor.changePhoto()
+        editor.undo()
+        assertEquals(setOf(0, 1), editor.reachablePhotos)
+
+        editor.addLayer(baseboard)
+
+        assertEquals(setOf(0), editor.reachablePhotos)
+    }
+
+    @Test
     fun theCutListFollowsTheDesign() {
         val editor = WallEditor(railed)
 

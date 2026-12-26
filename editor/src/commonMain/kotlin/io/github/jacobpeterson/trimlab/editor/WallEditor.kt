@@ -59,6 +59,8 @@ class WallEditor(
     private val _state = MutableStateFlow(snapshot())
     val state: StateFlow<EditorState> = _state.asStateFlow()
 
+    val reachablePhotos: Set<Int> get() = history.all.mapTo(mutableSetOf()) { it.photo }
+
     fun open(design: WallDesign) {
         drag = null
         history = UndoStack(Version(design))
