@@ -14,6 +14,7 @@ import io.github.jacobpeterson.trimlab.model.trim.ChairRail
 import io.github.jacobpeterson.trimlab.model.trim.PictureFrame
 import io.github.jacobpeterson.trimlab.model.trim.Region
 import io.github.jacobpeterson.trimlab.model.trim.Shiplap
+import io.github.jacobpeterson.trimlab.model.trim.WideColumn
 import io.github.jacobpeterson.trimlab.scene.handles.Geometry
 import io.github.jacobpeterson.trimlab.scene.handles.Guide
 import io.github.jacobpeterson.trimlab.scene.handles.HandleId
@@ -386,4 +387,100 @@ class PanelDragTest {
                 .layer(layer)
                 ?.spec as BeadBoard
         ).beadSpacing
+
+    private val wideFrame = PictureFrame.forWall(wall).copy(boxCount = 3, wideColumn = WideColumn(1, Length.inches(64)))
+
+    @Test
+    fun draggingTheWideColumnsEdgeKeepsTheEdgeUnderTheFinger() {
+        val editor = editor(wideFrame)
+        val wide = HandleId.WideColumn(frames)
+
+        editor.drag(wide, Length.inches(5))
+
+        assertEquals(Length.inches(74), editor.frame.wideColumn?.width)
+        assertEquals(
+            Length.inches(104 + 5),
+            editor.state.value.scene.handles
+                .single { it.id == wide }
+                .at.x,
+        )
+        editor.endDrag()
+        editor.undo()
+        assertEquals(wideFrame, editor.frame)
+    }
+
+    @Test
+    fun theLastColumnWidensToTheLeft() {
+        val editor = editor(wideFrame.copy(wideColumn = WideColumn(2, Length.inches(64))))
+
+        editor.drag(HandleId.WideColumn(frames), -Length.inches(8))
+
+        assertEquals(Length.inches(72), editor.frame.wideColumn?.width)
+    }
+
+    @Test
+    fun aWideColumnThatNoLongerFitsIsKeptAtTheWidthDrawn() {
+        val editor = editor(wideFrame)
+
+        editor.setSpec(frames, editor.frame.copy(sideMargin = Length.inches(50)))
+
+        assertEquals(Length.inches(36) - editor.frame.smallestBox * 2, editor.frame.wideColumn?.width)
+    }
+
+    @Test
+    fun aNarrowerWallKeepsTheColumnsInProportion() {
+        val editor = editor(wideFrame)
+
+        editor.setWall(Length.inches(80), wall.height)
+
+        assertEquals(Length.inches(32), editor.frame.wideColumn?.width)
+    }
+
+    @Test
+    fun framesMoveBothWaysAtOnceWithoutChangingSize() {
+        val editor =
+            editor(PictureFrame.forWall(wall).copy(sideMargin = Length.inches(20), topMargin = Length.inches(30)))
+        val before = editor.boxes()
+
+        editor.beginDrag(HandleId.Of(frames, Measurement.FRAMES_FROM_LEFT))
+        editor.dragTo(
+            HandleId.Of(frames, Measurement.FRAMES_FROM_LEFT),
+            Length.inches(27),
+            Length.Zero,
+            across = Length.inches(9),
+        )
+        editor.endDrag()
+
+        val after = editor.boxes()
+        assertEquals(before.map { it.width to it.height }, after.map { it.width to it.height })
+        assertEquals(before.first().left + Length.inches(7), after.first().left)
+        assertEquals(Length.inches(9), after.first().bottom)
+        editor.undo()
+        assertEquals(before, editor.boxes())
+    }
+
+    @Test
+    fun aHeightIsSetFromTheBottomUp() {
+        val editor = editor()
+
+        editor.setMeasurement(frames, Measurement.FRAME_HEIGHT, Length.inches(40))
+
+        assertEquals(Length.inches(4), editor.boxes().first().bottom)
+        assertEquals(Length.inches(44), editor.boxes().first().top)
+    }
+
+    @Test
+    fun framesCannotBeMadeTallerThanTheRoomAboveThem() {
+        val editor = editor()
+        val before = editor.frame
+
+        editor.setMeasurement(frames, Measurement.FRAME_HEIGHT, Length.inches(95))
+
+        assertEquals(before, editor.frame)
+    }
+
+    private fun WallEditor.boxes() =
+        state.value.scene.pieces
+            .filter { it.layer == frames }
+            .map { it.rect }
 }

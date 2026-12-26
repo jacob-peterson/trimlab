@@ -7,33 +7,49 @@ internal fun PictureFrame.boxesIn(
     region: Rect,
     segments: List<Rect>,
 ): List<Rect> {
-    if (segments == listOf(region)) return boxesAcross(region)
+    if (segments == listOf(region)) return boxesAcross(region, wideColumn?.index?.coerceAtMost(boxCount - 1))
     val boxWidth = boxWidthIn(region.width)
-    val smallest = moldingWidth * PictureFrame.SMALLEST_BOX_IN_MOLDINGS
-    val bySegment =
+    val fitting =
         segments
-            .map { segment ->
-                val count = boxCountFor(segment.width, boxWidth)
-                copy(boxCount = count)
-                    .boxesAcross(segment)
-                    .takeIf { boxes -> boxes.all { it.width >= smallest } }
-                    ?.chunked(count)
-                    .orEmpty()
+            .map { it to copy(boxCount = boxCountFor(it.width, boxWidth)) }
+            .filter { (segment, frame) -> frame.boxWidthIn(segment.width) >= smallestBox }
+    val wide = wideColumn?.index?.coerceAtMost(fitting.sumOf { (_, frame) -> frame.boxCount } - 1)
+    val firsts = fitting.runningFold(0) { first, (_, frame) -> first + frame.boxCount }
+    val bySegment =
+        fitting
+            .mapIndexed { i, (segment, frame) ->
+                val within = wide?.minus(firsts[i])?.takeIf { it in 0 until frame.boxCount }
+                frame.boxesAcross(segment, within).chunked(frame.boxCount)
             }.filter { it.isNotEmpty() }
     val rows = bySegment.firstOrNull()?.indices ?: IntRange.EMPTY
     return rows.flatMap { row -> bySegment.flatMap { it[row] } }
 }
 
-private fun PictureFrame.boxesAcross(region: Rect): List<Rect> {
+private fun PictureFrame.boxesAcross(
+    region: Rect,
+    wide: Int?,
+): List<Rect> {
     val bottom = region.bottom + bottomMargin
-    val widths = (region.width - sideMargin * 2 - gap * (boxCount - 1)).splitFromCentre(boxCount)
+    val widths = columnWidthsIn(region.width, wide)
     val heights = boxHeightsIn(region.height)
     if (heights.any { it <= Length.Zero } || widths.any { it <= Length.Zero }) return emptyList()
-    val lefts = widths.runningFold(region.left + sideMargin) { left, width -> left + width + gap }
+    val lefts = widths.runningFold(region.left + leftMargin) { left, width -> left + width + gap }
     val bottoms = heights.runningFold(bottom) { below, height -> below + height + gap }
     return heights.indices.flatMap { row ->
         widths.mapIndexed { i, width -> Rect(lefts[i], bottoms[row], lefts[i] + width, bottoms[row] + heights[row]) }
     }
+}
+
+private fun PictureFrame.columnWidthsIn(
+    width: Length,
+    wide: Int?,
+): List<Length> {
+    val room = width - sideMargin * 2 - gap * (boxCount - 1)
+    val column = wideColumn
+    if (column == null || wide == null || boxCount == 1) return room.splitFromCentre(boxCount)
+    val wideWidth = column.width.coerceIn(wideColumnRangeIn(width))
+    val others = (room - wideWidth).splitFromCentre(boxCount - 1)
+    return others.take(wide) + wideWidth + others.drop(wide)
 }
 
 internal fun PictureFrame.boxesOverAndUnder(
@@ -58,18 +74,19 @@ private fun PictureFrame.roomFor(
     whole: List<Rect>,
 ): Rect {
     fun inset(
-        atWallEnd: Boolean,
+        wallMargin: Length?,
         besideWhole: Boolean,
     ) = when {
-        atWallEnd -> sideMargin
+        wallMargin != null -> wallMargin
         besideWhole -> Length.Zero
         else -> gap / 2
     }
     val fromOpening = marginFromOpening(area, region)
     return Rect(
-        left = area.left + inset(area.left == region.left, whole.any { it.right == area.left }),
+        left = area.left + inset(leftMargin.takeIf { area.left == region.left }, whole.any { it.right == area.left }),
         bottom = if (area.bottom == region.bottom) area.bottom else area.bottom + fromOpening,
-        right = area.right - inset(area.right == region.right, whole.any { it.left == area.right }),
+        right =
+            area.right - inset(rightMargin.takeIf { area.right == region.right }, whole.any { it.left == area.right }),
         top = if (area.top == region.top) area.top else area.top - fromOpening,
     )
 }
@@ -82,8 +99,7 @@ private fun PictureFrame.marginFromOpening(
     val underOpening = area.top < region.top
     val fromRegion =
         (if (overOpening) Length.Zero else bottomMargin) + (if (underOpening) Length.Zero else topMargin)
-    val smallest = moldingWidth * PictureFrame.SMALLEST_BOX_IN_MOLDINGS
-    val spare = (area.height - fromRegion - smallest) / listOf(overOpening, underOpening).count { it }
+    val spare = (area.height - fromRegion - smallestBox) / listOf(overOpening, underOpening).count { it }
     return if (spare >= sideMargin / 2) minOf(sideMargin, spare) else sideMargin
 }
 
@@ -91,10 +107,9 @@ private fun PictureFrame.boxesFilling(
     room: Rect,
     boxWidth: Length,
 ): List<Rect> {
-    val smallest = moldingWidth * PictureFrame.SMALLEST_BOX_IN_MOLDINGS
     val count = copy(sideMargin = Length.Zero).boxCountFor(room.width, boxWidth)
     val widths = (room.width - gap * (count - 1)).splitFromCentre(count)
-    if (room.height < smallest || widths.any { it < smallest }) return emptyList()
+    if (room.height < smallestBox || widths.any { it < smallestBox }) return emptyList()
     val lefts = widths.runningFold(room.left) { left, width -> left + width + gap }
     return widths.mapIndexed { i, width -> room.copy(left = lefts[i], right = lefts[i] + width) }
 }

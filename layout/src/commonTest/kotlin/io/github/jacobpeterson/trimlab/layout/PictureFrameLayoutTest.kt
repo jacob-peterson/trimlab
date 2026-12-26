@@ -2,6 +2,9 @@ package io.github.jacobpeterson.trimlab.layout
 
 import io.github.jacobpeterson.tapeline.Length
 import io.github.jacobpeterson.trimlab.model.LayerId
+import io.github.jacobpeterson.trimlab.model.Opening
+import io.github.jacobpeterson.trimlab.model.OpeningId
+import io.github.jacobpeterson.trimlab.model.OpeningKind
 import io.github.jacobpeterson.trimlab.model.TrimLayer
 import io.github.jacobpeterson.trimlab.model.UnitSystem
 import io.github.jacobpeterson.trimlab.model.Wall
@@ -11,6 +14,7 @@ import io.github.jacobpeterson.trimlab.model.trim.ChairRail
 import io.github.jacobpeterson.trimlab.model.trim.PictureFrame
 import io.github.jacobpeterson.trimlab.model.trim.Region
 import io.github.jacobpeterson.trimlab.model.trim.TrimSpec
+import io.github.jacobpeterson.trimlab.model.trim.WideColumn
 import kotlin.test.Test
 import kotlin.test.assertEquals
 
@@ -131,5 +135,64 @@ class PictureFrameLayoutTest {
     @Test
     fun anUpperRowWithNoRoomLeftBelowItLeavesNoBoxes() {
         assertEquals(emptyList(), boxes(design(base, rail, frame.copy(upperRowHeights = listOf(Length.inches(16))))))
+    }
+
+    private fun widths(design: WallDesign) = boxes(design).map { it.width }
+
+    @Test
+    fun aWideColumnTakesItsWidthAndTheOthersShareTheRest() {
+        val spec = frame.copy(boxCount = 3, wideColumn = WideColumn(1, Length.inches(64)))
+
+        assertEquals(listOf(32L, 64L, 32L).map(Length::inches), widths(design(spec)))
+        assertEquals(
+            listOf(32L, 64L, 32L, 32L, 64L, 32L).map(Length::inches),
+            widths(design(spec.copy(upperRowHeights = listOf(Length.inches(20))))),
+        )
+    }
+
+    @Test
+    fun aWideColumnLeavesRoomForTheOthers() {
+        val spec = frame.copy(boxCount = 3, wideColumn = WideColumn(0, Length.inches(500)))
+
+        assertEquals(
+            listOf(Length.inches(128) - spec.smallestBox * 2, spec.smallestBox, spec.smallestBox),
+            widths(design(spec)),
+        )
+    }
+
+    @Test
+    fun aWideColumnPastTheLastOneIsTheLastOne() {
+        val spec = frame.copy(boxCount = 3, wideColumn = WideColumn(7, Length.inches(64)))
+
+        assertEquals(listOf(32L, 32L, 64L).map(Length::inches), widths(design(spec)))
+    }
+
+    @Test
+    fun columnsAreCountedAcrossADoor() {
+        val door = Opening(OpeningId("door"), OpeningKind.DOOR, Length.inches(48))
+
+        fun columns(spec: PictureFrame) =
+            design(spec)
+                .copy(openings = listOf(door))
+                .layout()
+                .columnsOf(LayerId("layer-0"))
+                .map { it.width }
+        val even = columns(frame)
+
+        val wide = columns(frame.copy(wideColumn = WideColumn(even.lastIndex, Length.inches(30))))
+
+        assertEquals(even.size, wide.size)
+        assertEquals(Length.inches(30), wide.last())
+        assertEquals(even.first(), wide.first())
+    }
+
+    @Test
+    fun shiftedFramesKeepTheirSizeAndMoveSideways() {
+        val spec = frame.copy(sideMargin = Length.inches(20))
+        val still = boxes(design(spec))
+        val shifted = boxes(design(spec.copy(shift = Length.inches(6))))
+
+        assertEquals(still.map { it.width }, shifted.map { it.width })
+        assertEquals(still.map { it.left + Length.inches(6) }, shifted.map { it.left })
     }
 }

@@ -2,6 +2,8 @@ package io.github.jacobpeterson.trimlab.editor
 
 import io.github.jacobpeterson.tapeline.Length
 import io.github.jacobpeterson.tapeline.Precision
+import io.github.jacobpeterson.trimlab.layout.layout
+import io.github.jacobpeterson.trimlab.layout.wideColumnOf
 import io.github.jacobpeterson.trimlab.model.LayerId
 import io.github.jacobpeterson.trimlab.model.Measurement
 import io.github.jacobpeterson.trimlab.model.Opening
@@ -11,6 +13,7 @@ import io.github.jacobpeterson.trimlab.model.TrimLayer
 import io.github.jacobpeterson.trimlab.model.WallDesign
 import io.github.jacobpeterson.trimlab.model.WallFinish
 import io.github.jacobpeterson.trimlab.model.ceiling
+import io.github.jacobpeterson.trimlab.model.framesPlaced
 import io.github.jacobpeterson.trimlab.model.spanOf
 import io.github.jacobpeterson.trimlab.model.trim.BuiltIn
 import io.github.jacobpeterson.trimlab.model.trim.FurnishingSpec
@@ -49,6 +52,7 @@ internal fun WallDesign.moved(
         is HandleId.FurnishingHeight -> withFurnishing(handle.layer) { it.movedTo(bottom = to) }
         is HandleId.FurnishingWidth -> withFurnishing(handle.layer) { it.widenedTo((to - it.centre) * 2) }
         is HandleId.BoxCount -> withFrame(handle.layer) { it.widenedBy(to - from, wall.width) }
+        is HandleId.WideColumn -> withWideColumnMoved(handle.layer, to - from)
         is HandleId.RowSplit -> withFrame(handle.layer) { it.withSplitMoved(handle.split, to - from) }
         is HandleId.OpeningPosition -> withOpening(handle.opening) { it.copy(left = to - it.width / 2) }
         is HandleId.OpeningSill -> withOpening(handle.opening) { it.copy(bottom = to) }
@@ -85,14 +89,15 @@ private fun WallDesign.withFrame(
     change: (PictureFrame) -> PictureFrame?,
 ): WallDesign? = withSpec(layer) { (it as? PictureFrame)?.let(change) }
 
-internal fun WallDesign.withRowsRefittedFrom(before: WallDesign): WallDesign =
+internal fun WallDesign.withFramesRefittedFrom(before: WallDesign): WallDesign =
     copy(
         layers =
             layers.map { layer ->
-                val frame = layer.spec as? PictureFrame ?: return@map layer
+                val spec = layer.spec as? PictureFrame ?: return@map layer
+                val frame = spec.withWideColumnRefitted(before.wall.width, wall.width, units.snapGrid)
                 val region = (before.layer(layer.id)?.spec as? PanelSpec)?.region ?: frame.region
-                val from = before.spanOf(region) ?: return@map layer
-                val to = spanOf(frame.region) ?: return@map layer
+                val from = before.spanOf(region) ?: return@map layer.copy(spec = frame)
+                val to = spanOf(frame.region) ?: return@map layer.copy(spec = frame)
                 val refitted =
                     frame.withRowsRefitted(
                         from.endInclusive - from.start,
@@ -101,7 +106,33 @@ internal fun WallDesign.withRowsRefittedFrom(before: WallDesign): WallDesign =
                     )
                 layer.copy(spec = refitted)
             },
+    ).withWideColumnsAsDrawn()
+
+private fun WallDesign.withWideColumnsAsDrawn(): WallDesign {
+    if (layers.none { (it.spec as? PictureFrame)?.wideColumn != null }) return this
+    val layout = layout()
+    return copy(
+        layers =
+            layers.map { layer ->
+                val frame = layer.spec as? PictureFrame ?: return@map layer
+                val drawn = layout.wideColumnOf(layer.id, frame)?.width ?: return@map layer
+                layer.copy(spec = frame.withWideColumnOf(drawn))
+            },
     )
+}
+
+private fun WallDesign.withWideColumnMoved(
+    layer: LayerId,
+    by: Length,
+): WallDesign? =
+    withFrame(layer) { frame ->
+        layout().wideColumnOf(layer, frame)?.let {
+            frame.withWideColumnOf(it.widthWithEdgeMoved(by).roundTo(units.snapGrid))
+        }
+    }
+
+private fun PictureFrame.withWideColumnOf(width: Length): PictureFrame =
+    copy(wideColumn = wideColumn?.copy(width = width))
 
 internal fun WallDesign.withMeasurement(
     layer: LayerId,
@@ -110,7 +141,11 @@ internal fun WallDesign.withMeasurement(
 ): WallDesign? =
     withSpec(layer) {
         val fillsTheWall = measurement == Measurement.PANEL_HEIGHT && value >= ceiling()
-        if (fillsTheWall && it is WainscotSpec) it.withTop(null) else it.withMeasurement(measurement, value)
+        when {
+            fillsTheWall && it is WainscotSpec -> it.withTop(null)
+            it is PictureFrame -> framesPlaced(it, measurement, value) ?: it.withMeasurement(measurement, value)
+            else -> it.withMeasurement(measurement, value)
+        }
     }
 
 internal fun WallDesign.withSpec(

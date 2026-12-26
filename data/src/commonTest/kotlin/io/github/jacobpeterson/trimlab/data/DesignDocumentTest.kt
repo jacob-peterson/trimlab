@@ -45,6 +45,7 @@ import io.github.jacobpeterson.trimlab.model.trim.Vase
 import io.github.jacobpeterson.trimlab.model.trim.VaseStems
 import io.github.jacobpeterson.trimlab.model.trim.VaseStyle
 import io.github.jacobpeterson.trimlab.model.trim.WallArt
+import io.github.jacobpeterson.trimlab.model.trim.WideColumn
 import kotlin.test.Test
 import kotlin.test.assertEquals
 import kotlin.test.assertFalse
@@ -73,6 +74,8 @@ class DesignDocumentTest {
                         Length.inches(6),
                         Length.inches(1, 1, 4),
                         upperRowHeights = listOf(Length.inches(14)),
+                        shift = Length.inches(1),
+                        wideColumn = WideColumn(1, Length.inches(40)),
                     ),
                     BoardAndBatten(
                         Length.inches(2, 1, 2),

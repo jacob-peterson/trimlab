@@ -9,6 +9,7 @@ import io.github.jacobpeterson.trimlab.model.trim.Crown
 import io.github.jacobpeterson.trimlab.model.trim.FurnishingSpec
 import io.github.jacobpeterson.trimlab.model.trim.Mantel
 import io.github.jacobpeterson.trimlab.model.trim.PanelSpec
+import io.github.jacobpeterson.trimlab.model.trim.PictureFrame
 import io.github.jacobpeterson.trimlab.model.trim.Shelves
 import io.github.jacobpeterson.trimlab.model.trim.WainscotSpec
 
@@ -78,6 +79,7 @@ private fun WallDesign.panelRangeOf(
     if (spec is WainscotSpec && measurement == Measurement.PANEL_HEIGHT) {
         return spanOf(spec.region)?.let { topRangeOf(spec, it) }
     }
+    if (spec is PictureFrame) frameRangeOf(spec, measurement)?.let { return it }
     val span = spanOf(spec) ?: return null
     return Length.Zero..if (measurement.runsAcross) wall.width else span.endInclusive - span.start
 }

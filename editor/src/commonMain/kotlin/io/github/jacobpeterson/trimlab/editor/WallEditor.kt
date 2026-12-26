@@ -144,7 +144,7 @@ class WallEditor(
         val moved = if (crossed == null) along else along.moved(crossing.id, crossing.value, crossed.value)
         drag =
             current.copy(
-                design = moved.withRowsRefittedFrom(current.start),
+                design = moved.withFramesRefittedFrom(current.start),
                 guide = snapped.guide,
                 crossingGuide = crossed?.guide,
             )
@@ -205,7 +205,7 @@ class WallEditor(
         val scrub = current.scrub ?: return
         if (!current.start.allows(scrub.layer, scrub.measurement, value)) return
         val moved = current.start.withMeasurement(scrub.layer, scrub.measurement, value) ?: return
-        drag = current.copy(design = moved.withRowsRefittedFrom(current.start))
+        drag = current.copy(design = moved.withFramesRefittedFrom(current.start))
         publish()
     }
 
@@ -235,7 +235,7 @@ class WallEditor(
 
     internal fun edit(next: WallDesign) {
         settleDrag()
-        history = history.record(history.present.copy(design = next.withRowsRefittedFrom(design)))
+        history = history.record(history.present.copy(design = next.withFramesRefittedFrom(design)))
         publish()
     }
 

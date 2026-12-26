@@ -5,6 +5,8 @@ import io.github.jacobpeterson.tapeline.Precision
 import io.github.jacobpeterson.trimlab.layout.Layout
 import io.github.jacobpeterson.trimlab.layout.Part
 import io.github.jacobpeterson.trimlab.layout.Rect
+import io.github.jacobpeterson.trimlab.layout.WideColumnPlace
+import io.github.jacobpeterson.trimlab.layout.wideColumnOf
 import io.github.jacobpeterson.trimlab.model.LayerId
 import io.github.jacobpeterson.trimlab.model.Measurement
 import io.github.jacobpeterson.trimlab.model.trim.PictureFrame
@@ -17,23 +19,32 @@ internal fun Layout.pictureFrameHandles(grid: Precision): List<Handle> =
         .groupBy { it.layer }
         .flatMap { (layer, boxes) ->
             val frame = layer.spec as? PictureFrame ?: return@flatMap emptyList()
-            frame.handles(layer.id, boxes.map { it.bounds }, bounds, grid)
+            val rows =
+                boxes
+                    .map { it.bounds }
+                    .groupBy { it.bottom }
+                    .values
+                    .toList()
+            frame.handles(layer.id, rows, wideColumnOf(layer.id, frame), bounds, grid) +
+                frame.marginHandles(layer.id, rows, grid) +
+                frame.placementHandles(layer.id, rows.first(), grid)
         }
 
 private fun PictureFrame.handles(
     layer: LayerId,
-    all: List<Rect>,
+    rows: List<List<Rect>>,
+    wide: WideColumnPlace?,
     wall: Rect,
     grid: Precision,
 ): List<Handle> {
-    val rows = all.groupBy { it.bottom }.values.toList()
     val boxes = rows.first()
     val middle = boxes.first().let { it.bottom + it.height / 2 }
     val span = boxes.first().let { it.bottom..it.top }
-    val firstEdge = boxes.first().right
+    val free = boxes.gapsAwayFrom(wide, gap)
+    val firstEdge = free.firstOrNull()?.first?.right ?: boxes.first().right
+    val lastEdge = free.lastOrNull()?.second?.left ?: boxes.last().left
     val step = Length(grid.stepTicks)
-    val smallest = moldingWidth * PictureFrame.SMALLEST_BOX_IN_MOLDINGS
-    val widest = wall.width - smallest * boxCount
+    val widest = wall.width - smallestBox * boxCount
     val margin =
         Handle(
             id = HandleId.Of(layer, Measurement.SIDE_MARGIN),
@@ -43,24 +54,20 @@ private fun PictureFrame.handles(
             range = step..maxOf(step, (widest - gap * (boxCount - 1)) / 2),
             rules = SnapRules(grid),
             span = span,
-        ).equalTo(gap).let { it.copy(rules = it.rules.copy(magnets = it.rules.magnets + studMarksIn(it.range))) }
-    val gapHandle =
-        if (boxCount < 2) {
-            null
-        } else {
-            Handle(
-                id = HandleId.Of(layer, Measurement.BOX_GAP),
-                axis = Axis.HORIZONTAL,
-                at = Point(boxes.last().left, middle),
-                value = gap,
-                range = step..maxOf(step, (widest - sideMargin * 2) / (boxCount - 1)),
-                rules = SnapRules(grid),
-                span = span,
-            ).equalTo(sideMargin)
+        ).equalTo(gap).let {
+            val studs = if (shift == Length.Zero) studMarksIn(it.range) else emptyList()
+            it.copy(rules = it.rules.copy(magnets = it.rules.magnets + studs))
         }
     return listOfNotNull(
         margin,
-        gapHandle,
+        if (boxCount < 2) {
+            null
+        } else {
+            gapHandle(layer, Point(lastEdge, middle), span, widest, grid).copy(
+                gripped =
+                    wide == null || free.isNotEmpty(),
+            )
+        },
         Handle(
             id = HandleId.BoxCount(layer),
             axis = Axis.HORIZONTAL,
@@ -69,15 +76,64 @@ private fun PictureFrame.handles(
             range = wall.left..wall.right,
             rules = SnapRules(grid),
             span = span,
+            gripped = wide == null || free.size > 1,
         ),
+        wide?.handle(layer, middle, span, smallestBox, grid),
     ) +
         rows.zipWithNext().mapIndexed {
             split,
             (below, above),
             ->
             rowSplit(layer, split, below, above, grid)
-        } +
-        marginHandles(layer, rows, grid)
+        }
+}
+
+private fun PictureFrame.gapHandle(
+    layer: LayerId,
+    at: Point,
+    span: ClosedRange<Length>,
+    widest: Length,
+    grid: Precision,
+): Handle {
+    val step = Length(grid.stepTicks)
+    return Handle(
+        id = HandleId.Of(layer, Measurement.BOX_GAP),
+        axis = Axis.HORIZONTAL,
+        at = at,
+        value = gap,
+        range = step..maxOf(step, (widest - sideMargin * 2) / (boxCount - 1)),
+        rules = SnapRules(grid),
+        span = span,
+    ).equalTo(sideMargin)
+}
+
+private fun List<Rect>.gapsAwayFrom(
+    wide: WideColumnPlace?,
+    gap: Length,
+): List<Pair<Rect, Rect>> {
+    if (wide == null) return emptyList()
+    return zipWithNext().filter { (left, right) ->
+        right.left - left.right == gap && left.right != wide.edge && right.left != wide.edge
+    }
+}
+
+private fun WideColumnPlace.handle(
+    layer: LayerId,
+    middle: Length,
+    span: ClosedRange<Length>,
+    smallest: Length,
+    grid: Precision,
+): Handle {
+    val ends = listOf(edgeAt(smallest), edgeAt(widestWith(smallest)))
+    return Handle(
+        id = HandleId.WideColumn(layer),
+        axis = Axis.HORIZONTAL,
+        at = Point(edge, middle),
+        value = edge,
+        range = ends.min()..ends.max(),
+        rules = SnapRules(grid, listOf(Guide.FromGeometry(Geometry.EQUAL_COLUMNS, edgeAt(evenWidth)))),
+        span = span,
+    ).withinRange()
 }
 
 private fun PictureFrame.marginHandles(
@@ -88,7 +144,7 @@ private fun PictureFrame.marginHandles(
     val lowest = rows.first().last()
     val highest = rows.last().last()
     val step = Length(grid.stepTicks)
-    val spare = lowest.height - moldingWidth * PictureFrame.SMALLEST_BOX_IN_MOLDINGS
+    val spare = lowest.height - smallestBox
     val top =
         Handle(
             id = HandleId.TopMargin(layer),
@@ -135,8 +191,7 @@ private fun PictureFrame.rowSplit(
     val box = above.first()
     val bottom = below.first().bottom
     val top = box.top
-    val smallest = moldingWidth * PictureFrame.SMALLEST_BOX_IN_MOLDINGS
-    val range = bottom + smallest + gap..maxOf(bottom + smallest + gap, top - smallest)
+    val range = bottom + smallestBox + gap..maxOf(bottom + smallestBox + gap, top - smallestBox)
     val stacked = top - bottom - gap
     return Handle(
         id = HandleId.RowSplit(layer, split),

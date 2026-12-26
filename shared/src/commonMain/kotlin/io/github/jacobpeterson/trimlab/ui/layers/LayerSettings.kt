@@ -108,6 +108,7 @@ internal fun LayerSettings(
                 FurnishingLooks(spec, layer.finish) { onAction(EditorAction.SetSpec(layer.id, it)) }
             }
             ShelfCountStepper(state, layer, onAction)
+            FrameColumns(state, onAction)
             val values =
                 state.design.measurementsOf(layer).filterKeys { measurement ->
                     stocks.none { it.measurement == measurement }

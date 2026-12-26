@@ -213,4 +213,5 @@ internal suspend fun PointerInputScope.pinches(
 internal fun Offset.toScreenPoint() = ScreenPoint(x, y)
 
 private val SnapPull = 8.dp
-private val GrabbedOnceSelected = setOf(Measurement.BASEBOARD_HEIGHT, Measurement.PANEL_HEIGHT)
+private val GrabbedOnceSelected =
+    setOf(Measurement.BASEBOARD_HEIGHT, Measurement.PANEL_HEIGHT, Measurement.FRAMES_FROM_LEFT)

@@ -6,6 +6,7 @@ import io.github.jacobpeterson.trimlab.model.trim.BuiltIn
 import io.github.jacobpeterson.trimlab.model.trim.ChairRail
 import io.github.jacobpeterson.trimlab.model.trim.Crown
 import io.github.jacobpeterson.trimlab.model.trim.PanelSpec
+import io.github.jacobpeterson.trimlab.model.trim.PictureFrame
 import io.github.jacobpeterson.trimlab.model.trim.Region
 import io.github.jacobpeterson.trimlab.model.trim.WainscotSpec
 
@@ -38,6 +39,7 @@ internal fun topRangeOf(
 
 fun WallDesign.measurementsOf(layer: TrimLayer): Map<Measurement, Length> {
     val spec = (layer.spec as? BuiltIn)?.let(::fitted) ?: layer.spec
+    if (spec is PictureFrame) return placementOf(spec) + spec.measurements
     val top = (spec as? WainscotSpec)?.takeUnless { hasRail() }?.let { spanOf(it) }?.endInclusive
     return if (top == null) spec.measurements else mapOf(Measurement.PANEL_HEIGHT to top) + spec.measurements
 }

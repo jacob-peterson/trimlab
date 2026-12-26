@@ -70,6 +70,7 @@ import io.github.jacobpeterson.trimlab.model.trim.Vase
 import io.github.jacobpeterson.trimlab.model.trim.VaseStems
 import io.github.jacobpeterson.trimlab.model.trim.VaseStyle
 import io.github.jacobpeterson.trimlab.model.trim.WallArt
+import io.github.jacobpeterson.trimlab.model.trim.WideColumn
 import kotlinx.serialization.SerialName
 import kotlinx.serialization.Serializable
 import kotlinx.serialization.SerializationException
@@ -287,7 +288,15 @@ private sealed interface SpecDocument {
         val region: Region,
         override val profile: Profile,
         val upperRowHeights: List<Long>,
+        val shift: Long = 0,
+        val wideColumn: WideColumnDocument? = null,
     ) : PanelDocument
+
+    @Serializable
+    data class WideColumnDocument(
+        val index: Int,
+        val width: Long,
+    )
 
     @Serializable
     @SerialName("board-and-batten")
@@ -529,6 +538,8 @@ private fun PanelSpec.panelDocument(): SpecDocument.PanelDocument =
                 region,
                 profile,
                 upperRowHeights.map { it.ticks },
+                shift.ticks,
+                wideColumn?.let { SpecDocument.WideColumnDocument(it.index, it.width.ticks) },
             )
         }
 
@@ -685,6 +696,8 @@ private fun SpecDocument.PanelDocument.panelSpec(): PanelSpec =
                 region,
                 profile,
                 upperRowHeights.map(::Length),
+                Length(shift),
+                wideColumn?.let { WideColumn(it.index, Length(it.width)) },
             )
         }
 

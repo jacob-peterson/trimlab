@@ -317,7 +317,7 @@ class EditableWallTest : ComposeUiTest() {
                     .filter { it.id.layer == SampleDesigns.pictureFrames }
             val grips = onAllNodesWithTag(GRIP).fetchSemanticsNodes()
             assertEquals(
-                listOf("Side margin", "Gap between boxes", "Box count", "Top margin", "Bottom margin"),
+                listOf("Side margin", "Gap between boxes", "Box count", "Top margin", "Bottom margin", "Position"),
                 gripNames(),
             )
             handles.zip(grips).forEach { (handle, grip) ->

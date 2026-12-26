@@ -36,6 +36,12 @@ sealed interface HandleId {
         override val layer: LayerId,
     ) : HandleId
 
+    data class WideColumn(
+        override val layer: LayerId,
+    ) : HandleId {
+        override val measurement: Measurement get() = Measurement.WIDE_COLUMN_WIDTH
+    }
+
     data class TopMargin(
         override val layer: LayerId,
     ) : HandleId {

@@ -253,7 +253,9 @@ private fun Handle.shownValue(
             }
 
             is HandleId.Of -> {
-                null
+                takeIf { state.dragging == handle }?.let(state.scene::crossing)?.let {
+                    "${written(value)} across, ${written(it.value)} up"
+                }
             }
 
             else -> {

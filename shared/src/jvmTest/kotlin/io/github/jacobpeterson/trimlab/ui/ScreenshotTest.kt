@@ -224,6 +224,28 @@ class ScreenshotTest {
         }
 
     @Test
+    fun aWideColumnSelected() =
+        capture("wide-column", Phone, dark = false) {
+            Design(SampleDesigns.state(SampleDesigns.wideColumnWall, selection = SampleDesigns.pictureFrames), it)
+        }
+
+    @Test
+    fun theFrameSettings() =
+        capture("frame-settings", DpSize(400.dp, 1000.dp), dark = false) {
+            val state = SampleDesigns.state(SampleDesigns.wideColumnWall, selection = SampleDesigns.pictureFrames)
+            Surface(it) {
+                LayerSettings(
+                    state,
+                    state.design.layer(SampleDesigns.pictureFrames)!!,
+                    {},
+                    { _, _ -> },
+                    {},
+                    Modifier.padding(16.dp),
+                )
+            }
+        }
+
+    @Test
     fun aVaseSelected() =
         capture("vase-settings", Phone, dark = false) {
             Design(SampleDesigns.state(SampleDesigns.decoratedWall, selection = SampleDesigns.vase), it)

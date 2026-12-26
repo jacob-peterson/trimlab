@@ -49,6 +49,10 @@ internal val Measurement.displayName: String
             Measurement.CROWN_DROP -> "Crown drop"
             Measurement.SIDE_MARGIN -> "Side margin"
             Measurement.BOX_GAP -> "Gap between boxes"
+            Measurement.WIDE_COLUMN_WIDTH -> "Wide column width"
+            Measurement.FRAME_HEIGHT -> "Height"
+            Measurement.FRAMES_FROM_LEFT -> "From left"
+            Measurement.FRAMES_FROM_FLOOR -> "From floor"
             Measurement.TOP_MARGIN -> "Top margin"
             Measurement.BOTTOM_MARGIN -> "Bottom margin"
             Measurement.MOLDING_WIDTH -> "Molding width"
@@ -277,6 +281,7 @@ internal val HandleId.displayName: String
             HandleId.WallHeight -> Dimension.WallHeight.displayName
             is HandleId.Of -> handleName
             is HandleId.CrownDrop -> measurement.displayName
+            is HandleId.WideColumn -> measurement.displayName
             is HandleId.TopMargin -> measurement.displayName
             is HandleId.ShelfWidth -> measurement.displayName
             is HandleId.ShelfGap -> measurement.displayName
@@ -301,6 +306,7 @@ private val HandleId.Of.handleName: String
         when (measurement) {
             Measurement.SHELVES_FROM_FLOOR -> "Shelf height"
             Measurement.BUILT_IN_HEIGHT -> "Shelves height"
+            Measurement.FRAMES_FROM_LEFT -> "Position"
             else -> measurement.displayName
         }
 
@@ -321,6 +327,7 @@ internal val Guide.displayName: String
                     Geometry.STUD_SPACING -> "16\" on centre"
                     Geometry.CENTRED -> "centred"
                     Geometry.EQUAL_ROWS -> "equal rows"
+                    Geometry.EQUAL_COLUMNS -> "equal columns"
                     Geometry.UPPER_THIRD -> "upper box 1/3"
                     Geometry.CEILING -> "to the ceiling"
                     Geometry.CEILING_HEIGHT -> "standard ceiling"

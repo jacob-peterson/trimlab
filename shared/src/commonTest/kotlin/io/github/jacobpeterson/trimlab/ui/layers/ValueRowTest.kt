@@ -11,6 +11,7 @@ import androidx.compose.ui.hapticfeedback.HapticFeedbackType
 import androidx.compose.ui.platform.LocalHapticFeedback
 import androidx.compose.ui.test.ExperimentalTestApi
 import androidx.compose.ui.test.assertIsNotEnabled
+import androidx.compose.ui.test.hasText
 import androidx.compose.ui.test.onNodeWithContentDescription
 import androidx.compose.ui.test.onNodeWithText
 import androidx.compose.ui.test.performClick
@@ -48,7 +49,7 @@ class ValueRowTest : ComposeUiTest() {
 
             assertEquals(Length.inches(4, 1, 4), viewModel.frames().sideMargin)
             assertEquals(Length.inches(3, 7, 8), viewModel.frames().topMargin)
-            onNodeWithText("4 1/4\"").assertExists()
+            onNode(hasText("Side margin") and hasText("4 1/4\"")).assertExists()
         }
 
     @Test

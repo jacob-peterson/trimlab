@@ -78,7 +78,7 @@ internal fun BuiltInCountSteppers(
 }
 
 @Composable
-private fun CountStepper(
+internal fun CountStepper(
     name: String,
     count: Int,
     most: Int,

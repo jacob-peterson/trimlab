@@ -17,6 +17,8 @@ data class PictureFrame(
     override val region: Region = Region.BELOW_RAIL,
     override val profile: Profile = Profile.FLAT,
     val upperRowHeights: List<Length> = emptyList(),
+    val shift: Length = Length.Zero,
+    val wideColumn: WideColumn? = null,
 ) : PanelSpec {
     init {
         require(boxCount >= 1) { "a picture frame needs at least one box, was $boxCount" }
@@ -30,21 +32,23 @@ data class PictureFrame(
 
     override val measurements: Map<Measurement, Length>
         get() =
-            mapOf(
-                Measurement.SIDE_MARGIN to sideMargin,
-                Measurement.BOX_GAP to gap,
-                Measurement.TOP_MARGIN to topMargin,
-                Measurement.BOTTOM_MARGIN to bottomMargin,
-                Measurement.MOLDING_WIDTH to moldingWidth,
-            )
+            buildMap {
+                put(Measurement.SIDE_MARGIN, sideMargin)
+                put(Measurement.BOX_GAP, gap)
+                wideColumn?.takeIf { boxCount > 1 }?.let { put(Measurement.WIDE_COLUMN_WIDTH, it.width) }
+                put(Measurement.TOP_MARGIN, topMargin)
+                put(Measurement.BOTTOM_MARGIN, bottomMargin)
+                put(Measurement.MOLDING_WIDTH, moldingWidth)
+            }
 
     override fun withMeasurement(
         measurement: Measurement,
         value: Length,
     ): PictureFrame? =
         when (measurement) {
-            Measurement.SIDE_MARGIN -> copy(sideMargin = value)
+            Measurement.SIDE_MARGIN -> withSideMargin(value)
             Measurement.BOX_GAP -> copy(gap = value)
+            Measurement.WIDE_COLUMN_WIDTH -> wideColumn?.let { copy(wideColumn = it.copy(width = value)) }
             Measurement.TOP_MARGIN -> copy(topMargin = value)
             Measurement.BOTTOM_MARGIN -> copy(bottomMargin = value)
             Measurement.MOLDING_WIDTH -> copy(moldingWidth = value)
@@ -52,6 +56,43 @@ data class PictureFrame(
         }
 
     fun boxWidthIn(width: Length): Length = (width - sideMargin * 2 - gap * (boxCount - 1)) / boxCount
+
+    val leftMargin: Length get() = sideMargin + shift
+
+    val rightMargin: Length get() = sideMargin - shift
+
+    val smallestBox: Length get() = moldingWidth * SMALLEST_BOX_IN_MOLDINGS
+
+    private fun withSideMargin(margin: Length): PictureFrame {
+        val most = maxOf(margin - LeastMargin, Length.Zero)
+        return copy(sideMargin = margin, shift = shift.coerceIn(-most, most))
+    }
+
+    fun wideColumnRangeIn(width: Length): ClosedRange<Length> {
+        val room = width - sideMargin * 2 - (gap + smallestBox) * (boxCount - 1)
+        return smallestBox..maxOf(smallestBox, room)
+    }
+
+    fun withWideColumn(
+        index: Int,
+        wallWidth: Length,
+        precision: Precision,
+    ): PictureFrame {
+        val width = wideColumn?.width ?: (boxWidthIn(wallWidth) * 3 / 2).roundTo(precision)
+        return copy(wideColumn = WideColumn(index, width.coerceIn(wideColumnRangeIn(wallWidth))))
+    }
+
+    fun withWideColumnRefitted(
+        from: Length,
+        to: Length,
+        precision: Precision,
+    ): PictureFrame {
+        val before = boxWidthIn(from)
+        val after = boxWidthIn(to)
+        if (wideColumn == null || from == to || minOf(before, after) <= Length.Zero) return this
+        val width = Length(wideColumn.width.ticks * after.ticks / before.ticks).roundTo(precision)
+        return copy(wideColumn = wideColumn.copy(width = width))
+    }
 
     val rows: Int get() = upperRowHeights.size + 1
 
@@ -63,10 +104,9 @@ data class PictureFrame(
     }
 
     fun mostRowsIn(height: Length): Int {
-        val smallest = moldingWidth * SMALLEST_BOX_IN_MOLDINGS
-        if (smallest <= Length.Zero) return rows
+        if (smallestBox <= Length.Zero) return rows
         return generateSequence(1) { it + 1 }
-            .takeWhile { it == 1 || defaultRowHeightIn(height, it) >= smallest }
+            .takeWhile { it == 1 || defaultRowHeightIn(height, it) >= smallestBox }
             .last()
     }
 
@@ -122,7 +162,7 @@ data class PictureFrame(
     }
 
     fun mostBoxesIn(width: Length): Int {
-        val pitch = (moldingWidth * SMALLEST_BOX_IN_MOLDINGS + gap).ticks
+        val pitch = (smallestBox + gap).ticks
         if (pitch <= 0) return boxCount
         return ((width - sideMargin * 2 + gap).ticks / pitch).toInt().coerceAtLeast(1)
     }
@@ -140,6 +180,8 @@ data class PictureFrame(
 
     companion object {
         val DefaultMargin = Length.inches(4)
+
+        val LeastMargin = Length.inches(0, 1, 16)
 
         val StockMoldingWidths =
             Standard.StockSizes(
@@ -160,7 +202,7 @@ data class PictureFrame(
 
         val TargetBoxWidth = Length.inches(30)
 
-        const val SMALLEST_BOX_IN_MOLDINGS = 3
+        private const val SMALLEST_BOX_IN_MOLDINGS = 3
 
         fun forWall(
             wall: Wall,
@@ -187,5 +229,14 @@ data class PictureFrame(
             val room = (width - sideMargin * 2 + gap).ticks
             return ((room + pitch / 2) / pitch).toInt().coerceAtLeast(1)
         }
+    }
+}
+
+data class WideColumn(
+    val index: Int,
+    val width: Length,
+) {
+    init {
+        require(index >= 0) { "columns are counted from 0, was $index" }
     }
 }

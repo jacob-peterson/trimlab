@@ -12,6 +12,7 @@ import io.github.jacobpeterson.trimlab.model.Wall
 import io.github.jacobpeterson.trimlab.model.WallDesign
 import io.github.jacobpeterson.trimlab.model.trim.PictureFrame
 import io.github.jacobpeterson.trimlab.model.trim.TrimSpec
+import io.github.jacobpeterson.trimlab.model.trim.WideColumn
 import io.github.jacobpeterson.trimlab.scene.SceneElement.Fill
 import io.github.jacobpeterson.trimlab.scene.SceneElement.Line
 import io.github.jacobpeterson.trimlab.scene.SceneElement.Shadow
@@ -22,6 +23,7 @@ import io.github.jacobpeterson.trimlab.scene.handles.HandleId
 import io.github.jacobpeterson.trimlab.scene.handles.SnapRules
 import kotlin.test.Test
 import kotlin.test.assertEquals
+import kotlin.test.assertTrue
 
 class PictureFrameSceneTest {
     private val wall = Wall(width = Length.inches(40), height = Length.inches(30))
@@ -252,7 +254,7 @@ class PictureFrameSceneTest {
             listOf(HandleId.Of(LayerId("frames"), Measurement.SIDE_MARGIN), HandleId.BoxCount(LayerId("frames"))),
             scene(
                 frame,
-            ).layerHandles.map { it.id }.filterNot {
+            ).layerHandles.filter { it.gripped && it.crossing == null }.map { it.id }.filterNot {
                 it is HandleId.TopMargin ||
                     it.measurement == Measurement.BOTTOM_MARGIN
             },
@@ -269,5 +271,28 @@ class PictureFrameSceneTest {
             }
 
         assertEquals(emptyList(), handle.rules.magnets)
+    }
+
+    @Test
+    fun aWideColumnsGripNeverSharesAGapWithAnother() {
+        for (count in 2..5) {
+            for (index in 0 until count) {
+                val spec =
+                    frame.copy(
+                        boxCount = count,
+                        gap = Length.inches(1),
+                        sideMargin = Length.inches(1),
+                        wideColumn = WideColumn(index, Length.inches(8)),
+                    )
+                val sideways =
+                    scene(spec)
+                        .layerHandles
+                        .filter { it.gripped && it.axis == Axis.HORIZONTAL }
+                        .map { it.at.x }
+                        .sorted()
+
+                assertTrue(sideways.zipWithNext().all { (left, right) -> right - left > spec.gap }, "$count, $index")
+            }
+        }
     }
 }

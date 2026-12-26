@@ -26,6 +26,7 @@ enum class Geometry {
     STUD_SPACING,
     CENTRED,
     EQUAL_ROWS,
+    EQUAL_COLUMNS,
     UPPER_THIRD,
     CEILING,
     CEILING_HEIGHT,

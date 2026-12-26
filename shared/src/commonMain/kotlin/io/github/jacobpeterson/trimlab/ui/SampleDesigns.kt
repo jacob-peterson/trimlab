@@ -27,6 +27,7 @@ import io.github.jacobpeterson.trimlab.model.trim.Shelves
 import io.github.jacobpeterson.trimlab.model.trim.Shiplap
 import io.github.jacobpeterson.trimlab.model.trim.Slats
 import io.github.jacobpeterson.trimlab.model.trim.TrimKind
+import io.github.jacobpeterson.trimlab.model.trim.WideColumn
 import io.github.jacobpeterson.trimlab.model.withTrim
 import io.github.jacobpeterson.trimlab.scene.handles.HandleId
 
@@ -72,6 +73,20 @@ internal object SampleDesigns {
                     TrimLayer(
                         pictureFrames,
                         PictureFrame.forWall(wall).copy(upperRowHeights = listOf(Length.inches(4, 3, 4))),
+                        TrimLayer.DefaultColor,
+                    ),
+        )
+
+    val wideColumnWall =
+        chairRailWall.copy(
+            layers =
+                chairRailWall.layers +
+                    TrimLayer(
+                        pictureFrames,
+                        PictureFrame.forWall(wall).copy(
+                            boxCount = 3,
+                            wideColumn = WideColumn(1, Length.inches(64)),
+                        ),
                         TrimLayer.DefaultColor,
                     ),
         )
