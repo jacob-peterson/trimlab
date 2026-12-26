@@ -1,46 +1,29 @@
 package io.github.jacobpeterson.trimlab.editor
 
 import io.github.jacobpeterson.tapeline.Length
-import io.github.jacobpeterson.tapeline.Precision
-import io.github.jacobpeterson.trimlab.cutlist.Surface
 import io.github.jacobpeterson.trimlab.cutlist.cutList
 import io.github.jacobpeterson.trimlab.layout.Rect
 import io.github.jacobpeterson.trimlab.model.Finish
 import io.github.jacobpeterson.trimlab.model.LayerId
 import io.github.jacobpeterson.trimlab.model.Measurement
-import io.github.jacobpeterson.trimlab.model.Opening
 import io.github.jacobpeterson.trimlab.model.OpeningId
 import io.github.jacobpeterson.trimlab.model.OpeningKind
-import io.github.jacobpeterson.trimlab.model.PhotoLight
 import io.github.jacobpeterson.trimlab.model.Rgb
 import io.github.jacobpeterson.trimlab.model.TrimLayer
-import io.github.jacobpeterson.trimlab.model.UnitSystem
 import io.github.jacobpeterson.trimlab.model.Wall
 import io.github.jacobpeterson.trimlab.model.WallDesign
-import io.github.jacobpeterson.trimlab.model.WallFinish
 import io.github.jacobpeterson.trimlab.model.allows
-import io.github.jacobpeterson.trimlab.model.ceiling
 import io.github.jacobpeterson.trimlab.model.freshLayerId
 import io.github.jacobpeterson.trimlab.model.measurementsOf
 import io.github.jacobpeterson.trimlab.model.newOpening
-import io.github.jacobpeterson.trimlab.model.repainted
-import io.github.jacobpeterson.trimlab.model.settled
-import io.github.jacobpeterson.trimlab.model.spanOf
-import io.github.jacobpeterson.trimlab.model.style.WallStyle
-import io.github.jacobpeterson.trimlab.model.trim.Mantel
-import io.github.jacobpeterson.trimlab.model.trim.PanelSpec
 import io.github.jacobpeterson.trimlab.model.trim.PictureFrame
-import io.github.jacobpeterson.trimlab.model.trim.Shelves
 import io.github.jacobpeterson.trimlab.model.trim.TrimSpec
-import io.github.jacobpeterson.trimlab.model.trim.WainscotSpec
 import io.github.jacobpeterson.trimlab.model.validate
 import io.github.jacobpeterson.trimlab.model.withTrim
 import io.github.jacobpeterson.trimlab.scene.SceneBuilder
 import io.github.jacobpeterson.trimlab.scene.handles.Guide
 import io.github.jacobpeterson.trimlab.scene.handles.HandleId
-import io.github.jacobpeterson.trimlab.scene.handles.snapGrid
 import io.github.jacobpeterson.trimlab.scene.handles.withRoomFor
-import io.github.jacobpeterson.trimlab.scene.view.WallHole
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
@@ -104,11 +87,6 @@ class WallEditor(
         edit(design.copy(openings = design.openings + opening))
     }
 
-    fun addOpeningsAt(holes: List<WallHole>) {
-        val next = design.withOpeningsAt(holes)
-        if (next != design) edit(next)
-    }
-
     fun deleteOpening(opening: OpeningId) {
         if (design.opening(opening) == null) return
         if (selectedOpening == opening) selectedOpening = null
@@ -136,76 +114,6 @@ class WallEditor(
         settleDrag()
         history = history.record(Version(wall?.let(design::stretchedTo) ?: design, ++photoVersions))
         publish()
-    }
-
-    fun setWall(
-        width: Length,
-        height: Length,
-        openingsStretch: Boolean = false,
-    ) {
-        val wall = Wall(width, height)
-        edit(if (openingsStretch) design.stretchedTo(wall) else design.copy(wall = wall))
-    }
-
-    fun setColor(
-        surface: Surface,
-        color: Rgb,
-    ) {
-        val next =
-            when (surface) {
-                Surface.Wall -> design.copy(wallColor = color)
-                Surface.LowerWall -> design.withLowerWall(color = color)
-                is Surface.Layer -> design.withLayer(surface.id) { it.copy(finish = it.finish.repainted(color)) }
-                is Surface.Opening -> design.withOpening(surface.id) { it.copy(color = color) }
-            } ?: return
-        edit(next)
-    }
-
-    fun setOverPhoto(
-        surface: Surface,
-        shown: Boolean,
-    ) {
-        val next =
-            when (surface) {
-                Surface.Wall, Surface.LowerWall -> design.copy(wallOverPhoto = shown)
-                is Surface.Layer -> design.withLayer(surface.id) { it.copy(overPhoto = shown) }
-                is Surface.Opening -> design.withOpening(surface.id) { it.copy(overPhoto = shown) }
-            } ?: return
-        edit(next)
-    }
-
-    fun setMeasurement(
-        layer: LayerId,
-        measurement: Measurement,
-        value: Length,
-    ) {
-        if (!design.allows(layer, measurement, value)) return
-        edit(design.withMeasurement(layer, measurement, value) ?: return)
-    }
-
-    fun setSpec(
-        layer: LayerId,
-        spec: TrimSpec,
-    ) {
-        val next =
-            design.withSpec(layer) { before ->
-                spec.takeIf { it.kind == before.kind }?.let { design.settled(before, it) }
-            }
-        if (next != null && next != design) edit(next)
-    }
-
-    fun setBoxRows(
-        layer: LayerId,
-        rows: Int,
-    ) {
-        val frame = design.layer(layer)?.spec as? PictureFrame ?: return
-        val span = design.spanOf(frame.region) ?: return
-        val height = span.endInclusive - span.start
-        if (rows > frame.rows && rows > frame.mostRowsIn(height)) return
-        val stacked = frame.withRows(rows, height)
-        val next = stacked.copy(upperRowHeights = stacked.upperRowHeights.map { it.roundTo(design.units.snapGrid) })
-        if (next == frame) return
-        edit(design.withSpec(layer) { next } ?: return)
     }
 
     fun beginDrag(handle: HandleId) {
@@ -310,6 +218,14 @@ class WallEditor(
         publish()
     }
 
+    fun endScrub() {
+        if (drag?.scrub != null) endDrag()
+    }
+
+    fun cancelScrub() {
+        if (drag?.scrub != null) cancelDrag()
+    }
+
     fun undo() = move { undo() }
 
     fun redo() = move { redo() }
@@ -378,142 +294,6 @@ class WallEditor(
         val layer: LayerId,
         val measurement: Measurement,
     )
-}
-
-fun WallEditor.applyStyle(style: WallStyle) {
-    select(null)
-    edit(style.on(state.value.design))
-}
-
-fun WallEditor.setUnits(units: UnitSystem) {
-    val design = state.value.design
-    edit(design.copy(units = units))
-}
-
-fun WallEditor.setFinish(
-    layer: LayerId,
-    finish: Finish,
-) {
-    edit(state.value.design.withLayer(layer) { it.copy(finish = finish) } ?: return)
-}
-
-fun WallEditor.setWallFinish(finish: WallFinish) = edit(state.value.design.copy(wallFinish = finish))
-
-fun WallEditor.setBorderFinish(
-    opening: OpeningId,
-    finish: WallFinish?,
-) {
-    edit(state.value.design.withOpening(opening) { it.copy(borderFinish = finish) } ?: return)
-}
-
-fun WallEditor.setLowerWallFinish(finish: WallFinish) = edit(state.value.design.withLowerWall(finish = finish))
-
-private fun WallDesign.withLowerWall(
-    color: Rgb = lowerWallColor ?: wallColor,
-    finish: WallFinish = if (lowerWallColor == null) wallFinish else lowerWallFinish,
-) = copy(lowerWallColor = color, lowerWallFinish = finish)
-
-fun WallEditor.setPhotoLight(light: PhotoLight) = edit(state.value.design.copy(photoLight = light))
-
-fun WallEditor.endScrub() {
-    if (state.value.scrubbing != null) endDrag()
-}
-
-fun WallEditor.cancelScrub() {
-    if (state.value.scrubbing != null) cancelDrag()
-}
-
-private fun WallDesign.moved(
-    handle: HandleId,
-    from: Length,
-    to: Length,
-): WallDesign =
-    when (handle) {
-        HandleId.WallWidth -> copy(wall = wall.copy(width = to))
-        HandleId.WallHeight -> copy(wall = wall.copy(height = to))
-        is HandleId.Of -> withMeasurement(handle.layer, handle.measurement, to)
-        is HandleId.TopMargin -> withFrame(handle.layer) { it.copy(topMargin = it.topMargin - (to - from)) }
-        is HandleId.CrownDrop -> withMeasurement(handle.layer, Measurement.CROWN_DROP, wall.height - to)
-        is HandleId.MantelShelf -> withSpec(handle.layer) { (it as? Mantel)?.run { copy(rise = rise + (to - from)) } }
-        is HandleId.ShelvesPosition -> withShelves(handle.layer) { it.copy(left = to - it.width / 2) }
-        is HandleId.ShelfWidth -> withShelves(handle.layer) { it.copy(width = to - it.left) }
-        is HandleId.ShelfGap -> withShelves(handle.layer) { it.withLowestAt(to).evenlySpaced(units.snapGrid) }
-        is HandleId.BuiltInPosition -> withBuiltIn(handle.layer) { it.copy(left = to - it.width / 2) }
-        is HandleId.BuiltInWidth -> withBuiltIn(handle.layer) { it.withWidth(to - it.left) }
-        is HandleId.FurnishingPosition -> withFurnishing(handle.layer) { it.movedTo(left = it.left + (to - from)) }
-        is HandleId.FurnishingHeight -> withFurnishing(handle.layer) { it.movedTo(bottom = to) }
-        is HandleId.FurnishingWidth -> withFurnishing(handle.layer) { it.widenedTo((to - it.centre) * 2) }
-        is HandleId.BoxCount -> withFrame(handle.layer) { it.widenedBy(to - from, wall.width) }
-        is HandleId.RowSplit -> withFrame(handle.layer) { it.withSplitMoved(handle.split, to - from) }
-        is HandleId.OpeningPosition -> withOpening(handle.opening) { it.copy(left = to - it.width / 2) }
-        is HandleId.OpeningSill -> withOpening(handle.opening) { it.copy(bottom = to) }
-        is HandleId.OpeningWidth -> withOpening(handle.opening) { it.copy(width = to - it.left) }
-        is HandleId.OpeningHeight -> withOpening(handle.opening) { it.copy(height = to - it.bottom) }
-        is HandleId.TileWidth -> withOpening(handle.opening) { it.copy(tileWidth = to - it.left) }
-    } ?: this
-
-private fun WallDesign.withShelves(
-    id: LayerId,
-    change: (Shelves) -> Shelves,
-): WallDesign? = withSpec(id) { (it as? Shelves)?.let(change) }
-
-private fun Shelves.evenlySpaced(grid: Precision): Shelves = copy(gap = gap.roundTo(grid))
-
-private fun WallDesign.withLayer(
-    id: LayerId,
-    change: (TrimLayer) -> TrimLayer,
-): WallDesign? {
-    if (layer(id) == null) return null
-    return copy(layers = layers.map { if (it.id == id) change(it) else it })
-}
-
-private fun WallDesign.withOpening(
-    id: OpeningId,
-    change: (Opening) -> Opening,
-): WallDesign? {
-    if (opening(id) == null) return null
-    return copy(openings = openings.map { if (it.id == id) change(it) else it })
-}
-
-private fun WallDesign.withFrame(
-    layer: LayerId,
-    change: (PictureFrame) -> PictureFrame?,
-): WallDesign? = withSpec(layer) { (it as? PictureFrame)?.let(change) }
-
-private fun WallDesign.withRowsRefittedFrom(before: WallDesign): WallDesign =
-    copy(
-        layers =
-            layers.map { layer ->
-                val frame = layer.spec as? PictureFrame ?: return@map layer
-                val region = (before.layer(layer.id)?.spec as? PanelSpec)?.region ?: frame.region
-                val from = before.spanOf(region) ?: return@map layer
-                val to = spanOf(frame.region) ?: return@map layer
-                val refitted =
-                    frame.withRowsRefitted(
-                        from.endInclusive - from.start,
-                        to.endInclusive - to.start,
-                        units.snapGrid,
-                    )
-                layer.copy(spec = refitted)
-            },
-    )
-
-private fun WallDesign.withMeasurement(
-    layer: LayerId,
-    measurement: Measurement,
-    value: Length,
-): WallDesign? =
-    withSpec(layer) {
-        val fillsTheWall = measurement == Measurement.PANEL_HEIGHT && value >= ceiling()
-        if (fillsTheWall && it is WainscotSpec) it.withTop(null) else it.withMeasurement(measurement, value)
-    }
-
-internal fun WallDesign.withSpec(
-    layer: LayerId,
-    change: (TrimSpec) -> TrimSpec?,
-): WallDesign? {
-    val spec = layer(layer)?.spec?.let(change) ?: return null
-    return copy(layers = layers.map { if (it.id == layer) it.copy(spec = spec) else it })
 }
 
 private val Wall.bounds: Rect get() = Rect(Length.Zero, Length.Zero, width, height)
