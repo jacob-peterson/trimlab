@@ -25,6 +25,7 @@ internal val CabinetParts =
         Part.DOOR_STILE,
         Part.DOOR_RAIL,
         Part.DOOR_PULL,
+        Part.SHELF_CONTENTS,
     )
 
 internal fun Piece.cabinetry(paint: Rgb): List<SceneElement> =
@@ -57,6 +58,10 @@ internal fun Piece.cabinetry(paint: Rgb): List<SceneElement> =
                 shadowOf(Caster(bounds), PullReach, within = bounds.grownBy(PullReach * 2)),
                 Molding(bounds.corners(Edge.LEFT), Edge.LEFT, Brass, Sheen.SEMI_GLOSS, RoundedBead),
             )
+        }
+
+        Part.SHELF_CONTENTS -> {
+            shelved()
         }
 
         Part.CABINET_STILE, Part.DOOR_STILE -> {

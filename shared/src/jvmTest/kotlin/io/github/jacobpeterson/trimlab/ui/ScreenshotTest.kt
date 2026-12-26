@@ -58,6 +58,7 @@ import io.github.jacobpeterson.trimlab.model.trim.MantelStyle
 import io.github.jacobpeterson.trimlab.model.trim.Profile
 import io.github.jacobpeterson.trimlab.model.trim.SconceStyle
 import io.github.jacobpeterson.trimlab.model.trim.Sconces
+import io.github.jacobpeterson.trimlab.model.trim.ShelfContents
 import io.github.jacobpeterson.trimlab.model.trim.Shelves
 import io.github.jacobpeterson.trimlab.model.trim.SpeakerStyle
 import io.github.jacobpeterson.trimlab.model.trim.Speakers
@@ -378,6 +379,47 @@ class ScreenshotTest {
                     InARoom(
                         studio.with("low", navy) { withStyle(BuiltInStyle.CABINETS) },
                         Room.STUDIO,
+                        Modifier.weight(1f),
+                    )
+                }
+            }
+        }
+
+    @Test
+    fun filledShelves() =
+        capture("filled-shelves", DpSize(1200.dp, 1200.dp), dark = false) {
+            fun filled(
+                contents: ShelfContents,
+                finish: Finish,
+                wall: Wall = SampleDesigns.emptyWall.wall,
+                style: BuiltInStyle = BuiltInStyle.SHELVES_OVER_CABINETS,
+            ) = SampleDesigns.emptyWall
+                .copy(wall = wall)
+                .withTrim(
+                    TrimLayer(
+                        LayerId("filled"),
+                        BuiltIn.forWall(wall).withStyle(style).copy(contents = contents),
+                        finish,
+                    ),
+                )
+            val navy = Finish.Painted(Rgb(0x2C3E50))
+            Column(it) {
+                Row(Modifier.weight(1f)) {
+                    WallCanvas(filled(ShelfContents.BOOKS, navy), Modifier.weight(1f).fillMaxSize())
+                    WallCanvas(
+                        filled(
+                            ShelfContents.STYLED,
+                            SampleDesigns.builtInWall.layer(SampleDesigns.builtIn)!!.finish,
+                            style = BuiltInStyle.BOOKCASE,
+                        ),
+                        Modifier.weight(1f).fillMaxSize(),
+                    )
+                }
+                Row(Modifier.weight(1f)) {
+                    WallCanvas(filled(ShelfContents.STYLED, Wood.WALNUT), Modifier.weight(1f).fillMaxSize())
+                    InARoom(
+                        WallStyle.MOODY_LIBRARY.on(SampleDesigns.emptyWall.copy(wall = Room.ARMCHAIR.wall)),
+                        Room.ARMCHAIR,
                         Modifier.weight(1f),
                     )
                 }

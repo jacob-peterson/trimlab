@@ -39,6 +39,7 @@ import io.github.jacobpeterson.trimlab.model.trim.Mantel
 import io.github.jacobpeterson.trimlab.model.trim.MantelStyle
 import io.github.jacobpeterson.trimlab.model.trim.PanelSpec
 import io.github.jacobpeterson.trimlab.model.trim.Region
+import io.github.jacobpeterson.trimlab.model.trim.ShelfContents
 import io.github.jacobpeterson.trimlab.model.trim.Shiplap
 import io.github.jacobpeterson.trimlab.model.trim.SpeakerStyle
 import io.github.jacobpeterson.trimlab.model.trim.Speakers
@@ -87,6 +88,15 @@ internal fun LayerSettings(
                     ) { onAction(EditorAction.SetBuiltInStyle(layer.id, it)) }
                 }
                 BuiltInCountSteppers(layer.id, spec, onAction)
+                if (spec.hasShelves) {
+                    Section("On the shelves") {
+                        Segmented(
+                            ShelfContents.entries,
+                            spec.contents,
+                            { it.displayName },
+                        ) { onAction(EditorAction.SetShelfContents(layer.id, it)) }
+                    }
+                }
             }
             if (spec is Speakers) {
                 Section("Style") {

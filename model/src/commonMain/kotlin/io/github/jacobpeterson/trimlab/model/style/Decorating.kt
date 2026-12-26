@@ -25,6 +25,7 @@ import io.github.jacobpeterson.trimlab.model.trim.MantelStyle
 import io.github.jacobpeterson.trimlab.model.trim.PictureFrame
 import io.github.jacobpeterson.trimlab.model.trim.Profile
 import io.github.jacobpeterson.trimlab.model.trim.Region
+import io.github.jacobpeterson.trimlab.model.trim.ShelfContents
 import io.github.jacobpeterson.trimlab.model.trim.Shelves
 import io.github.jacobpeterson.trimlab.model.trim.TrimKind
 import io.github.jacobpeterson.trimlab.model.trim.TrimSpec
@@ -132,10 +133,13 @@ private fun WallDesign.mantelTop(): Length? {
     return openings.firstOrNull { it.kind == OpeningKind.FIREPLACE }?.let { it.top + mantel.height }
 }
 
-internal fun WallDesign.withBookcasesBeside(finish: Finish): WallDesign =
+internal fun WallDesign.withBookcasesBeside(
+    finish: Finish,
+    contents: ShelfContents,
+): WallDesign =
     freeSpacesBetween(takenSpaces())
         .filter { it.width >= RoomForFurniture }
-        .fold(this) { design, _ -> design.with(BuiltIn.forWall(wall), finish) }
+        .fold(this) { design, _ -> design.with(BuiltIn.forWall(wall).copy(contents = contents), finish) }
 
 internal fun Length.share(part: Double): Length =
     Length((ticks * part / WholeInch.ticks).roundToLong() * WholeInch.ticks)

@@ -20,6 +20,7 @@ import io.github.jacobpeterson.trimlab.editor.setFurnishing
 import io.github.jacobpeterson.trimlab.editor.setLowerWallFinish
 import io.github.jacobpeterson.trimlab.editor.setMantelStyle
 import io.github.jacobpeterson.trimlab.editor.setPhotoLight
+import io.github.jacobpeterson.trimlab.editor.setShelfContents
 import io.github.jacobpeterson.trimlab.editor.setShelfCount
 import io.github.jacobpeterson.trimlab.editor.setSpeakerStyle
 import io.github.jacobpeterson.trimlab.editor.setUnits
@@ -120,6 +121,7 @@ class WallEditorViewModel(
             is EditorAction.SetLowerWallColor -> editor.setColor(Surface.LowerWall, action.color)
             is EditorAction.SetShelfCount -> editor.setShelfCount(action.layer, action.count)
             is EditorAction.SetBuiltInStyle -> editor.setBuiltInStyle(action.layer, action.style)
+            is EditorAction.SetShelfContents -> editor.setShelfContents(action.layer, action.contents)
             is EditorAction.SetBayCount -> editor.setBayCount(action.layer, action.count)
             is EditorAction.SetSpeakerStyle -> editor.setSpeakerStyle(action.layer, action.style)
             is EditorAction.SetFurnishing -> editor.setFurnishing(action.layer, action.furnishing)

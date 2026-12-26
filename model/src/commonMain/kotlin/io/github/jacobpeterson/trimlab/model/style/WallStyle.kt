@@ -17,6 +17,7 @@ import io.github.jacobpeterson.trimlab.model.trim.MantelStyle
 import io.github.jacobpeterson.trimlab.model.trim.PictureFrame
 import io.github.jacobpeterson.trimlab.model.trim.Profile
 import io.github.jacobpeterson.trimlab.model.trim.SconceStyle
+import io.github.jacobpeterson.trimlab.model.trim.ShelfContents
 import io.github.jacobpeterson.trimlab.model.trim.Shiplap
 import io.github.jacobpeterson.trimlab.model.trim.Slats
 import io.github.jacobpeterson.trimlab.model.trim.SpeakerStyle
@@ -27,21 +28,15 @@ import io.github.jacobpeterson.trimlab.model.trim.VaseStyle
 enum class WallStyle(
     private val decorate: WallDesign.() -> WallDesign,
 ) {
-    MODERN_FARMHOUSE({
-        painted(WarmWhite, trim = WarmWhite)
-            .withBaseboard(Profile.FLAT, WarmWhite)
-            .withCasing(Profile.CRAFTSMAN, WarmWhite)
-            .withFireplace(WallFinish.WHITEWASHED_BRICK, MantelStyle.BEAM, Wood.NATURAL_OAK)
-            .with(Shiplap.forWall(wall), WarmWhite)
-            .withArt(ArtPicture.ROUND_MIRROR, Iron)
-            .withShelvesInLineWithTheMantel(Wood.NATURAL_OAK)
-            .withVaseOnTheMantel(Vase.of(VaseStyle.URN, VaseStems.OLIVE), Porcelain, ON_THE_RIGHT)
-            .withVasesOnTheShelves(
-                Vase.of(VaseStyle.ROUND) to Terracotta,
-                Vase.of(VaseStyle.BOTTLE) to Porcelain,
-                Vase.of(VaseStyle.CYLINDER) to Porcelain,
-                Vase.of(VaseStyle.ROUND) to Stoneware,
-            )
+    COLOR_DRENCHED({
+        painted(Stormy, trim = Stormy)
+            .withBaseboard(Profile.FLAT, Stormy)
+            .withCasing(Profile.FLAT, Stormy)
+            .withMantel(MantelStyle.SURROUND, Stormy)
+            .with(GridPanel.forWall(wall), Stormy)
+            .withArt(ArtPicture.ABSTRACT, AgedGold)
+            .withSconces(SconceStyle.LINEAR, AgedGold)
+            .withVaseOnTheMantel(Vase.of(VaseStyle.BOTTLE), Terracotta, ON_THE_RIGHT)
     }),
     PARISIAN({
         painted(Chalk, trim = Chalk)
@@ -71,7 +66,7 @@ enum class WallStyle(
             .withCrown(Profile.COLONIAL, LibraryGreen)
             .withCasing(Profile.COLONIAL, LibraryGreen)
             .withFireplace(WallFinish.LIMESTONE, MantelStyle.SURROUND, LibraryGreen)
-            .withBookcasesBeside(LibraryGreen)
+            .withBookcasesBeside(LibraryGreen, ShelfContents.STYLED)
             .withArt(ArtPicture.LANDSCAPE, AgedGold)
             .withSconces(SconceStyle.SHADED, AgedGold)
             .withVaseOnTheMantel(Vase.of(VaseStyle.URN, VaseStems.OLIVE), Ink, ON_THE_LEFT)
@@ -148,15 +143,21 @@ enum class WallStyle(
             .withSconces(SconceStyle.GLOBE, Nickel)
             .withVaseOnTheMantel(Vase.of(VaseStyle.ROUND, VaseStems.PAMPAS), Porcelain, ON_THE_RIGHT)
     }),
-    COLOR_DRENCHED({
-        painted(Stormy, trim = Stormy)
-            .withBaseboard(Profile.FLAT, Stormy)
-            .withCasing(Profile.FLAT, Stormy)
-            .withMantel(MantelStyle.SURROUND, Stormy)
-            .with(GridPanel.forWall(wall), Stormy)
-            .withArt(ArtPicture.ABSTRACT, AgedGold)
-            .withSconces(SconceStyle.LINEAR, AgedGold)
-            .withVaseOnTheMantel(Vase.of(VaseStyle.BOTTLE), Terracotta, ON_THE_RIGHT)
+    MODERN_FARMHOUSE({
+        painted(WarmWhite, trim = WarmWhite)
+            .withBaseboard(Profile.FLAT, WarmWhite)
+            .withCasing(Profile.CRAFTSMAN, WarmWhite)
+            .withFireplace(WallFinish.WHITEWASHED_BRICK, MantelStyle.BEAM, Wood.NATURAL_OAK)
+            .with(Shiplap.forWall(wall), WarmWhite)
+            .withArt(ArtPicture.ROUND_MIRROR, Iron)
+            .withShelvesInLineWithTheMantel(Wood.NATURAL_OAK)
+            .withVaseOnTheMantel(Vase.of(VaseStyle.URN, VaseStems.OLIVE), Porcelain, ON_THE_RIGHT)
+            .withVasesOnTheShelves(
+                Vase.of(VaseStyle.ROUND) to Terracotta,
+                Vase.of(VaseStyle.BOTTLE) to Porcelain,
+                Vase.of(VaseStyle.CYLINDER) to Porcelain,
+                Vase.of(VaseStyle.ROUND) to Stoneware,
+            )
     }),
     ;
 

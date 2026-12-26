@@ -24,6 +24,7 @@ import io.github.jacobpeterson.trimlab.model.trim.Profile
 import io.github.jacobpeterson.trimlab.model.trim.Region
 import io.github.jacobpeterson.trimlab.model.trim.SconceStyle
 import io.github.jacobpeterson.trimlab.model.trim.Sconces
+import io.github.jacobpeterson.trimlab.model.trim.ShelfContents
 import io.github.jacobpeterson.trimlab.model.trim.Shelves
 import io.github.jacobpeterson.trimlab.model.trim.Slats
 import io.github.jacobpeterson.trimlab.model.trim.SpeakerStyle
@@ -152,6 +153,14 @@ internal val BuiltInStyle.displayName: String
             BuiltInStyle.SHELVES_OVER_CABINETS -> "Both"
             BuiltInStyle.CABINETS -> "Cabinets"
             BuiltInStyle.BOOKCASE -> "Shelves"
+        }
+
+internal val ShelfContents.displayName: String
+    get() =
+        when (this) {
+            ShelfContents.EMPTY -> "Empty"
+            ShelfContents.BOOKS -> "Books"
+            ShelfContents.STYLED -> "Styled"
         }
 
 internal val SpeakerStyle.displayName: String

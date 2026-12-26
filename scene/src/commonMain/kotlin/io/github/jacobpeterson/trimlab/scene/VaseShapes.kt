@@ -47,7 +47,7 @@ private fun Vase.bodyIn(rect: Rect): Rect {
     return Rect(left, rect.bottom, left + vaseWidth, rect.bottom + vaseHeight)
 }
 
-private fun Rect.silhouette(style: VaseStyle): List<Point> {
+internal fun Rect.silhouette(style: VaseStyle): List<Point> {
     val side =
         when (style) {
             VaseStyle.ROUND -> RoundSide
@@ -108,6 +108,6 @@ private const val MIDDLE = 0.5
 private const val ROUND_STEPS = 24
 private const val ROUNDNESS = 0.42
 private const val LIP_SHARE = 28
-private const val GLAZE_BRIGHTEN = 0.1f
-private const val GLAZE_DARKEN = 0.22f
+internal const val GLAZE_BRIGHTEN = 0.1f
+internal const val GLAZE_DARKEN = 0.22f
 private const val LIP_BRIGHTEN = 0.35f

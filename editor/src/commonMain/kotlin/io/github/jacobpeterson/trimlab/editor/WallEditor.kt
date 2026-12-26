@@ -27,9 +27,6 @@ import io.github.jacobpeterson.trimlab.model.repainted
 import io.github.jacobpeterson.trimlab.model.spanOf
 import io.github.jacobpeterson.trimlab.model.style.WallStyle
 import io.github.jacobpeterson.trimlab.model.trim.Balance
-import io.github.jacobpeterson.trimlab.model.trim.BuiltIn
-import io.github.jacobpeterson.trimlab.model.trim.BuiltInStyle
-import io.github.jacobpeterson.trimlab.model.trim.FurnishingSpec
 import io.github.jacobpeterson.trimlab.model.trim.Mantel
 import io.github.jacobpeterson.trimlab.model.trim.MantelStyle
 import io.github.jacobpeterson.trimlab.model.trim.MoldingSpec
@@ -449,24 +446,6 @@ fun WallEditor.setShelfCount(
     if (next != design) edit(next)
 }
 
-fun WallEditor.setBuiltInStyle(
-    layer: LayerId,
-    style: BuiltInStyle,
-) {
-    val design = state.value.design
-    val next = design.withBuiltIn(layer) { it.withStyle(style) } ?: return
-    if (next != design) edit(next)
-}
-
-fun WallEditor.setBayCount(
-    layer: LayerId,
-    count: Int,
-) {
-    val design = state.value.design
-    val next = design.withBuiltIn(layer) { it.withBays(count) } ?: return
-    if (next != design) edit(next)
-}
-
 fun WallEditor.setPhotoLight(light: PhotoLight) = edit(state.value.design.copy(photoLight = light))
 
 fun WallEditor.endScrub() {
@@ -518,11 +497,6 @@ private fun WallDesign.moved(
         is HandleId.OpeningHeight -> withOpening(handle.opening) { it.copy(height = to - it.bottom) }
         is HandleId.TileWidth -> withOpening(handle.opening) { it.copy(tileWidth = to - it.left) }
     } ?: this
-
-private fun WallDesign.withBuiltIn(
-    id: LayerId,
-    change: (BuiltIn) -> BuiltIn,
-): WallDesign? = withSpec(id) { (it as? BuiltIn)?.let(change) }
 
 private fun WallDesign.withShelves(
     id: LayerId,

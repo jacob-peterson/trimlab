@@ -106,12 +106,12 @@ class DesignScreenTest : ComposeUiTest() {
 
             onNodeWithTag(ADD_BUTTON).performClick()
             waitForIdle()
-            onNodeWithContentDescription("Use Modern farmhouse").assertIsDisplayed().performClick()
+            onNodeWithContentDescription("Use Color drenched").assertIsDisplayed().performClick()
             waitForIdle()
 
-            assertEquals(WallStyle.MODERN_FARMHOUSE.on(SampleDesigns.chairRailWall), viewModel.state.value.design)
+            assertEquals(WallStyle.COLOR_DRENCHED.on(SampleDesigns.chairRailWall), viewModel.state.value.design)
             onNodeWithTag(ADD_TRIM_SHEET).assertDoesNotExist()
-            onNodeWithText("Modern farmhouse applied").assertIsDisplayed()
+            onNodeWithText("Color drenched applied").assertIsDisplayed()
 
             onNodeWithText("Undo").performClick()
             waitForIdle()

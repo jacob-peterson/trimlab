@@ -34,6 +34,7 @@ import io.github.jacobpeterson.trimlab.model.trim.Profile
 import io.github.jacobpeterson.trimlab.model.trim.Region
 import io.github.jacobpeterson.trimlab.model.trim.SconceStyle
 import io.github.jacobpeterson.trimlab.model.trim.Sconces
+import io.github.jacobpeterson.trimlab.model.trim.ShelfContents
 import io.github.jacobpeterson.trimlab.model.trim.Shelves
 import io.github.jacobpeterson.trimlab.model.trim.Shiplap
 import io.github.jacobpeterson.trimlab.model.trim.Slats
@@ -116,6 +117,7 @@ class DesignDocumentTest {
                         shelves = 4,
                         cabinetDepth = Length.inches(18),
                         shelfDepth = Length.inches(10),
+                        contents = ShelfContents.BOOKS,
                     ),
                     Television(Length.inches(75), Length.inches(30), Length.inches(28)),
                     Speakers(

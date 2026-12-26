@@ -53,6 +53,7 @@ enum class Part {
     DOOR_STILE,
     DOOR_RAIL,
     DOOR_PULL,
+    SHELF_CONTENTS,
     TELEVISION,
     SPEAKER,
     SOUNDBAR,

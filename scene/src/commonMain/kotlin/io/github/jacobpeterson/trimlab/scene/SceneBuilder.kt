@@ -226,6 +226,7 @@ class SceneBuilder {
 
             Part.CABINET_BACK, Part.CABINET_SIDE, Part.CABINET_SHELF, Part.CABINET_STILE, Part.CABINET_RAIL,
             Part.COUNTERTOP, Part.DOOR_PANEL, Part.DOOR_STILE, Part.DOOR_RAIL, Part.DOOR_PULL,
+            Part.SHELF_CONTENTS,
             -> {
                 cabinetry(layer.color)
             }

@@ -37,6 +37,7 @@ import io.github.jacobpeterson.trimlab.model.trim.Profile
 import io.github.jacobpeterson.trimlab.model.trim.Region
 import io.github.jacobpeterson.trimlab.model.trim.SconceStyle
 import io.github.jacobpeterson.trimlab.model.trim.Sconces
+import io.github.jacobpeterson.trimlab.model.trim.ShelfContents
 import io.github.jacobpeterson.trimlab.model.trim.Shelves
 import io.github.jacobpeterson.trimlab.model.trim.Shiplap
 import io.github.jacobpeterson.trimlab.model.trim.Slats
@@ -185,6 +186,7 @@ private sealed interface SpecDocument {
         val shelves: Int,
         val cabinetDepth: Long,
         val shelfDepth: Long,
+        val contents: ShelfContents = ShelfContents.EMPTY,
         override val profile: Profile = Profile.FLAT,
     ) : SpecDocument
 
@@ -479,6 +481,7 @@ private fun TrimSpec.document(): SpecDocument =
                 shelves,
                 cabinetDepth.ticks,
                 shelfDepth.ticks,
+                contents,
             )
         }
 
@@ -603,6 +606,7 @@ private fun SpecDocument.spec(): TrimSpec =
                 shelves,
                 Length(cabinetDepth),
                 Length(shelfDepth),
+                contents,
             )
         }
 

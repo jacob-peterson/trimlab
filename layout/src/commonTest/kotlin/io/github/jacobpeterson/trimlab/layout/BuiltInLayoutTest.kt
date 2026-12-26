@@ -9,6 +9,7 @@ import io.github.jacobpeterson.trimlab.model.WallDesign
 import io.github.jacobpeterson.trimlab.model.trim.Baseboard
 import io.github.jacobpeterson.trimlab.model.trim.BuiltIn
 import io.github.jacobpeterson.trimlab.model.trim.BuiltInStyle
+import io.github.jacobpeterson.trimlab.model.trim.ShelfContents
 import kotlin.test.Test
 import kotlin.test.assertEquals
 import kotlin.test.assertTrue
@@ -59,6 +60,18 @@ class BuiltInLayoutTest {
         )
         assertEquals(4, pieces().of(Part.DOOR_PANEL).size)
         assertEquals(emptyList(), pieces(builtIn.withStyle(BuiltInStyle.BOOKCASE)).of(Part.DOOR_PANEL))
+    }
+
+    @Test
+    fun contentsStandOnTheShelvesInEverySection() {
+        val filled = builtIn.copy(contents = ShelfContents.STYLED)
+        val boards = pieces(filled).of(Part.CABINET_SHELF)
+        val contents = pieces(filled).of(Part.SHELF_CONTENTS)
+
+        assertEquals(filled.bays * (filled.shelves + 1), contents.size)
+        assertTrue(contents.all { it.bottom == filled.cabinetHeight || boards.any { board -> board.top == it.bottom } })
+        assertEquals(emptyList(), pieces(filled.withStyle(BuiltInStyle.CABINETS)).of(Part.SHELF_CONTENTS))
+        assertEquals(emptyList(), pieces().of(Part.SHELF_CONTENTS))
     }
 
     @Test

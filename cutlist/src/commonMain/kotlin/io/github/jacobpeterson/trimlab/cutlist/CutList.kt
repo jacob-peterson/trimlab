@@ -119,7 +119,7 @@ private fun Piece.cuts(): List<Cut> =
         }
 
         Part.BACKING, Part.BEAD, Part.DOOR_PULL, Part.TELEVISION, Part.SPEAKER, Part.SOUNDBAR,
-        Part.ART, Part.SCONCE, Part.VASE,
+        Part.SHELF_CONTENTS, Part.ART, Part.SCONCE, Part.VASE,
         -> {
             emptyList()
         }

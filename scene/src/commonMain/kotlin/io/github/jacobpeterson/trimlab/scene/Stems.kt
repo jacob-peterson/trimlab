@@ -137,8 +137,6 @@ private fun List<Spot>.headingAt(place: Double): Double {
     return atan2(ahead.y, ahead.x)
 }
 
-private fun Random.within(range: ClosedFloatingPointRange<Double>) = nextDouble(range.start, range.endInclusive)
-
 private fun sideOf(index: Int): Int = if (index % 2 == 0) 1 else -1
 
 private val BranchTips =

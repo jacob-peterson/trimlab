@@ -11,6 +11,12 @@ enum class BuiltInStyle {
     BOOKCASE,
 }
 
+enum class ShelfContents {
+    EMPTY,
+    BOOKS,
+    STYLED,
+}
+
 data class BuiltIn(
     val style: BuiltInStyle,
     val left: Length,
@@ -21,6 +27,7 @@ data class BuiltIn(
     val shelves: Int,
     val cabinetDepth: Length,
     val shelfDepth: Length,
+    val contents: ShelfContents = ShelfContents.EMPTY,
 ) : TrimSpec {
     init {
         require(bays >= 1) { "a built-in needs at least one bay, was $bays" }

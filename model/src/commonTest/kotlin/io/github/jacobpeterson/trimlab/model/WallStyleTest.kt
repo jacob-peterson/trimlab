@@ -6,6 +6,7 @@ import io.github.jacobpeterson.trimlab.model.trim.Baseboard
 import io.github.jacobpeterson.trimlab.model.trim.BuiltIn
 import io.github.jacobpeterson.trimlab.model.trim.Mantel
 import io.github.jacobpeterson.trimlab.model.trim.Sconces
+import io.github.jacobpeterson.trimlab.model.trim.ShelfContents
 import io.github.jacobpeterson.trimlab.model.trim.Shelves
 import io.github.jacobpeterson.trimlab.model.trim.Television
 import io.github.jacobpeterson.trimlab.model.trim.Vase
@@ -97,6 +98,7 @@ class WallStyleTest {
         val (left, right) = styled.all<BuiltIn>().sortedBy { it.left }
 
         assertEquals(left.width, right.width)
+        assertEquals(setOf(ShelfContents.STYLED), setOf(left.contents, right.contents))
         assertTrue(left.right < hearth.left && hearth.right < right.left)
     }
 

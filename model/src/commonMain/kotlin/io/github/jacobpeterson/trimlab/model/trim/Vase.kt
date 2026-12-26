@@ -6,7 +6,7 @@ import io.github.jacobpeterson.trimlab.model.Wall
 
 enum class VaseStyle(
     internal val usualHeight: Length,
-    internal val slimness: Double,
+    val slimness: Double,
 ) {
     ROUND(Length.inches(9), slimness = 0.98),
     URN(Length.inches(12), slimness = 0.7),

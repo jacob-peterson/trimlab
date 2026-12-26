@@ -21,6 +21,7 @@ import io.github.jacobpeterson.trimlab.model.trim.FurnishingSpec
 import io.github.jacobpeterson.trimlab.model.trim.MantelStyle
 import io.github.jacobpeterson.trimlab.model.trim.Profile
 import io.github.jacobpeterson.trimlab.model.trim.Region
+import io.github.jacobpeterson.trimlab.model.trim.ShelfContents
 import io.github.jacobpeterson.trimlab.model.trim.SpeakerStyle
 import io.github.jacobpeterson.trimlab.model.trim.TrimSpec
 import io.github.jacobpeterson.trimlab.scene.handles.HandleId
@@ -122,6 +123,11 @@ sealed interface EditorAction {
     data class SetBuiltInStyle(
         val layer: LayerId,
         val style: BuiltInStyle,
+    ) : EditorAction
+
+    data class SetShelfContents(
+        val layer: LayerId,
+        val contents: ShelfContents,
     ) : EditorAction
 
     data class SetBayCount(

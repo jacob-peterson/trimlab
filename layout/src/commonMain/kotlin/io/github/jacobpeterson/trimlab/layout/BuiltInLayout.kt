@@ -2,6 +2,8 @@ package io.github.jacobpeterson.trimlab.layout
 
 import io.github.jacobpeterson.tapeline.Length
 import io.github.jacobpeterson.trimlab.model.trim.BuiltIn
+import io.github.jacobpeterson.trimlab.model.trim.ShelfContents
+import kotlin.math.roundToInt
 
 internal val BuiltIn.outline: Rect get() = Rect(left, Length.Zero, right, top)
 
@@ -12,12 +14,21 @@ internal fun BuiltIn.parts(): List<Pair<Rect, Part>> {
             cases.filter { it.hasDoors }.flatMap { case ->
                 case.openings().flatMapIndexed { bay, opening -> doorsIn(opening, bay) }
             } +
+            cubbies().filter { contents != ShelfContents.EMPTY }.map { it to Part.SHELF_CONTENTS } +
             listOfNotNull(countertop.takeIf { hasCabinets }?.let { it to Part.COUNTERTOP })
     return parts.filterNot { (rect, _) -> rect.isEmpty }
 }
 
 fun BuiltIn.openingBehind(back: Rect): Rect? =
     cases().firstOrNull { it.box.bottom == back.bottom }?.openingIn(back)?.takeUnless { it.isEmpty }
+
+fun BuiltIn.placeOf(cubby: Rect): Int {
+    val bay = (cubby.left - left).ticks * bays / width.ticks.coerceAtLeast(1)
+    val row = (cubby.bottom - shelvesBottom).ticks.toDouble() / (cubby.height + ShelfThickness).ticks
+    return bay.toInt() * (shelves + 1) + row.roundToInt()
+}
+
+private fun BuiltIn.cubbies(): List<Rect> = cases().filterNot { it.hasDoors }.flatMap { it.cubbies() }
 
 private val BuiltIn.countertop: Rect
     get() = Rect(left, cabinetHeight - CountertopThickness, right, cabinetHeight)
@@ -80,10 +91,21 @@ private data class Case(
                 )
             }
 
+    fun cubbies(): List<Rect> =
+        openings().flatMap { opening ->
+            List(shelves + 1) { row ->
+                val bottom = floor + (gap + ShelfThickness) * row
+                opening.copy(bottom = bottom, top = bottom + gap)
+            }
+        }
+
+    private val floor: Length get() = box.bottom + toe
+
+    private val ceiling: Length get() = box.top - head
+
+    private val gap: Length get() = (ceiling - floor - ShelfThickness * shelves) / (shelves + 1)
+
     private fun boardTops(): List<Length> {
-        val floor = box.bottom + toe
-        val ceiling = box.top - head
-        val gap = (ceiling - floor - ShelfThickness * shelves) / (shelves + 1)
         val between = List(shelves) { floor + (gap + ShelfThickness) * (it + 1) }
         return listOf(ceiling + ShelfThickness) + between.reversed() + listOf(floor).filter { toe > Length.Zero }
     }

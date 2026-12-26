@@ -6,6 +6,7 @@ import io.github.jacobpeterson.trimlab.model.Wall
 import io.github.jacobpeterson.trimlab.model.WallDesign
 import io.github.jacobpeterson.trimlab.model.trim.BuiltIn
 import io.github.jacobpeterson.trimlab.model.trim.BuiltInStyle
+import io.github.jacobpeterson.trimlab.model.trim.ShelfContents
 import io.github.jacobpeterson.trimlab.scene.handles.HandleId
 import kotlin.test.Test
 import kotlin.test.assertEquals
@@ -59,6 +60,17 @@ class BuiltInDragTest {
 
         assertEquals(Length.inches(36), builtIn.cabinetHeight)
         assertEquals(Length.inches(84), builtIn.height)
+    }
+
+    @Test
+    fun fillingTheShelvesIsOneStepAndSurvivesAnotherStyle() {
+        editor.setShelfContents(layer, ShelfContents.STYLED)
+        editor.setBuiltInStyle(layer, BuiltInStyle.BOOKCASE)
+        assertEquals(ShelfContents.STYLED, builtIn.contents)
+
+        editor.undo()
+        editor.undo()
+        assertEquals(before, builtIn)
     }
 
     @Test

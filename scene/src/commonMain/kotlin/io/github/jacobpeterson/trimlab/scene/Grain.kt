@@ -102,7 +102,7 @@ private fun Piece.grain(seed: Int): List<SceneElement> {
 
     return when (part) {
         Part.BEAD, Part.CABINET_SIDE, Part.DOOR_PULL, Part.TELEVISION, Part.SPEAKER, Part.SOUNDBAR,
-        Part.ART, Part.SCONCE, Part.VASE,
+        Part.SHELF_CONTENTS, Part.ART, Part.SCONCE, Part.VASE,
         -> {
             emptyList()
         }
