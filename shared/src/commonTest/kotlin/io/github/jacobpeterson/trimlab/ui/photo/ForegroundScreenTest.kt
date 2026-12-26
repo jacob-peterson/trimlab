@@ -82,8 +82,7 @@ class ForegroundScreenTest : ComposeUiTest() {
             waitUntil(timeoutMillis = 5_000) {
                 onAllNodes(hasText("Done") and isEnabled()).fetchSemanticsNodes().isNotEmpty()
             }
-            onNodeWithText("Done").performClick()
-            waitForIdle()
+            finish()
             assertEquals(listOf(1f, 1f, 1f), coverDownTheMiddle())
 
             onNodeWithContentDescription("Undo").performClick()
@@ -126,6 +125,7 @@ class ForegroundScreenTest : ComposeUiTest() {
 
     private fun Ui.finish() {
         onNodeWithText("Done").assertIsEnabled().performClick()
+        waitUntil(timeoutMillis = 5_000) { done != null }
         waitForIdle()
     }
 

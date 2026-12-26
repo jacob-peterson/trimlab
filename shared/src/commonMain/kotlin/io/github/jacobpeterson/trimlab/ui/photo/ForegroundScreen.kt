@@ -51,12 +51,14 @@ import io.github.jacobpeterson.trimlab.model.WallPhoto
 import io.github.jacobpeterson.trimlab.scene.Scene
 import io.github.jacobpeterson.trimlab.scene.view.ScreenQuad
 import io.github.jacobpeterson.trimlab.ui.SampleDesigns
+import io.github.jacobpeterson.trimlab.ui.canvas.LocalPictureDispatcher
 import io.github.jacobpeterson.trimlab.ui.components.AppIcon
 import io.github.jacobpeterson.trimlab.ui.components.ScreenHeader
 import io.github.jacobpeterson.trimlab.ui.components.bottomInsetPadding
 import io.github.jacobpeterson.trimlab.ui.theme.OnWallColors
 import io.github.jacobpeterson.trimlab.ui.theme.TrimLabPreview
 import kotlinx.coroutines.launch
+import kotlinx.coroutines.withContext
 import org.jetbrains.compose.resources.decodeToImageBitmap
 
 @Composable
@@ -70,6 +72,7 @@ internal fun ForegroundScreen(
     contentPadding: PaddingValues = PaddingValues(),
     finder: PhotoFinder? = null,
 ) {
+    val dispatcher = LocalPictureDispatcher.current
     val image = rememberImage(photo.image)
     val found = rememberImage(photo.foreground)
     if (image == null || (found == null && photo.foreground != null)) {
@@ -82,11 +85,11 @@ internal fun ForegroundScreen(
         image,
         photo.corners,
         found,
-        { onDone(it.toPng()) },
+        { painted -> onDone(withContext(dispatcher) { painted.toPng() }) },
         onCancel,
         modifier,
         contentPadding,
-        finder?.let { { it.find(photo)?.foreground?.decodeToImageBitmap() } },
+        finder?.let { { withContext(dispatcher) { it.find(photo)?.foreground?.decodeToImageBitmap() } } },
     )
 }
 
@@ -97,13 +100,14 @@ private fun ForegroundScreen(
     photo: ImageBitmap,
     corners: PhotoCorners,
     found: ImageBitmap?,
-    onDone: (ImageBitmap) -> Unit,
+    onDone: suspend (ImageBitmap) -> Unit,
     onCancel: () -> Unit,
     modifier: Modifier,
     contentPadding: PaddingValues,
     find: (suspend () -> ImageBitmap?)? = null,
 ) {
     val scope = rememberCoroutineScope()
+    var saving by remember { mutableStateOf(false) }
     var finding by remember { mutableStateOf(false) }
     var steps by remember { mutableStateOf(emptyList<PaintingStep>()) }
     var brush by remember { mutableStateOf(Brush.PAINT) }
@@ -159,7 +163,16 @@ private fun ForegroundScreen(
                 ) { Text(if (finding) "Looking…" else FIND) }
             }
             Spacer(Modifier.weight(1f))
-            Button(onClick = { onDone(foreground) }, enabled = steps.isNotEmpty()) { Text("Done") }
+            Button(
+                onClick = {
+                    saving = true
+                    scope.launch {
+                        onDone(foreground)
+                        saving = false
+                    }
+                },
+                enabled = steps.isNotEmpty() && !saving,
+            ) { Text("Done") }
         }
     }
 }
