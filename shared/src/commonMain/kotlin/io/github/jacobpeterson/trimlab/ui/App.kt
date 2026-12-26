@@ -1,7 +1,6 @@
 package io.github.jacobpeterson.trimlab.ui
 
 import androidx.compose.animation.core.MutableTransitionState
-import androidx.compose.foundation.layout.BoxWithConstraints
 import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.padding
@@ -39,19 +38,15 @@ import io.github.jacobpeterson.trimlab.ui.color.LocalSavedColors
 import io.github.jacobpeterson.trimlab.ui.color.SavedColorStore
 import io.github.jacobpeterson.trimlab.ui.color.SavedColors
 import io.github.jacobpeterson.trimlab.ui.color.rememberSavedColors
-import io.github.jacobpeterson.trimlab.ui.cutlist.CutListScreen
+import io.github.jacobpeterson.trimlab.ui.design.DesignPhoto
 import io.github.jacobpeterson.trimlab.ui.design.DesignScreen
 import io.github.jacobpeterson.trimlab.ui.design.HintStore
 import io.github.jacobpeterson.trimlab.ui.design.InMemoryHints
 import io.github.jacobpeterson.trimlab.ui.design.dimension
 import io.github.jacobpeterson.trimlab.ui.design.rememberSavedHints
-import io.github.jacobpeterson.trimlab.ui.designs.DesignsScreen
 import io.github.jacobpeterson.trimlab.ui.layers.measuresSelected
 import io.github.jacobpeterson.trimlab.ui.licences.LICENCES
-import io.github.jacobpeterson.trimlab.ui.licences.LicencesScreen
 import io.github.jacobpeterson.trimlab.ui.photo.CameraBlockedDialog
-import io.github.jacobpeterson.trimlab.ui.photo.CornersScreen
-import io.github.jacobpeterson.trimlab.ui.photo.ForegroundScreen
 import io.github.jacobpeterson.trimlab.ui.photo.PhotoFinder
 import io.github.jacobpeterson.trimlab.ui.photo.PhotoPicking
 import io.github.jacobpeterson.trimlab.ui.photo.StartingCorners
@@ -62,7 +57,6 @@ import io.github.jacobpeterson.trimlab.ui.photo.rememberPhotoPicking
 import io.github.jacobpeterson.trimlab.ui.photo.rememberPhotoSharing
 import io.github.jacobpeterson.trimlab.ui.photo.wallIn
 import io.github.jacobpeterson.trimlab.ui.theme.TrimLabTheme
-import io.github.jacobpeterson.trimlab.ui.wallsize.WallSetupScreen
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.emptyFlow
 import kotlinx.coroutines.launch
@@ -119,46 +113,32 @@ fun TrimLabApp(
     openSettings: (() -> Unit)? = null,
     photoOf: suspend (Long) -> WallPhoto? = { null },
 ) {
-    var screen by rememberSaveable { mutableStateOf(Screen.DESIGN) }
-    var modal by remember { mutableStateOf(screen) }
-    if (screen != Screen.DESIGN) modal = screen
-    val modalOpen = remember { MutableTransitionState(screen != Screen.DESIGN) }
-    modalOpen.targetState = screen != Screen.DESIGN
+    val navigation = rememberAppNavigation()
+    val designing = navigation.screen == Screen.DESIGN
+    val modalOpen = remember { MutableTransitionState(!designing) }
+    modalOpen.targetState = !designing
     val scope = rememberCoroutineScope()
     var cameraBlocked by remember { mutableStateOf(false) }
     var photoOpen by rememberSaveable(open.id) { mutableStateOf(false) }
-    var placing by remember { mutableStateOf<WallPhoto?>(null) }
     val picking =
         photoPicking(
-            {
-                placing = WallPhoto(it, StartingCorners)
-                screen = Screen.CORNERS
-            },
+            { navigation.showCorners(WallPhoto(it, StartingCorners)) },
             { cameraBlocked = true },
         )
-    var measurement by rememberSaveable { mutableStateOf<Measurement?>(null) }
-    var wallFocus by remember { mutableStateOf<Dimension?>(null) }
-    val editing =
-        measurement?.takeIf { state.measuresSelected(it) }
-    LaunchedEffect(editing) { if (editing == null) measurement = null }
-    val openWallSize = { focus: Dimension? ->
-        wallFocus = focus
-        screen = Screen.WALL_SIZE
-    }
+    val typing = navigation.typing?.takeIf { state.measuresSelected(it) }
+    LaunchedEffect(typing) { if (typing == null) navigation.typing = null }
     val openMeasurement = { layer: LayerId, edited: Measurement ->
         if (state.selection != layer) onAction(EditorAction.Select(layer))
-        measurement = edited
+        navigation.typing = edited
     }
 
     NavigationBackHandler(
         state = rememberNavigationEventState(NavigationEventInfo.None),
-        isBackEnabled =
-            screen != Screen.DESIGN || editing != null || state.selection != null ||
-                state.selectedOpening != null,
+        isBackEnabled = !designing || typing != null || state.selection != null || state.selectedOpening != null,
         onBackCompleted = {
             when {
-                screen != Screen.DESIGN -> screen = Screen.DESIGN
-                editing != null -> measurement = null
+                !designing -> navigation.close()
+                typing != null -> navigation.typing = null
                 else -> onAction(EditorAction.Select(null))
             }
         },
@@ -168,162 +148,65 @@ fun TrimLabApp(
         CompositionLocalProvider(LocalSavedColors provides savedColors) {
             if (cameraBlocked) CameraBlockedDialog(openSettings, onDismiss = { cameraBlocked = false })
             Surface(modifier = Modifier.fillMaxSize()) {
-                val close = { screen = Screen.DESIGN }
                 val sides = PaddingValues(horizontal = ScreenPadding)
                 key(open.id) {
                     DesignScreen(
                         state = state,
                         onAction = onAction,
-                        onWallSize = { openWallSize(null) },
-                        onCutList = { screen = Screen.CUT_LIST },
+                        onWallSize = { navigation.showWallSize() },
+                        onCutList = { navigation.show(Screen.CUT_LIST) },
                         onDimension = { dimension ->
                             when (dimension) {
-                                Dimension.WallWidth, Dimension.WallHeight -> openWallSize(dimension)
+                                Dimension.WallWidth, Dimension.WallHeight -> navigation.showWallSize(dimension)
                                 is Dimension.Of -> openMeasurement(dimension.layer, dimension.measurement)
                             }
                         },
-                        onCustom = { layer, edited -> openMeasurement(layer, edited) },
+                        onCustom = openMeasurement,
                         modifier = Modifier.fillMaxSize().beneath(modalOpen),
                         clearOfEdges = Modifier.windowInsetsPadding(topAndSideInsets).padding(top = 8.dp),
                         contentPadding = sides,
-                        keypad = editing.takeIf { screen == Screen.DESIGN },
-                        onCloseKeypad = { measurement = null },
-                        onLicences = { screen = Screen.LICENCES },
+                        keypad = typing.takeIf { designing },
+                        onCloseKeypad = { navigation.typing = null },
+                        onLicences = { navigation.show(Screen.LICENCES) },
                         hints = hints,
                         name = open.name,
-                        onDesigns = { screen = Screen.DESIGNS },
-                        photo = photo,
-                        picking = picking,
-                        photoOpen = photoOpen,
-                        onPhotoOpen = { photoOpen = it },
-                        onRoom = { room ->
-                            val wall = state.design.wallIn(room)
-                            scope.launch { onAction(EditorAction.SetPhoto(room.photo(), wall)) }
-                        },
-                        onSharePhoto = onSharePhoto,
-                        onCorners = {
-                            placing = photo
-                            screen = Screen.CORNERS
-                        },
-                        onForeground = { screen = Screen.FOREGROUND },
-                        findOpenings =
-                            photo?.let { searched ->
-                                finder?.let { { it.find(searched)?.openings.orEmpty() } }
-                            },
+                        onDesigns = { navigation.show(Screen.DESIGNS) },
+                        photo =
+                            DesignPhoto(
+                                wall = photo,
+                                picking = picking,
+                                open = photoOpen,
+                                onOpen = { photoOpen = it },
+                                onRoom = { room ->
+                                    val wall = state.design.wallIn(room)
+                                    scope.launch { onAction(EditorAction.SetPhoto(room.photo(), wall)) }
+                                },
+                                onCorners = { navigation.showCorners(photo) },
+                                onForeground = { navigation.show(Screen.FOREGROUND) },
+                                onShare = onSharePhoto,
+                                findOpenings =
+                                    photo?.let { searched ->
+                                        finder?.let { { it.find(searched)?.openings.orEmpty() } }
+                                    },
+                            ),
                     )
                 }
                 ModalScreen(modalOpen) {
-                    BoxWithConstraints {
-                        val room = maxHeight - bottomInset
-                        val wallHeight =
-                            minOf(
-                                maxOf(room - EditingControlsHeight, MinWallHeight),
-                                room * MAX_WALL_SHARE,
-                            )
-                        when (modal) {
-                            Screen.WALL_SIZE -> {
-                                WallSetupScreen(
-                                    state = state,
-                                    onAction = onAction,
-                                    onClose = close,
-                                    wallHeight = wallHeight,
-                                    modifier = Modifier.fillMaxSize(),
-                                    contentPadding = sides,
-                                    initialFocus = wallFocus,
-                                )
-                            }
-
-                            Screen.CORNERS -> {
-                                val placed = placing
-                                if (placed == null) {
-                                    LaunchedEffect(Unit) { screen = Screen.DESIGN }
-                                } else {
-                                    CornersScreen(
-                                        scene = state.scene,
-                                        units = state.design.units,
-                                        photo = placed,
-                                        onDone = {
-                                            onAction(
-                                                if (placed === photo) {
-                                                    EditorAction.SetPhotoCorners(it)
-                                                } else {
-                                                    EditorAction.SetPhoto(WallPhoto(placed.image, it))
-                                                },
-                                            )
-                                            photoOpen = true
-                                            onAction(EditorAction.Select(null))
-                                            screen = Screen.DESIGN
-                                        },
-                                        onCancel = close,
-                                        modifier = Modifier.fillMaxSize(),
-                                        contentPadding = sides,
-                                    )
-                                }
-                            }
-
-                            Screen.FOREGROUND -> {
-                                val painted = remember { photo }
-                                if (painted == null) {
-                                    LaunchedEffect(Unit) { screen = Screen.DESIGN }
-                                } else {
-                                    ForegroundScreen(
-                                        scene = state.scene,
-                                        units = state.design.units,
-                                        photo = painted,
-                                        onDone = {
-                                            onAction(EditorAction.SetPhotoForeground(it))
-                                            screen = Screen.DESIGN
-                                        },
-                                        onCancel = close,
-                                        modifier = Modifier.fillMaxSize(),
-                                        contentPadding = sides,
-                                        finder = finder,
-                                    )
-                                }
-                            }
-
-                            Screen.CUT_LIST -> {
-                                CutListScreen(
-                                    state = state,
-                                    onClose = close,
-                                    wallHeight = wallHeight,
-                                    modifier = Modifier.fillMaxSize(),
-                                    contentPadding = sides,
-                                )
-                            }
-
-                            Screen.DESIGNS -> {
-                                val listed by saved.collectAsStateWithLifecycle(emptyList())
-                                DesignsScreen(
-                                    designs = listed,
-                                    open = open.id,
-                                    onDelete = { onAction(EditorAction.DeleteDesign(it)) },
-                                    onNew = {
-                                        onAction(EditorAction.NewDesign(it))
-                                        close()
-                                    },
-                                    onOpen = {
-                                        onAction(EditorAction.OpenDesign(it))
-                                        close()
-                                    },
-                                    onClose = close,
-                                    modifier = Modifier.fillMaxSize(),
-                                    contentPadding = sides,
-                                    photoOf = photoOf,
-                                )
-                            }
-
-                            Screen.LICENCES -> {
-                                LicencesScreen(
-                                    onClose = close,
-                                    modifier = Modifier.fillMaxSize(),
-                                    contentPadding = sides,
-                                )
-                            }
-
-                            Screen.DESIGN -> {}
-                        }
-                    }
+                    AppScreens(
+                        navigation = navigation,
+                        state = state,
+                        onAction = onAction,
+                        open = open,
+                        saved = saved,
+                        photo = photo,
+                        onPhotoPlaced = {
+                            photoOpen = true
+                            onAction(EditorAction.Select(null))
+                        },
+                        contentPadding = sides,
+                        finder = finder,
+                        photoOf = photoOf,
+                    )
                 }
             }
         }
@@ -334,20 +217,6 @@ fun TrimLabApp(
 @Composable
 private fun TrimLabAppPreview() = TrimLabApp(SampleDesigns.state(selection = SampleDesigns.baseboard), onAction = {})
 
-private enum class Screen {
-    DESIGN,
-    WALL_SIZE,
-    CORNERS,
-    FOREGROUND,
-    CUT_LIST,
-    DESIGNS,
-    LICENCES,
-}
-
 internal const val WALL = "wall"
 
 private val ScreenPadding = 16.dp
-
-private val EditingControlsHeight = 440.dp
-private val MinWallHeight = 160.dp
-private const val MAX_WALL_SHARE = 0.45f
