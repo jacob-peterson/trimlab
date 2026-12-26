@@ -287,7 +287,7 @@ class PictureFrameSceneTest {
                 val sideways =
                     scene(spec)
                         .layerHandles
-                        .filter { it.gripped && it.axis == Axis.HORIZONTAL }
+                        .filter { it.gripped && it.crossing == null && it.axis == Axis.HORIZONTAL }
                         .map { it.at.x }
                         .sorted()
 

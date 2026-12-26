@@ -52,6 +52,7 @@ internal fun WallDesign.moved(
         is HandleId.FurnishingHeight -> withFurnishing(handle.layer) { it.movedTo(bottom = to) }
         is HandleId.FurnishingWidth -> withFurnishing(handle.layer) { it.widenedTo((to - it.centre) * 2) }
         is HandleId.BoxCount -> withFrame(handle.layer) { it.widenedBy(to - from, wall.width) }
+        is HandleId.FrameCorner -> withFrame(handle.layer) { it.withCornerMoved(handle, to - from) }
         is HandleId.WideColumn -> withWideColumnMoved(handle.layer, to - from)
         is HandleId.RowSplit -> withFrame(handle.layer) { it.withSplitMoved(handle.split, to - from) }
         is HandleId.OpeningPosition -> withOpening(handle.opening) { it.copy(left = to - it.width / 2) }
@@ -94,8 +95,9 @@ internal fun WallDesign.withFramesRefittedFrom(before: WallDesign): WallDesign =
         layers =
             layers.map { layer ->
                 val spec = layer.spec as? PictureFrame ?: return@map layer
-                val frame = spec.withWideColumnRefitted(before.wall.width, wall.width, units.snapGrid)
-                val region = (before.layer(layer.id)?.spec as? PanelSpec)?.region ?: frame.region
+                val earlier = before.layer(layer.id)?.spec as? PictureFrame ?: return@map layer
+                val frame = spec.withWideColumnRefitted(earlier, before.wall.width, wall.width, units.snapGrid)
+                val region = earlier.region
                 val from = before.spanOf(region) ?: return@map layer.copy(spec = frame)
                 val to = spanOf(frame.region) ?: return@map layer.copy(spec = frame)
                 val refitted =
@@ -120,6 +122,12 @@ private fun WallDesign.withWideColumnsAsDrawn(): WallDesign {
             },
     )
 }
+
+private fun PictureFrame.withCornerMoved(
+    corner: HandleId.FrameCorner,
+    by: Length,
+): PictureFrame =
+    if (corner.onLeft) withMargins(leftMargin + by, rightMargin) else withMargins(leftMargin, rightMargin - by)
 
 private fun WallDesign.withWideColumnMoved(
     layer: LayerId,

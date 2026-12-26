@@ -20,6 +20,47 @@ internal fun PictureFrame.placementHandles(
     return listOf(slide(layer, middle, grid).copy(crossing = rise.id), rise)
 }
 
+internal fun PictureFrame.cornerHandles(
+    layer: LayerId,
+    rows: List<List<Rect>>,
+    wallWidth: Length,
+    grid: Precision,
+): List<Handle> =
+    listOf(true, false).flatMap { onTop ->
+        listOf(true, false).map { onLeft -> corner(HandleId.FrameCorner(layer, onLeft, onTop), rows, wallWidth, grid) }
+    }
+
+private fun PictureFrame.corner(
+    id: HandleId.FrameCorner,
+    rows: List<List<Rect>>,
+    wallWidth: Length,
+    grid: Precision,
+): Handle {
+    val step = Length(grid.stepTicks)
+    val spare = maxOf(framesWidthIn(wallWidth) - leastFramesWidth, Length.Zero)
+    val x = if (id.onLeft) rows.first().first().left else rows.first().last().right
+    val y = if (id.onTop) rows.last().last().top else rows.first().last().bottom
+    val range =
+        if (id.onLeft) {
+            x - maxOf(leftMargin - step, Length.Zero)..x + spare
+        } else {
+            x - spare..x + maxOf(rightMargin - step, Length.Zero)
+        }
+    val centred = x + rightMargin - leftMargin
+    val magnets = listOf(Guide.FromGeometry(Geometry.CENTRED, centred)) + studMarksIn(range)
+    return Handle(
+        id = id,
+        axis = Axis.HORIZONTAL,
+        at = Point(x, y),
+        value = x,
+        range = range,
+        rules = SnapRules(grid, magnets.filter { it.at in range }),
+        span = y..y,
+        crossing =
+            if (id.onTop) HandleId.TopMargin(id.layer) else HandleId.Of(id.layer, Measurement.BOTTOM_MARGIN),
+    )
+}
+
 private fun PictureFrame.slide(
     layer: LayerId,
     middle: Point,

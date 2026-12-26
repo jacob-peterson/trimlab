@@ -17,6 +17,8 @@ import androidx.compose.runtime.getValue
 import androidx.compose.runtime.rememberUpdatedState
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.geometry.Offset
+import androidx.compose.ui.geometry.Rect
+import androidx.compose.ui.geometry.Size
 import androidx.compose.ui.hapticfeedback.HapticFeedbackType
 import androidx.compose.ui.input.pointer.pointerInput
 import androidx.compose.ui.layout.Layout
@@ -36,12 +38,14 @@ import androidx.compose.ui.unit.Density
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.IntSize
 import androidx.compose.ui.unit.dp
+import androidx.compose.ui.unit.round
 import io.github.jacobpeterson.tapeline.Length
 import io.github.jacobpeterson.tapeline.format
 import io.github.jacobpeterson.tapeline.spoken
 import io.github.jacobpeterson.trimlab.editor.EditorState
 import io.github.jacobpeterson.trimlab.model.Measurement
 import io.github.jacobpeterson.trimlab.model.Opening
+import io.github.jacobpeterson.trimlab.model.measurementsOf
 import io.github.jacobpeterson.trimlab.model.trim.FurnishingSpec
 import io.github.jacobpeterson.trimlab.model.trim.PictureFrame
 import io.github.jacobpeterson.trimlab.model.trim.Shelves
@@ -105,7 +109,8 @@ internal fun WallControls(
                 else -> it.gripped && state.selects(id)
             }
         }
-    val valued = (grips + listOfNotNull(state.draggedHandle)).distinctBy { it.id }
+    val valued =
+        (grips.filter { it.id !is HandleId.FrameCorner } + listOfNotNull(state.draggedHandle)).distinctBy { it.id }
     val lit =
         highlight
             ?: state.scrubbing?.let { measurement -> state.selection?.let { Dimension.Of(it, measurement) } }
@@ -179,6 +184,13 @@ internal fun WallControls(
                     val at = gripCentre(wall, handle, handle.drawnAt(), IntSize(canvas.width, canvas.height))
                     grip.place((at.x - grip.width / 2f).roundToInt(), (at.y - grip.height / 2f).roundToInt())
                 }
+                val corners =
+                    placedGrips
+                        .filter { (handle, _) -> handle.id is HandleId.FrameCorner && onCanvas(handle) }
+                        .map { (handle, grip) ->
+                            val space = IntSize(canvas.width, canvas.height)
+                            Rect(gripCentre(wall, handle, handle.drawnAt(), space), grip.width / 2f)
+                        }
                 pills.filter { (handle, _) -> onCanvas(handle) }.forEach { (handle, pill) ->
                     val at = gripCentre(wall, handle, handle.drawnAt(), IntSize(canvas.width, canvas.height))
                     val gap = PillGap.toPx()
@@ -194,10 +206,13 @@ internal fun WallControls(
                                 at.x + GripHalf.toPx() + gap to at.y - pill.height / 2f
                             }
                         }
-                    pill.place(
-                        x.keptWithin(canvas.width - pill.width, EdgeGap.toPx()).roundToInt(),
-                        y.keptWithin(canvas.height - pill.height, EdgeGap.toPx()).roundToInt(),
-                    )
+                    val corner =
+                        Offset(
+                            x.keptWithin(canvas.width - pill.width, EdgeGap.toPx()),
+                            y.keptWithin(canvas.height - pill.height, EdgeGap.toPx()),
+                        )
+                    val covered = Rect(corner, Size(pill.width.toFloat(), pill.height.toFloat()))
+                    if (handle.id == state.dragging || corners.none(covered::overlaps)) pill.place(corner.round())
                 }
             }
             notes?.place((canvas.width - notes.width) / 2, 0)
@@ -252,10 +267,8 @@ private fun Handle.shownValue(
                 state.design.opening(handle.opening)?.shownAt(handle, movesFreely = crossing != null, written)
             }
 
-            is HandleId.Of -> {
-                takeIf { state.dragging == handle }?.let(state.scene::crossing)?.let {
-                    "${written(value)} across, ${written(it.value)} up"
-                }
+            is HandleId.Of, is HandleId.FrameCorner -> {
+                shownWhileCrossing(state, written)
             }
 
             else -> {
@@ -263,6 +276,30 @@ private fun Handle.shownValue(
             }
         }
     return shown ?: written(value)
+}
+
+private fun Handle.shownWhileCrossing(
+    state: EditorState,
+    written: (Length) -> String,
+): String? {
+    val layer = id.layer?.let(state.design::layer) ?: return null
+    val measurements = state.design.measurementsOf(layer)
+    val upwards = state.scene.crossing(this)?.takeIf { state.dragging == id }
+    return when {
+        id is HandleId.FrameCorner -> {
+            listOf(Measurement.FRAMES_WIDTH, Measurement.FRAME_HEIGHT)
+                .mapNotNull { measurements[it]?.let(written) }
+                .joinToString(" × ")
+        }
+
+        upwards != null -> {
+            "${written(value)} across, ${written(upwards.value)} up"
+        }
+
+        else -> {
+            null
+        }
+    }
 }
 
 private fun FurnishingSpec.shownAt(
@@ -340,7 +377,13 @@ internal fun Scene.crossing(handle: Handle): Handle? = handles.firstOrNull { it.
 
 private val Handle.gripHalfHeight: Dp get() = if (crossing == null) GripHalf else FreeGripHalf
 
-private val Handle.gripAxes: Set<Axis> get() = if (crossing == null) setOf(axis) else setOf(axis, axis.crossing)
+private val Handle.gripAxes: Set<Axis>
+    get() =
+        when {
+            id is HandleId.FrameCorner -> emptySet()
+            crossing == null -> setOf(axis)
+            else -> setOf(axis, axis.crossing)
+        }
 
 private val Length.inches: Float get() = (ticks.toDouble() / Length.TICKS_PER_INCH).toFloat()
 

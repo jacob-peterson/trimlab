@@ -124,7 +124,19 @@ class WallEditor(
         val grabbed =
             _state.value.scene.handles
                 .firstOrNull { it.id == handle } ?: return
-        drag = Drag(handle, start = design, from = grabbed.value, design = design, guide = null, scrub = null)
+        drag =
+            Drag(
+                handle,
+                start = design,
+                from = grabbed.value,
+                design = design,
+                guide = null,
+                scrub = null,
+                crossingFrom =
+                    _state.value.scene.handles
+                        .firstOrNull { it.id == grabbed.crossing }
+                        ?.value,
+            )
         if (design.wall.bounds.withRoomFor(handle) != design.wall.bounds) publish()
     }
 
@@ -141,7 +153,14 @@ class WallEditor(
         val along = current.start.moved(handle, current.from, snapped.value)
         val crossing = across?.let { handles.firstOrNull { it.id == grabbed.crossing } }
         val crossed = crossing?.snap(across, pull)
-        val moved = if (crossed == null) along else along.moved(crossing.id, crossing.value, crossed.value)
+        val moved =
+            if (crossed ==
+                null
+            ) {
+                along
+            } else {
+                along.moved(crossing.id, current.crossingFrom ?: crossing.value, crossed.value)
+            }
         drag =
             current.copy(
                 design = moved.withFramesRefittedFrom(current.start),
@@ -294,6 +313,7 @@ class WallEditor(
         val guide: Guide?,
         val scrub: Scrub?,
         val crossingGuide: Guide? = null,
+        val crossingFrom: Length? = null,
     )
 
     private data class Scrub(

@@ -6,6 +6,7 @@ import io.github.jacobpeterson.trimlab.model.trim.PictureFrame
 internal fun WallDesign.placementOf(frame: PictureFrame): Map<Measurement, Length> {
     val span = spanOf(frame.region) ?: return emptyMap()
     return mapOf(
+        Measurement.FRAMES_WIDTH to frame.framesWidthIn(wall.width),
         Measurement.FRAME_HEIGHT to frame.boxHeightIn(span.endInclusive - span.start),
         Measurement.FRAMES_FROM_LEFT to frame.leftMargin,
         Measurement.FRAMES_FROM_FLOOR to span.start + frame.bottomMargin,
@@ -19,6 +20,10 @@ fun WallDesign.framesPlaced(
 ): PictureFrame? {
     val span = spanOf(frame.region) ?: return null
     return when (measurement) {
+        Measurement.FRAMES_WIDTH -> {
+            frame.withMargins(frame.leftMargin, wall.width - frame.leftMargin - value)
+        }
+
         Measurement.FRAME_HEIGHT -> {
             frame.copy(topMargin = span.endInclusive - span.start - frame.bottomMargin - value)
         }
@@ -50,6 +55,11 @@ internal fun WallDesign.frameRangeOf(
     return when (measurement) {
         Measurement.WIDE_COLUMN_WIDTH -> {
             frame.wideColumnRangeIn(wall.width)
+        }
+
+        Measurement.FRAMES_WIDTH -> {
+            val narrowest = frame.leastFramesWidth
+            narrowest..maxOf(narrowest, wall.width - frame.leftMargin - least)
         }
 
         Measurement.FRAME_HEIGHT -> {

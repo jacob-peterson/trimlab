@@ -50,6 +50,7 @@ internal val Measurement.displayName: String
             Measurement.SIDE_MARGIN -> "Side margin"
             Measurement.BOX_GAP -> "Gap between boxes"
             Measurement.WIDE_COLUMN_WIDTH -> "Wide column width"
+            Measurement.FRAMES_WIDTH -> "Width"
             Measurement.FRAME_HEIGHT -> "Height"
             Measurement.FRAMES_FROM_LEFT -> "From left"
             Measurement.FRAMES_FROM_FLOOR -> "From floor"
@@ -281,6 +282,7 @@ internal val HandleId.displayName: String
             HandleId.WallHeight -> Dimension.WallHeight.displayName
             is HandleId.Of -> handleName
             is HandleId.CrownDrop -> measurement.displayName
+            is HandleId.FrameCorner -> "${if (onTop) "Top" else "Bottom"} ${if (onLeft) "left" else "right"} corner"
             is HandleId.WideColumn -> measurement.displayName
             is HandleId.TopMargin -> measurement.displayName
             is HandleId.ShelfWidth -> measurement.displayName

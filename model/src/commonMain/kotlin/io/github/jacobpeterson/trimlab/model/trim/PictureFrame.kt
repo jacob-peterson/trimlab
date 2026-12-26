@@ -33,7 +33,7 @@ data class PictureFrame(
     override val measurements: Map<Measurement, Length>
         get() =
             buildMap {
-                put(Measurement.SIDE_MARGIN, sideMargin)
+                if (shift == Length.Zero) put(Measurement.SIDE_MARGIN, sideMargin)
                 put(Measurement.BOX_GAP, gap)
                 wideColumn?.takeIf { boxCount > 1 }?.let { put(Measurement.WIDE_COLUMN_WIDTH, it.width) }
                 put(Measurement.TOP_MARGIN, topMargin)
@@ -68,6 +68,18 @@ data class PictureFrame(
         return copy(sideMargin = margin, shift = shift.coerceIn(-most, most))
     }
 
+    fun withMargins(
+        left: Length,
+        right: Length,
+    ): PictureFrame {
+        val middle = (left + right) / 2
+        return copy(sideMargin = middle, shift = left - middle)
+    }
+
+    fun framesWidthIn(width: Length): Length = width - leftMargin - rightMargin
+
+    val leastFramesWidth: Length get() = smallestBox * boxCount + gap * (boxCount - 1)
+
     fun wideColumnRangeIn(width: Length): ClosedRange<Length> {
         val room = width - sideMargin * 2 - (gap + smallestBox) * (boxCount - 1)
         return smallestBox..maxOf(smallestBox, room)
@@ -83,14 +95,16 @@ data class PictureFrame(
     }
 
     fun withWideColumnRefitted(
+        before: PictureFrame,
         from: Length,
         to: Length,
         precision: Precision,
     ): PictureFrame {
-        val before = boxWidthIn(from)
-        val after = boxWidthIn(to)
-        if (wideColumn == null || from == to || minOf(before, after) <= Length.Zero) return this
-        val width = Length(wideColumn.width.ticks * after.ticks / before.ticks).roundTo(precision)
+        if (wideColumn == null || before.wideColumn != wideColumn || before.boxCount != boxCount) return this
+        val evenBefore = before.boxWidthIn(from)
+        val evenAfter = boxWidthIn(to)
+        if (evenBefore == evenAfter || minOf(evenBefore, evenAfter) <= Length.Zero) return this
+        val width = Length(wideColumn.width.ticks * evenAfter.ticks / evenBefore.ticks).roundTo(precision)
         return copy(wideColumn = wideColumn.copy(width = width))
     }
 

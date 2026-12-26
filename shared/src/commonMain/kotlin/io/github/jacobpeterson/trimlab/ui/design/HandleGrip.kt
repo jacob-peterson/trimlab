@@ -110,6 +110,7 @@ private fun HandleGripPreview() =
             HandleGrip(setOf(Axis.VERTICAL), dragged = false, description = "Chair rail height")
             HandleGrip(setOf(Axis.VERTICAL), dragged = true, description = "Chair rail height")
             HandleGrip(setOf(Axis.HORIZONTAL), dragged = false, description = "Box gap", highlighted = true)
+            HandleGrip(emptySet(), dragged = false, description = "Top left corner")
             HandleGrip(Axis.entries.toSet(), dragged = false, description = "Opening position")
             HandleGrip(Axis.entries.toSet(), dragged = true, description = "Opening position")
         }

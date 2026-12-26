@@ -1,6 +1,7 @@
 package io.github.jacobpeterson.trimlab.editor
 
 import io.github.jacobpeterson.tapeline.Length
+import io.github.jacobpeterson.trimlab.layout.Rect
 import io.github.jacobpeterson.trimlab.model.LayerId
 import io.github.jacobpeterson.trimlab.model.Measurement
 import io.github.jacobpeterson.trimlab.model.TrimLayer
@@ -420,9 +421,9 @@ class PanelDragTest {
 
     @Test
     fun aWideColumnThatNoLongerFitsIsKeptAtTheWidthDrawn() {
-        val editor = editor(wideFrame)
+        val editor = editor(wideFrame.copy(sideMargin = Length.inches(50)))
 
-        editor.setSpec(frames, editor.frame.copy(sideMargin = Length.inches(50)))
+        editor.setSpec(frames, editor.frame.copy(wideColumn = WideColumn(0, Length.inches(64))))
 
         assertEquals(Length.inches(36) - editor.frame.smallestBox * 2, editor.frame.wideColumn?.width)
     }
@@ -478,6 +479,59 @@ class PanelDragTest {
 
         assertEquals(before, editor.frame)
     }
+
+    @Test
+    fun aCornerChangesTheWidthAndHeightAndLeavesTheOppositeCornerAlone() {
+        val corners = listOf(true, false).flatMap { left -> listOf(true, false).map { top -> left to top } }
+        for ((left, top) in corners) {
+            val editor = editor(wideFrame)
+            val corner = HandleId.FrameCorner(frames, onLeft = left, onTop = top)
+            val before = editor.outline()
+            val handles = editor.state.value.scene.handles
+            val grabbed = handles.single { it.id == corner }
+            val crossing = handles.single { it.id == grabbed.crossing }
+            val inwards = Length.inches(if (left) 20 else -20)
+            val upwards = Length.inches(if (top) -30 else 30)
+
+            editor.beginDrag(corner)
+            for (share in listOf(2, 1)) {
+                editor.dragTo(
+                    corner,
+                    grabbed.value + inwards / share,
+                    Length.Zero,
+                    across = crossing.value + upwards / share,
+                )
+            }
+            editor.endDrag()
+
+            val expected =
+                Rect(
+                    left = if (left) before.left + inwards else before.left,
+                    bottom = if (top) before.bottom else before.bottom + upwards,
+                    right = if (left) before.right else before.right + inwards,
+                    top = if (top) before.top + upwards else before.top,
+                )
+            assertEquals(expected, editor.outline())
+            assertEquals(Length.inches(54), editor.frame.wideColumn?.width)
+            editor.undo()
+            assertEquals(before, editor.outline())
+        }
+    }
+
+    @Test
+    fun aWidthIsSetFromTheLeftAndMakesRoomToMoveSideways() {
+        val editor = editor()
+
+        editor.setMeasurement(frames, Measurement.FRAMES_WIDTH, Length.inches(80))
+        assertEquals(Length.inches(4), editor.outline().left)
+        assertEquals(Length.inches(84), editor.outline().right)
+
+        editor.setMeasurement(frames, Measurement.FRAMES_FROM_LEFT, Length.inches(50))
+        assertEquals(Length.inches(50), editor.outline().left)
+        assertEquals(Length.inches(130), editor.outline().right)
+    }
+
+    private fun WallEditor.outline() = boxes().reduce(Rect::joinedWith)
 
     private fun WallEditor.boxes() =
         state.value.scene.pieces

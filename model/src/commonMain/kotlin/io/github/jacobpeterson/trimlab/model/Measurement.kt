@@ -8,6 +8,7 @@ enum class Measurement {
     SIDE_MARGIN,
     BOX_GAP,
     WIDE_COLUMN_WIDTH,
+    FRAMES_WIDTH,
     FRAME_HEIGHT,
     FRAMES_FROM_LEFT,
     FRAMES_FROM_FLOOR,

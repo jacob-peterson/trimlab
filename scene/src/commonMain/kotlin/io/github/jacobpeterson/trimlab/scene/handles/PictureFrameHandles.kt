@@ -27,6 +27,7 @@ internal fun Layout.pictureFrameHandles(grid: Precision): List<Handle> =
                     .toList()
             frame.handles(layer.id, rows, wideColumnOf(layer.id, frame), bounds, grid) +
                 frame.marginHandles(layer.id, rows, grid) +
+                frame.cornerHandles(layer.id, rows, bounds.width, grid) +
                 frame.placementHandles(layer.id, rows.first(), grid)
         }
 
@@ -55,8 +56,10 @@ private fun PictureFrame.handles(
             rules = SnapRules(grid),
             span = span,
         ).equalTo(gap).let {
-            val studs = if (shift == Length.Zero) studMarksIn(it.range) else emptyList()
-            it.copy(rules = it.rules.copy(magnets = it.rules.magnets + studs))
+            it.copy(
+                rules = it.rules.copy(magnets = it.rules.magnets + studMarksIn(it.range)),
+                gripped = shift == Length.Zero,
+            )
         }
     return listOfNotNull(
         margin,

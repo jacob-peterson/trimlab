@@ -36,6 +36,14 @@ sealed interface HandleId {
         override val layer: LayerId,
     ) : HandleId
 
+    data class FrameCorner(
+        override val layer: LayerId,
+        val onLeft: Boolean,
+        val onTop: Boolean,
+    ) : HandleId {
+        override val measurement: Measurement get() = Measurement.FRAMES_WIDTH
+    }
+
     data class WideColumn(
         override val layer: LayerId,
     ) : HandleId {

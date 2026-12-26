@@ -231,7 +231,7 @@ class ScreenshotTest {
 
     @Test
     fun theFrameSettings() =
-        capture("frame-settings", DpSize(400.dp, 1000.dp), dark = false) {
+        capture("frame-settings", DpSize(400.dp, 1120.dp), dark = false) {
             val state = SampleDesigns.state(SampleDesigns.wideColumnWall, selection = SampleDesigns.pictureFrames)
             Surface(it) {
                 LayerSettings(

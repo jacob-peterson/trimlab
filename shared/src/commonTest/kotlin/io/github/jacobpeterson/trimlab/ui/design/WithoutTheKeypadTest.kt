@@ -118,6 +118,8 @@ class WithoutTheKeypadTest : ComposeUiTest() {
 
                     val after = viewModel.measured(layer, measurement)
                     assertNotEquals(before, after, "${spec.kind} $measurement did not change")
+                    viewModel.onAction(EditorAction.Undo)
+                    waitForIdle()
                 }
                 covered += spec.kind
             }

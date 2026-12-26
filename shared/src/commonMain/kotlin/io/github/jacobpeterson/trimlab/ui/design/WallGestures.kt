@@ -159,7 +159,7 @@ internal fun HandleId.grabbable(
         HandleId.WallWidth, HandleId.WallHeight -> grabsWall
         is HandleId.OpeningPosition -> true
         is HandleId.OfOpening -> opening == selectedOpening
-        is HandleId.CrownDrop -> layer == selected
+        is HandleId.CrownDrop, is HandleId.FrameCorner -> layer == selected
         is HandleId.Of -> layer == selected || measurement !in GrabbedOnceSelected
         else -> true
     }

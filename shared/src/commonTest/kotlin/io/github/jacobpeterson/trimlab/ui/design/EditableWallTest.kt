@@ -317,7 +317,9 @@ class EditableWallTest : ComposeUiTest() {
                     .filter { it.id.layer == SampleDesigns.pictureFrames }
             val grips = onAllNodesWithTag(GRIP).fetchSemanticsNodes()
             assertEquals(
-                listOf("Side margin", "Gap between boxes", "Box count", "Top margin", "Bottom margin", "Position"),
+                listOf("Side margin", "Gap between boxes", "Box count", "Top margin", "Bottom margin") +
+                    listOf("Top left corner", "Top right corner", "Bottom left corner", "Bottom right corner") +
+                    "Position",
                 gripNames(),
             )
             handles.zip(grips).forEach { (handle, grip) ->
@@ -386,11 +388,11 @@ class EditableWallTest : ComposeUiTest() {
             waitForIdle()
 
             onNodeWithContentDescription("Box count 4 boxes").assertExists()
-            onNodeWithContentDescription("Side margin 4\"").performClick()
+            onNodeWithContentDescription("Gap between boxes 4\"").performClick()
             waitForIdle()
 
-            val sideMargin = Dimension.Of(SampleDesigns.pictureFrames, Measurement.SIDE_MARGIN)
-            assertEquals(listOf<Dimension>(sideMargin), tappedDimensions)
+            val gap = Dimension.Of(SampleDesigns.pictureFrames, Measurement.BOX_GAP)
+            assertEquals(listOf<Dimension>(gap), tappedDimensions)
             assertEquals(SampleDesigns.pictureFrames, viewModel.state.value.selection)
         }
 
@@ -718,6 +720,27 @@ class EditableWallTest : ComposeUiTest() {
                 viewModel.state.value.scene.handles
                     .single { it.id.measurement == Measurement.RAIL_CENTER_HEIGHT }
             assertEquals(viewport(viewModel).grip(moved).y, gripAt("Chair rail height").y, 1f)
+        }
+
+    @Test
+    fun draggingACornerOfTheFramesChangesTheirWidthAndHeight() =
+        runComposeUiTest {
+            val viewModel = WallEditorViewModel(SampleDesigns.pictureFrameWall)
+            viewModel.onAction(EditorAction.Select(SampleDesigns.pictureFrames))
+            showWall(viewModel)
+            val viewport = viewport(viewModel)
+            val before = viewModel.frames()
+            val corner =
+                viewModel.state.value.scene.handles
+                    .single { it.id == HandleId.FrameCorner(SampleDesigns.pictureFrames, onLeft = false, onTop = true) }
+
+            drag(viewport, corner, Offset(-viewport.toScreen(Length.inches(30)), viewport.toScreen(Length.inches(6))))
+
+            val after = viewModel.frames()
+            assertEquals(before.leftMargin, after.leftMargin)
+            assertEquals(before.bottomMargin, after.bottomMargin)
+            assertTrue(after.rightMargin > before.rightMargin + Length.inches(25))
+            assertTrue(after.topMargin > before.topMargin + Length.inches(4))
         }
 
     private fun Ui.gripAt(name: String): Offset {
