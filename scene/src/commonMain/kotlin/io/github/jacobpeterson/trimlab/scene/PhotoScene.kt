@@ -33,7 +33,7 @@ internal fun Layout.overPhoto(covering: List<SceneElement>): List<SceneElement> 
         trim.filter { it.part != Part.BACKING }.let { standing ->
             standing.shadows().around(holes, bounds) + standing.withGrain { it.modeled() }
         } +
-        furnishings.shadows().around(holes, bounds) + furnishings.flatMap { it.modeled() }
+        furnishings.standing(bounds) { it.modeled() }
 }
 
 internal fun List<SceneElement>.around(
@@ -43,7 +43,7 @@ internal fun List<SceneElement>.around(
 
 internal val Opening.rect: Rect get() = Rect(left, bottom, right, top)
 
-internal fun List<Piece>.shadows(): List<CastShadow> =
+private fun List<Piece>.shadows(): List<CastShadow> =
     filter { it.part != Part.BEAD }.groupBy { it.layer.id }.values.map { pieces ->
         CastShadow(
             pieces.flatMap { it.casters }.distinct(),
@@ -63,7 +63,6 @@ private val Piece.frameOpening: Rect?
 
 private val Piece.depth: Length
     get() {
-        if (part in FurnishingParts) return furnishingDepth
         (layer.spec as? Shelves)?.let { return it.depth / SHELF_SHADOW_SHARE }
         (layer.spec as? BuiltIn)?.let { return it.shelfDepth / SHELF_SHADOW_SHARE }
         val deepest = if (layer.spec.standsProud) CrownDepth else BoardDepth

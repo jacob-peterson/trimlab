@@ -16,6 +16,7 @@ import androidx.compose.ui.graphics.LinearGradientShader
 import androidx.compose.ui.graphics.Path
 import androidx.compose.ui.graphics.PathEffect
 import androidx.compose.ui.graphics.ShaderBrush
+import androidx.compose.ui.graphics.StrokeJoin
 import androidx.compose.ui.graphics.drawscope.DrawScope
 import androidx.compose.ui.graphics.drawscope.Stroke
 import androidx.compose.ui.graphics.drawscope.clipPath
@@ -44,7 +45,9 @@ import io.github.jacobpeterson.trimlab.scene.SceneElement.CastShadow
 import io.github.jacobpeterson.trimlab.scene.SceneElement.Cloud
 import io.github.jacobpeterson.trimlab.scene.SceneElement.Fill
 import io.github.jacobpeterson.trimlab.scene.SceneElement.Floor
+import io.github.jacobpeterson.trimlab.scene.SceneElement.Glow
 import io.github.jacobpeterson.trimlab.scene.SceneElement.Grain
+import io.github.jacobpeterson.trimlab.scene.SceneElement.Inside
 import io.github.jacobpeterson.trimlab.scene.SceneElement.Light
 import io.github.jacobpeterson.trimlab.scene.SceneElement.Line
 import io.github.jacobpeterson.trimlab.scene.SceneElement.Masonry
@@ -52,6 +55,7 @@ import io.github.jacobpeterson.trimlab.scene.SceneElement.Molding
 import io.github.jacobpeterson.trimlab.scene.SceneElement.Polygon
 import io.github.jacobpeterson.trimlab.scene.SceneElement.Print
 import io.github.jacobpeterson.trimlab.scene.SceneElement.Shadow
+import io.github.jacobpeterson.trimlab.scene.SceneElement.Shapes
 import io.github.jacobpeterson.trimlab.scene.SceneElement.Texture
 import io.github.jacobpeterson.trimlab.scene.ScenePiece
 import io.github.jacobpeterson.trimlab.scene.ShadeStop
@@ -160,7 +164,17 @@ internal fun DrawScope.drawElements(
             }
 
             is Polygon -> {
-                drawPolygon(viewport, element)
+                drawPath(viewport.outlineThrough(element.corners), element.color.toColor())
+            }
+
+            is Shapes -> {
+                drawPath(viewport.outlineThroughAll(element.outlines), element.color.toColor())
+            }
+
+            is Inside -> {
+                clipPath(viewport.outlineThrough(element.outline)) {
+                    drawElements(element.paint, viewport, strokeScale, light, shrunk)
+                }
             }
 
             is Shadow -> {
@@ -219,6 +233,7 @@ private fun DrawScope.drawTexture(
 ) = when (texture) {
     is Grain -> drawGrain(viewport, texture)
     is Cloud -> drawCloud(viewport, texture)
+    is Glow -> drawGlow(viewport, texture)
     is Print -> drawPrint(viewport, texture)
     is Masonry -> drawMasonry(viewport, texture, shrunk)
 }
@@ -230,13 +245,6 @@ private fun DrawScope.drawWallRect(
 ) {
     val screen = viewport.toScreen(rect)
     drawRect(color.toColor(), Offset(screen.left, screen.top), Size(screen.width, screen.height))
-}
-
-private fun DrawScope.drawPolygon(
-    viewport: Viewport,
-    polygon: Polygon,
-) {
-    drawPath(viewport.outlineThrough(polygon.corners), polygon.color.toColor())
 }
 
 private fun Viewport.outlineThroughAll(shapes: List<List<Point>>): Path =
@@ -252,6 +260,18 @@ private fun DrawScope.drawPrint(
     print: Print,
 ) = clipPath(viewport.outlineOf(print.within)) {
     drawPath(viewport.outlineThroughAll(print.shapes), print.ink.toColor())
+}
+
+private fun DrawScope.drawGlow(
+    viewport: Viewport,
+    glow: Glow,
+) {
+    val center = viewport.toScreen(glow.centre).toOffset()
+    val radius = viewport.toScreen(glow.reach)
+    if (radius <= 0f) return
+    val color = glow.color.toColor()
+    val fade = GlowFalloff.map { color.copy(alpha = glow.strength * it) }
+    drawCircle(Brush.radialGradient(fade, center = center, radius = radius), radius, center)
 }
 
 private fun DrawScope.drawCloud(
@@ -297,7 +317,7 @@ private fun DrawScope.drawMolding(
             Edge.TOP, Edge.BOTTOM -> stops.gradient(Offset(0f, outer.y), Offset(0f, inner.y))
             Edge.LEFT, Edge.RIGHT -> stops.gradient(Offset(outer.x, 0f), Offset(inner.x, 0f))
         }
-    drawPath(viewport.outlineThrough(molding.corners), brush)
+    drawPath(viewport.outlineThrough(molding.outline), brush)
 }
 
 private fun DrawScope.drawGrain(
@@ -341,7 +361,12 @@ private fun DrawScope.drawCastShadow(
         val reach = (step + 1f) / SHADOW_STEPS
         val spread = depth * SHADOW_SPREAD * reach
         val shape = Path()
-        shadow.casters.forEach { caster ->
+        shadow.casters.mapNotNull { it.shape }.forEach { outline ->
+            val cast = viewport.outlineThrough(outline).apply { translate(away * reach) }
+            drawPath(cast, Color.Black.copy(alpha = SHADOW_STEP_ALPHA))
+            drawPath(cast, Color.Black.copy(alpha = SHADOW_STEP_ALPHA), style = Stroke(spread, join = StrokeJoin.Round))
+        }
+        shadow.casters.filter { it.shape == null }.forEach { caster ->
             val outline =
                 viewport
                     .toScreen(caster.outline)
@@ -437,6 +462,7 @@ private val GuideDash = 6.dp
 private val OutlineStroke = 2.dp
 private val HaloStroke = 1.dp
 private val RevealStroke = 1.dp
+private val GlowFalloff = listOf(1f, 0.66f, 0.35f, 0.15f, 0.05f, 0f)
 private const val GRAIN_ALPHA = 0.45f
 private const val SHADOW_STEPS = 12
 private const val SHADOW_SPREAD = 0.4f

@@ -111,7 +111,7 @@ class SceneBuilder {
         val drawn =
             trim.withGrain { it.shapes() } + openings.flatMap { it.drawn() } +
                 trim.mapNotNull { it.shadow(bounds) } +
-                furnishings.shadows() + furnishings.flatMap { it.shapes() }
+                furnishings.standing(bounds) { it.shapes() }
         val cutOff = openings.any { it.pastLeft > Length.Zero || it.pastRight(wall) > Length.Zero }
         return if (cutOff) listOf(Around(emptyList(), bounds, drawn)) else drawn
     }
@@ -230,7 +230,7 @@ class SceneBuilder {
                 cabinetry(layer.color)
             }
 
-            Part.TELEVISION, Part.SPEAKER, Part.SOUNDBAR -> {
+            Part.TELEVISION, Part.SPEAKER, Part.SOUNDBAR, Part.ART, Part.SCONCE, Part.VASE -> {
                 furnishing(layer.color)
             }
         }

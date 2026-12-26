@@ -94,7 +94,9 @@ class EveryTrimAroundOpeningsTest {
                     assertTrue(cuts.of(Part.BATTEN).all { it.length < Length.inches(24) })
                 }
 
-                TrimKind.MANTEL, TrimKind.TELEVISION, TrimKind.SPEAKERS -> {
+                TrimKind.MANTEL, TrimKind.TELEVISION, TrimKind.SPEAKERS,
+                TrimKind.WALL_ART, TrimKind.SCONCES, TrimKind.VASE,
+                -> {
                     assertEquals(emptyList(), cuts)
                 }
 

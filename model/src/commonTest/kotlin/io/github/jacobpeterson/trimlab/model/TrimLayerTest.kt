@@ -13,12 +13,15 @@ import io.github.jacobpeterson.trimlab.model.trim.Mantel
 import io.github.jacobpeterson.trimlab.model.trim.MantelStyle
 import io.github.jacobpeterson.trimlab.model.trim.PictureFrame
 import io.github.jacobpeterson.trimlab.model.trim.Profile
+import io.github.jacobpeterson.trimlab.model.trim.Sconces
 import io.github.jacobpeterson.trimlab.model.trim.Shelves
 import io.github.jacobpeterson.trimlab.model.trim.Shiplap
 import io.github.jacobpeterson.trimlab.model.trim.Slats
 import io.github.jacobpeterson.trimlab.model.trim.Speakers
 import io.github.jacobpeterson.trimlab.model.trim.Television
 import io.github.jacobpeterson.trimlab.model.trim.TrimSpec
+import io.github.jacobpeterson.trimlab.model.trim.Vase
+import io.github.jacobpeterson.trimlab.model.trim.WallArt
 import kotlin.test.Test
 import kotlin.test.assertEquals
 import kotlin.test.assertIs
@@ -65,6 +68,9 @@ class TrimLayerTest {
                 BuiltIn.forWall(wall),
                 Television.forWall(wall),
                 Speakers.forWall(wall),
+                WallArt.forWall(wall),
+                Sconces.forWall(wall),
+                Vase.forWall(wall),
             )
 
         val names =
@@ -85,6 +91,9 @@ class TrimLayerTest {
                     is BuiltIn -> "built-in"
                     is Television -> "television"
                     is Speakers -> "speakers"
+                    is WallArt -> "wall art"
+                    is Sconces -> "sconces"
+                    is Vase -> "vase"
                 }
             }
 
@@ -105,6 +114,9 @@ class TrimLayerTest {
                 "built-in",
                 "television",
                 "speakers",
+                "wall art",
+                "sconces",
+                "vase",
             ),
             names,
         )

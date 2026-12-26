@@ -50,7 +50,6 @@ import io.github.jacobpeterson.trimlab.model.trim.FurnishingSpec
 import io.github.jacobpeterson.trimlab.model.trim.Mantel
 import io.github.jacobpeterson.trimlab.model.trim.PictureFrame
 import io.github.jacobpeterson.trimlab.model.trim.Shelves
-import io.github.jacobpeterson.trimlab.model.trim.Speakers
 import io.github.jacobpeterson.trimlab.model.trim.Television
 import io.github.jacobpeterson.trimlab.scene.Axis
 import io.github.jacobpeterson.trimlab.scene.Dimension
@@ -304,8 +303,7 @@ private fun FurnishingSpec.shownAt(
         handle is HandleId.FurnishingPosition && moving -> "${written(left)} across, ${written(bottom)} up"
         handle is HandleId.FurnishingPosition -> written(bottom)
         this is Television -> sizeName
-        this is Speakers && isPair -> written(gap)
-        else -> written(width)
+        else -> written(measurements.getValue(sizeMeasurement))
     }
 
 private fun BuiltIn.placeAt(handle: HandleId): Length = if (handle is HandleId.BuiltInWidth) width else left
@@ -391,9 +389,7 @@ private fun EditorState.dimensionOf(handle: HandleId): Dimension? {
         when {
             handle !is HandleId.FurnishingWidth && furnishing.standsOnFloor -> Measurement.FURNISHING_FROM_LEFT
             handle !is HandleId.FurnishingWidth -> Measurement.FURNISHING_FROM_FLOOR
-            furnishing is Television -> Measurement.SCREEN_SIZE
-            furnishing is Speakers && furnishing.isPair -> Measurement.FURNISHING_GAP
-            else -> Measurement.FURNISHING_WIDTH
+            else -> furnishing.sizeMeasurement
         }
     return Dimension.Of(layer.id, measurement)
 }

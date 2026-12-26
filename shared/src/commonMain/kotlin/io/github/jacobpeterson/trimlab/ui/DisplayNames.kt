@@ -15,11 +15,15 @@ import io.github.jacobpeterson.trimlab.model.WallDesign
 import io.github.jacobpeterson.trimlab.model.WallFinish
 import io.github.jacobpeterson.trimlab.model.Wood
 import io.github.jacobpeterson.trimlab.model.style.WallStyle
+import io.github.jacobpeterson.trimlab.model.trim.ArtArrangement
+import io.github.jacobpeterson.trimlab.model.trim.ArtPicture
 import io.github.jacobpeterson.trimlab.model.trim.BuiltIn
 import io.github.jacobpeterson.trimlab.model.trim.BuiltInStyle
 import io.github.jacobpeterson.trimlab.model.trim.MantelStyle
 import io.github.jacobpeterson.trimlab.model.trim.Profile
 import io.github.jacobpeterson.trimlab.model.trim.Region
+import io.github.jacobpeterson.trimlab.model.trim.SconceStyle
+import io.github.jacobpeterson.trimlab.model.trim.Sconces
 import io.github.jacobpeterson.trimlab.model.trim.Shelves
 import io.github.jacobpeterson.trimlab.model.trim.Slats
 import io.github.jacobpeterson.trimlab.model.trim.SpeakerStyle
@@ -28,6 +32,8 @@ import io.github.jacobpeterson.trimlab.model.trim.Standard
 import io.github.jacobpeterson.trimlab.model.trim.Television
 import io.github.jacobpeterson.trimlab.model.trim.TrimKind
 import io.github.jacobpeterson.trimlab.model.trim.TrimSpec
+import io.github.jacobpeterson.trimlab.model.trim.VaseStems
+import io.github.jacobpeterson.trimlab.model.trim.VaseStyle
 import io.github.jacobpeterson.trimlab.scene.Dimension
 import io.github.jacobpeterson.trimlab.scene.handles.Geometry
 import io.github.jacobpeterson.trimlab.scene.handles.Guide
@@ -101,6 +107,9 @@ internal val TrimKind.displayName: String
             TrimKind.BUILT_IN -> "Built-in cabinets"
             TrimKind.TELEVISION -> "TV"
             TrimKind.SPEAKERS -> "Speakers"
+            TrimKind.WALL_ART -> "Wall art"
+            TrimKind.SCONCES -> "Sconces"
+            TrimKind.VASE -> "Vase"
         }
 
 internal val WallStyle.displayName: String
@@ -151,6 +160,53 @@ internal val SpeakerStyle.displayName: String
             SpeakerStyle.SOUNDBAR -> "Soundbar"
             SpeakerStyle.BOOKSHELF -> "Bookshelf"
             SpeakerStyle.TOWERS -> "Towers"
+        }
+
+internal val ArtPicture.displayName: String
+    get() =
+        when (this) {
+            ArtPicture.ABSTRACT -> "Abstract"
+            ArtPicture.LANDSCAPE -> "Landscape"
+            ArtPicture.BOTANICAL -> "Botanical"
+            ArtPicture.LINES -> "Arches"
+            ArtPicture.ARCHED_MIRROR -> "Arched mirror"
+            ArtPicture.ROUND_MIRROR -> "Round mirror"
+        }
+
+internal val ArtArrangement.displayName: String
+    get() =
+        when (this) {
+            ArtArrangement.SINGLE -> "One"
+            ArtArrangement.PAIR -> "Pair"
+            ArtArrangement.TRIO -> "Three"
+            ArtArrangement.GRID -> "Grid"
+        }
+
+internal val SconceStyle.displayName: String
+    get() =
+        when (this) {
+            SconceStyle.SHADED -> "Shaded"
+            SconceStyle.GLOBE -> "Globe"
+            SconceStyle.LINEAR -> "Slim bar"
+            SconceStyle.DOME -> "Dome"
+        }
+
+internal val VaseStyle.displayName: String
+    get() =
+        when (this) {
+            VaseStyle.ROUND -> "Round"
+            VaseStyle.URN -> "Urn"
+            VaseStyle.BOTTLE -> "Bottle"
+            VaseStyle.CYLINDER -> "Cylinder"
+        }
+
+internal val VaseStems.displayName: String
+    get() =
+        when (this) {
+            VaseStems.NONE -> "Empty"
+            VaseStems.BRANCHES -> "Branches"
+            VaseStems.OLIVE -> "Olive"
+            VaseStems.PAMPAS -> "Pampas"
         }
 
 internal val Television.sizeName: String get() = screenSize.inInches
@@ -270,6 +326,7 @@ internal val Guide.displayName: String
                     Geometry.CENTRE_BEAD -> "centre bead"
                     Geometry.FLOOR -> "floor"
                     Geometry.EYE_LEVEL -> "eye level"
+                    Geometry.STANDING -> "standing on it"
                     Geometry.WALL_EDGE -> "edge of the wall"
                     Geometry.IN_LINE -> "in line"
                     Geometry.SQUARE -> "squares"
@@ -320,7 +377,9 @@ private fun DesignProblem.OfOpening.openingMessage(design: WallDesign): String {
     }
 }
 
-private val TrimSpec?.isPlural: Boolean get() = this is Shelves || this is BuiltIn || this is Speakers
+private val TrimSpec?.isPlural: Boolean get() =
+    this is Shelves || this is BuiltIn || this is Speakers ||
+        this is Sconces
 
 private fun DesignProblem.LayerOutOfBounds.overshootMessage(
     design: WallDesign,

@@ -5,8 +5,11 @@ import io.github.jacobpeterson.trimlab.model.style.WallStyle
 import io.github.jacobpeterson.trimlab.model.trim.Baseboard
 import io.github.jacobpeterson.trimlab.model.trim.BuiltIn
 import io.github.jacobpeterson.trimlab.model.trim.Mantel
+import io.github.jacobpeterson.trimlab.model.trim.Sconces
 import io.github.jacobpeterson.trimlab.model.trim.Shelves
 import io.github.jacobpeterson.trimlab.model.trim.Television
+import io.github.jacobpeterson.trimlab.model.trim.Vase
+import io.github.jacobpeterson.trimlab.model.trim.WallArt
 import kotlin.test.Test
 import kotlin.test.assertEquals
 import kotlin.test.assertNotEquals
@@ -110,6 +113,30 @@ class WallStyleTest {
         val styled = WallStyle.JAPANDI.on(blank)
 
         assertTrue(styled.all<Television>().single().bottom > styled.all<BuiltIn>().single().top)
+    }
+
+    @Test
+    fun theParisianMirrorRestsOnTheMantelBetweenItsSconces() {
+        val styled = WallStyle.PARISIAN.on(blank)
+        val mirror = styled.all<WallArt>().single()
+        val sconces = styled.all<Sconces>().single()
+
+        assertEquals(styled.openings.single().top + styled.all<Mantel>().single().height, mirror.bottom)
+        assertEquals(mirror.centre, sconces.centre)
+    }
+
+    @Test
+    fun everyVaseInAStyleStandsOnTheWall() {
+        for (style in WallStyle.entries) {
+            for (wall in walls) {
+                val vases = style.on(wall).all<Vase>()
+
+                assertTrue(
+                    vases.all { it.left >= Length.Zero && it.right <= wall.wall.width && it.top <= wall.wall.height },
+                    "$style on ${wall.wall}",
+                )
+            }
+        }
     }
 
     @Test

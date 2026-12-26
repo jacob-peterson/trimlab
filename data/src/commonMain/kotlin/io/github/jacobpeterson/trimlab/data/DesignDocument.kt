@@ -16,6 +16,8 @@ import io.github.jacobpeterson.trimlab.model.Wall
 import io.github.jacobpeterson.trimlab.model.WallDesign
 import io.github.jacobpeterson.trimlab.model.WallFinish
 import io.github.jacobpeterson.trimlab.model.Wood
+import io.github.jacobpeterson.trimlab.model.trim.ArtArrangement
+import io.github.jacobpeterson.trimlab.model.trim.ArtPicture
 import io.github.jacobpeterson.trimlab.model.trim.Balance
 import io.github.jacobpeterson.trimlab.model.trim.Baseboard
 import io.github.jacobpeterson.trimlab.model.trim.BeadBoard
@@ -33,6 +35,8 @@ import io.github.jacobpeterson.trimlab.model.trim.PanelSpec
 import io.github.jacobpeterson.trimlab.model.trim.PictureFrame
 import io.github.jacobpeterson.trimlab.model.trim.Profile
 import io.github.jacobpeterson.trimlab.model.trim.Region
+import io.github.jacobpeterson.trimlab.model.trim.SconceStyle
+import io.github.jacobpeterson.trimlab.model.trim.Sconces
 import io.github.jacobpeterson.trimlab.model.trim.Shelves
 import io.github.jacobpeterson.trimlab.model.trim.Shiplap
 import io.github.jacobpeterson.trimlab.model.trim.Slats
@@ -40,6 +44,10 @@ import io.github.jacobpeterson.trimlab.model.trim.SpeakerStyle
 import io.github.jacobpeterson.trimlab.model.trim.Speakers
 import io.github.jacobpeterson.trimlab.model.trim.Television
 import io.github.jacobpeterson.trimlab.model.trim.TrimSpec
+import io.github.jacobpeterson.trimlab.model.trim.Vase
+import io.github.jacobpeterson.trimlab.model.trim.VaseStems
+import io.github.jacobpeterson.trimlab.model.trim.VaseStyle
+import io.github.jacobpeterson.trimlab.model.trim.WallArt
 import kotlinx.serialization.SerialName
 import kotlinx.serialization.Serializable
 import kotlinx.serialization.SerializationException
@@ -187,7 +195,7 @@ private sealed interface SpecDocument {
         val left: Long,
         val bottom: Long,
         override val profile: Profile = Profile.FLAT,
-    ) : SpecDocument
+    ) : FurnishingDocument
 
     @Serializable
     @SerialName("speakers")
@@ -199,7 +207,46 @@ private sealed interface SpecDocument {
         val height: Long,
         val gap: Long,
         override val profile: Profile = Profile.FLAT,
-    ) : SpecDocument
+    ) : FurnishingDocument
+
+    @Serializable
+    @SerialName("wall-art")
+    data class WallArtDocument(
+        val picture: ArtPicture,
+        val arrangement: ArtArrangement,
+        val left: Long,
+        val bottom: Long,
+        val frameWidth: Long,
+        val frameHeight: Long,
+        val gap: Long,
+        override val profile: Profile = Profile.FLAT,
+    ) : FurnishingDocument
+
+    @Serializable
+    @SerialName("sconces")
+    data class SconcesDocument(
+        val style: SconceStyle,
+        val left: Long,
+        val bottom: Long,
+        val height: Long,
+        val gap: Long,
+        val isPair: Boolean,
+        override val profile: Profile = Profile.FLAT,
+    ) : FurnishingDocument
+
+    @Serializable
+    @SerialName("vase")
+    data class VaseDocument(
+        val style: VaseStyle,
+        val stems: VaseStems,
+        val left: Long,
+        val bottom: Long,
+        val vaseHeight: Long,
+        override val profile: Profile = Profile.FLAT,
+    ) : FurnishingDocument
+
+    @Serializable
+    sealed interface FurnishingDocument : SpecDocument
 
     @Serializable
     sealed interface PanelDocument : SpecDocument
@@ -356,6 +403,26 @@ private fun FurnishingSpec.furnishingDocument(): SpecDocument =
                 height.ticks,
                 gap.ticks,
             )
+        }
+
+        is WallArt -> {
+            SpecDocument.WallArtDocument(
+                picture,
+                arrangement,
+                left.ticks,
+                bottom.ticks,
+                frameWidth.ticks,
+                frameHeight.ticks,
+                gap.ticks,
+            )
+        }
+
+        is Sconces -> {
+            SpecDocument.SconcesDocument(style, left.ticks, bottom.ticks, height.ticks, gap.ticks, isPair)
+        }
+
+        is Vase -> {
+            SpecDocument.VaseDocument(style, stems, left.ticks, bottom.ticks, vaseHeight.ticks)
         }
     }
 
@@ -539,6 +606,17 @@ private fun SpecDocument.spec(): TrimSpec =
             )
         }
 
+        is SpecDocument.FurnishingDocument -> {
+            furnishingSpec()
+        }
+
+        is SpecDocument.PanelDocument -> {
+            panelSpec()
+        }
+    }
+
+private fun SpecDocument.FurnishingDocument.furnishingSpec(): FurnishingSpec =
+    when (this) {
         is SpecDocument.TelevisionDocument -> {
             Television(Length(screenSize), Length(left), Length(bottom))
         }
@@ -547,8 +625,24 @@ private fun SpecDocument.spec(): TrimSpec =
             Speakers(style, Length(left), Length(bottom), Length(speakerWidth), Length(height), Length(gap))
         }
 
-        is SpecDocument.PanelDocument -> {
-            panelSpec()
+        is SpecDocument.WallArtDocument -> {
+            WallArt(
+                picture,
+                arrangement,
+                Length(left),
+                Length(bottom),
+                Length(frameWidth),
+                Length(frameHeight),
+                Length(gap),
+            )
+        }
+
+        is SpecDocument.SconcesDocument -> {
+            Sconces(style, Length(left), Length(bottom), Length(height), Length(gap), isPair)
+        }
+
+        is SpecDocument.VaseDocument -> {
+            Vase(style, stems, Length(left), Length(bottom), Length(vaseHeight))
         }
     }
 

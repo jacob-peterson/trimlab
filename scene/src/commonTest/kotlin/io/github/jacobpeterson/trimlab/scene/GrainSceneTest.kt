@@ -13,6 +13,7 @@ import io.github.jacobpeterson.trimlab.model.trim.TrimKind
 import io.github.jacobpeterson.trimlab.model.withTrim
 import io.github.jacobpeterson.trimlab.scene.SceneElement.Around
 import io.github.jacobpeterson.trimlab.scene.SceneElement.Grain
+import io.github.jacobpeterson.trimlab.scene.SceneElement.Inside
 import io.github.jacobpeterson.trimlab.scene.view.between
 import kotlin.test.Test
 import kotlin.test.assertEquals
@@ -35,11 +36,17 @@ class GrainSceneTest {
     )
 
     private fun List<SceneElement>.grain(): List<Grain> =
-        flatMap { if (it is Around) it.paint.grain() else listOfNotNull(it as? Grain) }
+        flatMap {
+            when (it) {
+                is Around -> it.paint.grain()
+                is Inside -> it.paint.grain()
+                else -> listOfNotNull(it as? Grain)
+            }
+        }
 
     @Test
     fun woodShowsItsGrainOnTheWallAndInAPhotoButPaintDoesNot() {
-        TrimKind.entries.filter { it != TrimKind.CASING }.forEach { kind ->
+        (TrimKind.entries - TrimKind.CASING - TrimKind.SCONCES).forEach { kind ->
             val wooden = scene(kind, Wood.WALNUT)
             val painted = scene(kind, Finish.Painted(Wood.WALNUT.color))
 

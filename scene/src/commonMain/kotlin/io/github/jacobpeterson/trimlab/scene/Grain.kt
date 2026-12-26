@@ -101,7 +101,9 @@ private fun Piece.grain(seed: Int): List<SceneElement> {
     ) = listOf(Grain(corners, along, wood.grain, seed)).around(notches, bounds)
 
     return when (part) {
-        Part.BEAD, Part.CABINET_SIDE, Part.DOOR_PULL, Part.TELEVISION, Part.SPEAKER, Part.SOUNDBAR -> {
+        Part.BEAD, Part.CABINET_SIDE, Part.DOOR_PULL, Part.TELEVISION, Part.SPEAKER, Part.SOUNDBAR,
+        Part.ART, Part.SCONCE, Part.VASE,
+        -> {
             emptyList()
         }
 

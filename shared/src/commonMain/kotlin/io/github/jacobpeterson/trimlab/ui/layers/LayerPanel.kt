@@ -72,12 +72,15 @@ import io.github.jacobpeterson.trimlab.model.trim.GridPanel
 import io.github.jacobpeterson.trimlab.model.trim.Mantel
 import io.github.jacobpeterson.trimlab.model.trim.PanelSpec
 import io.github.jacobpeterson.trimlab.model.trim.PictureFrame
+import io.github.jacobpeterson.trimlab.model.trim.Sconces
 import io.github.jacobpeterson.trimlab.model.trim.Shelves
 import io.github.jacobpeterson.trimlab.model.trim.Shiplap
 import io.github.jacobpeterson.trimlab.model.trim.Slats
 import io.github.jacobpeterson.trimlab.model.trim.Speakers
 import io.github.jacobpeterson.trimlab.model.trim.Television
+import io.github.jacobpeterson.trimlab.model.trim.Vase
 import io.github.jacobpeterson.trimlab.model.trim.WainscotSpec
+import io.github.jacobpeterson.trimlab.model.trim.WallArt
 import io.github.jacobpeterson.trimlab.ui.AppIcon
 import io.github.jacobpeterson.trimlab.ui.EditorAction
 import io.github.jacobpeterson.trimlab.ui.SampleDesigns
@@ -311,8 +314,26 @@ internal fun TrimLayer.summary(
         is BuiltIn -> "${spec.style.contents}, ${spec.width.format(format)} wide"
         is Television -> "${spec.sizeName} screen, ${spec.width.format(format)} wide"
         is Speakers -> spec.contents(format)
+        is WallArt -> spec.contents(format)
+        is Sconces -> spec.contents(format)
+        is Vase -> "${spec.style.displayName}, ${spec.stems.displayName.lowercase()}"
         is PanelSpec -> spec.contents(state, id) + whereabouts(spec, state, format)
     }
+
+private fun WallArt.contents(format: MeasurementFormat): String {
+    val size = "${frameWidth.format(format)} × ${frameHeight.format(format)}"
+    val number = arrangement.columns * arrangement.rows
+    return if (number ==
+        1
+    ) {
+        "${picture.displayName}, $size"
+    } else {
+        "$number × ${picture.displayName.lowercase()}, $size each"
+    }
+}
+
+private fun Sconces.contents(format: MeasurementFormat): String =
+    if (isPair) "${style.displayName}, ${gap.format(format)} apart" else "${style.displayName}, one"
 
 private fun Speakers.contents(format: MeasurementFormat): String =
     if (isPair) {

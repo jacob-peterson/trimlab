@@ -32,6 +32,11 @@ data class Speakers(
 
     override val standsOnFloor: Boolean get() = style == SpeakerStyle.TOWERS
 
+    override val grip: Length get() = lefts.first() + speakerWidth / 2
+
+    override val sizeMeasurement: Measurement
+        get() = if (isPair) Measurement.FURNISHING_GAP else Measurement.FURNISHING_WIDTH
+
     override val measurements: Map<Measurement, Length>
         get() =
             buildMap {

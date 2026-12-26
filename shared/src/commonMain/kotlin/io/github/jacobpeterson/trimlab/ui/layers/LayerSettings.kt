@@ -34,6 +34,7 @@ import io.github.jacobpeterson.trimlab.model.rangeOf
 import io.github.jacobpeterson.trimlab.model.trim.Balance
 import io.github.jacobpeterson.trimlab.model.trim.BuiltIn
 import io.github.jacobpeterson.trimlab.model.trim.BuiltInStyle
+import io.github.jacobpeterson.trimlab.model.trim.FurnishingSpec
 import io.github.jacobpeterson.trimlab.model.trim.Mantel
 import io.github.jacobpeterson.trimlab.model.trim.MantelStyle
 import io.github.jacobpeterson.trimlab.model.trim.PanelSpec
@@ -95,6 +96,9 @@ internal fun LayerSettings(
                         { it.displayName },
                     ) { onAction(EditorAction.SetSpeakerStyle(layer.id, it)) }
                 }
+            }
+            if (spec is FurnishingSpec && spec.hasLooks) {
+                FurnishingLooks(spec, layer.finish) { onAction(EditorAction.SetFurnishing(layer.id, it)) }
             }
             ShelfCountStepper(state, layer, onAction)
             val values =
@@ -208,7 +212,7 @@ internal fun Section(
 }
 
 @Composable
-private fun <T> Segmented(
+internal fun <T> Segmented(
     options: List<T>,
     selected: T,
     label: (T) -> String,
@@ -330,6 +334,15 @@ private fun TelevisionSettingsPreview() =
 private fun SpeakersSettingsPreview() =
     TrimLabPreview {
         val state = SampleDesigns.state(SampleDesigns.televisionWall, selection = SampleDesigns.speakers)
+        LayerSettings(state, state.selectedLayer!!, {
+        }, { _, _ -> }, {}, Modifier.padding(vertical = 16.dp), PaddingValues(horizontal = 16.dp))
+    }
+
+@Preview(widthDp = 360, heightDp = 900)
+@Composable
+private fun WallArtSettingsPreview() =
+    TrimLabPreview {
+        val state = SampleDesigns.state(SampleDesigns.decoratedWall, selection = SampleDesigns.art)
         LayerSettings(state, state.selectedLayer!!, {
         }, { _, _ -> }, {}, Modifier.padding(vertical = 16.dp), PaddingValues(horizontal = 16.dp))
     }

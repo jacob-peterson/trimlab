@@ -11,12 +11,12 @@ import io.github.jacobpeterson.trimlab.model.WallFinish
 import io.github.jacobpeterson.trimlab.model.ceiling
 import io.github.jacobpeterson.trimlab.model.freeSpacesBetween
 import io.github.jacobpeterson.trimlab.model.freshLayerId
+import io.github.jacobpeterson.trimlab.model.solidTop
 import io.github.jacobpeterson.trimlab.model.spaces
 import io.github.jacobpeterson.trimlab.model.spanOf
 import io.github.jacobpeterson.trimlab.model.takenSpaces
 import io.github.jacobpeterson.trimlab.model.trim.Baseboard
 import io.github.jacobpeterson.trimlab.model.trim.BuiltIn
-import io.github.jacobpeterson.trimlab.model.trim.BuiltInStyle
 import io.github.jacobpeterson.trimlab.model.trim.Casing
 import io.github.jacobpeterson.trimlab.model.trim.Crown
 import io.github.jacobpeterson.trimlab.model.trim.FurnishingSpec
@@ -26,9 +26,6 @@ import io.github.jacobpeterson.trimlab.model.trim.PictureFrame
 import io.github.jacobpeterson.trimlab.model.trim.Profile
 import io.github.jacobpeterson.trimlab.model.trim.Region
 import io.github.jacobpeterson.trimlab.model.trim.Shelves
-import io.github.jacobpeterson.trimlab.model.trim.SpeakerStyle
-import io.github.jacobpeterson.trimlab.model.trim.Speakers
-import io.github.jacobpeterson.trimlab.model.trim.Television
 import io.github.jacobpeterson.trimlab.model.trim.TrimKind
 import io.github.jacobpeterson.trimlab.model.trim.TrimSpec
 import io.github.jacobpeterson.trimlab.model.trimmed
@@ -59,12 +56,18 @@ internal fun WallDesign.with(
     spec: TrimSpec,
     finish: Finish,
 ): WallDesign {
-    val layer = TrimLayer(freshLayerId(spec), spec, finish)
-    val added = withTrim(layer)
-    val placed = added.layers.last().spec
-    val crowded = placed.footprints(ceiling()).any { mine -> footprints().any(mine::overlaps) }
-    return if (crowded || (added.validate() - validate().toSet()).isNotEmpty()) this else added
+    val added = withTrim(TrimLayer(freshLayerId(spec), spec, finish))
+    val crowded =
+        added.layers
+            .last()
+            .spec
+            .footprints(ceiling())
+            .any { mine -> footprints().any(mine::overlaps) }
+    return if (crowded) this else added.unlessItBringsProblemsTo(this)
 }
+
+internal fun WallDesign.unlessItBringsProblemsTo(before: WallDesign): WallDesign =
+    if ((validate() - before.validate().toSet()).isEmpty()) this else before
 
 internal fun WallDesign.withBaseboard(
     profile: Profile,
@@ -134,17 +137,6 @@ internal fun WallDesign.withBookcasesBeside(finish: Finish): WallDesign =
         .filter { it.width >= RoomForFurniture }
         .fold(this) { design, _ -> design.with(BuiltIn.forWall(wall), finish) }
 
-internal fun WallDesign.withLowCabinets(finish: Finish): WallDesign =
-    with(BuiltIn.forWall(wall).withStyle(BuiltInStyle.CABINETS), finish)
-
-internal fun WallDesign.withTelevision(
-    speakers: SpeakerStyle,
-    speakerFinish: Finish = Matte,
-): WallDesign {
-    val watched = with(Television.forWall(wall), Matte)
-    return if (watched == this) this else watched.with(Speakers.forWall(wall, speakers), speakerFinish)
-}
-
 internal fun Length.share(part: Double): Length =
     Length((ticks * part / WholeInch.ticks).roundToLong() * WholeInch.ticks)
 
@@ -185,12 +177,12 @@ private fun TrimSpec.footprints(ceiling: Length): List<Footprint> =
     when (this) {
         is BuiltIn -> listOf(Footprint(left, right, Length.Zero, minOf(top, ceiling)))
         is Shelves -> listOf(Footprint(left, right, bottom, top))
-        is FurnishingSpec -> spaces.map { Footprint(it.left, it.right, bottom, top) }
+        is FurnishingSpec -> spaces.map { Footprint(it.left, it.right, bottom, solidTop) }
         else -> emptyList()
     }
 
 private val StyleFireplace = OpeningId("style-fireplace")
-private val Matte = checkNotNull(TrimKind.TELEVISION.usualFinish)
+internal val Matte = checkNotNull(TrimKind.TELEVISION.usualFinish)
 private val WholeInch = Length.inches(1)
 private val HighCeiling = Length.inches(108)
 private val UsualBaseboard = Length.inches(5, 1, 4)
@@ -198,7 +190,7 @@ private val TallBaseboard = Length.inches(7, 1, 4)
 private val UsualCrown = Length.inches(3, 5, 8)
 private val DeepCrown = Length.inches(5, 1, 4)
 private val WideCasing = Length.inches(3, 1, 2)
-private val RoomForFurniture = Length.inches(24)
+internal val RoomForFurniture = Length.inches(24)
 private val WidestShelf = Length.inches(48)
 private const val TALL_FRAME_SHARE = 0.6
 private const val SHELF_SHARE = 0.75

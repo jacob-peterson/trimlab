@@ -10,8 +10,6 @@ import io.github.jacobpeterson.trimlab.model.trim.FurnishingSpec
 import io.github.jacobpeterson.trimlab.model.trim.Mantel
 import io.github.jacobpeterson.trimlab.model.trim.PanelSpec
 import io.github.jacobpeterson.trimlab.model.trim.Shelves
-import io.github.jacobpeterson.trimlab.model.trim.Speakers
-import io.github.jacobpeterson.trimlab.model.trim.Television
 import io.github.jacobpeterson.trimlab.model.trim.WainscotSpec
 
 fun WallDesign.rangeOf(
@@ -129,47 +127,6 @@ private fun WallDesign.builtInRangeOf(
             Length.Zero..wall.width
         }
     }
-
-private fun WallDesign.furnishingRangeOf(
-    furnishing: FurnishingSpec,
-    measurement: Measurement,
-): ClosedRange<Length> =
-    when (measurement) {
-        Measurement.FURNISHING_FROM_LEFT -> Length.Zero..maxOf(Length.Zero, wall.width - furnishing.width)
-        Measurement.FURNISHING_FROM_FLOOR -> Length.Zero..maxOf(Length.Zero, wall.height - furnishing.height)
-        else -> sizeRangeOf(furnishing, measurement)
-    }
-
-private fun WallDesign.sizeRangeOf(
-    furnishing: FurnishingSpec,
-    measurement: Measurement,
-): ClosedRange<Length> =
-    when (furnishing) {
-        is Television -> Television.LeastScreen..largestScreen(furnishing)
-        is Speakers -> Length.Zero..mostFor(furnishing, measurement)
-    }
-
-private fun WallDesign.largestScreen(television: Television): Length {
-    val widest = minOf(roomAround(television), television.mostWidth(wall.height - television.bottom))
-    return maxOf(Television.LeastScreen, television.widestScreenIn(widest))
-}
-
-private fun WallDesign.mostFor(
-    speakers: Speakers,
-    measurement: Measurement,
-): Length {
-    val room = roomAround(speakers)
-    val most =
-        when (measurement) {
-            Measurement.FURNISHING_HEIGHT -> wall.height - speakers.bottom
-            Measurement.FURNISHING_GAP -> room - speakers.speakerWidth * 2
-            else -> if (speakers.isPair) (room - speakers.gap) / 2 else room
-        }
-    return maxOf(Length.Zero, most)
-}
-
-private fun WallDesign.roomAround(furnishing: FurnishingSpec): Length =
-    minOf(furnishing.centre, wall.width - furnishing.centre) * 2
 
 private fun Wall.reachOf(measurement: Measurement): Length = if (measurement in UpTheWall) height else width
 

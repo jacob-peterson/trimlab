@@ -19,7 +19,6 @@ import io.github.jacobpeterson.trimlab.model.Wall
 import io.github.jacobpeterson.trimlab.model.WallDesign
 import io.github.jacobpeterson.trimlab.model.WallFinish
 import io.github.jacobpeterson.trimlab.model.allows
-import io.github.jacobpeterson.trimlab.model.arranged
 import io.github.jacobpeterson.trimlab.model.ceiling
 import io.github.jacobpeterson.trimlab.model.freshLayerId
 import io.github.jacobpeterson.trimlab.model.measurementsOf
@@ -40,8 +39,6 @@ import io.github.jacobpeterson.trimlab.model.trim.Profile
 import io.github.jacobpeterson.trimlab.model.trim.Region
 import io.github.jacobpeterson.trimlab.model.trim.Shelves
 import io.github.jacobpeterson.trimlab.model.trim.Shiplap
-import io.github.jacobpeterson.trimlab.model.trim.SpeakerStyle
-import io.github.jacobpeterson.trimlab.model.trim.Speakers
 import io.github.jacobpeterson.trimlab.model.trim.TrimSpec
 import io.github.jacobpeterson.trimlab.model.trim.WainscotSpec
 import io.github.jacobpeterson.trimlab.model.validate
@@ -470,16 +467,6 @@ fun WallEditor.setBayCount(
     if (next != design) edit(next)
 }
 
-fun WallEditor.setSpeakerStyle(
-    layer: LayerId,
-    style: SpeakerStyle,
-) {
-    val design = state.value.design
-    val next =
-        design.withSpec(layer) { (it as? Speakers)?.let { speakers -> design.arranged(speakers.copy(style = style)) } }
-    if (next != null && next != design) edit(next)
-}
-
 fun WallEditor.setPhotoLight(light: PhotoLight) = edit(state.value.design.copy(photoLight = light))
 
 fun WallEditor.endScrub() {
@@ -537,11 +524,6 @@ private fun WallDesign.withBuiltIn(
     change: (BuiltIn) -> BuiltIn,
 ): WallDesign? = withSpec(id) { (it as? BuiltIn)?.let(change) }
 
-private fun WallDesign.withFurnishing(
-    id: LayerId,
-    change: (FurnishingSpec) -> FurnishingSpec,
-): WallDesign? = withSpec(id) { (it as? FurnishingSpec)?.let(change) }
-
 private fun WallDesign.withShelves(
     id: LayerId,
     change: (Shelves) -> Shelves,
@@ -598,7 +580,7 @@ private fun WallDesign.withMeasurement(
         if (fillsTheWall && it is WainscotSpec) it.withTop(null) else it.withMeasurement(measurement, value)
     }
 
-private fun WallDesign.withSpec(
+internal fun WallDesign.withSpec(
     layer: LayerId,
     change: (TrimSpec) -> TrimSpec?,
 ): WallDesign? {

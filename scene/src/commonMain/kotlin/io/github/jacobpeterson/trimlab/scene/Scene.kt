@@ -96,6 +96,23 @@ sealed interface SceneElement {
         val color: Rgb,
     ) : SceneElement
 
+    data class Shapes(
+        val outlines: List<List<Point>>,
+        val color: Rgb,
+    ) : SceneElement
+
+    data class Inside(
+        val outline: List<Point>,
+        val paint: List<SceneElement>,
+    ) : SceneElement
+
+    data class Glow(
+        val centre: Point,
+        val reach: Length,
+        val color: Rgb,
+        val strength: Float,
+    ) : Texture
+
     data class Line(
         val start: Point,
         val end: Point,
@@ -125,6 +142,7 @@ sealed interface SceneElement {
         val color: Rgb,
         val sheen: Sheen,
         internal val section: List<SectionPoint>,
+        val outline: List<Point> = corners,
     ) : SceneElement {
         fun stops(light: LightDirection): List<ShadeStop> = section.shadeStops(from, color, sheen, light)
     }
@@ -187,7 +205,10 @@ private fun List<Point>.enclosing(): Rect =
 data class Caster(
     val outline: Rect,
     val hole: Rect? = null,
+    val shape: List<Point>? = null,
 )
+
+internal fun List<Point>.caster() = Caster(enclosing(), shape = this)
 
 sealed interface Dimension {
     data object WallWidth : Dimension

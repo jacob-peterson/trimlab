@@ -16,6 +16,7 @@ import io.github.jacobpeterson.trimlab.editor.setBayCount
 import io.github.jacobpeterson.trimlab.editor.setBorderFinish
 import io.github.jacobpeterson.trimlab.editor.setBuiltInStyle
 import io.github.jacobpeterson.trimlab.editor.setFinish
+import io.github.jacobpeterson.trimlab.editor.setFurnishing
 import io.github.jacobpeterson.trimlab.editor.setLowerWallFinish
 import io.github.jacobpeterson.trimlab.editor.setMantelStyle
 import io.github.jacobpeterson.trimlab.editor.setPhotoLight
@@ -121,6 +122,7 @@ class WallEditorViewModel(
             is EditorAction.SetBuiltInStyle -> editor.setBuiltInStyle(action.layer, action.style)
             is EditorAction.SetBayCount -> editor.setBayCount(action.layer, action.count)
             is EditorAction.SetSpeakerStyle -> editor.setSpeakerStyle(action.layer, action.style)
+            is EditorAction.SetFurnishing -> editor.setFurnishing(action.layer, action.furnishing)
             is EditorAction.SetMantelStyle -> editor.setMantelStyle(action.layer, action.style)
             is EditorAction.SetWallFinish -> editor.setWallFinish(action.finish)
             is EditorAction.SetLowerWallFinish -> editor.setLowerWallFinish(action.finish)

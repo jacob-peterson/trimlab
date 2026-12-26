@@ -24,6 +24,8 @@ data class Television(
 
     override val standsOnFloor: Boolean get() = false
 
+    override val sizeMeasurement: Measurement get() = Measurement.SCREEN_SIZE
+
     override val measurements: Map<Measurement, Length>
         get() =
             mapOf(

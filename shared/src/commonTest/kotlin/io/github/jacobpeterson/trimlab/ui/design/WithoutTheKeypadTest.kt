@@ -69,6 +69,9 @@ class WithoutTheKeypadTest : ComposeUiTest() {
             SampleDesigns.builtInWall to SampleDesigns.builtIn,
             SampleDesigns.televisionWall to SampleDesigns.television,
             SampleDesigns.televisionWall to SampleDesigns.speakers,
+            SampleDesigns.decoratedWall to SampleDesigns.art,
+            SampleDesigns.decoratedWall to SampleDesigns.sconces,
+            SampleDesigns.decoratedWall to SampleDesigns.vase,
         )
 
     @Test

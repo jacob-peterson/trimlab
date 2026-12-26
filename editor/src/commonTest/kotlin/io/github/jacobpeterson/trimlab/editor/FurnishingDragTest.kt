@@ -2,13 +2,20 @@ package io.github.jacobpeterson.trimlab.editor
 
 import io.github.jacobpeterson.tapeline.Length
 import io.github.jacobpeterson.trimlab.model.LayerId
+import io.github.jacobpeterson.trimlab.model.OpeningKind
 import io.github.jacobpeterson.trimlab.model.UnitSystem
 import io.github.jacobpeterson.trimlab.model.Wall
 import io.github.jacobpeterson.trimlab.model.WallDesign
+import io.github.jacobpeterson.trimlab.model.trim.ArtPicture
 import io.github.jacobpeterson.trimlab.model.trim.FurnishingSpec
+import io.github.jacobpeterson.trimlab.model.trim.Mantel
+import io.github.jacobpeterson.trimlab.model.trim.MantelStyle
 import io.github.jacobpeterson.trimlab.model.trim.SpeakerStyle
 import io.github.jacobpeterson.trimlab.model.trim.Speakers
 import io.github.jacobpeterson.trimlab.model.trim.Television
+import io.github.jacobpeterson.trimlab.model.trim.Vase
+import io.github.jacobpeterson.trimlab.model.trim.VaseStyle
+import io.github.jacobpeterson.trimlab.model.trim.WallArt
 import io.github.jacobpeterson.trimlab.scene.handles.HandleId
 import kotlin.test.Test
 import kotlin.test.assertEquals
@@ -38,9 +45,10 @@ class FurnishingDragTest {
         handle: HandleId,
         to: Length,
         across: Length? = null,
+        pull: Length = Length.Zero,
     ) {
         editor.beginDrag(handle)
-        editor.dragTo(handle, to, Length.Zero, across)
+        editor.dragTo(handle, to, pull, across)
         editor.endDrag()
     }
 
@@ -61,6 +69,36 @@ class FurnishingDragTest {
         assertEquals(before.centre, after.centre)
         assertTrue(after.screenSize > Length.inches(65))
         assertEquals(0, after.screenSize.ticks % Length.inches(1).ticks)
+    }
+
+    @Test
+    fun aDraggedVaseSettlesOnTheMantel() {
+        editor.addOpening(OpeningKind.FIREPLACE)
+        editor.addLayer(Mantel.of(MantelStyle.SURROUND))
+        editor.addLayer(Vase.of(VaseStyle.ROUND))
+        val vase = LayerId("vase")
+        val design = editor.state.value.design
+        val shelf = design.openings.single().top + Mantel.of(MantelStyle.SURROUND).height
+        drag(HandleId.FurnishingHeight(vase), Length.inches(5))
+        assertEquals(Length.inches(5), furnishing(vase).bottom)
+
+        drag(HandleId.FurnishingHeight(vase), shelf + Length.inches(0, 1, 2), pull = Length.inches(1))
+
+        assertEquals(shelf, furnishing(vase).bottom)
+    }
+
+    @Test
+    fun aNewLookKeepsThePlaceAndUndoesInOneStep() {
+        editor.addLayer(WallArt.forWall(wall))
+        val layer = LayerId("wall-art")
+        val before = furnishing(layer) as WallArt
+        editor.setFurnishing(layer, before.withPicture(ArtPicture.ROUND_MIRROR))
+
+        val after = furnishing(layer) as WallArt
+        assertEquals(ArtPicture.ROUND_MIRROR, after.picture)
+        assertEquals(before.centre, after.centre)
+        editor.undo()
+        assertEquals(before, furnishing(layer))
     }
 
     @Test

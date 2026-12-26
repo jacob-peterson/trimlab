@@ -56,6 +56,9 @@ enum class Part {
     TELEVISION,
     SPEAKER,
     SOUNDBAR,
+    ART,
+    SCONCE,
+    VASE,
 }
 
 internal val Wall.bounds: Rect get() = Rect(Length.Zero, Length.Zero, width, height)

@@ -1,14 +1,21 @@
 package io.github.jacobpeterson.trimlab.model
 
 import io.github.jacobpeterson.tapeline.Length
+import io.github.jacobpeterson.trimlab.model.trim.ArtArrangement
+import io.github.jacobpeterson.trimlab.model.trim.ArtPicture
 import io.github.jacobpeterson.trimlab.model.trim.BuiltIn
 import io.github.jacobpeterson.trimlab.model.trim.BuiltInStyle
 import io.github.jacobpeterson.trimlab.model.trim.Mantel
 import io.github.jacobpeterson.trimlab.model.trim.MantelStyle
+import io.github.jacobpeterson.trimlab.model.trim.Sconces
 import io.github.jacobpeterson.trimlab.model.trim.SpeakerStyle
 import io.github.jacobpeterson.trimlab.model.trim.Speakers
 import io.github.jacobpeterson.trimlab.model.trim.Television
 import io.github.jacobpeterson.trimlab.model.trim.TrimSpec
+import io.github.jacobpeterson.trimlab.model.trim.Vase
+import io.github.jacobpeterson.trimlab.model.trim.VaseStems
+import io.github.jacobpeterson.trimlab.model.trim.VaseStyle
+import io.github.jacobpeterson.trimlab.model.trim.WallArt
 import kotlin.test.Test
 import kotlin.test.assertEquals
 import kotlin.test.assertFalse
@@ -63,6 +70,65 @@ class FurnishingsTest {
         val design = empty.with(cabinets).with(Television.forWall(wall))
 
         assertTrue(design.screen.bottom > cabinets.top)
+    }
+
+    private val hearth = empty.copy(openings = listOf(fireplace)).with(Mantel.of(MantelStyle.SURROUND))
+    private val shelf = fireplace.top + Mantel.of(MantelStyle.SURROUND).height
+
+    private inline fun <reified T> WallDesign.only(): T = layers.firstNotNullOf { it.spec as? T }
+
+    @Test
+    fun artHangsAtGalleryHeightOnAnEmptyWallAndJustAboveAMantel() {
+        val open = empty.with(WallArt.forWall(wall)).only<WallArt>()
+        val above = hearth.with(WallArt.forWall(wall)).only<WallArt>()
+
+        assertEquals(wall.width / 2, open.centre)
+        assertEquals(WallArt.GalleryHeight, open.middle)
+        assertTrue(above.bottom > shelf && above.top <= wall.height)
+        assertEquals(fireplace.left + fireplace.width / 2, above.centre)
+    }
+
+    @Test
+    fun aMirrorRestsOnTheMantel() {
+        val mirror = hearth.with(WallArt.of(ArtPicture.ARCHED_MIRROR)).only<WallArt>()
+
+        assertEquals(shelf, mirror.bottom)
+    }
+
+    @Test
+    fun sconcesFlankTheArtAtItsMiddle() {
+        val design = empty.with(WallArt.forWall(wall)).with(Sconces.forWall(wall))
+        val (art, sconces) = design.only<WallArt>() to design.only<Sconces>()
+        val (first, second) = sconces.lefts
+
+        assertTrue(first + sconces.fixtureWidth < art.left && art.right < second)
+        assertEquals(art.centre, sconces.centre)
+        assertTrue(sconces.bottom < art.middle && art.middle < sconces.top)
+    }
+
+    @Test
+    fun aVaseStandsOnTheMantelWithItsStemsClearOfTheSconces() {
+        val vase = Vase.of(VaseStyle.URN, VaseStems.BRANCHES)
+        val alone = hearth.with(vase).only<Vase>()
+        val beside = hearth.with(Sconces.forWall(wall)).with(vase)
+        val (sconces, moved) = beside.only<Sconces>() to beside.only<Vase>()
+
+        assertEquals(shelf, alone.bottom)
+        assertTrue(
+            sconces.lefts.none { left ->
+                moved.left < left + sconces.fixtureWidth && left < moved.right &&
+                    moved.bottom < sconces.top && sconces.bottom < moved.top
+            },
+        )
+    }
+
+    @Test
+    fun anotherLookStaysWhereTheLastOneWas() {
+        val design = hearth.with(WallArt.forWall(wall)).with(Vase.forWall(wall))
+        val (art, vase) = design.only<WallArt>() to design.only<Vase>()
+
+        assertEquals(art.centre, design.inPlaceOf(art, art.withArrangement(ArtArrangement.TRIO)).centre)
+        assertEquals(vase.bottom, design.inPlaceOf(vase, vase.withStyle(VaseStyle.ROUND)).bottom)
     }
 
     @Test

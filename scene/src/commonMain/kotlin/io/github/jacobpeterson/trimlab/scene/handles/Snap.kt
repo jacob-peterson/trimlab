@@ -32,6 +32,7 @@ enum class Geometry {
     CENTRE_BEAD,
     FLOOR,
     EYE_LEVEL,
+    STANDING,
     WALL_EDGE,
     IN_LINE,
     SQUARE,

@@ -87,13 +87,13 @@ private fun Piece.board(
     return Molding(bounds.corners(from), from, paint, layer.sheen, layer.spec.section.withEasedEdges(across))
 }
 
-private fun shadowOf(
+internal fun shadowOf(
     caster: Caster,
     reach: Length,
     within: Rect,
 ): SceneElement = Around(emptyList(), within, listOf(CastShadow(listOf(caster), reach)))
 
-private fun Rect.grownBy(reach: Length): Rect = Rect(left - reach, bottom - reach, right + reach, top + reach)
+internal fun Rect.grownBy(reach: Length): Rect = Rect(left - reach, bottom - reach, right + reach, top + reach)
 
 private const val RECESS_PERCENT = 14
 private const val BEHIND_DOORS_PERCENT = 70

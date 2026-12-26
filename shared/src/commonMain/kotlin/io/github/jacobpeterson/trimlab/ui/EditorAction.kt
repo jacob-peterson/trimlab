@@ -17,6 +17,7 @@ import io.github.jacobpeterson.trimlab.model.WallPhoto
 import io.github.jacobpeterson.trimlab.model.style.WallStyle
 import io.github.jacobpeterson.trimlab.model.trim.Balance
 import io.github.jacobpeterson.trimlab.model.trim.BuiltInStyle
+import io.github.jacobpeterson.trimlab.model.trim.FurnishingSpec
 import io.github.jacobpeterson.trimlab.model.trim.MantelStyle
 import io.github.jacobpeterson.trimlab.model.trim.Profile
 import io.github.jacobpeterson.trimlab.model.trim.Region
@@ -131,6 +132,11 @@ sealed interface EditorAction {
     data class SetSpeakerStyle(
         val layer: LayerId,
         val style: SpeakerStyle,
+    ) : EditorAction
+
+    data class SetFurnishing(
+        val layer: LayerId,
+        val furnishing: FurnishingSpec,
     ) : EditorAction
 
     data class SetMantelStyle(

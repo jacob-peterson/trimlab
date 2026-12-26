@@ -269,6 +269,8 @@ private val Groups: List<Pair<String, List<Card>>> =
             ).map(Card::Trim),
         "Fireplace" to listOf(Card.Hole(OpeningKind.FIREPLACE), Card.Trim(TrimKind.MANTEL)),
         "Shelves and cabinets" to listOf(Card.Trim(TrimKind.SHELVES), Card.Trim(TrimKind.BUILT_IN)),
+        "Art, lights and vases" to
+            listOf(TrimKind.WALL_ART, TrimKind.SCONCES, TrimKind.VASE).map(Card::Trim),
         "TV and speakers" to listOf(Card.Trim(TrimKind.TELEVISION), Card.Trim(TrimKind.SPEAKERS)),
         "Openings" to (OpeningKind.entries - OpeningKind.FIREPLACE).map(Card::Hole),
     )

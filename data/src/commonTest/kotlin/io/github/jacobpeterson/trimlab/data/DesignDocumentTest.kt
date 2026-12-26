@@ -15,6 +15,8 @@ import io.github.jacobpeterson.trimlab.model.Wall
 import io.github.jacobpeterson.trimlab.model.WallDesign
 import io.github.jacobpeterson.trimlab.model.WallFinish
 import io.github.jacobpeterson.trimlab.model.Wood
+import io.github.jacobpeterson.trimlab.model.trim.ArtArrangement
+import io.github.jacobpeterson.trimlab.model.trim.ArtPicture
 import io.github.jacobpeterson.trimlab.model.trim.Balance
 import io.github.jacobpeterson.trimlab.model.trim.Baseboard
 import io.github.jacobpeterson.trimlab.model.trim.BeadBoard
@@ -30,12 +32,18 @@ import io.github.jacobpeterson.trimlab.model.trim.MantelStyle
 import io.github.jacobpeterson.trimlab.model.trim.PictureFrame
 import io.github.jacobpeterson.trimlab.model.trim.Profile
 import io.github.jacobpeterson.trimlab.model.trim.Region
+import io.github.jacobpeterson.trimlab.model.trim.SconceStyle
+import io.github.jacobpeterson.trimlab.model.trim.Sconces
 import io.github.jacobpeterson.trimlab.model.trim.Shelves
 import io.github.jacobpeterson.trimlab.model.trim.Shiplap
 import io.github.jacobpeterson.trimlab.model.trim.Slats
 import io.github.jacobpeterson.trimlab.model.trim.SpeakerStyle
 import io.github.jacobpeterson.trimlab.model.trim.Speakers
 import io.github.jacobpeterson.trimlab.model.trim.Television
+import io.github.jacobpeterson.trimlab.model.trim.Vase
+import io.github.jacobpeterson.trimlab.model.trim.VaseStems
+import io.github.jacobpeterson.trimlab.model.trim.VaseStyle
+import io.github.jacobpeterson.trimlab.model.trim.WallArt
 import kotlin.test.Test
 import kotlin.test.assertEquals
 import kotlin.test.assertFalse
@@ -117,6 +125,30 @@ class DesignDocumentTest {
                         speakerWidth = Length.inches(8),
                         height = Length.inches(38),
                         gap = Length.inches(90),
+                    ),
+                    WallArt(
+                        ArtPicture.BOTANICAL,
+                        ArtArrangement.TRIO,
+                        left = Length.inches(20),
+                        bottom = Length.inches(50),
+                        frameWidth = Length.inches(16),
+                        frameHeight = Length.inches(20),
+                        gap = Length.inches(3),
+                    ),
+                    Sconces(
+                        SconceStyle.GLOBE,
+                        left = Length.inches(8),
+                        bottom = Length.inches(55),
+                        height = Length.inches(13),
+                        gap = Length.inches(60),
+                        isPair = false,
+                    ),
+                    Vase(
+                        VaseStyle.BOTTLE,
+                        VaseStems.PAMPAS,
+                        left = Length.inches(70),
+                        bottom = Length.inches(42),
+                        vaseHeight = Length.inches(11),
                     ),
                 ).mapIndexed { index, spec ->
                     TrimLayer(

@@ -1,6 +1,7 @@
 package io.github.jacobpeterson.trimlab.model.trim
 
 import io.github.jacobpeterson.tapeline.Length
+import io.github.jacobpeterson.trimlab.model.Measurement
 
 sealed interface FurnishingSpec : TrimSpec {
     val left: Length
@@ -13,6 +14,8 @@ sealed interface FurnishingSpec : TrimSpec {
 
     val leastWidth: Length
 
+    val sizeMeasurement: Measurement
+
     val standsOnFloor: Boolean
 
     val right: Length get() = left + width
@@ -22,6 +25,8 @@ sealed interface FurnishingSpec : TrimSpec {
     val centre: Length get() = left + width / 2
 
     val middle: Length get() = bottom + height / 2
+
+    val grip: Length get() = centre
 
     override val profile: Profile get() = Profile.FLAT
 

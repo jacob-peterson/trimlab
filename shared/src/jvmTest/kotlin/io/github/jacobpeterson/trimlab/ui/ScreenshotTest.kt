@@ -44,19 +44,28 @@ import io.github.jacobpeterson.trimlab.model.WallFinish
 import io.github.jacobpeterson.trimlab.model.WallPhoto
 import io.github.jacobpeterson.trimlab.model.Wood
 import io.github.jacobpeterson.trimlab.model.style.WallStyle
+import io.github.jacobpeterson.trimlab.model.trim.ArtArrangement
+import io.github.jacobpeterson.trimlab.model.trim.ArtPicture
 import io.github.jacobpeterson.trimlab.model.trim.Baseboard
 import io.github.jacobpeterson.trimlab.model.trim.BuiltIn
 import io.github.jacobpeterson.trimlab.model.trim.BuiltInStyle
 import io.github.jacobpeterson.trimlab.model.trim.Casing
 import io.github.jacobpeterson.trimlab.model.trim.ChairRail
 import io.github.jacobpeterson.trimlab.model.trim.Crown
+import io.github.jacobpeterson.trimlab.model.trim.FurnishingSpec
 import io.github.jacobpeterson.trimlab.model.trim.Mantel
 import io.github.jacobpeterson.trimlab.model.trim.MantelStyle
 import io.github.jacobpeterson.trimlab.model.trim.Profile
+import io.github.jacobpeterson.trimlab.model.trim.SconceStyle
+import io.github.jacobpeterson.trimlab.model.trim.Sconces
 import io.github.jacobpeterson.trimlab.model.trim.Shelves
 import io.github.jacobpeterson.trimlab.model.trim.SpeakerStyle
 import io.github.jacobpeterson.trimlab.model.trim.Speakers
 import io.github.jacobpeterson.trimlab.model.trim.TrimKind
+import io.github.jacobpeterson.trimlab.model.trim.Vase
+import io.github.jacobpeterson.trimlab.model.trim.VaseStems
+import io.github.jacobpeterson.trimlab.model.trim.VaseStyle
+import io.github.jacobpeterson.trimlab.model.trim.WallArt
 import io.github.jacobpeterson.trimlab.model.withTrim
 import io.github.jacobpeterson.trimlab.ui.canvas.WallCanvas
 import io.github.jacobpeterson.trimlab.ui.color.ColorPicker
@@ -200,6 +209,18 @@ class ScreenshotTest {
                     .single()
                     .id
             Design(SampleDesigns.state(SampleDesigns.fireplaceWall, opening = opening), it)
+        }
+
+    @Test
+    fun wallArtSelected() =
+        capture("wall-art-settings", Phone, dark = false) {
+            Design(SampleDesigns.state(SampleDesigns.decoratedWall, selection = SampleDesigns.art), it)
+        }
+
+    @Test
+    fun aVaseSelected() =
+        capture("vase-settings", Phone, dark = false) {
+            Design(SampleDesigns.state(SampleDesigns.decoratedWall, selection = SampleDesigns.vase), it)
         }
 
     @Test
@@ -417,6 +438,110 @@ class ScreenshotTest {
                 Row(Modifier.weight(1f)) {
                     InARoom(studio, Room.STUDIO, Modifier.weight(1f))
                     InARoom(empty, Room.EMPTY, Modifier.weight(1f))
+                }
+            }
+        }
+
+    @Test
+    fun artSconcesAndVases() =
+        capture("art-sconces-and-vases", DpSize(1200.dp, 1600.dp), dark = false) {
+            val closeUp = SampleDesigns.emptyWall.copy(wall = Wall(Length.feetAndInches(12), Length.feetAndInches(5)))
+
+            fun WallDesign.lined(
+                specs: List<FurnishingSpec>,
+                finish: Finish,
+            ) = copy(
+                wallColor = Rgb(0xC9C3B6),
+                layers =
+                    specs.mapIndexed { index, spec ->
+                        val centre = wall.width * (index * 2 + 1) / (specs.size * 2)
+                        val placed = spec.movedTo(left = centre - spec.width / 2, bottom = Length.inches(8))
+                        TrimLayer(LayerId("$index"), placed, finish)
+                    },
+            )
+
+            fun single(style: SconceStyle) = Sconces.of(style).copy(isPair = false)
+
+            Column(it) {
+                Row(Modifier.weight(1f)) {
+                    WallCanvas(
+                        closeUp.lined(
+                            ArtPicture.entries.take(3).map { picture -> WallArt.of(picture) },
+                            TrimKind.WALL_ART.usualFinish!!,
+                        ),
+                        Modifier.weight(1f).fillMaxSize(),
+                    )
+                    WallCanvas(
+                        closeUp.lined(
+                            ArtPicture.entries.drop(3).map { picture -> WallArt.of(picture) },
+                            TrimKind.SCONCES.usualFinish!!,
+                        ),
+                        Modifier.weight(1f).fillMaxSize(),
+                    )
+                }
+                Row(Modifier.weight(1f)) {
+                    WallCanvas(
+                        closeUp
+                            .copy(wall = Wall(Length.feetAndInches(6), Length.feetAndInches(3)))
+                            .lined(SconceStyle.entries.map(::single), TrimKind.SCONCES.usualFinish!!),
+                        Modifier.weight(1f).fillMaxSize(),
+                    )
+                    WallCanvas(
+                        closeUp
+                            .copy(wall = Wall(Length.feetAndInches(9), Length.feetAndInches(4)))
+                            .lined(
+                                VaseStyle.entries.zip(VaseStems.entries) { style, stems -> Vase.of(style, stems) },
+                                TrimKind.VASE.usualFinish!!,
+                            ),
+                        Modifier.weight(1f).fillMaxSize(),
+                    )
+                }
+                Row(Modifier.weight(1f)) {
+                    WallCanvas(SampleDesigns.decoratedWall, Modifier.weight(1f).fillMaxSize())
+                    WallCanvas(
+                        SampleDesigns.emptyWall
+                            .copy(wallColor = Rgb(0x34463C))
+                            .withTrim(
+                                TrimLayer(
+                                    SampleDesigns.art,
+                                    WallArt.of(ArtPicture.BOTANICAL, ArtArrangement.GRID),
+                                    Wood.WALNUT,
+                                ),
+                            ).withTrim(
+                                TrimLayer(
+                                    SampleDesigns.sconces,
+                                    Sconces.of(SconceStyle.GLOBE),
+                                    TrimKind.SCONCES.usualFinish!!,
+                                ),
+                            ),
+                        Modifier.weight(1f).fillMaxSize(),
+                    )
+                }
+                Row(Modifier.weight(1f)) {
+                    InARoom(
+                        SampleDesigns.decoratedWall.copy(wall = Room.EMPTY.wall),
+                        Room.EMPTY,
+                        Modifier.weight(1f),
+                    )
+                    InARoom(
+                        SampleDesigns.emptyWall
+                            .copy(wall = Room.STUDIO.wall)
+                            .withTrim(
+                                TrimLayer(
+                                    SampleDesigns.art,
+                                    WallArt.of(ArtPicture.LINES, ArtArrangement.PAIR),
+                                    Wood.NATURAL_OAK,
+                                ),
+                            ).withTrim(
+                                TrimLayer(
+                                    SampleDesigns.sconces,
+                                    Sconces.of(SconceStyle.LINEAR),
+                                    TrimKind.SCONCES.usualFinish!!,
+                                ),
+                            ),
+                        Room.STUDIO,
+                        Modifier.weight(1f),
+                    )
                 }
             }
         }
@@ -888,6 +1013,7 @@ private fun designWith(kind: TrimKind): WallDesign =
         TrimKind.SHELVES -> SampleDesigns.shelvesWall
         TrimKind.BUILT_IN -> SampleDesigns.builtInWall
         TrimKind.TELEVISION, TrimKind.SPEAKERS -> SampleDesigns.televisionWall
+        TrimKind.WALL_ART, TrimKind.SCONCES, TrimKind.VASE -> SampleDesigns.decoratedWall
     }
 
 private fun WallDesign.withTheFireplace(): WallDesign =

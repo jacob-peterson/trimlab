@@ -5,9 +5,12 @@ import io.github.jacobpeterson.trimlab.model.DesignProblem.Side
 import io.github.jacobpeterson.trimlab.model.trim.BuiltIn
 import io.github.jacobpeterson.trimlab.model.trim.FurnishingSpec
 import io.github.jacobpeterson.trimlab.model.trim.Mantel
+import io.github.jacobpeterson.trimlab.model.trim.Sconces
 import io.github.jacobpeterson.trimlab.model.trim.SpeakerStyle
 import io.github.jacobpeterson.trimlab.model.trim.Speakers
 import io.github.jacobpeterson.trimlab.model.trim.Television
+import io.github.jacobpeterson.trimlab.model.trim.Vase
+import io.github.jacobpeterson.trimlab.model.trim.WallArt
 import io.github.jacobpeterson.trimlab.model.trim.centredOn
 
 fun WallDesign.arranged(speakers: Speakers): Speakers {
@@ -54,6 +57,9 @@ internal val FurnishingSpec.spaces: List<Space>
         when (this) {
             is Television -> listOf(Space(left, right))
             is Speakers -> lefts.map { Space(it, it + speakerWidth) }
+            is WallArt -> listOf(Space(left, right))
+            is Sconces -> lefts.map { Space(it, it + fixtureWidth) }
+            is Vase -> listOf(Space(centre - vaseWidth / 2, centre + vaseWidth / 2))
         }
 
 internal fun WallDesign.misplacedFurnishings(): List<DesignProblem> =
@@ -74,12 +80,12 @@ private fun FurnishingSpec.covers(opening: Opening): Boolean =
     bottom < opening.top && opening.bottom < top &&
         spaces.any { it.left < opening.right && opening.left < it.right }
 
-private data class Support(
+internal data class Support(
     val place: Space,
     val top: Length,
 )
 
-private fun WallDesign.supportFor(): Support? {
+internal fun WallDesign.supportFor(): Support? {
     val fireplace =
         openings.firstOrNull { it.kind == OpeningKind.FIREPLACE }?.let { opening ->
             val mantel = layers.mapNotNull { (it.spec as? Mantel)?.height }.maxOrNull() ?: Length.Zero
@@ -90,12 +96,12 @@ private fun WallDesign.supportFor(): Support? {
     return support?.takeIf { ceiling() - it.top >= LeastHeadroom }
 }
 
-private fun WallDesign.spaceAround(place: Space): Space? {
+internal fun WallDesign.spaceAround(place: Space): Space? {
     val taken = takenSpaces().filter { it != place }
     return freeSpacesBetween(taken).firstOrNull { it.left <= place.centre && place.centre <= it.right }
 }
 
-private fun WallDesign.widestSpace(): Space? = freeSpacesBetween(takenSpaces()).maxByOrNull { it.width }
+internal fun WallDesign.widestSpace(): Space? = freeSpacesBetween(takenSpaces()).maxByOrNull { it.width }
 
 private fun WallDesign.widthBelow(television: Television): Length {
     val below =
@@ -110,6 +116,6 @@ private fun WallDesign.widthBelow(television: Television): Length {
 
 private val SoundbarDrop = Length.inches(2)
 private val BesideTheScreen = Length.inches(6)
-private val AboveTheSupport = Length.inches(6)
-private val UnderTheCeiling = Length.inches(3)
+internal val AboveTheSupport = Length.inches(6)
+internal val UnderTheCeiling = Length.inches(3)
 private val LeastHeadroom = Length.inches(24)

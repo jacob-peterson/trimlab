@@ -211,6 +211,18 @@ internal object SampleDesigns {
             .withFurnishing(television, TrimKind.TELEVISION)
             .withFurnishing(speakers, TrimKind.SPEAKERS)
 
+    val art = LayerId("art")
+
+    val sconces = LayerId("sconces")
+
+    val vase = LayerId("vase")
+
+    val decoratedWall =
+        fireplaceWall
+            .withFurnishing(art, TrimKind.WALL_ART)
+            .withFurnishing(sconces, TrimKind.SCONCES)
+            .withFurnishing(vase, TrimKind.VASE)
+
     private fun WallDesign.withFurnishing(
         id: LayerId,
         kind: TrimKind,

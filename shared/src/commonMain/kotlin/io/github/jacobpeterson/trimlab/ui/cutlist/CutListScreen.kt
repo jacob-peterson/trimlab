@@ -337,7 +337,7 @@ internal fun WallDesign.nameOf(
             Part.BATTEN, Part.SLAT, Part.RAIL, Part.BOARD, Part.BEAD, Part.CAP, Part.BACKING,
             Part.CABINET_BACK, Part.CABINET_SIDE, Part.CABINET_SHELF, Part.CABINET_STILE, Part.CABINET_RAIL,
             Part.COUNTERTOP, Part.DOOR_PANEL, Part.DOOR_STILE, Part.DOOR_RAIL, Part.DOOR_PULL,
-            Part.TELEVISION, Part.SPEAKER, Part.SOUNDBAR,
+            Part.TELEVISION, Part.SPEAKER, Part.SOUNDBAR, Part.ART, Part.SCONCE, Part.VASE,
             -> {
                 material.part.name
                     .lowercase()
