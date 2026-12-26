@@ -3,6 +3,7 @@ package io.github.jacobpeterson.trimlab.editor
 import io.github.jacobpeterson.tapeline.Length
 import io.github.jacobpeterson.trimlab.cutlist.cutList
 import io.github.jacobpeterson.trimlab.layout.Rect
+import io.github.jacobpeterson.trimlab.layout.layout
 import io.github.jacobpeterson.trimlab.model.Finish
 import io.github.jacobpeterson.trimlab.model.LayerId
 import io.github.jacobpeterson.trimlab.model.Measurement
@@ -253,11 +254,12 @@ class WallEditor(
         _state.value = snapshot()
     }
 
-    private fun snapshot() =
-        EditorState(
+    private fun snapshot(): EditorState {
+        val layout = design.layout()
+        return EditorState(
             design = design,
-            scene = sceneBuilder.build(design),
-            cutList = design.cutList(),
+            scene = sceneBuilder.build(design, layout),
+            cutList = design.cutList(layout),
             problems = design.validate(),
             selection = selection,
             selectedOpening = selectedOpening,
@@ -274,6 +276,7 @@ class WallEditor(
             canRedo = history.canRedo,
             photoVersion = history.present.photo,
         )
+    }
 
     private data class Version(
         val design: WallDesign,

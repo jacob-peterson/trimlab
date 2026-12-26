@@ -53,9 +53,12 @@ import io.github.jacobpeterson.trimlab.scene.handles.wallHandles
 import io.github.jacobpeterson.trimlab.scene.handles.widestOfEachLayer
 
 class SceneBuilder {
-    fun build(design: WallDesign): Scene =
+    fun build(
+        design: WallDesign,
+        layout: Layout = design.layout(),
+    ): Scene =
         build(
-            design.layout(),
+            layout,
             design.units.snapGrid,
             design.wallColor,
             design.lowerWall(),

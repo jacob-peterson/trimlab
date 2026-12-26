@@ -52,7 +52,7 @@ data class CutList(
     val byLayer: Map<LayerId, List<Cut>> get() = cuts.groupBy { it.material.layer }
 }
 
-fun WallDesign.cutList(): CutList = layout().cutList(units.cutPrecision)
+fun WallDesign.cutList(layout: Layout = layout()): CutList = layout.cutList(units.cutPrecision)
 
 fun Layout.cutList(precision: Precision): CutList =
     CutList(
