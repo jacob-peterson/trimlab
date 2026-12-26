@@ -13,6 +13,6 @@ class DesignPhoto(
     val onRoom: (Room) -> Unit = {},
     val onCorners: () -> Unit = {},
     val onForeground: () -> Unit = {},
-    val onShare: ((jpeg: ByteArray) -> Unit)? = null,
+    val onShare: (suspend (jpeg: ByteArray) -> Unit)? = null,
     val findOpenings: (suspend () -> List<WallHole>)? = null,
 )

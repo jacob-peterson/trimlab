@@ -21,7 +21,7 @@ import io.github.jacobpeterson.trimlab.ui.canvas.wallViewport
 import kotlin.math.roundToInt
 
 @Composable
-internal expect fun rememberPhotoSharing(): (jpeg: ByteArray) -> Unit
+internal expect fun rememberPhotoSharing(): suspend (jpeg: ByteArray) -> Unit
 
 internal expect fun ImageBitmap.toJpeg(): ByteArray
 

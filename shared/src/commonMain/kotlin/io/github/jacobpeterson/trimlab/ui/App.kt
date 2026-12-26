@@ -112,7 +112,7 @@ fun TrimLabApp(
     photo: WallPhoto? = null,
     photoPicking: @Composable (onPhoto: (ByteArray) -> Unit, onCameraBlocked: () -> Unit) -> PhotoPicking? =
         { _, _ -> null },
-    onSharePhoto: ((jpeg: ByteArray) -> Unit)? = null,
+    onSharePhoto: (suspend (jpeg: ByteArray) -> Unit)? = null,
     finder: PhotoFinder? = null,
     openSettings: (() -> Unit)? = null,
     photoOf: suspend (Long) -> WallPhoto? = { null },

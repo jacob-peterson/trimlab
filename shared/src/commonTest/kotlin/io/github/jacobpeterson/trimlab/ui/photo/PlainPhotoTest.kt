@@ -271,7 +271,7 @@ class PlainPhotoTest : ComposeUiTest() {
             assertNull(viewModel.state.value.selection)
         }
 
-    private fun Ui.showWithPhoto(onSharePhoto: ((ByteArray) -> Unit)? = null) {
+    private fun Ui.showWithPhoto(onSharePhoto: (suspend (ByteArray) -> Unit)? = null) {
         viewModel.onAction(EditorAction.SetPhoto(SamplePhoto.photo))
         show(onSharePhoto) { _, _ -> PhotoPicking(take = null, choose = {}) }
         waitForPhoto()
@@ -296,7 +296,7 @@ class PlainPhotoTest : ComposeUiTest() {
     }
 
     private fun Ui.show(
-        onSharePhoto: ((ByteArray) -> Unit)? = null,
+        onSharePhoto: (suspend (ByteArray) -> Unit)? = null,
         finder: PhotoFinder? = null,
         picking: (onPhoto: (ByteArray) -> Unit, onCameraBlocked: () -> Unit) -> PhotoPicking,
     ) {

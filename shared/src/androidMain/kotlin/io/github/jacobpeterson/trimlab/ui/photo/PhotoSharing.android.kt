@@ -8,14 +8,19 @@ import androidx.compose.runtime.remember
 import androidx.compose.ui.graphics.ImageBitmap
 import androidx.compose.ui.graphics.asAndroidBitmap
 import androidx.compose.ui.platform.LocalContext
+import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.withContext
 import java.io.ByteArrayOutputStream
 
 @Composable
-internal actual fun rememberPhotoSharing(): (jpeg: ByteArray) -> Unit {
+internal actual fun rememberPhotoSharing(): suspend (jpeg: ByteArray) -> Unit {
     val context = LocalContext.current
-    return remember(context) {
+    return remember<suspend (ByteArray) -> Unit>(context) {
         { jpeg ->
-            val photo = context.uriOf(context.photoFile(SHARED_PHOTO).apply { writeBytes(jpeg) })
+            val photo =
+                withContext(Dispatchers.IO) {
+                    context.uriOf(context.photoFile(SHARED_PHOTO).apply { writeBytes(jpeg) })
+                }
             val send =
                 Intent(Intent.ACTION_SEND)
                     .setType("image/jpeg")
