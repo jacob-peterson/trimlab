@@ -44,10 +44,7 @@ import io.github.jacobpeterson.tapeline.spoken
 import io.github.jacobpeterson.trimlab.editor.EditorState
 import io.github.jacobpeterson.trimlab.model.Measurement
 import io.github.jacobpeterson.trimlab.model.Opening
-import io.github.jacobpeterson.trimlab.model.trim.BuiltIn
-import io.github.jacobpeterson.trimlab.model.trim.Crown
 import io.github.jacobpeterson.trimlab.model.trim.FurnishingSpec
-import io.github.jacobpeterson.trimlab.model.trim.Mantel
 import io.github.jacobpeterson.trimlab.model.trim.PictureFrame
 import io.github.jacobpeterson.trimlab.model.trim.Shelves
 import io.github.jacobpeterson.trimlab.model.trim.Television
@@ -235,63 +232,38 @@ private fun Handle.shownValue(
     written: (Length) -> String,
 ): String {
     val spec = id.layer?.let { state.design.layer(it)?.spec }
-    return when (val handle = id) {
-        is HandleId.CrownDrop -> {
-            (spec as? Crown)?.drop?.let(written)
-        }
+    val shown =
+        when (val handle = id) {
+            is HandleId.BoxCount -> {
+                (spec as? PictureFrame)?.let { boxes(it.boxCount) }
+            }
 
-        is HandleId.BoxCount, is HandleId.TopMargin, is HandleId.RowSplit -> {
-            (spec as? PictureFrame)?.shownAt(handle, written)
-        }
+            is HandleId.RowSplit -> {
+                (spec as? PictureFrame)?.upperRowHeights?.getOrNull(handle.split)?.let(written)
+            }
 
-        is HandleId.ShelvesPosition, is HandleId.ShelfWidth, is HandleId.ShelfGap -> {
-            (spec as? Shelves)?.shownAt(handle, moving = state.dragging == handle, written)
-        }
+            is HandleId.FurnishingPosition, is HandleId.FurnishingWidth -> {
+                (spec as? FurnishingSpec)?.shownAt(handle, moving = state.dragging == handle, written)
+            }
 
-        is HandleId.BuiltInPosition, is HandleId.BuiltInWidth -> {
-            (spec as? BuiltIn)?.placeAt(handle)?.let(written)
-        }
+            is HandleId.ShelvesPosition if state.dragging == handle -> {
+                (spec as? Shelves)?.let { "${written(it.left)} across, ${written(it.bottom)} up" }
+            }
 
-        is HandleId.FurnishingPosition, is HandleId.FurnishingWidth -> {
-            (spec as? FurnishingSpec)?.shownAt(handle, moving = state.dragging == handle, written)
-        }
+            is HandleId.OfOpening -> {
+                state.design.opening(handle.opening)?.shownAt(handle, movesFreely = crossing != null, written)
+            }
 
-        is HandleId.MantelShelf -> {
-            (spec as? Mantel)?.rise?.let(written)
-        }
+            is HandleId.Of -> {
+                null
+            }
 
-        is HandleId.OpeningPosition -> {
-            state.design
-                .opening(handle.opening)
-                ?.let {
-                    val across = written(it.left)
-                    if (crossing == null) across else "$across across, ${written(it.bottom)} up"
-                }
+            else -> {
+                spec?.measurements?.get(handle.measurement)?.let(written)
+            }
         }
-
-        is HandleId.OpeningWidth, is HandleId.OpeningHeight, is HandleId.TileWidth -> {
-            state.design
-                .opening(handle.opening)
-                ?.sizeAt(handle)
-                ?.let(written)
-        }
-
-        else -> {
-            null
-        }
-    } ?: written(value)
+    return shown ?: written(value)
 }
-
-private fun PictureFrame.shownAt(
-    handle: HandleId,
-    written: (Length) -> String,
-): String? =
-    when (handle) {
-        is HandleId.BoxCount -> boxes(boxCount)
-        is HandleId.TopMargin -> written(topMargin)
-        is HandleId.RowSplit -> upperRowHeights.getOrNull(handle.split)?.let(written)
-        else -> null
-    }
 
 private fun FurnishingSpec.shownAt(
     handle: HandleId,
@@ -306,28 +278,18 @@ private fun FurnishingSpec.shownAt(
         else -> written(measurements.getValue(sizeMeasurement))
     }
 
-private fun BuiltIn.placeAt(handle: HandleId): Length = if (handle is HandleId.BuiltInWidth) width else left
-
-private fun Shelves.shownAt(
-    handle: HandleId,
-    moving: Boolean,
+private fun Opening.shownAt(
+    handle: HandleId.OfOpening,
+    movesFreely: Boolean,
     written: (Length) -> String,
-): String? =
+): String =
     when (handle) {
-        is HandleId.ShelfWidth -> written(width)
-        is HandleId.ShelfGap -> written(gap)
-        is HandleId.ShelvesPosition if moving -> "${written(left)} across, ${written(bottom)} up"
-        is HandleId.ShelvesPosition -> written(bottom)
-        else -> null
-    }
-
-private fun Opening.sizeAt(handle: HandleId.OfOpening): Length =
-    when (handle) {
-        is HandleId.OpeningPosition -> left
-        is HandleId.OpeningSill -> bottom
-        is HandleId.OpeningWidth -> width
-        is HandleId.OpeningHeight -> height
-        is HandleId.TileWidth -> tileBorder
+        is HandleId.OpeningPosition if movesFreely -> "${written(left)} across, ${written(bottom)} up"
+        is HandleId.OpeningPosition -> written(left)
+        is HandleId.OpeningSill -> written(bottom)
+        is HandleId.OpeningWidth -> written(width)
+        is HandleId.OpeningHeight -> written(height)
+        is HandleId.TileWidth -> written(tileBorder)
     }
 
 private fun Modifier.adjustable(
@@ -397,103 +359,9 @@ private fun EditorState.dimensionOf(handle: HandleId): Dimension? {
 internal val HandleId.dimension: Dimension?
     get() =
         when (this) {
-            HandleId.WallWidth -> {
-                Dimension.WallWidth
-            }
-
-            HandleId.WallHeight -> {
-                Dimension.WallHeight
-            }
-
-            is HandleId.BaseboardHeight -> {
-                Dimension.Of(layer, Measurement.BASEBOARD_HEIGHT)
-            }
-
-            is HandleId.ChairRailHeight -> {
-                Dimension.Of(layer, Measurement.RAIL_CENTER_HEIGHT)
-            }
-
-            is HandleId.CrownDrop -> {
-                Dimension.Of(layer, Measurement.CROWN_DROP)
-            }
-
-            is HandleId.SideMargin -> {
-                Dimension.Of(layer, Measurement.SIDE_MARGIN)
-            }
-
-            is HandleId.BoxGap -> {
-                Dimension.Of(layer, Measurement.BOX_GAP)
-            }
-
-            is HandleId.TopMargin -> {
-                Dimension.Of(layer, Measurement.TOP_MARGIN)
-            }
-
-            is HandleId.BottomMargin -> {
-                Dimension.Of(layer, Measurement.BOTTOM_MARGIN)
-            }
-
-            is HandleId.PanelTop -> {
-                Dimension.Of(layer, Measurement.PANEL_HEIGHT)
-            }
-
-            is HandleId.BattenSpacing -> {
-                Dimension.Of(layer, Measurement.BATTEN_SPACING)
-            }
-
-            is HandleId.RowSpacing -> {
-                Dimension.Of(layer, Measurement.ROW_SPACING)
-            }
-
-            is HandleId.SlatGap -> {
-                Dimension.Of(layer, Measurement.SLAT_GAP)
-            }
-
-            is HandleId.BoardFace -> {
-                Dimension.Of(layer, Measurement.BOARD_FACE)
-            }
-
-            is HandleId.ShelvesPosition, is HandleId.ShelvesHeight -> {
-                layer?.let { Dimension.Of(it, Measurement.SHELVES_FROM_FLOOR) }
-            }
-
-            is HandleId.ShelfWidth -> {
-                Dimension.Of(layer, Measurement.SHELF_WIDTH)
-            }
-
-            is HandleId.ShelfGap -> {
-                Dimension.Of(layer, Measurement.SHELF_GAP)
-            }
-
-            is HandleId.BuiltInPosition -> {
-                Dimension.Of(layer, Measurement.BUILT_IN_FROM_LEFT)
-            }
-
-            is HandleId.BuiltInWidth -> {
-                Dimension.Of(layer, Measurement.BUILT_IN_WIDTH)
-            }
-
-            is HandleId.BuiltInHeight -> {
-                Dimension.Of(layer, Measurement.BUILT_IN_HEIGHT)
-            }
-
-            is HandleId.CabinetHeight -> {
-                Dimension.Of(layer, Measurement.CABINET_HEIGHT)
-            }
-
-            is HandleId.MantelShelf -> {
-                Dimension.Of(layer, Measurement.MANTEL_RISE)
-            }
-
-            is HandleId.BeadSpacing -> {
-                Dimension.Of(layer, Measurement.BEAD_SPACING)
-            }
-
-            is HandleId.FurnishingPosition, is HandleId.FurnishingHeight, is HandleId.FurnishingWidth,
-            is HandleId.BoxCount, is HandleId.RowSplit, is HandleId.OfOpening,
-            -> {
-                null
-            }
+            HandleId.WallWidth -> Dimension.WallWidth
+            HandleId.WallHeight -> Dimension.WallHeight
+            else -> layer?.let { on -> measurement?.let { Dimension.Of(on, it) } }
         }
 
 private data class PillSlot(

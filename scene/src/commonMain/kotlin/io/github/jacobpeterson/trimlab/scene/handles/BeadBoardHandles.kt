@@ -4,6 +4,7 @@ import io.github.jacobpeterson.tapeline.Length
 import io.github.jacobpeterson.tapeline.Precision
 import io.github.jacobpeterson.trimlab.layout.Layout
 import io.github.jacobpeterson.trimlab.layout.Part
+import io.github.jacobpeterson.trimlab.model.Measurement
 import io.github.jacobpeterson.trimlab.model.trim.BeadBoard
 import io.github.jacobpeterson.trimlab.scene.Axis
 import io.github.jacobpeterson.trimlab.scene.Point
@@ -20,7 +21,7 @@ internal fun Layout.beadSpacingHandles(grid: Precision): List<Handle> =
             val step = Length(grid.stepTicks)
             val range = step..maxOf(step, spec.boardWidth - step)
             Handle(
-                id = HandleId.BeadSpacing(layer.id),
+                id = HandleId.Of(layer.id, Measurement.BEAD_SPACING),
                 axis = Axis.HORIZONTAL,
                 at = Point(board.left + spec.beadSpacing, board.bottom + board.height / 2),
                 value = spec.beadSpacing,

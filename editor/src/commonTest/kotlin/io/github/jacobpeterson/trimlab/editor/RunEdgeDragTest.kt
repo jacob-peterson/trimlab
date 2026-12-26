@@ -2,6 +2,7 @@ package io.github.jacobpeterson.trimlab.editor
 
 import io.github.jacobpeterson.tapeline.Length
 import io.github.jacobpeterson.trimlab.model.LayerId
+import io.github.jacobpeterson.trimlab.model.Measurement
 import io.github.jacobpeterson.trimlab.model.TrimLayer
 import io.github.jacobpeterson.trimlab.model.UnitSystem
 import io.github.jacobpeterson.trimlab.model.Wall
@@ -30,8 +31,8 @@ class RunEdgeDragTest {
     fun draggingTheBaseboardsTopEdgeSetsItsHeight() {
         val editor = WallEditor(design)
 
-        editor.beginDrag(HandleId.BaseboardHeight(base))
-        editor.dragTo(HandleId.BaseboardHeight(base), Length.inches(5, 3, 16), Length.Zero)
+        editor.beginDrag(HandleId.Of(base, Measurement.BASEBOARD_HEIGHT))
+        editor.dragTo(HandleId.Of(base, Measurement.BASEBOARD_HEIGHT), Length.inches(5, 3, 16), Length.Zero)
         editor.endDrag()
 
         assertEquals(

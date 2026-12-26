@@ -4,6 +4,7 @@ import io.github.jacobpeterson.tapeline.Length
 import io.github.jacobpeterson.tapeline.Precision
 import io.github.jacobpeterson.trimlab.layout.Layout
 import io.github.jacobpeterson.trimlab.layout.Part
+import io.github.jacobpeterson.trimlab.model.Measurement
 import io.github.jacobpeterson.trimlab.model.trim.Slats
 import io.github.jacobpeterson.trimlab.scene.Axis
 import io.github.jacobpeterson.trimlab.scene.Point
@@ -17,7 +18,7 @@ internal fun Layout.slatGapHandles(grid: Precision): List<Handle> =
             val second = slats.map { it.bounds }.secondAcross() ?: return@mapNotNull null
             val step = Length(grid.stepTicks)
             Handle(
-                id = HandleId.SlatGap(layer.id),
+                id = HandleId.Of(layer.id, Measurement.SLAT_GAP),
                 axis = Axis.HORIZONTAL,
                 at = Point(second.left, second.bottom + second.height / 2),
                 value = spec.targetGap,

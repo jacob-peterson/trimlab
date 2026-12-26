@@ -278,38 +278,33 @@ internal val HandleId.displayName: String
         when (this) {
             HandleId.WallWidth -> Dimension.WallWidth.displayName
             HandleId.WallHeight -> Dimension.WallHeight.displayName
-            is HandleId.BaseboardHeight -> Measurement.BASEBOARD_HEIGHT.displayName
-            is HandleId.ChairRailHeight -> Measurement.RAIL_CENTER_HEIGHT.displayName
-            is HandleId.CrownDrop -> Measurement.CROWN_DROP.displayName
-            is HandleId.TopMargin -> Measurement.TOP_MARGIN.displayName
-            is HandleId.BottomMargin -> Measurement.BOTTOM_MARGIN.displayName
+            is HandleId.Of -> handleName
+            is HandleId.CrownDrop -> measurement.displayName
+            is HandleId.TopMargin -> measurement.displayName
+            is HandleId.ShelfWidth -> measurement.displayName
+            is HandleId.ShelfGap -> measurement.displayName
+            is HandleId.MantelShelf -> measurement.displayName
             is HandleId.BoxCount -> "Box count"
-            is HandleId.SideMargin -> Measurement.SIDE_MARGIN.displayName
-            is HandleId.BoxGap -> Measurement.BOX_GAP.displayName
             is HandleId.RowSplit -> "Split between rows ${split + 1} and ${split + 2}"
-            is HandleId.PanelTop -> Measurement.PANEL_HEIGHT.displayName
-            is HandleId.BattenSpacing -> Measurement.BATTEN_SPACING.displayName
-            is HandleId.RowSpacing -> Measurement.ROW_SPACING.displayName
-            is HandleId.SlatGap -> Measurement.SLAT_GAP.displayName
-            is HandleId.BoardFace -> Measurement.BOARD_FACE.displayName
-            is HandleId.BeadSpacing -> Measurement.BEAD_SPACING.displayName
             is HandleId.OpeningPosition -> "Opening position"
             is HandleId.OpeningSill -> "Opening sill height"
             is HandleId.OpeningWidth -> "Opening width"
             is HandleId.OpeningHeight -> "Opening height"
             is HandleId.ShelvesPosition -> "Shelf position"
-            is HandleId.ShelvesHeight -> "Shelf height"
-            is HandleId.ShelfWidth -> Measurement.SHELF_WIDTH.displayName
-            is HandleId.ShelfGap -> Measurement.SHELF_GAP.displayName
             is HandleId.BuiltInPosition -> "Cabinet position"
             is HandleId.BuiltInWidth -> "Cabinet width"
-            is HandleId.BuiltInHeight -> "Shelves height"
-            is HandleId.CabinetHeight -> Measurement.CABINET_HEIGHT.displayName
             is HandleId.FurnishingPosition -> "Position"
             is HandleId.FurnishingHeight -> "Height on the wall"
             is HandleId.FurnishingWidth -> "Size"
             is HandleId.TileWidth -> "Border width"
-            is HandleId.MantelShelf -> Measurement.MANTEL_RISE.displayName
+        }
+
+private val HandleId.Of.handleName: String
+    get() =
+        when (measurement) {
+            Measurement.SHELVES_FROM_FLOOR -> "Shelf height"
+            Measurement.BUILT_IN_HEIGHT -> "Shelves height"
+            else -> measurement.displayName
         }
 
 internal val Guide.displayName: String

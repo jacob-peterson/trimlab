@@ -4,6 +4,7 @@ import io.github.jacobpeterson.tapeline.Length
 import io.github.jacobpeterson.tapeline.Precision
 import io.github.jacobpeterson.trimlab.layout.Layout
 import io.github.jacobpeterson.trimlab.layout.Part
+import io.github.jacobpeterson.trimlab.model.Measurement
 import io.github.jacobpeterson.trimlab.model.trim.GridPanel
 import io.github.jacobpeterson.trimlab.scene.Axis
 import io.github.jacobpeterson.trimlab.scene.Point
@@ -26,7 +27,7 @@ internal fun Layout.rowSpacingHandles(grid: Precision): List<Handle> =
                     Guide.FromGeometry(Geometry.SQUARE, it.left - battens.first().right)
                 }
             Handle(
-                id = HandleId.RowSpacing(layer.id),
+                id = HandleId.Of(layer.id, Measurement.ROW_SPACING),
                 axis = Axis.VERTICAL,
                 at = Point(second.left + second.width / 2, second.bottom),
                 value = spec.targetRowSpacing,

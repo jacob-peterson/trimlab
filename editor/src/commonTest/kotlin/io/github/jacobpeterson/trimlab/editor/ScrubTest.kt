@@ -99,7 +99,7 @@ class ScrubTest {
     @Test
     fun endingOrCancellingAScrubLeavesAHandleDragAlone() {
         val editor = WallEditor(design)
-        val handle = HandleId.ChairRailHeight(rail)
+        val handle = HandleId.Of(rail, Measurement.RAIL_CENTER_HEIGHT)
 
         editor.beginDrag(handle)
         editor.dragTo(handle, Length.inches(40), Length.Zero)

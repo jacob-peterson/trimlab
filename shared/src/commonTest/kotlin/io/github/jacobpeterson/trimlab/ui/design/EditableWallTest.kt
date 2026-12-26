@@ -87,7 +87,7 @@ class EditableWallTest : ComposeUiTest() {
             showWall(viewModel)
             val handle =
                 viewModel.state.value.scene.handles
-                    .single { it.id is HandleId.ChairRailHeight }
+                    .single { it.id.measurement == Measurement.RAIL_CENTER_HEIGHT }
             val viewport = viewport(viewModel)
             val rise = viewport.toScreen(Length.inches(12)) + 0.4f
 
@@ -106,7 +106,7 @@ class EditableWallTest : ComposeUiTest() {
             showWall(viewModel)
             val handle =
                 viewModel.state.value.scene.handles
-                    .single { it.id is HandleId.ChairRailHeight }
+                    .single { it.id.measurement == Measurement.RAIL_CENTER_HEIGHT }
             val viewport = viewport(viewModel)
             val oneThird = Length.inches(32)
             val fall = viewport.toScreen(handle.value - oneThird - Length.inches(0, 1, 8))
@@ -133,7 +133,7 @@ class EditableWallTest : ComposeUiTest() {
             showWall(viewModel) { shown }
             val handle =
                 viewModel.state.value.scene.handles
-                    .single { it.id is HandleId.ChairRailHeight }
+                    .single { it.id.measurement == Measurement.RAIL_CENTER_HEIGHT }
             val viewport = viewport(viewModel)
 
             press(viewport, handle, Offset(0f, -viewport.toScreen(Length.inches(12))))
@@ -153,7 +153,7 @@ class EditableWallTest : ComposeUiTest() {
             showWall(viewModel)
             val handle =
                 viewModel.state.value.scene.handles
-                    .single { it.id is HandleId.ChairRailHeight }
+                    .single { it.id.measurement == Measurement.RAIL_CENTER_HEIGHT }
             val viewport = viewport(viewModel)
 
             press(viewport, handle, Offset(0f, viewport.toScreen(Length.inches(8))))
@@ -175,7 +175,7 @@ class EditableWallTest : ComposeUiTest() {
             showWall(viewModel)
             val rail =
                 viewModel.state.value.scene.handles
-                    .single { it.id is HandleId.ChairRailHeight }
+                    .single { it.id.measurement == Measurement.RAIL_CENTER_HEIGHT }
             val viewport = viewport(viewModel)
             val nearTheMargin = rail.copy(at = rail.at.copy(x = Length.inches(4)))
 
@@ -193,7 +193,7 @@ class EditableWallTest : ComposeUiTest() {
             showWall(viewModel)
             val margin =
                 viewModel.state.value.scene.handles
-                    .single { it.id is HandleId.SideMargin }
+                    .single { it.id.measurement == Measurement.SIDE_MARGIN }
             val viewport = viewport(viewModel)
 
             press(viewport, margin, Offset(-viewport.toScreen(Length.inches(1, 3, 4)), 0f))
@@ -210,7 +210,7 @@ class EditableWallTest : ComposeUiTest() {
             showWall(viewModel)
             val gap =
                 viewModel.state.value.scene.handles
-                    .single { it.id is HandleId.BoxGap }
+                    .single { it.id.measurement == Measurement.BOX_GAP }
             val viewport = viewport(viewModel)
 
             press(viewport, gap, Offset(viewport.toScreen(Length.inches(6)), 0f))
@@ -248,7 +248,7 @@ class EditableWallTest : ComposeUiTest() {
             showWall(viewModel)
             val spacing =
                 viewModel.state.value.scene.handles
-                    .single { it.id is HandleId.BattenSpacing }
+                    .single { it.id.measurement == Measurement.BATTEN_SPACING }
             val viewport = viewport(viewModel)
 
             press(viewport, spacing, Offset(viewport.toScreen(Length.inches(8)), 0f))
@@ -269,7 +269,7 @@ class EditableWallTest : ComposeUiTest() {
             showWall(viewModel)
             val spacing =
                 viewModel.state.value.scene.handles
-                    .single { it.id is HandleId.BeadSpacing }
+                    .single { it.id.measurement == Measurement.BEAD_SPACING }
             val viewport = viewport(viewModel)
 
             drag(viewport, spacing, Offset(viewport.toScreen(Length.inches(1, 1, 4)), 0f))
@@ -288,7 +288,7 @@ class EditableWallTest : ComposeUiTest() {
             showWall(viewModel)
             val face =
                 viewModel.state.value.scene.handles
-                    .single { it.id is HandleId.BoardFace }
+                    .single { it.id.measurement == Measurement.BOARD_FACE }
             val viewport = viewport(viewModel)
 
             press(viewport, face, Offset(0f, -viewport.toScreen(Length.inches(1))))
@@ -405,7 +405,7 @@ class EditableWallTest : ComposeUiTest() {
             val start = viewModel.railHeight()
             val sixteenth = Length(Precision.Sixteenth.stepTicks)
             val spoken = MeasurementFormat(system = UnitSystem.Imperial)
-            val name = HandleId.ChairRailHeight(SampleDesigns.chairRail).displayName
+            val name = HandleId.Of(SampleDesigns.chairRail, Measurement.RAIL_CENTER_HEIGHT).displayName
             val grip = onNode(hasTestTag(GRIP) and hasContentDescription(name))
 
             fun spokenAs(height: Length) =
@@ -454,7 +454,7 @@ class EditableWallTest : ComposeUiTest() {
             runOnIdle { viewModel.onAction(EditorAction.Select(SampleDesigns.pictureFrames)) }
             val margin =
                 viewModel.state.value.scene.handles
-                    .single { it.id is HandleId.SideMargin }
+                    .single { it.id.measurement == Measurement.SIDE_MARGIN }
 
             press(viewport(viewModel), margin, Offset(viewport(viewModel).toScreen(Length.inches(2)), 0f))
 
@@ -530,7 +530,7 @@ class EditableWallTest : ComposeUiTest() {
             showWall(viewModel)
             val handle =
                 viewModel.state.value.scene.handles
-                    .single { it.id is HandleId.ChairRailHeight }
+                    .single { it.id.measurement == Measurement.RAIL_CENTER_HEIGHT }
             val viewport = viewport(viewModel)
             val awayFromTheRail = viewport.grip(handle) + Offset(0f, with(density) { 40.dp.toPx() })
 
@@ -590,7 +590,7 @@ class EditableWallTest : ComposeUiTest() {
             val grip =
                 viewport.grip(
                     viewModel.state.value.scene.handles
-                        .single { it.id is HandleId.ChairRailHeight },
+                        .single { it.id.measurement == Measurement.RAIL_CENTER_HEIGHT },
                 )
             val besideGrip = grip + Offset(with(density) { 60.dp.toPx() }, 0f)
 
@@ -622,7 +622,7 @@ class EditableWallTest : ComposeUiTest() {
             showWall(viewModel)
             val handle =
                 viewModel.state.value.scene.handles
-                    .single { it.id is HandleId.ChairRailHeight }
+                    .single { it.id.measurement == Measurement.RAIL_CENTER_HEIGHT }
             val viewport = viewport(viewModel)
 
             drag(viewport, handle, Offset(0f, -viewport.toScreen(Length.inches(6))))
@@ -709,7 +709,7 @@ class EditableWallTest : ComposeUiTest() {
             showWall(viewModel)
             val rail =
                 viewModel.state.value.scene.handles
-                    .single { it.id is HandleId.ChairRailHeight }
+                    .single { it.id.measurement == Measurement.RAIL_CENTER_HEIGHT }
 
             mainClock.autoAdvance = false
             press(viewport(viewModel), rail, Offset(0f, -30f))
@@ -717,7 +717,7 @@ class EditableWallTest : ComposeUiTest() {
 
             val moved =
                 viewModel.state.value.scene.handles
-                    .single { it.id is HandleId.ChairRailHeight }
+                    .single { it.id.measurement == Measurement.RAIL_CENTER_HEIGHT }
             assertEquals(viewport(viewModel).grip(moved).y, gripAt("Chair rail height").y, 1f)
         }
 

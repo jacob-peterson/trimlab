@@ -4,6 +4,7 @@ import io.github.jacobpeterson.tapeline.Length
 import io.github.jacobpeterson.tapeline.Precision
 import io.github.jacobpeterson.trimlab.layout.Layout
 import io.github.jacobpeterson.trimlab.layout.Part
+import io.github.jacobpeterson.trimlab.model.Measurement
 import io.github.jacobpeterson.trimlab.model.trim.Shiplap
 import io.github.jacobpeterson.trimlab.scene.Axis
 import io.github.jacobpeterson.trimlab.scene.Point
@@ -17,7 +18,7 @@ internal fun Layout.boardFaceHandles(grid: Precision): List<Handle> =
             val full = boards.firstOrNull { it.bounds.height == spec.boardFace }?.bounds ?: return@mapNotNull null
             val step = Length(grid.stepTicks)
             Handle(
-                id = HandleId.BoardFace(layer.id),
+                id = HandleId.Of(layer.id, Measurement.BOARD_FACE),
                 axis = Axis.VERTICAL,
                 at = Point(full.left + full.width / 2, full.top),
                 value = spec.boardFace,

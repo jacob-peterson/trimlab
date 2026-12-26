@@ -4,6 +4,7 @@ import io.github.jacobpeterson.tapeline.Length
 import io.github.jacobpeterson.tapeline.Precision
 import io.github.jacobpeterson.trimlab.layout.Layout
 import io.github.jacobpeterson.trimlab.model.LayerId
+import io.github.jacobpeterson.trimlab.model.Measurement
 import io.github.jacobpeterson.trimlab.model.trim.Shelves
 import io.github.jacobpeterson.trimlab.scene.Axis
 import io.github.jacobpeterson.trimlab.scene.Point
@@ -46,7 +47,7 @@ private fun Layout.slide(
                     neighbours.map { Guide.FromGeometry(Geometry.IN_LINE, it) },
             ),
         span = shelves.bottom..shelves.top,
-        crossing = HandleId.ShelvesHeight(layer),
+        crossing = HandleId.Of(layer, Measurement.SHELVES_FROM_FLOOR),
     )
 }
 
@@ -58,7 +59,7 @@ private fun Layout.rise(
 ): Handle {
     val neighbours = openings.flatMap { listOf(it.bottom, it.top - shelves.height) } + others.map { it.bottom }
     return Handle(
-        id = HandleId.ShelvesHeight(layer),
+        id = HandleId.Of(layer, Measurement.SHELVES_FROM_FLOOR),
         axis = Axis.VERTICAL,
         at = Point(shelves.left + shelves.width / 2, shelves.bottom),
         value = shelves.bottom,

@@ -3,6 +3,7 @@ package io.github.jacobpeterson.trimlab.scene
 import io.github.jacobpeterson.tapeline.Length
 import io.github.jacobpeterson.tapeline.Precision
 import io.github.jacobpeterson.trimlab.model.LayerId
+import io.github.jacobpeterson.trimlab.model.Measurement
 import io.github.jacobpeterson.trimlab.model.Opening
 import io.github.jacobpeterson.trimlab.model.OpeningId
 import io.github.jacobpeterson.trimlab.model.OpeningKind
@@ -36,7 +37,11 @@ class BeadBoardSceneTest {
         wall: Wall = this.wall,
     ) = SceneBuilder().build(WallDesign(wall, listOf(TrimLayer(layer, spec, trim)), UnitSystem.IMPERIAL))
 
-    private val Scene.spacingHandles: List<Handle> get() = layerHandles.filter { it.id is HandleId.BeadSpacing }
+    private val Scene.spacingHandles: List<Handle> get() =
+        layerHandles.filter {
+            it.id.measurement ==
+                Measurement.BEAD_SPACING
+        }
 
     @Test
     fun eachBeadIsAShadedLineDownItsBoard() {
@@ -74,7 +79,7 @@ class BeadBoardSceneTest {
         assertEquals(
             listOf(
                 Handle(
-                    id = HandleId.BeadSpacing(layer),
+                    id = HandleId.Of(layer, Measurement.BEAD_SPACING),
                     axis = Axis.HORIZONTAL,
                     at = Point(Length.inches(2), Length.inches(14, 1, 2)),
                     value = Length.inches(2),

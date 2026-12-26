@@ -6,6 +6,7 @@ import io.github.jacobpeterson.trimlab.layout.Layout
 import io.github.jacobpeterson.trimlab.layout.Part
 import io.github.jacobpeterson.trimlab.layout.Rect
 import io.github.jacobpeterson.trimlab.model.LayerId
+import io.github.jacobpeterson.trimlab.model.Measurement
 import io.github.jacobpeterson.trimlab.model.trim.PictureFrame
 import io.github.jacobpeterson.trimlab.scene.Axis
 import io.github.jacobpeterson.trimlab.scene.Point
@@ -35,7 +36,7 @@ private fun PictureFrame.handles(
     val widest = wall.width - smallest * boxCount
     val margin =
         Handle(
-            id = HandleId.SideMargin(layer),
+            id = HandleId.Of(layer, Measurement.SIDE_MARGIN),
             axis = Axis.HORIZONTAL,
             at = Point(boxes.first().left, middle),
             value = sideMargin,
@@ -48,7 +49,7 @@ private fun PictureFrame.handles(
             null
         } else {
             Handle(
-                id = HandleId.BoxGap(layer),
+                id = HandleId.Of(layer, Measurement.BOX_GAP),
                 axis = Axis.HORIZONTAL,
                 at = Point(boxes.last().left, middle),
                 value = gap,
@@ -105,7 +106,7 @@ private fun PictureFrame.marginHandles(
         )
     val bottom =
         Handle(
-            id = HandleId.BottomMargin(layer),
+            id = HandleId.Of(layer, Measurement.BOTTOM_MARGIN),
             axis = Axis.VERTICAL,
             at = Point(lowest.left + lowest.width / 2, lowest.bottom),
             value = bottomMargin,

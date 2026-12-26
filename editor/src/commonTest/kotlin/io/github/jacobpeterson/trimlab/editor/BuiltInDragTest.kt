@@ -1,6 +1,7 @@
 package io.github.jacobpeterson.trimlab.editor
 
 import io.github.jacobpeterson.tapeline.Length
+import io.github.jacobpeterson.trimlab.model.Measurement
 import io.github.jacobpeterson.trimlab.model.UnitSystem
 import io.github.jacobpeterson.trimlab.model.Wall
 import io.github.jacobpeterson.trimlab.model.WallDesign
@@ -55,8 +56,8 @@ class BuiltInDragTest {
 
     @Test
     fun cabinetsAndShelvesEachHaveTheirOwnHeight() {
-        drag(HandleId.CabinetHeight(layer), Length.inches(36))
-        drag(HandleId.BuiltInHeight(layer), Length.inches(84))
+        drag(HandleId.Of(layer, Measurement.CABINET_HEIGHT), Length.inches(36))
+        drag(HandleId.Of(layer, Measurement.BUILT_IN_HEIGHT), Length.inches(84))
 
         assertEquals(Length.inches(36), builtIn.cabinetHeight)
         assertEquals(Length.inches(84), builtIn.height)
@@ -78,7 +79,7 @@ class BuiltInDragTest {
         editor.setBuiltInStyle(layer, BuiltInStyle.CABINETS)
 
         assertFalse(
-            HandleId.BuiltInHeight(layer) in
+            HandleId.Of(layer, Measurement.BUILT_IN_HEIGHT) in
                 editor.state.value.scene.handles
                     .map { it.id },
         )

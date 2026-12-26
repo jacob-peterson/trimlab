@@ -4,6 +4,7 @@ import io.github.jacobpeterson.tapeline.Length
 import io.github.jacobpeterson.tapeline.Precision
 import io.github.jacobpeterson.trimlab.layout.Rect
 import io.github.jacobpeterson.trimlab.model.LayerId
+import io.github.jacobpeterson.trimlab.model.Measurement
 import io.github.jacobpeterson.trimlab.model.Rgb
 import io.github.jacobpeterson.trimlab.model.TrimLayer
 import io.github.jacobpeterson.trimlab.model.UnitSystem
@@ -119,12 +120,12 @@ class PictureFrameSceneTest {
     fun theSideMarginHandleSitsOnTheLeftEdgeOfTheFirstBoxWithTheGapAsAMagnet() {
         val handle =
             scene(frame.copy(boxCount = 2, gap = Length.inches(3))).layerHandles.single {
-                it.id is HandleId.SideMargin
+                it.id.measurement == Measurement.SIDE_MARGIN
             }
 
         assertEquals(
             Handle(
-                id = HandleId.SideMargin(LayerId("frames")),
+                id = HandleId.Of(LayerId("frames"), Measurement.SIDE_MARGIN),
                 axis = Axis.HORIZONTAL,
                 at = Point(Length.inches(4), Length.inches(15)),
                 value = Length.inches(4),
@@ -143,7 +144,7 @@ class PictureFrameSceneTest {
     @Test
     fun theGapHandleSitsOnTheLeftEdgeOfTheLastBoxWithTheMarginAsAMagnet() {
         val scene = scene(frame.copy(boxCount = 3, gap = Length.inches(3)))
-        val handle = scene.layerHandles.single { it.id is HandleId.BoxGap }
+        val handle = scene.layerHandles.single { it.id.measurement == Measurement.BOX_GAP }
 
         assertEquals(
             scene.pieces
@@ -166,7 +167,7 @@ class PictureFrameSceneTest {
                     UnitSystem.IMPERIAL,
                 ),
             )
-        val margin = wide.handles.single { it.id is HandleId.SideMargin }
+        val margin = wide.handles.single { it.id.measurement == Measurement.SIDE_MARGIN }
 
         assertEquals(
             listOf(Length.inches(16), Length.inches(32), Length.inches(48)),
@@ -199,7 +200,7 @@ class PictureFrameSceneTest {
         assertEquals(
             Length.inches(22),
             scene.layerHandles
-                .single { it.id is HandleId.BoxGap }
+                .single { it.id.measurement == Measurement.BOX_GAP }
                 .at.x,
         )
     }
@@ -248,10 +249,13 @@ class PictureFrameSceneTest {
     @Test
     fun aSingleBoxHasNoGapHandle() {
         assertEquals(
-            listOf(HandleId.SideMargin(LayerId("frames")), HandleId.BoxCount(LayerId("frames"))),
+            listOf(HandleId.Of(LayerId("frames"), Measurement.SIDE_MARGIN), HandleId.BoxCount(LayerId("frames"))),
             scene(
                 frame,
-            ).layerHandles.map { it.id }.filterNot { it is HandleId.TopMargin || it is HandleId.BottomMargin },
+            ).layerHandles.map { it.id }.filterNot {
+                it is HandleId.TopMargin ||
+                    it.measurement == Measurement.BOTTOM_MARGIN
+            },
         )
     }
 
@@ -261,7 +265,7 @@ class PictureFrameSceneTest {
             scene(
                 frame.copy(boxCount = 2, sideMargin = Length.inches(12), gap = Length.inches(2)),
             ).layerHandles.single {
-                it.id is HandleId.BoxGap
+                it.id.measurement == Measurement.BOX_GAP
             }
 
         assertEquals(emptyList(), handle.rules.magnets)

@@ -2,6 +2,7 @@ package io.github.jacobpeterson.trimlab.editor
 
 import io.github.jacobpeterson.tapeline.Length
 import io.github.jacobpeterson.trimlab.model.LayerId
+import io.github.jacobpeterson.trimlab.model.Measurement
 import io.github.jacobpeterson.trimlab.model.TrimLayer
 import io.github.jacobpeterson.trimlab.model.UnitSystem
 import io.github.jacobpeterson.trimlab.model.Wall
@@ -42,7 +43,7 @@ class SlatsAndGridDragTest {
 
         assertEquals(
             slats.copy(targetGap = Length.inches(3)),
-            editing(slats).drag(HandleId.SlatGap(layer), Length.inches(3)),
+            editing(slats).drag(HandleId.Of(layer, Measurement.SLAT_GAP), Length.inches(3)),
         )
     }
 
@@ -51,7 +52,7 @@ class SlatsAndGridDragTest {
         val top =
             editing(Slats(Length.inches(2), Length.inches(1)))
                 .state.value.scene.handles
-                .single { it.id == HandleId.PanelTop(layer) }
+                .single { it.id == HandleId.Of(layer, Measurement.PANEL_HEIGHT) }
 
         assertEquals(Length.inches(49), top.at.x)
     }
@@ -60,11 +61,11 @@ class SlatsAndGridDragTest {
     fun aGridsColumnsAndRowsAreDraggedApart() {
         assertEquals(
             grid.copy(targetSpacing = Length.inches(14)),
-            editing(grid).drag(HandleId.BattenSpacing(layer), Length.inches(14)),
+            editing(grid).drag(HandleId.Of(layer, Measurement.BATTEN_SPACING), Length.inches(14)),
         )
         assertEquals(
             grid.copy(targetRowSpacing = Length.inches(10)),
-            editing(grid).drag(HandleId.RowSpacing(layer), Length.inches(10)),
+            editing(grid).drag(HandleId.Of(layer, Measurement.ROW_SPACING), Length.inches(10)),
         )
     }
 
@@ -73,13 +74,13 @@ class SlatsAndGridDragTest {
         val editor = editing(grid)
         val rules =
             editor.state.value.scene.handles
-                .single { it.id == HandleId.RowSpacing(layer) }
+                .single { it.id == HandleId.Of(layer, Measurement.ROW_SPACING) }
                 .rules
 
         assertEquals(listOf<Guide>(Guide.FromGeometry(Geometry.SQUARE, Length.inches(22))), rules.magnets)
         assertEquals(
             grid.copy(targetRowSpacing = Length.inches(22)),
-            editor.drag(HandleId.RowSpacing(layer), Length.inches(23), pull = Length.inches(2)),
+            editor.drag(HandleId.Of(layer, Measurement.ROW_SPACING), Length.inches(23), pull = Length.inches(2)),
         )
     }
 }

@@ -5,6 +5,7 @@ import io.github.jacobpeterson.tapeline.Precision
 import io.github.jacobpeterson.trimlab.layout.Layout
 import io.github.jacobpeterson.trimlab.layout.Part
 import io.github.jacobpeterson.trimlab.layout.Rect
+import io.github.jacobpeterson.trimlab.model.Measurement
 import io.github.jacobpeterson.trimlab.model.trim.BoardAndBatten
 import io.github.jacobpeterson.trimlab.model.trim.GridPanel
 import io.github.jacobpeterson.trimlab.scene.Axis
@@ -26,7 +27,7 @@ internal fun Layout.battenSpacingHandles(grid: Precision): List<Handle> =
             val range = step..maxOf(step, bounds.width - battenWidth * 2)
             val onStuds = Guide.FromGeometry(Geometry.STUD_SPACING, StudSpacing - battenWidth)
             Handle(
-                id = HandleId.BattenSpacing(layer.id),
+                id = HandleId.Of(layer.id, Measurement.BATTEN_SPACING),
                 axis = Axis.HORIZONTAL,
                 at = Point(second.left, second.bottom + second.height / 2),
                 value = targetSpacing,

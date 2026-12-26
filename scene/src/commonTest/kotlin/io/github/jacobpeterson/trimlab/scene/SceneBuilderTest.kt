@@ -7,6 +7,7 @@ import io.github.jacobpeterson.trimlab.layout.Rect
 import io.github.jacobpeterson.trimlab.layout.layout
 import io.github.jacobpeterson.trimlab.model.LayerId
 import io.github.jacobpeterson.trimlab.model.LowerWall
+import io.github.jacobpeterson.trimlab.model.Measurement
 import io.github.jacobpeterson.trimlab.model.Opening
 import io.github.jacobpeterson.trimlab.model.OpeningId
 import io.github.jacobpeterson.trimlab.model.OpeningKind
@@ -341,7 +342,7 @@ class SceneBuilderTest {
         assertEquals(
             listOf(
                 Handle(
-                    id = HandleId.ChairRailHeight(LayerId("rail")),
+                    id = HandleId.Of(LayerId("rail"), Measurement.RAIL_CENTER_HEIGHT),
                     axis = Axis.VERTICAL,
                     at = Point(Length.feetAndInches(6), Length.inches(32)),
                     value = Length.inches(32),
@@ -496,7 +497,11 @@ class SceneBuilderTest {
         )
     }
 
-    private val Scene.railHandles: List<Handle> get() = handles.filter { it.id is HandleId.ChairRailHeight }
+    private val Scene.railHandles: List<Handle> get() =
+        handles.filter {
+            it.id.measurement ==
+                Measurement.RAIL_CENTER_HEIGHT
+        }
 
     @Test
     fun floorBoardsAreFiveInchesWideWithSeamsOnlyBetweenThem() {

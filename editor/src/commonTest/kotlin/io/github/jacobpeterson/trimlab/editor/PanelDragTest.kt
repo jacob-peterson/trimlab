@@ -2,6 +2,7 @@ package io.github.jacobpeterson.trimlab.editor
 
 import io.github.jacobpeterson.tapeline.Length
 import io.github.jacobpeterson.trimlab.model.LayerId
+import io.github.jacobpeterson.trimlab.model.Measurement
 import io.github.jacobpeterson.trimlab.model.TrimLayer
 import io.github.jacobpeterson.trimlab.model.UnitSystem
 import io.github.jacobpeterson.trimlab.model.Wall
@@ -132,10 +133,11 @@ class PanelDragTest {
         editor.setBoxRows(frames, 2)
         editor.addLayer(ChairRail.forWall(wall))
         val rail =
-            HandleId.ChairRailHeight(
+            HandleId.Of(
                 editor.state.value.design.layers
                     .last()
                     .id,
+                Measurement.RAIL_CENTER_HEIGHT,
             )
 
         editor.drag(rail, -Length.inches(5))
@@ -193,7 +195,7 @@ class PanelDragTest {
         val editor = editor()
         val margin = PictureFrame.forWall(wall).sideMargin
 
-        editor.stepHandle(HandleId.SideMargin(frames), 3)
+        editor.stepHandle(HandleId.Of(frames, Measurement.SIDE_MARGIN), 3)
 
         assertEquals(margin + Length.inches(0, 3, 16), editor.frame.sideMargin)
     }
@@ -216,7 +218,7 @@ class PanelDragTest {
     @Test
     fun theSideMarginDragsOntoTheGapAndNamesTheGuide() {
         val editor = editor(PictureFrame.forWall(wall).copy(sideMargin = Length.inches(6)))
-        val margin = HandleId.SideMargin(frames)
+        val margin = HandleId.Of(frames, Measurement.SIDE_MARGIN)
 
         editor.drag(margin, -Length.inches(1, 1, 2))
 
@@ -228,7 +230,7 @@ class PanelDragTest {
     @Test
     fun theGapDragsOntoTheMarginAndOffItOntoTheGrid() {
         val editor = editor(PictureFrame.forWall(wall).copy(gap = Length.inches(2)))
-        val gap = HandleId.BoxGap(frames)
+        val gap = HandleId.Of(frames, Measurement.BOX_GAP)
 
         editor.drag(gap, Length.inches(1, 1, 2))
         assertEquals(Length.inches(4), editor.frame.gap)
@@ -249,7 +251,7 @@ class PanelDragTest {
                     UnitSystem.IMPERIAL,
                 ),
             )
-        val spacing = HandleId.BattenSpacing(battens)
+        val spacing = HandleId.Of(battens, Measurement.BATTEN_SPACING)
 
         fun count() =
             editor.state.value.scene.pieces
@@ -335,7 +337,7 @@ class PanelDragTest {
                     UnitSystem.IMPERIAL,
                 ),
             )
-        val spacing = HandleId.BeadSpacing(beadBoard)
+        val spacing = HandleId.Of(beadBoard, Measurement.BEAD_SPACING)
 
         editor.drag(spacing, Length.inches(1, 5, 8))
         assertEquals(Length.inches(3, 3, 8), editor.beadSpacing(beadBoard))
@@ -356,7 +358,7 @@ class PanelDragTest {
                     UnitSystem.IMPERIAL,
                 ),
             )
-        val face = HandleId.BoardFace(shiplap)
+        val face = HandleId.Of(shiplap, Measurement.BOARD_FACE)
 
         editor.drag(face, Length.inches(2, 1, 4))
         editor.endDrag()

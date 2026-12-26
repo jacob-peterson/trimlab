@@ -25,7 +25,7 @@ internal fun Layout.panelTopHandles(
             }
         val range = minOf(floor + spec.lowestTop, ceiling)..ceiling
         Handle(
-            id = HandleId.PanelTop(layer.id),
+            id = HandleId.Of(layer.id, Measurement.PANEL_HEIGHT),
             axis = Axis.VERTICAL,
             at = Point(highest.left + highest.width / 2, top),
             value = top,

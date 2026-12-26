@@ -3,6 +3,7 @@ package io.github.jacobpeterson.trimlab.scene.handles
 import io.github.jacobpeterson.tapeline.Length
 import io.github.jacobpeterson.tapeline.Precision
 import io.github.jacobpeterson.trimlab.model.LayerId
+import io.github.jacobpeterson.trimlab.model.Measurement
 import io.github.jacobpeterson.trimlab.model.UnitSystem
 import io.github.jacobpeterson.trimlab.model.trim.ChairRail
 import io.github.jacobpeterson.trimlab.scene.Axis
@@ -85,7 +86,7 @@ class SnapTest {
         val start = Length.inches(6) + Length(100)
         val handle =
             Handle(
-                id = HandleId.ChairRailHeight(LayerId("rail")),
+                id = HandleId.Of(LayerId("rail"), Measurement.RAIL_CENTER_HEIGHT),
                 axis = Axis.VERTICAL,
                 at = Point(Length.Zero, Length.inches(32)),
                 value = Length.inches(32),
@@ -104,7 +105,7 @@ class SnapTest {
         val centre = Guide.FromGeometry(Geometry.CENTRE_BEAD, Length.inches(2))
         val handle =
             Handle(
-                id = HandleId.BeadSpacing(LayerId("bead-board")),
+                id = HandleId.Of(LayerId("bead-board"), Measurement.BEAD_SPACING),
                 axis = Axis.HORIZONTAL,
                 at = Point(Length.inches(2), Length.inches(10)),
                 value = Length.inches(2),

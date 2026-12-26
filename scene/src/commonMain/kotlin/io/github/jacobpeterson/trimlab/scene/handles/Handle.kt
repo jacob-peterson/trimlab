@@ -2,12 +2,15 @@ package io.github.jacobpeterson.trimlab.scene.handles
 
 import io.github.jacobpeterson.tapeline.Length
 import io.github.jacobpeterson.trimlab.model.LayerId
+import io.github.jacobpeterson.trimlab.model.Measurement
 import io.github.jacobpeterson.trimlab.model.OpeningId
 import io.github.jacobpeterson.trimlab.scene.Axis
 import io.github.jacobpeterson.trimlab.scene.Point
 
 sealed interface HandleId {
     val layer: LayerId?
+
+    val measurement: Measurement? get() = null
 
     data object WallWidth : HandleId {
         override val layer: LayerId? get() = null
@@ -17,98 +20,67 @@ sealed interface HandleId {
         override val layer: LayerId? get() = null
     }
 
-    data class BaseboardHeight(
+    data class Of(
         override val layer: LayerId,
-    ) : HandleId
-
-    data class ChairRailHeight(
-        override val layer: LayerId,
+        override val measurement: Measurement,
     ) : HandleId
 
     data class CrownDrop(
         override val layer: LayerId,
-    ) : HandleId
+    ) : HandleId {
+        override val measurement: Measurement get() = Measurement.CROWN_DROP
+    }
 
     data class BoxCount(
         override val layer: LayerId,
     ) : HandleId
 
-    data class SideMargin(
-        override val layer: LayerId,
-    ) : HandleId
-
-    data class BoxGap(
-        override val layer: LayerId,
-    ) : HandleId
-
     data class TopMargin(
         override val layer: LayerId,
-    ) : HandleId
-
-    data class BottomMargin(
-        override val layer: LayerId,
-    ) : HandleId
+    ) : HandleId {
+        override val measurement: Measurement get() = Measurement.TOP_MARGIN
+    }
 
     data class RowSplit(
         override val layer: LayerId,
         val split: Int,
     ) : HandleId
 
-    data class PanelTop(
-        override val layer: LayerId,
-    ) : HandleId
-
-    data class BattenSpacing(
-        override val layer: LayerId,
-    ) : HandleId
-
-    data class RowSpacing(
-        override val layer: LayerId,
-    ) : HandleId
-
-    data class SlatGap(
-        override val layer: LayerId,
-    ) : HandleId
-
-    data class BoardFace(
-        override val layer: LayerId,
-    ) : HandleId
-
     data class MantelShelf(
         override val layer: LayerId,
-    ) : HandleId
+    ) : HandleId {
+        override val measurement: Measurement get() = Measurement.MANTEL_RISE
+    }
 
     data class ShelvesPosition(
         override val layer: LayerId,
-    ) : HandleId
-
-    data class ShelvesHeight(
-        override val layer: LayerId,
-    ) : HandleId
+    ) : HandleId {
+        override val measurement: Measurement get() = Measurement.SHELVES_FROM_FLOOR
+    }
 
     data class ShelfWidth(
         override val layer: LayerId,
-    ) : HandleId
+    ) : HandleId {
+        override val measurement: Measurement get() = Measurement.SHELF_WIDTH
+    }
 
     data class ShelfGap(
         override val layer: LayerId,
-    ) : HandleId
+    ) : HandleId {
+        override val measurement: Measurement get() = Measurement.SHELF_GAP
+    }
 
     data class BuiltInPosition(
         override val layer: LayerId,
-    ) : HandleId
+    ) : HandleId {
+        override val measurement: Measurement get() = Measurement.BUILT_IN_FROM_LEFT
+    }
 
     data class BuiltInWidth(
         override val layer: LayerId,
-    ) : HandleId
-
-    data class BuiltInHeight(
-        override val layer: LayerId,
-    ) : HandleId
-
-    data class CabinetHeight(
-        override val layer: LayerId,
-    ) : HandleId
+    ) : HandleId {
+        override val measurement: Measurement get() = Measurement.BUILT_IN_WIDTH
+    }
 
     data class FurnishingPosition(
         override val layer: LayerId,
@@ -119,10 +91,6 @@ sealed interface HandleId {
     ) : HandleId
 
     data class FurnishingWidth(
-        override val layer: LayerId,
-    ) : HandleId
-
-    data class BeadSpacing(
         override val layer: LayerId,
     ) : HandleId
 

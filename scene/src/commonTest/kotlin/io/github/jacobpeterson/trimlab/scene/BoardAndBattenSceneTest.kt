@@ -4,6 +4,7 @@ import io.github.jacobpeterson.tapeline.Length
 import io.github.jacobpeterson.tapeline.Precision
 import io.github.jacobpeterson.trimlab.layout.Rect
 import io.github.jacobpeterson.trimlab.model.LayerId
+import io.github.jacobpeterson.trimlab.model.Measurement
 import io.github.jacobpeterson.trimlab.model.Rgb
 import io.github.jacobpeterson.trimlab.model.TrimLayer
 import io.github.jacobpeterson.trimlab.model.UnitSystem
@@ -72,7 +73,7 @@ class BoardAndBattenSceneTest {
         assertEquals(
             listOf(
                 Handle(
-                    id = HandleId.BattenSpacing(LayerId("battens")),
+                    id = HandleId.Of(LayerId("battens"), Measurement.BATTEN_SPACING),
                     axis = Axis.HORIZONTAL,
                     at = Point(Length.inches(12), Length.inches(12, 1, 2)),
                     value = Length.inches(10),
@@ -85,7 +86,7 @@ class BoardAndBattenSceneTest {
                     span = Length.Zero..Length.inches(25),
                 ),
             ),
-            scene().layerHandles.filter { it.id is HandleId.BattenSpacing },
+            scene().layerHandles.filter { it.id.measurement == Measurement.BATTEN_SPACING },
         )
     }
 
@@ -93,7 +94,7 @@ class BoardAndBattenSceneTest {
     fun battensTooWideForStudSpacingGetNoStudMagnet() {
         val handle =
             scene(battens.copy(battenWidth = Length.inches(16))).layerHandles.singleOrNull {
-                it.id is HandleId.BattenSpacing
+                it.id.measurement == Measurement.BATTEN_SPACING
             }
 
         assertEquals(emptyList(), handle?.rules?.magnets.orEmpty())
@@ -103,6 +104,6 @@ class BoardAndBattenSceneTest {
     fun withNoBattensThereIsNoSpacingHandle() {
         val handles = scene(battens.copy(topRailHeight = Length.inches(40))).layerHandles
 
-        assertEquals(emptyList(), handles.filter { it.id is HandleId.BattenSpacing })
+        assertEquals(emptyList(), handles.filter { it.id.measurement == Measurement.BATTEN_SPACING })
     }
 }

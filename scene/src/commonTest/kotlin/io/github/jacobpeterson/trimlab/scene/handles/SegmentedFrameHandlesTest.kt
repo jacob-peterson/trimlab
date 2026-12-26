@@ -2,6 +2,7 @@ package io.github.jacobpeterson.trimlab.scene.handles
 
 import io.github.jacobpeterson.tapeline.Length
 import io.github.jacobpeterson.trimlab.model.LayerId
+import io.github.jacobpeterson.trimlab.model.Measurement
 import io.github.jacobpeterson.trimlab.model.Opening
 import io.github.jacobpeterson.trimlab.model.OpeningId
 import io.github.jacobpeterson.trimlab.model.OpeningKind
@@ -51,7 +52,7 @@ class SegmentedFrameHandlesTest {
         assertEquals(Length.inches(68), split.at.y)
         assertEquals(Length.inches(4)..Length.inches(140), split.span)
         assertEquals(Length.inches(88), handle(HandleId.TopMargin(frames)).at.y)
-        assertEquals(Length.inches(4), handle(HandleId.BottomMargin(frames)).at.y)
+        assertEquals(Length.inches(4), handle(HandleId.Of(frames, Measurement.BOTTOM_MARGIN)).at.y)
     }
 
     @Test
@@ -67,7 +68,7 @@ class SegmentedFrameHandlesTest {
     @Test
     fun theBoxHandlesSitOnTheFirstRow() {
         assertEquals(Length.inches(44), handle(HandleId.BoxCount(frames)).at.x)
-        assertEquals(Length.inches(4), handle(HandleId.SideMargin(frames)).at.x)
-        assertEquals(Length.inches(116), handle(HandleId.BoxGap(frames)).at.x)
+        assertEquals(Length.inches(4), handle(HandleId.Of(frames, Measurement.SIDE_MARGIN)).at.x)
+        assertEquals(Length.inches(116), handle(HandleId.Of(frames, Measurement.BOX_GAP)).at.x)
     }
 }

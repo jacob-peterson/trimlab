@@ -2,6 +2,7 @@ package io.github.jacobpeterson.trimlab.scene.handles
 
 import io.github.jacobpeterson.tapeline.Length
 import io.github.jacobpeterson.trimlab.model.LayerId
+import io.github.jacobpeterson.trimlab.model.Measurement
 import io.github.jacobpeterson.trimlab.model.Opening
 import io.github.jacobpeterson.trimlab.model.OpeningId
 import io.github.jacobpeterson.trimlab.model.OpeningKind
@@ -46,7 +47,7 @@ class RunEdgeHandlesTest {
             handles(
                 base to Baseboard(Length.inches(4, 1, 4)),
                 rail to ChairRail(Length.inches(32), Length.inches(3)),
-            ).single { it.id == HandleId.BaseboardHeight(base) }
+            ).single { it.id == HandleId.Of(base, Measurement.BASEBOARD_HEIGHT) }
 
         assertEquals(Axis.VERTICAL, handle.axis)
         assertEquals(Point(Length.inches(72), Length.inches(4, 1, 4)), handle.at)
@@ -72,7 +73,13 @@ class RunEdgeHandlesTest {
     fun withNothingElseTheyReachAcrossTheWholeWall() {
         val all = handles(base to Baseboard(Length.inches(5)), crown to Crown(Length.inches(4)))
 
-        assertEquals(Length.inches(92), all.single { it.id == HandleId.BaseboardHeight(base) }.range.endInclusive)
+        assertEquals(
+            Length.inches(92),
+            all
+                .single {
+                    it.id == HandleId.Of(base, Measurement.BASEBOARD_HEIGHT)
+                }.range.endInclusive,
+        )
         assertEquals(Length.inches(5), all.single { it.id == HandleId.CrownDrop(crown) }.range.start)
     }
 
@@ -82,7 +89,7 @@ class RunEdgeHandlesTest {
 
         val handle =
             handles(base to Baseboard(Length.inches(4, 1, 4)), openings = listOf(door))
-                .single { it.id == HandleId.BaseboardHeight(base) }
+                .single { it.id == HandleId.Of(base, Measurement.BASEBOARD_HEIGHT) }
 
         assertEquals(Point(Length.inches(102), Length.inches(4, 1, 4)), handle.at)
     }
@@ -93,7 +100,7 @@ class RunEdgeHandlesTest {
 
         val handle =
             handles(rail to ChairRail(Length.inches(36), Length.inches(3)), openings = listOf(window))
-                .single { it.id == HandleId.ChairRailHeight(rail) }
+                .single { it.id == HandleId.Of(rail, Measurement.RAIL_CENTER_HEIGHT) }
 
         assertEquals(Point(Length.inches(102), Length.inches(36)), handle.at)
     }

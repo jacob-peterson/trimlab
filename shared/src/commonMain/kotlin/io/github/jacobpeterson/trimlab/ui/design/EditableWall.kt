@@ -260,7 +260,7 @@ private fun DraggingFrameMarginPreview() =
         EditableWall(
             SampleDesigns.dragging(
                 SampleDesigns.pictureFrameWall,
-                HandleId.SideMargin(SampleDesigns.pictureFrames),
+                HandleId.Of(SampleDesigns.pictureFrames, Measurement.SIDE_MARGIN),
                 Length.inches(6),
             ),
             onAction = {},

@@ -4,6 +4,7 @@ import io.github.jacobpeterson.tapeline.Length
 import io.github.jacobpeterson.tapeline.Precision
 import io.github.jacobpeterson.trimlab.layout.Layout
 import io.github.jacobpeterson.trimlab.layout.Piece
+import io.github.jacobpeterson.trimlab.model.Measurement
 import io.github.jacobpeterson.trimlab.model.trim.Baseboard
 import io.github.jacobpeterson.trimlab.model.trim.ChairRail
 import io.github.jacobpeterson.trimlab.model.trim.Crown
@@ -23,7 +24,7 @@ internal fun Layout.runEdgeHandles(
         when (val spec = piece.layer.spec) {
             is Baseboard -> {
                 piece.edgeHandle(
-                    HandleId.BaseboardHeight(piece.layer.id),
+                    HandleId.Of(piece.layer.id, Measurement.BASEBOARD_HEIGHT),
                     spec.height,
                     step..maxOf(step, baseboardTop),
                     grid,

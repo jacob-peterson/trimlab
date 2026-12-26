@@ -464,28 +464,15 @@ private fun WallDesign.moved(
     when (handle) {
         HandleId.WallWidth -> copy(wall = wall.copy(width = to))
         HandleId.WallHeight -> copy(wall = wall.copy(height = to))
+        is HandleId.Of -> withMeasurement(handle.layer, handle.measurement, to)
         is HandleId.TopMargin -> withFrame(handle.layer) { it.copy(topMargin = it.topMargin - (to - from)) }
-        is HandleId.BottomMargin -> withMeasurement(handle.layer, Measurement.BOTTOM_MARGIN, to)
-        is HandleId.BaseboardHeight -> withMeasurement(handle.layer, Measurement.BASEBOARD_HEIGHT, to)
-        is HandleId.ChairRailHeight -> withMeasurement(handle.layer, Measurement.RAIL_CENTER_HEIGHT, to)
         is HandleId.CrownDrop -> withMeasurement(handle.layer, Measurement.CROWN_DROP, wall.height - to)
-        is HandleId.SideMargin -> withMeasurement(handle.layer, Measurement.SIDE_MARGIN, to)
-        is HandleId.BoxGap -> withMeasurement(handle.layer, Measurement.BOX_GAP, to)
-        is HandleId.PanelTop -> withMeasurement(handle.layer, Measurement.PANEL_HEIGHT, to)
-        is HandleId.BattenSpacing -> withMeasurement(handle.layer, Measurement.BATTEN_SPACING, to)
-        is HandleId.RowSpacing -> withMeasurement(handle.layer, Measurement.ROW_SPACING, to)
-        is HandleId.SlatGap -> withMeasurement(handle.layer, Measurement.SLAT_GAP, to)
-        is HandleId.BoardFace -> withMeasurement(handle.layer, Measurement.BOARD_FACE, to)
-        is HandleId.BeadSpacing -> withMeasurement(handle.layer, Measurement.BEAD_SPACING, to)
         is HandleId.MantelShelf -> withSpec(handle.layer) { (it as? Mantel)?.run { copy(rise = rise + (to - from)) } }
         is HandleId.ShelvesPosition -> withShelves(handle.layer) { it.copy(left = to - it.width / 2) }
-        is HandleId.ShelvesHeight -> withShelves(handle.layer) { it.copy(bottom = to) }
         is HandleId.ShelfWidth -> withShelves(handle.layer) { it.copy(width = to - it.left) }
         is HandleId.ShelfGap -> withShelves(handle.layer) { it.withLowestAt(to).evenlySpaced(units.snapGrid) }
         is HandleId.BuiltInPosition -> withBuiltIn(handle.layer) { it.copy(left = to - it.width / 2) }
         is HandleId.BuiltInWidth -> withBuiltIn(handle.layer) { it.withWidth(to - it.left) }
-        is HandleId.BuiltInHeight -> withBuiltIn(handle.layer) { it.copy(height = to) }
-        is HandleId.CabinetHeight -> withBuiltIn(handle.layer) { it.copy(cabinetHeight = to) }
         is HandleId.FurnishingPosition -> withFurnishing(handle.layer) { it.movedTo(left = it.left + (to - from)) }
         is HandleId.FurnishingHeight -> withFurnishing(handle.layer) { it.movedTo(bottom = to) }
         is HandleId.FurnishingWidth -> withFurnishing(handle.layer) { it.widenedTo((to - it.centre) * 2) }

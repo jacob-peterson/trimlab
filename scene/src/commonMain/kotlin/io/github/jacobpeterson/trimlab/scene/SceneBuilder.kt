@@ -165,7 +165,7 @@ class SceneBuilder {
         if (lowest > highest) return null
         val range = lowest..highest
         return Handle(
-            id = HandleId.ChairRailHeight(layer.id),
+            id = HandleId.Of(layer.id, Measurement.RAIL_CENTER_HEIGHT),
             axis = Axis.VERTICAL,
             at = Point(bounds.left + bounds.width / 2, spec.centerHeight),
             value = spec.centerHeight,

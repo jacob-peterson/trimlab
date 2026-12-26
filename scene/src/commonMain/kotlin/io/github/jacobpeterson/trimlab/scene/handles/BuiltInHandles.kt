@@ -4,6 +4,7 @@ import io.github.jacobpeterson.tapeline.Length
 import io.github.jacobpeterson.tapeline.Precision
 import io.github.jacobpeterson.trimlab.layout.Layout
 import io.github.jacobpeterson.trimlab.model.LayerId
+import io.github.jacobpeterson.trimlab.model.Measurement
 import io.github.jacobpeterson.trimlab.model.trim.BuiltIn
 import io.github.jacobpeterson.trimlab.scene.Axis
 import io.github.jacobpeterson.trimlab.scene.Point
@@ -85,7 +86,7 @@ private fun raise(
     grid: Precision,
 ): Handle =
     Handle(
-        id = HandleId.BuiltInHeight(layer),
+        id = HandleId.Of(layer, Measurement.BUILT_IN_HEIGHT),
         axis = Axis.VERTICAL,
         at = Point(builtIn.left + builtIn.width / 2, builtIn.top),
         value = builtIn.top,
@@ -104,7 +105,7 @@ private fun Layout.raiseCabinets(
     val highest = if (builtIn.hasShelves) builtIn.height - BuiltIn.LeastHeight else ceiling
     val inLine = others.filter { it.hasCabinets }.map { it.cabinetHeight } + openings.map { it.bottom }
     return Handle(
-        id = HandleId.CabinetHeight(layer),
+        id = HandleId.Of(layer, Measurement.CABINET_HEIGHT),
         axis = Axis.VERTICAL,
         at = Point(builtIn.left + builtIn.width / CABINET_GRIP_SHARE, builtIn.cabinetHeight),
         value = builtIn.cabinetHeight,

@@ -27,6 +27,7 @@ import androidx.compose.ui.unit.Density
 import androidx.compose.ui.unit.dp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import io.github.jacobpeterson.tapeline.Length
+import io.github.jacobpeterson.trimlab.model.Measurement
 import io.github.jacobpeterson.trimlab.model.trim.TrimKind
 import io.github.jacobpeterson.trimlab.scene.Axis
 import io.github.jacobpeterson.trimlab.scene.handles.HandleId
@@ -57,16 +58,16 @@ class ReadmeGif {
             hold(PAUSE)
 
             add(TrimKind.PICTURE_FRAME)
-            drag(viewModel, HandleId.SideMargin(viewModel.selected()), Length.inches(8))
-            drag(viewModel, HandleId.BoxGap(viewModel.selected()), Length.inches(4))
+            drag(viewModel, HandleId.Of(viewModel.selected(), Measurement.SIDE_MARGIN), Length.inches(8))
+            drag(viewModel, HandleId.Of(viewModel.selected(), Measurement.BOX_GAP), Length.inches(4))
             repeat(3) { tap { onNodeWithContentDescription("Undo") } }
 
             add(TrimKind.BOARD_AND_BATTEN)
-            drag(viewModel, HandleId.BattenSpacing(viewModel.selected()), Length.inches(8))
+            drag(viewModel, HandleId.Of(viewModel.selected(), Measurement.BATTEN_SPACING), Length.inches(8))
 
             add(TrimKind.SHIPLAP)
             tap { onNodeWithText("Above rail").scrolledTo(this) }
-            drag(viewModel, HandleId.BoardFace(viewModel.selected()), Length.inches(3))
+            drag(viewModel, HandleId.Of(viewModel.selected(), Measurement.BOARD_FACE), Length.inches(3))
 
             onNodeWithContentDescription("More").performClick()
             mainClock.advanceTimeBy(PAUSE)

@@ -12,6 +12,7 @@ import androidx.compose.ui.test.ExperimentalTestApi
 import androidx.compose.ui.test.v2.runComposeUiTest
 import androidx.compose.ui.unit.dp
 import io.github.jacobpeterson.tapeline.Length
+import io.github.jacobpeterson.trimlab.model.Measurement
 import io.github.jacobpeterson.trimlab.scene.handles.HandleId
 import io.github.jacobpeterson.trimlab.ui.ComposeUiTest
 import io.github.jacobpeterson.trimlab.ui.SampleDesigns
@@ -57,7 +58,7 @@ class FinishedPictureTest : ComposeUiTest() {
             letTimePass()
             assertEquals(1, painter.pictures)
 
-            val rail = HandleId.ChairRailHeight(SampleDesigns.chairRail)
+            val rail = HandleId.Of(SampleDesigns.chairRail, Measurement.RAIL_CENTER_HEIGHT)
             for (inches in 33L..36L) {
                 state = SampleDesigns.dragging(design, rail, Length.inches(inches))
                 letTimePass()

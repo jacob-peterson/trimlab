@@ -20,7 +20,7 @@ import kotlin.test.assertNull
 class PanelTopDragTest {
     private val wall = Wall(Length.feetAndInches(12), Length.feetAndInches(8))
     private val panel = LayerId("panel")
-    private val top = HandleId.PanelTop(panel)
+    private val top = HandleId.Of(panel, Measurement.PANEL_HEIGHT)
     private val wainscots = listOf(BoardAndBatten.forWall(wall), BeadBoard.forWall(wall))
 
     private fun editing(spec: WainscotSpec) =

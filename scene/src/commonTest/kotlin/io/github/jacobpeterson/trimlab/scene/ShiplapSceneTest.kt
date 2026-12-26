@@ -4,6 +4,7 @@ import io.github.jacobpeterson.tapeline.Length
 import io.github.jacobpeterson.tapeline.Precision
 import io.github.jacobpeterson.trimlab.layout.Rect
 import io.github.jacobpeterson.trimlab.model.LayerId
+import io.github.jacobpeterson.trimlab.model.Measurement
 import io.github.jacobpeterson.trimlab.model.Rgb
 import io.github.jacobpeterson.trimlab.model.TrimLayer
 import io.github.jacobpeterson.trimlab.model.UnitSystem
@@ -53,7 +54,7 @@ class ShiplapSceneTest {
         assertEquals(
             listOf(
                 Handle(
-                    id = HandleId.BoardFace(LayerId("shiplap")),
+                    id = HandleId.Of(LayerId("shiplap"), Measurement.BOARD_FACE),
                     axis = Axis.VERTICAL,
                     at = Point(Length.inches(20), Length.inches(6)),
                     value = Length.inches(6),

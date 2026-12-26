@@ -18,6 +18,7 @@ import io.github.jacobpeterson.tapeline.Length
 import io.github.jacobpeterson.trimlab.editor.EditorState
 import io.github.jacobpeterson.trimlab.layout.Rect
 import io.github.jacobpeterson.trimlab.model.LayerId
+import io.github.jacobpeterson.trimlab.model.Measurement
 import io.github.jacobpeterson.trimlab.model.OpeningId
 import io.github.jacobpeterson.trimlab.scene.Axis
 import io.github.jacobpeterson.trimlab.scene.Point
@@ -158,7 +159,8 @@ internal fun HandleId.grabbable(
         HandleId.WallWidth, HandleId.WallHeight -> grabsWall
         is HandleId.OpeningPosition -> true
         is HandleId.OfOpening -> opening == selectedOpening
-        is HandleId.BaseboardHeight, is HandleId.CrownDrop, is HandleId.PanelTop -> layer == selected
+        is HandleId.CrownDrop -> layer == selected
+        is HandleId.Of -> layer == selected || measurement !in GrabbedOnceSelected
         else -> true
     }
 
@@ -211,3 +213,4 @@ internal suspend fun PointerInputScope.pinches(
 internal fun Offset.toScreenPoint() = ScreenPoint(x, y)
 
 private val SnapPull = 8.dp
+private val GrabbedOnceSelected = setOf(Measurement.BASEBOARD_HEIGHT, Measurement.PANEL_HEIGHT)

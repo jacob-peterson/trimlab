@@ -42,7 +42,7 @@ class WallEditorTest {
     private val rail = ChairRail(centerHeight = Length.inches(32), railHeight = Length.inches(3))
     private val red = Rgb(0xAA0000)
     private val railed = empty.copy(layers = listOf(TrimLayer(LayerId("rail"), rail, red)))
-    private val railHandle = HandleId.ChairRailHeight(LayerId("rail"))
+    private val railHandle = HandleId.Of(LayerId("rail"), Measurement.RAIL_CENTER_HEIGHT)
     private val pull = Length.inches(1)
     private val oneThird = Guide.FromStandard(ChairRail.StandardCenterHeight, Length.inches(32))
 
@@ -820,7 +820,7 @@ class WallEditorTest {
     fun aHandleTheSceneDoesNotHaveCannotBeDragged() =
         runTest {
             val editor = WallEditor(railed)
-            val missing = HandleId.ChairRailHeight(LayerId("crown"))
+            val missing = HandleId.Of(LayerId("crown"), Measurement.RAIL_CENTER_HEIGHT)
 
             editor.state.test {
                 skipItems(1)

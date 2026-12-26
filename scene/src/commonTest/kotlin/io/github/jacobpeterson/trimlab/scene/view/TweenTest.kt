@@ -4,6 +4,7 @@ import io.github.jacobpeterson.tapeline.Length
 import io.github.jacobpeterson.tapeline.Precision
 import io.github.jacobpeterson.trimlab.layout.Rect
 import io.github.jacobpeterson.trimlab.model.LayerId
+import io.github.jacobpeterson.trimlab.model.Measurement
 import io.github.jacobpeterson.trimlab.model.Rgb
 import io.github.jacobpeterson.trimlab.scene.Axis
 import io.github.jacobpeterson.trimlab.scene.Point
@@ -56,7 +57,7 @@ class TweenTest {
 
         fun rail(at: Long) =
             Handle(
-                HandleId.ChairRailHeight(layer),
+                HandleId.Of(layer, Measurement.RAIL_CENTER_HEIGHT),
                 Axis.VERTICAL,
                 Point(Length.inches(50), Length.inches(at)),
                 Length.inches(at),
