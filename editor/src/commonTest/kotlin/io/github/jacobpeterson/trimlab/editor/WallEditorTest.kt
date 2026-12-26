@@ -386,9 +386,9 @@ class WallEditorTest {
         val editor = WallEditor(railed.copy(layers = railed.layers + frames))
         val before = editor.state.value
 
-        editor.setProfile(LayerId("rail"), Profile.BEVELED)
-        editor.setProfile(LayerId("frames"), Profile.BEVELED)
-        editor.setProfile(LayerId("missing"), Profile.BEVELED)
+        val rail = before.design.layer(LayerId("rail"))?.spec as ChairRail
+        editor.setSpec(LayerId("rail"), rail.withProfile(Profile.BEVELED))
+        editor.setSpec(LayerId("missing"), rail.withProfile(Profile.BEVELED))
 
         val after = editor.state.value
         assertEquals(
@@ -1075,7 +1075,7 @@ class WallEditorTest {
                 .single()
                 .id
 
-        editor.setMantelStyle(mantel, MantelStyle.BEAM)
+        editor.setSpec(mantel, Mantel.of(MantelStyle.SURROUND, Profile.ROUNDED).withStyle(MantelStyle.BEAM))
 
         assertEquals(
             Mantel.of(MantelStyle.BEAM, Profile.ROUNDED),

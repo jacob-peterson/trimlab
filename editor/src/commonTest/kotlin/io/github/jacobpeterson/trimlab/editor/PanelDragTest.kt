@@ -286,7 +286,7 @@ class PanelDragTest {
             )
         val editor = WallEditor(design)
 
-        editor.setRegion(frames, Region.ABOVE_RAIL)
+        editor.setSpec(frames, editor.frame.withRegion(Region.ABOVE_RAIL))
 
         assertEquals(Region.ABOVE_RAIL, editor.frame.region)
         assertTrue(editor.frame.upperRowHeights.single() > Length.inches(10))
@@ -295,7 +295,7 @@ class PanelDragTest {
     }
 
     @Test
-    fun shiplapBalanceChangesAndRunsHaveNoRegion() {
+    fun aLayerChangesItsSettingsButNotItsKind() {
         val shiplap = LayerId("shiplap")
         val rail = LayerId("rail")
         val editor =
@@ -310,9 +310,9 @@ class PanelDragTest {
                 ),
             )
 
-        editor.setBalance(shiplap, Balance.TOP)
-        editor.setRegion(rail, Region.ABOVE_RAIL)
-        editor.setBalance(rail, Balance.TOP)
+        val toppedOff = Shiplap.forWall(wall).copy(balance = Balance.TOP)
+        editor.setSpec(shiplap, toppedOff)
+        editor.setSpec(rail, toppedOff)
 
         assertEquals(
             Balance.TOP,

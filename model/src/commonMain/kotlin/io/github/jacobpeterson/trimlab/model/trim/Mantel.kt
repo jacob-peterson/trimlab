@@ -47,6 +47,8 @@ data class Mantel(
             }
         }
 
+    fun withStyle(style: MantelStyle): Mantel = of(style, profile)
+
     override fun withProfile(profile: Profile): Mantel = copy(profile = profile)
 
     override fun withMeasurement(

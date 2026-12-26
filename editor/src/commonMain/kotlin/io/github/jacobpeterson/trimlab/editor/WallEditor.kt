@@ -24,18 +24,13 @@ import io.github.jacobpeterson.trimlab.model.freshLayerId
 import io.github.jacobpeterson.trimlab.model.measurementsOf
 import io.github.jacobpeterson.trimlab.model.newOpening
 import io.github.jacobpeterson.trimlab.model.repainted
+import io.github.jacobpeterson.trimlab.model.settled
 import io.github.jacobpeterson.trimlab.model.spanOf
 import io.github.jacobpeterson.trimlab.model.style.WallStyle
-import io.github.jacobpeterson.trimlab.model.trim.Balance
 import io.github.jacobpeterson.trimlab.model.trim.Mantel
-import io.github.jacobpeterson.trimlab.model.trim.MantelStyle
-import io.github.jacobpeterson.trimlab.model.trim.MoldingSpec
 import io.github.jacobpeterson.trimlab.model.trim.PanelSpec
 import io.github.jacobpeterson.trimlab.model.trim.PictureFrame
-import io.github.jacobpeterson.trimlab.model.trim.Profile
-import io.github.jacobpeterson.trimlab.model.trim.Region
 import io.github.jacobpeterson.trimlab.model.trim.Shelves
-import io.github.jacobpeterson.trimlab.model.trim.Shiplap
 import io.github.jacobpeterson.trimlab.model.trim.TrimSpec
 import io.github.jacobpeterson.trimlab.model.trim.WainscotSpec
 import io.github.jacobpeterson.trimlab.model.validate
@@ -186,25 +181,15 @@ class WallEditor(
         edit(design.withMeasurement(layer, measurement, value) ?: return)
     }
 
-    fun setRegion(
+    fun setSpec(
         layer: LayerId,
-        region: Region,
+        spec: TrimSpec,
     ) {
-        edit(design.withSpec(layer) { (it as? PanelSpec)?.withRegion(region) } ?: return)
-    }
-
-    fun setBalance(
-        layer: LayerId,
-        balance: Balance,
-    ) {
-        edit(design.withSpec(layer) { (it as? Shiplap)?.copy(balance = balance) } ?: return)
-    }
-
-    fun setProfile(
-        layer: LayerId,
-        profile: Profile,
-    ) {
-        edit(design.withSpec(layer) { (it as? MoldingSpec)?.withProfile(profile) } ?: return)
+        val next =
+            design.withSpec(layer) { before ->
+                spec.takeIf { it.kind == before.kind }?.let { design.settled(before, it) }
+            }
+        if (next != null && next != design) edit(next)
     }
 
     fun setBoxRows(
@@ -425,26 +410,6 @@ private fun WallDesign.withLowerWall(
     color: Rgb = lowerWallColor ?: wallColor,
     finish: WallFinish = if (lowerWallColor == null) wallFinish else lowerWallFinish,
 ) = copy(lowerWallColor = color, lowerWallFinish = finish)
-
-fun WallEditor.setMantelStyle(
-    layer: LayerId,
-    style: MantelStyle,
-) {
-    val design = state.value.design
-    edit(design.withSpec(layer) { (it as? Mantel)?.let { mantel -> Mantel.of(style, mantel.profile) } } ?: return)
-}
-
-fun WallEditor.setShelfCount(
-    layer: LayerId,
-    count: Int,
-) {
-    val design = state.value.design
-    val next =
-        design.withShelves(layer) { it.withCount(count, design.wall) }
-            ?: design.withBuiltIn(layer) { it.withShelves(count) }
-            ?: return
-    if (next != design) edit(next)
-}
 
 fun WallEditor.setPhotoLight(light: PhotoLight) = edit(state.value.design.copy(photoLight = light))
 

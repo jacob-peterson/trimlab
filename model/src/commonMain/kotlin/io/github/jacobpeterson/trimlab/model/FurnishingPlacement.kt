@@ -9,9 +9,20 @@ import io.github.jacobpeterson.trimlab.model.trim.Sconces
 import io.github.jacobpeterson.trimlab.model.trim.SpeakerStyle
 import io.github.jacobpeterson.trimlab.model.trim.Speakers
 import io.github.jacobpeterson.trimlab.model.trim.Television
+import io.github.jacobpeterson.trimlab.model.trim.TrimSpec
 import io.github.jacobpeterson.trimlab.model.trim.Vase
 import io.github.jacobpeterson.trimlab.model.trim.WallArt
 import io.github.jacobpeterson.trimlab.model.trim.centredOn
+
+fun WallDesign.settled(
+    before: TrimSpec,
+    after: TrimSpec,
+): TrimSpec =
+    when {
+        before is Speakers && after is Speakers && before.style != after.style -> arranged(after)
+        before is FurnishingSpec && after is FurnishingSpec -> inPlaceOf(before, after)
+        else -> after
+    }
 
 fun WallDesign.arranged(speakers: Speakers): Speakers {
     val television = layers.firstNotNullOfOrNull { it.spec as? Television }

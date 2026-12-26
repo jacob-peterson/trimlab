@@ -21,6 +21,7 @@ import androidx.compose.ui.unit.dp
 import io.github.jacobpeterson.tapeline.Length
 import io.github.jacobpeterson.tapeline.MeasurementFormat
 import io.github.jacobpeterson.tapeline.format
+import io.github.jacobpeterson.trimlab.cutlist.Surface
 import io.github.jacobpeterson.trimlab.editor.EditorState
 import io.github.jacobpeterson.trimlab.model.Opening
 import io.github.jacobpeterson.trimlab.model.OpeningKind
@@ -72,7 +73,7 @@ internal fun OpeningSettings(
         }
         opening.kind.colorLabel?.takeIf { opening.borderFinish?.ownColor == null }?.let { label ->
             ColorPicker(label, opening.color, {
-                onAction(EditorAction.SetOpeningColor(opening.id, it))
+                onAction(EditorAction.SetColor(Surface.Opening(opening.id), it))
             }, contentPadding = contentPadding)
         }
         TextButton(onClick = onDelete, modifier = Modifier.align(Alignment.End).padding(contentPadding)) {

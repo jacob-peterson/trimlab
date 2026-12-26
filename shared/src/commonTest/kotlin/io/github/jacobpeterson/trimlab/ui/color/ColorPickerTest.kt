@@ -24,6 +24,7 @@ import androidx.compose.ui.test.performTextReplacement
 import androidx.compose.ui.test.performTouchInput
 import androidx.compose.ui.test.v2.runComposeUiTest
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
+import io.github.jacobpeterson.trimlab.cutlist.Surface
 import io.github.jacobpeterson.trimlab.model.Finish
 import io.github.jacobpeterson.trimlab.model.Rgb
 import io.github.jacobpeterson.trimlab.model.TrimLayer
@@ -245,7 +246,7 @@ class ColorPickerTest : ComposeUiTest() {
             val viewModel = showPickers()
             onNodeWithText("Greige").assertExists()
 
-            viewModel.onAction(EditorAction.SetWallColor(Rgb(0x123456)))
+            viewModel.onAction(EditorAction.SetColor(Surface.Wall, Rgb(0x123456)))
             waitForIdle()
 
             onNodeWithText("#123456").assertExists()

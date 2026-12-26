@@ -3,7 +3,6 @@ package io.github.jacobpeterson.trimlab.ui
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
 import io.github.jacobpeterson.tapeline.Length
-import io.github.jacobpeterson.trimlab.cutlist.Surface
 import io.github.jacobpeterson.trimlab.data.DEFAULT_DESIGN_NAME
 import io.github.jacobpeterson.trimlab.data.DesignStore
 import io.github.jacobpeterson.trimlab.data.SavedDesign
@@ -12,17 +11,10 @@ import io.github.jacobpeterson.trimlab.editor.WallEditor
 import io.github.jacobpeterson.trimlab.editor.applyStyle
 import io.github.jacobpeterson.trimlab.editor.cancelScrub
 import io.github.jacobpeterson.trimlab.editor.endScrub
-import io.github.jacobpeterson.trimlab.editor.setBayCount
 import io.github.jacobpeterson.trimlab.editor.setBorderFinish
-import io.github.jacobpeterson.trimlab.editor.setBuiltInStyle
 import io.github.jacobpeterson.trimlab.editor.setFinish
-import io.github.jacobpeterson.trimlab.editor.setFurnishing
 import io.github.jacobpeterson.trimlab.editor.setLowerWallFinish
-import io.github.jacobpeterson.trimlab.editor.setMantelStyle
 import io.github.jacobpeterson.trimlab.editor.setPhotoLight
-import io.github.jacobpeterson.trimlab.editor.setShelfContents
-import io.github.jacobpeterson.trimlab.editor.setShelfCount
-import io.github.jacobpeterson.trimlab.editor.setSpeakerStyle
 import io.github.jacobpeterson.trimlab.editor.setUnits
 import io.github.jacobpeterson.trimlab.editor.setWallFinish
 import io.github.jacobpeterson.trimlab.model.PhotoCorners
@@ -115,29 +107,17 @@ class WallEditorViewModel(
             is EditorAction.SetPhotoCorners -> setPhotoCorners(action.corners)
             is EditorAction.SetPhotoForeground -> setPhotoForeground(action.foreground)
             is EditorAction.SetPhotoLight -> editor.setPhotoLight(action.light)
+            is EditorAction.SetColor -> editor.setColor(action.surface, action.color)
+            is EditorAction.SetSpec -> editor.setSpec(action.layer, action.spec)
             is EditorAction.SetOverPhoto -> editor.setOverPhoto(action.surface, action.shown)
             is EditorAction.SetUnits -> editor.setUnits(action.units)
-            is EditorAction.SetWallColor -> editor.setColor(Surface.Wall, action.color)
-            is EditorAction.SetLowerWallColor -> editor.setColor(Surface.LowerWall, action.color)
-            is EditorAction.SetShelfCount -> editor.setShelfCount(action.layer, action.count)
-            is EditorAction.SetBuiltInStyle -> editor.setBuiltInStyle(action.layer, action.style)
-            is EditorAction.SetShelfContents -> editor.setShelfContents(action.layer, action.contents)
-            is EditorAction.SetBayCount -> editor.setBayCount(action.layer, action.count)
-            is EditorAction.SetSpeakerStyle -> editor.setSpeakerStyle(action.layer, action.style)
-            is EditorAction.SetFurnishing -> editor.setFurnishing(action.layer, action.furnishing)
-            is EditorAction.SetMantelStyle -> editor.setMantelStyle(action.layer, action.style)
             is EditorAction.SetWallFinish -> editor.setWallFinish(action.finish)
             is EditorAction.SetLowerWallFinish -> editor.setLowerWallFinish(action.finish)
             is EditorAction.SelectOpening -> editor.selectOpening(action.opening)
             is EditorAction.SetBorderFinish -> editor.setBorderFinish(action.opening, action.finish)
-            is EditorAction.SetOpeningColor -> editor.setColor(Surface.Opening(action.opening), action.color)
             is EditorAction.SetHandle -> editor.setHandle(action.handle, action.to)
-            is EditorAction.SetLayerColor -> editor.setColor(Surface.Layer(action.layer), action.color)
             is EditorAction.SetLayerFinish -> editor.setFinish(action.layer, action.finish)
             is EditorAction.SetMeasurement -> editor.setMeasurement(action.layer, action.measurement, action.value)
-            is EditorAction.SetRegion -> editor.setRegion(action.layer, action.region)
-            is EditorAction.SetBalance -> editor.setBalance(action.layer, action.balance)
-            is EditorAction.SetProfile -> editor.setProfile(action.layer, action.profile)
             is EditorAction.SetBoxRows -> editor.setBoxRows(action.layer, action.rows)
             is EditorAction.BeginDrag -> editor.beginDrag(action.handle)
             is EditorAction.DragTo -> editor.dragTo(action.handle, action.value, action.pull, action.across)

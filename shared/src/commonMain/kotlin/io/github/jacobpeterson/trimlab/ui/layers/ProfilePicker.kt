@@ -57,7 +57,7 @@ internal fun ProfilePicker(
             spec.mostCommonProfiles.forEach { profile ->
                 val selected = profile == spec.profile
                 ProfileOption(profile, spec.iconFor(profile), selected, if (selected) shownFirst else Modifier) {
-                    if (!selected) onAction(EditorAction.SetProfile(layer.id, profile))
+                    if (!selected) onAction(EditorAction.SetSpec(layer.id, spec.withProfile(profile)))
                 }
             }
         }

@@ -55,7 +55,7 @@ internal fun ShelfCountStepper(
         "Shelves",
         shelves.count,
         shelves.mostOn(state.design.wall),
-        { onAction(EditorAction.SetShelfCount(layer.id, it)) },
+        { onAction(EditorAction.SetSpec(layer.id, shelves.withCount(it, state.design.wall))) },
         modifier,
     )
 }
@@ -67,10 +67,12 @@ internal fun BuiltInCountSteppers(
     onAction: (EditorAction) -> Unit,
     modifier: Modifier = Modifier,
 ) = Column(modifier, verticalArrangement = Arrangement.spacedBy(12.dp)) {
-    CountStepper("Sections", builtIn.bays, builtIn.mostBays, { onAction(EditorAction.SetBayCount(layer, it)) })
+    CountStepper("Sections", builtIn.bays, builtIn.mostBays, {
+        onAction(EditorAction.SetSpec(layer, builtIn.withBays(it)))
+    })
     if (builtIn.hasShelves) {
         CountStepper("Shelves", builtIn.shelves, builtIn.mostShelves, {
-            onAction(EditorAction.SetShelfCount(layer, it))
+            onAction(EditorAction.SetSpec(layer, builtIn.withShelves(it)))
         })
     }
 }

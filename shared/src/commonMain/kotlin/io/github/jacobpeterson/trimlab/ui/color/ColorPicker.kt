@@ -34,6 +34,7 @@ import androidx.compose.ui.semantics.selected
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
+import io.github.jacobpeterson.trimlab.cutlist.Surface
 import io.github.jacobpeterson.trimlab.editor.EditorState
 import io.github.jacobpeterson.trimlab.model.Rgb
 import io.github.jacobpeterson.trimlab.model.TrimLayer
@@ -98,7 +99,7 @@ fun WallColorPicker(
     Column(modifier, verticalArrangement = Arrangement.spacedBy(12.dp)) {
         if (design.wallFinish.ownColor == null) {
             ColorPicker(if (railed) "Wall above rail" else "Wall color", design.wallColor, {
-                onAction(EditorAction.SetWallColor(it))
+                onAction(EditorAction.SetColor(Surface.Wall, it))
             }, contentPadding = contentPadding)
         }
         WallFinishPicker(if (railed) "Finish above rail" else "Wall finish", design.wallFinish, design.wallColor, {
@@ -111,7 +112,7 @@ fun WallColorPicker(
             ColorPicker(
                 "Wall below rail",
                 lower?.color ?: design.wallColor,
-                { onAction(EditorAction.SetLowerWallColor(it)) },
+                { onAction(EditorAction.SetColor(Surface.LowerWall, it)) },
                 contentPadding = contentPadding,
             )
         }

@@ -92,7 +92,7 @@ class FurnishingDragTest {
         editor.addLayer(WallArt.forWall(wall))
         val layer = LayerId("wall-art")
         val before = furnishing(layer) as WallArt
-        editor.setFurnishing(layer, before.withPicture(ArtPicture.ROUND_MIRROR))
+        editor.setSpec(layer, before.withPicture(ArtPicture.ROUND_MIRROR))
 
         val after = furnishing(layer) as WallArt
         assertEquals(ArtPicture.ROUND_MIRROR, after.picture)
@@ -103,7 +103,7 @@ class FurnishingDragTest {
 
     @Test
     fun aPairOfTowersStaysOnTheFloorAndSpreadsApart() {
-        editor.setSpeakerStyle(speakers, SpeakerStyle.TOWERS)
+        editor.setSpec(speakers, (furnishing(speakers) as Speakers).copy(style = SpeakerStyle.TOWERS))
         val before = furnishing(speakers) as Speakers
 
         assertFalse(HandleId.FurnishingHeight(speakers) in handleIds())

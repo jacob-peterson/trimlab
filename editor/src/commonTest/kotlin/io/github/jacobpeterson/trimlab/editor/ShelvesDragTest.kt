@@ -77,7 +77,7 @@ class ShelvesDragTest {
 
     @Test
     fun draggingTheLowestShelfSpreadsThemUnderTheTopOne() {
-        editor.setShelfCount(layer.id, 3)
+        editor.setSpec(layer.id, shelves.withCount(3, wall))
         val top = shelves.top
 
         drag(HandleId.ShelfGap(layer.id), shelves.bottom - Length.inches(6))
@@ -88,7 +88,7 @@ class ShelvesDragTest {
 
     @Test
     fun aSingleShelfHasNoSpacingToDrag() {
-        editor.setShelfCount(layer.id, 1)
+        editor.setSpec(layer.id, shelves.withCount(1, wall))
 
         val handles =
             editor.state.value.scene.handles

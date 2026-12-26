@@ -23,6 +23,7 @@ import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
 import io.github.jacobpeterson.tapeline.MeasurementFormat
 import io.github.jacobpeterson.tapeline.format
+import io.github.jacobpeterson.trimlab.cutlist.Surface
 import io.github.jacobpeterson.trimlab.editor.EditorState
 import io.github.jacobpeterson.trimlab.model.Finish
 import io.github.jacobpeterson.trimlab.model.LayerId
@@ -76,7 +77,7 @@ internal fun LayerSettings(
                         MantelStyle.entries,
                         spec.style,
                         { it.displayName },
-                    ) { onAction(EditorAction.SetMantelStyle(layer.id, it)) }
+                    ) { onAction(EditorAction.SetSpec(layer.id, spec.withStyle(it))) }
                 }
             }
             if (spec is BuiltIn) {
@@ -85,7 +86,7 @@ internal fun LayerSettings(
                         BuiltInStyle.entries,
                         spec.style,
                         { it.displayName },
-                    ) { onAction(EditorAction.SetBuiltInStyle(layer.id, it)) }
+                    ) { onAction(EditorAction.SetSpec(layer.id, spec.withStyle(it))) }
                 }
                 BuiltInCountSteppers(layer.id, spec, onAction)
                 if (spec.hasShelves) {
@@ -94,7 +95,7 @@ internal fun LayerSettings(
                             ShelfContents.entries,
                             spec.contents,
                             { it.displayName },
-                        ) { onAction(EditorAction.SetShelfContents(layer.id, it)) }
+                        ) { onAction(EditorAction.SetSpec(layer.id, spec.copy(contents = it))) }
                     }
                 }
             }
@@ -104,11 +105,11 @@ internal fun LayerSettings(
                         SpeakerStyle.entries,
                         spec.style,
                         { it.displayName },
-                    ) { onAction(EditorAction.SetSpeakerStyle(layer.id, it)) }
+                    ) { onAction(EditorAction.SetSpec(layer.id, spec.copy(style = it))) }
                 }
             }
             if (spec is FurnishingSpec && spec.hasLooks) {
-                FurnishingLooks(spec, layer.finish) { onAction(EditorAction.SetFurnishing(layer.id, it)) }
+                FurnishingLooks(spec, layer.finish) { onAction(EditorAction.SetSpec(layer.id, it)) }
             }
             ShelfCountStepper(state, layer, onAction)
             val values =
@@ -156,7 +157,7 @@ internal fun LayerSettings(
                         Region.entries,
                         spec.region,
                         { it.label },
-                    ) { onAction(EditorAction.SetRegion(layer.id, it)) }
+                    ) { onAction(EditorAction.SetSpec(layer.id, spec.withRegion(it))) }
                 }
             }
             if (spec is Shiplap) {
@@ -165,7 +166,7 @@ internal fun LayerSettings(
                         Balance.entries,
                         spec.balance,
                         { it.label },
-                    ) { onAction(EditorAction.SetBalance(layer.id, it)) }
+                    ) { onAction(EditorAction.SetSpec(layer.id, spec.copy(balance = it))) }
                 }
             }
             if (stocks.isNotEmpty()) {
@@ -191,7 +192,7 @@ internal fun LayerSettings(
         }
         ProfilePicker(layer, onAction, contentPadding = contentPadding)
         ColorPicker("Color", (layer.finish as? Finish.Painted)?.color, {
-            onAction(EditorAction.SetLayerColor(layer.id, it))
+            onAction(EditorAction.SetColor(Surface.Layer(layer.id), it))
         }, contentPadding = contentPadding)
         WoodPicker(layer.finish, {
             onAction(EditorAction.SetLayerFinish(layer.id, it))

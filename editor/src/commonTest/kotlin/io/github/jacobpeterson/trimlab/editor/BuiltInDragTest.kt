@@ -65,8 +65,8 @@ class BuiltInDragTest {
 
     @Test
     fun fillingTheShelvesIsOneStepAndSurvivesAnotherStyle() {
-        editor.setShelfContents(layer, ShelfContents.STYLED)
-        editor.setBuiltInStyle(layer, BuiltInStyle.BOOKCASE)
+        editor.setSpec(layer, builtIn.copy(contents = ShelfContents.STYLED))
+        editor.setSpec(layer, builtIn.withStyle(BuiltInStyle.BOOKCASE))
         assertEquals(ShelfContents.STYLED, builtIn.contents)
 
         editor.undo()
@@ -76,7 +76,7 @@ class BuiltInDragTest {
 
     @Test
     fun cabinetsAloneHaveNoShelvesToRaise() {
-        editor.setBuiltInStyle(layer, BuiltInStyle.CABINETS)
+        editor.setSpec(layer, builtIn.withStyle(BuiltInStyle.CABINETS))
 
         assertFalse(
             HandleId.Of(layer, Measurement.BUILT_IN_HEIGHT) in

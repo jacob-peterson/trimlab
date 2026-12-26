@@ -15,14 +15,6 @@ import io.github.jacobpeterson.trimlab.model.Wall
 import io.github.jacobpeterson.trimlab.model.WallFinish
 import io.github.jacobpeterson.trimlab.model.WallPhoto
 import io.github.jacobpeterson.trimlab.model.style.WallStyle
-import io.github.jacobpeterson.trimlab.model.trim.Balance
-import io.github.jacobpeterson.trimlab.model.trim.BuiltInStyle
-import io.github.jacobpeterson.trimlab.model.trim.FurnishingSpec
-import io.github.jacobpeterson.trimlab.model.trim.MantelStyle
-import io.github.jacobpeterson.trimlab.model.trim.Profile
-import io.github.jacobpeterson.trimlab.model.trim.Region
-import io.github.jacobpeterson.trimlab.model.trim.ShelfContents
-import io.github.jacobpeterson.trimlab.model.trim.SpeakerStyle
 import io.github.jacobpeterson.trimlab.model.trim.TrimSpec
 import io.github.jacobpeterson.trimlab.scene.handles.HandleId
 import io.github.jacobpeterson.trimlab.scene.view.WallHole
@@ -98,6 +90,16 @@ sealed interface EditorAction {
         val light: PhotoLight,
     ) : EditorAction
 
+    data class SetColor(
+        val surface: Surface,
+        val color: Rgb,
+    ) : EditorAction
+
+    data class SetSpec(
+        val layer: LayerId,
+        val spec: TrimSpec,
+    ) : EditorAction
+
     data class SetOverPhoto(
         val surface: Surface,
         val shown: Boolean,
@@ -105,49 +107,6 @@ sealed interface EditorAction {
 
     data class SetUnits(
         val units: UnitSystem,
-    ) : EditorAction
-
-    data class SetWallColor(
-        val color: Rgb,
-    ) : EditorAction
-
-    data class SetLowerWallColor(
-        val color: Rgb,
-    ) : EditorAction
-
-    data class SetShelfCount(
-        val layer: LayerId,
-        val count: Int,
-    ) : EditorAction
-
-    data class SetBuiltInStyle(
-        val layer: LayerId,
-        val style: BuiltInStyle,
-    ) : EditorAction
-
-    data class SetShelfContents(
-        val layer: LayerId,
-        val contents: ShelfContents,
-    ) : EditorAction
-
-    data class SetBayCount(
-        val layer: LayerId,
-        val count: Int,
-    ) : EditorAction
-
-    data class SetSpeakerStyle(
-        val layer: LayerId,
-        val style: SpeakerStyle,
-    ) : EditorAction
-
-    data class SetFurnishing(
-        val layer: LayerId,
-        val furnishing: FurnishingSpec,
-    ) : EditorAction
-
-    data class SetMantelStyle(
-        val layer: LayerId,
-        val style: MantelStyle,
     ) : EditorAction
 
     data class SetWallFinish(
@@ -167,19 +126,9 @@ sealed interface EditorAction {
         val finish: WallFinish?,
     ) : EditorAction
 
-    data class SetOpeningColor(
-        val opening: OpeningId,
-        val color: Rgb,
-    ) : EditorAction
-
     data class SetHandle(
         val handle: HandleId,
         val to: Length,
-    ) : EditorAction
-
-    data class SetLayerColor(
-        val layer: LayerId,
-        val color: Rgb,
     ) : EditorAction
 
     data class SetLayerFinish(
@@ -191,21 +140,6 @@ sealed interface EditorAction {
         val layer: LayerId,
         val measurement: Measurement,
         val value: Length,
-    ) : EditorAction
-
-    data class SetRegion(
-        val layer: LayerId,
-        val region: Region,
-    ) : EditorAction
-
-    data class SetBalance(
-        val layer: LayerId,
-        val balance: Balance,
-    ) : EditorAction
-
-    data class SetProfile(
-        val layer: LayerId,
-        val profile: Profile,
     ) : EditorAction
 
     data class SetBoxRows(
