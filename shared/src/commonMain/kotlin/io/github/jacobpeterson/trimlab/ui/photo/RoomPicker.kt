@@ -9,7 +9,6 @@ import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.aspectRatio
-import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.shape.RoundedCornerShape
@@ -51,16 +50,10 @@ private fun RoomCard(
 ) = Column(modifier.clip(RoundedCornerShape(8.dp)).clickable(role = Role.Button, onClick = onClick)) {
     val dispatcher = LocalPictureDispatcher.current
     val thumbnail by produceState<ImageBitmap?>(null, room) { value = withContext(dispatcher) { room.thumbnail() } }
-    Box(
-        Modifier
-            .fillMaxWidth()
-            .aspectRatio(THUMBNAIL_SHAPE)
-            .clip(RoundedCornerShape(8.dp))
-            .background(MaterialTheme.colorScheme.surfaceVariant),
-    ) {
-        thumbnail?.let {
-            Image(it, contentDescription = null, Modifier.fillMaxSize(), contentScale = ContentScale.Crop)
-        }
+    val frame = Modifier.fillMaxWidth().aspectRatio(THUMBNAIL_SHAPE).clip(RoundedCornerShape(8.dp))
+    when (val picture = thumbnail) {
+        null -> Box(frame.background(MaterialTheme.colorScheme.surfaceVariant))
+        else -> Image(picture, contentDescription = null, frame, contentScale = ContentScale.Crop)
     }
     Text(
         room.label,
