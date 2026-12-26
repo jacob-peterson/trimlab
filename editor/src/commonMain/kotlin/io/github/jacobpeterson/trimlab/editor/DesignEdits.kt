@@ -2,6 +2,7 @@ package io.github.jacobpeterson.trimlab.editor
 
 import io.github.jacobpeterson.tapeline.Length
 import io.github.jacobpeterson.tapeline.Precision
+import io.github.jacobpeterson.trimlab.layout.frameCornerOf
 import io.github.jacobpeterson.trimlab.layout.layout
 import io.github.jacobpeterson.trimlab.layout.wideColumnOf
 import io.github.jacobpeterson.trimlab.model.LayerId
@@ -52,7 +53,7 @@ internal fun WallDesign.moved(
         is HandleId.FurnishingHeight -> withFurnishing(handle.layer) { it.movedTo(bottom = to) }
         is HandleId.FurnishingWidth -> withFurnishing(handle.layer) { it.widenedTo((to - it.centre) * 2) }
         is HandleId.BoxCount -> withFrame(handle.layer) { it.widenedBy(to - from, wall.width) }
-        is HandleId.FrameCorner -> withFrame(handle.layer) { it.withCornerMoved(handle, to - from) }
+        is HandleId.FrameCorner -> withFrameCornerMoved(handle, to - from)
         is HandleId.WideColumn -> withWideColumnMoved(handle.layer, to - from)
         is HandleId.RowSplit -> withFrame(handle.layer) { it.withSplitMoved(handle.split, to - from) }
         is HandleId.OpeningPosition -> withOpening(handle.opening) { it.copy(left = to - it.width / 2) }
@@ -123,11 +124,20 @@ private fun WallDesign.withWideColumnsAsDrawn(): WallDesign {
     )
 }
 
-private fun PictureFrame.withCornerMoved(
+private fun WallDesign.withFrameCornerMoved(
     corner: HandleId.FrameCorner,
     by: Length,
-): PictureFrame =
-    if (corner.onLeft) withMargins(leftMargin + by, rightMargin) else withMargins(leftMargin, rightMargin - by)
+): WallDesign? =
+    withFrame(corner.layer) { frame ->
+        val place = layout().frameCornerOf(corner.layer, frame, corner.onLeft, corner.onTop) ?: return@withFrame null
+        val inwards = if (corner.onLeft) by else -by
+        val offsets = frame.offsets
+        when {
+            place.isBesideOpening -> frame.copy(offsets = offsets.copy(opening = offsets.opening + inwards))
+            corner.onLeft -> frame.withMargins(frame.leftMargin + inwards, frame.rightMargin)
+            else -> frame.withMargins(frame.leftMargin, frame.rightMargin + inwards)
+        }
+    }
 
 private fun WallDesign.withWideColumnMoved(
     layer: LayerId,

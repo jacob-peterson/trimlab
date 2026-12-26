@@ -48,6 +48,7 @@ import io.github.jacobpeterson.trimlab.model.trim.BuiltInStyle
 import io.github.jacobpeterson.trimlab.model.trim.Casing
 import io.github.jacobpeterson.trimlab.model.trim.ChairRail
 import io.github.jacobpeterson.trimlab.model.trim.Crown
+import io.github.jacobpeterson.trimlab.model.trim.FrameOffsets
 import io.github.jacobpeterson.trimlab.model.trim.FurnishingSpec
 import io.github.jacobpeterson.trimlab.model.trim.GridPanel
 import io.github.jacobpeterson.trimlab.model.trim.Mantel
@@ -290,6 +291,9 @@ private sealed interface SpecDocument {
         val upperRowHeights: List<Long>,
         val shift: Long = 0,
         val wideColumn: WideColumnDocument? = null,
+        val leftOffset: Long = 0,
+        val rightOffset: Long = 0,
+        val openingOffset: Long = 0,
     ) : PanelDocument
 
     @Serializable
@@ -538,8 +542,11 @@ private fun PanelSpec.panelDocument(): SpecDocument.PanelDocument =
                 region,
                 profile,
                 upperRowHeights.map { it.ticks },
-                shift.ticks,
+                offsets.shift.ticks,
                 wideColumn?.let { SpecDocument.WideColumnDocument(it.index, it.width.ticks) },
+                offsets.left.ticks,
+                offsets.right.ticks,
+                offsets.opening.ticks,
             )
         }
 
@@ -696,7 +703,7 @@ private fun SpecDocument.PanelDocument.panelSpec(): PanelSpec =
                 region,
                 profile,
                 upperRowHeights.map(::Length),
-                Length(shift),
+                FrameOffsets(Length(shift), Length(leftOffset), Length(rightOffset), Length(openingOffset)),
                 wideColumn?.let { WideColumn(it.index, Length(it.width)) },
             )
         }

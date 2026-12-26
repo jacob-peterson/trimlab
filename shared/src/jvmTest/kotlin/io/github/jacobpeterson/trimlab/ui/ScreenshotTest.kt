@@ -55,7 +55,9 @@ import io.github.jacobpeterson.trimlab.model.trim.Crown
 import io.github.jacobpeterson.trimlab.model.trim.FurnishingSpec
 import io.github.jacobpeterson.trimlab.model.trim.Mantel
 import io.github.jacobpeterson.trimlab.model.trim.MantelStyle
+import io.github.jacobpeterson.trimlab.model.trim.PictureFrame
 import io.github.jacobpeterson.trimlab.model.trim.Profile
+import io.github.jacobpeterson.trimlab.model.trim.Region
 import io.github.jacobpeterson.trimlab.model.trim.SconceStyle
 import io.github.jacobpeterson.trimlab.model.trim.Sconces
 import io.github.jacobpeterson.trimlab.model.trim.ShelfContents
@@ -227,6 +229,24 @@ class ScreenshotTest {
     fun aWideColumnSelected() =
         capture("wide-column", Phone, dark = false) {
             Design(SampleDesigns.state(SampleDesigns.wideColumnWall, selection = SampleDesigns.pictureFrames), it)
+        }
+
+    @Test
+    fun framesBesideADoor() =
+        capture("frames-beside-door", Phone, dark = false) {
+            val door = Opening(OpeningId("door"), OpeningKind.DOOR, Length.inches(3))
+            val frames =
+                PictureFrame
+                    .forWall(
+                        SampleDesigns.emptyWall.wall,
+                        Region.FULL_HEIGHT,
+                    ).withRows(2, Length.inches(91))
+            val wall =
+                SampleDesigns.emptyWall.copy(
+                    layers = listOf(TrimLayer(SampleDesigns.pictureFrames, frames, TrimLayer.DefaultColor)),
+                    openings = listOf(door),
+                )
+            Design(SampleDesigns.state(wall, selection = SampleDesigns.pictureFrames), it)
         }
 
     @Test

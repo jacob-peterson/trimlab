@@ -6,6 +6,7 @@ import io.github.jacobpeterson.trimlab.layout.Layout
 import io.github.jacobpeterson.trimlab.layout.Part
 import io.github.jacobpeterson.trimlab.layout.Rect
 import io.github.jacobpeterson.trimlab.layout.WideColumnPlace
+import io.github.jacobpeterson.trimlab.layout.framesReachAnOpening
 import io.github.jacobpeterson.trimlab.layout.wideColumnOf
 import io.github.jacobpeterson.trimlab.model.LayerId
 import io.github.jacobpeterson.trimlab.model.Measurement
@@ -27,8 +28,8 @@ internal fun Layout.pictureFrameHandles(grid: Precision): List<Handle> =
                     .toList()
             frame.handles(layer.id, rows, wideColumnOf(layer.id, frame), bounds, grid) +
                 frame.marginHandles(layer.id, rows, grid) +
-                frame.cornerHandles(layer.id, rows, bounds.width, grid) +
-                frame.placementHandles(layer.id, rows.first(), grid)
+                cornerHandles(layer.id, frame, grid) +
+                frame.placementHandles(layer.id, rows.first(), framesReachAnOpening(layer.id, frame), grid)
         }
 
 private fun PictureFrame.handles(
@@ -58,7 +59,7 @@ private fun PictureFrame.handles(
         ).equalTo(gap).let {
             it.copy(
                 rules = it.rules.copy(magnets = it.rules.magnets + studMarksIn(it.range)),
-                gripped = shift == Length.Zero,
+                gripped = leftMargin == sideMargin && rightMargin == sideMargin,
             )
         }
     return listOfNotNull(
@@ -104,7 +105,7 @@ private fun PictureFrame.gapHandle(
         axis = Axis.HORIZONTAL,
         at = at,
         value = gap,
-        range = step..maxOf(step, (widest - sideMargin * 2) / (boxCount - 1)),
+        range = step..maxOf(step, (widest - leftMargin - rightMargin) / (boxCount - 1)),
         rules = SnapRules(grid),
         span = span,
     ).equalTo(sideMargin)

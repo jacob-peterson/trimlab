@@ -4,6 +4,9 @@ import io.github.jacobpeterson.tapeline.Length
 import io.github.jacobpeterson.trimlab.layout.Rect
 import io.github.jacobpeterson.trimlab.model.LayerId
 import io.github.jacobpeterson.trimlab.model.Measurement
+import io.github.jacobpeterson.trimlab.model.Opening
+import io.github.jacobpeterson.trimlab.model.OpeningId
+import io.github.jacobpeterson.trimlab.model.OpeningKind
 import io.github.jacobpeterson.trimlab.model.TrimLayer
 import io.github.jacobpeterson.trimlab.model.UnitSystem
 import io.github.jacobpeterson.trimlab.model.Wall
@@ -529,6 +532,54 @@ class PanelDragTest {
         editor.setMeasurement(frames, Measurement.FRAMES_FROM_LEFT, Length.inches(50))
         assertEquals(Length.inches(50), editor.outline().left)
         assertEquals(Length.inches(130), editor.outline().right)
+    }
+
+    private fun editorBesideADoor(left: Length): WallEditor {
+        val door = Opening(OpeningId("door"), OpeningKind.DOOR, left)
+        val layer = TrimLayer(frames, PictureFrame.forWall(wall), TrimLayer.DefaultColor)
+        return WallEditor(WallDesign(wall, listOf(layer), UnitSystem.IMPERIAL, openings = listOf(door)))
+    }
+
+    private fun WallEditor.edge(
+        onLeft: Boolean,
+        onTop: Boolean,
+        by: Length,
+    ): Pair<List<Rect>, List<Rect>> {
+        val before = boxes()
+        drag(HandleId.FrameCorner(frames, onLeft, onTop), by)
+        endDrag()
+        return before to boxes()
+    }
+
+    @Test
+    fun theTopLeftCornerIsOnTheFrameOverADoorAndMovesOnlyThatFrame() {
+        for (left in listOf(Length.Zero, Length.inches(5))) {
+            val editor = editorBesideADoor(left)
+            val over = editor.boxes().minBy { it.left }
+            val corner =
+                editor.state.value.scene.handles
+                    .single { it.id == HandleId.FrameCorner(frames, onLeft = true, onTop = true) }
+            assertEquals(over.left to over.top, corner.at.x to corner.at.y)
+
+            val (before, after) = editor.edge(onLeft = true, onTop = true, by = Length.inches(6))
+
+            assertEquals(before.map { if (it == over) it.copy(left = it.left + Length.inches(6)) else it }, after)
+        }
+    }
+
+    @Test
+    fun theCornerBesideADoorMovesAwayFromItAndLeavesTheOthersAlone() {
+        val editor = editorBesideADoor(Length.Zero)
+
+        val (before, after) = editor.edge(onLeft = true, onTop = false, by = Length.inches(6))
+
+        assertEquals(before.size, after.size)
+        assertEquals(before.minBy { it.left }, after.minBy { it.left })
+        assertEquals(before.maxOf { it.right }, after.maxOf { it.right })
+        assertEquals(
+            before.filter { it.bottom == Length.inches(4) }.minOf { it.left } + Length.inches(6),
+            after.filter { it.bottom == Length.inches(4) }.minOf { it.left },
+        )
     }
 
     private fun WallEditor.outline() = boxes().reduce(Rect::joinedWith)

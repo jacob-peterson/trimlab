@@ -17,7 +17,7 @@ data class PictureFrame(
     override val region: Region = Region.BELOW_RAIL,
     override val profile: Profile = Profile.FLAT,
     val upperRowHeights: List<Length> = emptyList(),
-    val shift: Length = Length.Zero,
+    val offsets: FrameOffsets = FrameOffsets(),
     val wideColumn: WideColumn? = null,
 ) : PanelSpec {
     init {
@@ -33,7 +33,11 @@ data class PictureFrame(
     override val measurements: Map<Measurement, Length>
         get() =
             buildMap {
-                if (shift == Length.Zero) put(Measurement.SIDE_MARGIN, sideMargin)
+                if (offsets.fromLeft == Length.Zero &&
+                    offsets.fromRight == Length.Zero
+                ) {
+                    put(Measurement.SIDE_MARGIN, sideMargin)
+                }
                 put(Measurement.BOX_GAP, gap)
                 wideColumn?.takeIf { boxCount > 1 }?.let { put(Measurement.WIDE_COLUMN_WIDTH, it.width) }
                 put(Measurement.TOP_MARGIN, topMargin)
@@ -55,33 +59,57 @@ data class PictureFrame(
             else -> null
         }
 
-    fun boxWidthIn(width: Length): Length = (width - sideMargin * 2 - gap * (boxCount - 1)) / boxCount
+    fun boxWidthIn(width: Length): Length = (framesWidthIn(width) - gap * (boxCount - 1)) / boxCount
 
-    val leftMargin: Length get() = sideMargin + shift
+    val leftMargin: Length get() = sideMargin + offsets.fromLeft
 
-    val rightMargin: Length get() = sideMargin - shift
+    val rightMargin: Length get() = sideMargin + offsets.fromRight
+
+    val openingMargin: Length get() = sideMargin + offsets.opening - abs(offsets.shift.ticks).let(::Length)
 
     val smallestBox: Length get() = moldingWidth * SMALLEST_BOX_IN_MOLDINGS
 
-    private fun withSideMargin(margin: Length): PictureFrame {
-        val most = maxOf(margin - LeastMargin, Length.Zero)
-        return copy(sideMargin = margin, shift = shift.coerceIn(-most, most))
+    private fun withSideMargin(margin: Length): PictureFrame =
+        copy(sideMargin = margin, offsets = offsets.keeping(LeastMargin - margin))
+
+    fun inSegment(
+        atWallLeft: Boolean,
+        atWallRight: Boolean,
+        boxCount: Int,
+    ): PictureFrame {
+        val besideOpenings = offsets.besideOpenings(LeastMargin - sideMargin)
+        return copy(
+            boxCount = boxCount,
+            offsets =
+                FrameOffsets(
+                    left = if (atWallLeft) offsets.fromLeft else besideOpenings.left,
+                    right = if (atWallRight) offsets.fromRight else besideOpenings.right,
+                ),
+        )
     }
+
+    fun plainBoxWidthIn(width: Length): Length = (width - sideMargin * 2 - gap * (boxCount - 1)) / boxCount
 
     fun withMargins(
         left: Length,
         right: Length,
-    ): PictureFrame {
-        val middle = (left + right) / 2
-        return copy(sideMargin = middle, shift = left - middle)
-    }
+    ): PictureFrame =
+        copy(
+            offsets =
+                offsets.copy(
+                    left = left - sideMargin - offsets.shift,
+                    right = right - sideMargin + offsets.shift,
+                ),
+        )
+
+    fun shiftedTo(left: Length): PictureFrame = copy(offsets = offsets.copy(shift = offsets.shift + left - leftMargin))
 
     fun framesWidthIn(width: Length): Length = width - leftMargin - rightMargin
 
     val leastFramesWidth: Length get() = smallestBox * boxCount + gap * (boxCount - 1)
 
     fun wideColumnRangeIn(width: Length): ClosedRange<Length> {
-        val room = width - sideMargin * 2 - (gap + smallestBox) * (boxCount - 1)
+        val room = framesWidthIn(width) - (gap + smallestBox) * (boxCount - 1)
         return smallestBox..maxOf(smallestBox, room)
     }
 
@@ -178,7 +206,7 @@ data class PictureFrame(
     fun mostBoxesIn(width: Length): Int {
         val pitch = (smallestBox + gap).ticks
         if (pitch <= 0) return boxCount
-        return ((width - sideMargin * 2 + gap).ticks / pitch).toInt().coerceAtLeast(1)
+        return ((framesWidthIn(width) + gap).ticks / pitch).toInt().coerceAtLeast(1)
     }
 
     fun widenedBy(
@@ -253,4 +281,21 @@ data class WideColumn(
     init {
         require(index >= 0) { "columns are counted from 0, was $index" }
     }
+}
+
+data class FrameOffsets(
+    val shift: Length = Length.Zero,
+    val left: Length = Length.Zero,
+    val right: Length = Length.Zero,
+    val opening: Length = Length.Zero,
+) {
+    val fromLeft: Length get() = left + shift
+
+    val fromRight: Length get() = right - shift
+
+    internal fun besideOpenings(least: Length): FrameOffsets =
+        FrameOffsets(left = maxOf(opening + shift, least), right = maxOf(opening - shift, least))
+
+    internal fun keeping(least: Length): FrameOffsets =
+        copy(left = maxOf(left, least - shift), right = maxOf(right, least + shift), opening = maxOf(opening, least))
 }

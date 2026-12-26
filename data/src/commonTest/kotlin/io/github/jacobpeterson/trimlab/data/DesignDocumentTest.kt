@@ -26,6 +26,7 @@ import io.github.jacobpeterson.trimlab.model.trim.BuiltInStyle
 import io.github.jacobpeterson.trimlab.model.trim.Casing
 import io.github.jacobpeterson.trimlab.model.trim.ChairRail
 import io.github.jacobpeterson.trimlab.model.trim.Crown
+import io.github.jacobpeterson.trimlab.model.trim.FrameOffsets
 import io.github.jacobpeterson.trimlab.model.trim.GridPanel
 import io.github.jacobpeterson.trimlab.model.trim.Mantel
 import io.github.jacobpeterson.trimlab.model.trim.MantelStyle
@@ -74,7 +75,7 @@ class DesignDocumentTest {
                         Length.inches(6),
                         Length.inches(1, 1, 4),
                         upperRowHeights = listOf(Length.inches(14)),
-                        shift = Length.inches(1),
+                        offsets = FrameOffsets(Length.inches(1), Length.inches(2), Length.inches(3), Length.inches(4)),
                         wideColumn = WideColumn(1, Length.inches(40)),
                     ),
                     BoardAndBatten(

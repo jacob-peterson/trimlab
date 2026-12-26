@@ -29,7 +29,7 @@ fun WallDesign.framesPlaced(
         }
 
         Measurement.FRAMES_FROM_LEFT -> {
-            frame.copy(shift = value - frame.sideMargin)
+            frame.shiftedTo(value)
         }
 
         Measurement.FRAMES_FROM_FLOOR -> {
@@ -70,7 +70,7 @@ internal fun WallDesign.frameRangeOf(
         }
 
         Measurement.FRAMES_FROM_LEFT -> {
-            least..maxOf(least, frame.sideMargin * 2 - least)
+            least..maxOf(least, frame.leftMargin + frame.rightMargin - least)
         }
 
         Measurement.FRAMES_FROM_FLOOR -> {

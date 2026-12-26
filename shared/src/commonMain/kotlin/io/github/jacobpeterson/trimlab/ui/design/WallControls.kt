@@ -43,6 +43,8 @@ import io.github.jacobpeterson.tapeline.Length
 import io.github.jacobpeterson.tapeline.format
 import io.github.jacobpeterson.tapeline.spoken
 import io.github.jacobpeterson.trimlab.editor.EditorState
+import io.github.jacobpeterson.trimlab.layout.frameCornerOf
+import io.github.jacobpeterson.trimlab.layout.layout
 import io.github.jacobpeterson.trimlab.model.Measurement
 import io.github.jacobpeterson.trimlab.model.Opening
 import io.github.jacobpeterson.trimlab.model.measurementsOf
@@ -184,13 +186,16 @@ internal fun WallControls(
                     val at = gripCentre(wall, handle, handle.drawnAt(), IntSize(canvas.width, canvas.height))
                     grip.place((at.x - grip.width / 2f).roundToInt(), (at.y - grip.height / 2f).roundToInt())
                 }
-                val corners =
+                val crowded = placedGrips.any { (handle, _) -> handle.id is HandleId.FrameCorner }
+                val taken =
                     placedGrips
-                        .filter { (handle, _) -> handle.id is HandleId.FrameCorner && onCanvas(handle) }
+                        .filter { (handle, _) -> crowded && onCanvas(handle) }
                         .map { (handle, grip) ->
                             val space = IntSize(canvas.width, canvas.height)
-                            Rect(gripCentre(wall, handle, handle.drawnAt(), space), grip.width / 2f)
-                        }
+                            val half = Offset(grip.width / 2f, grip.height / 2f)
+                            val centre = gripCentre(wall, handle, handle.drawnAt(), space)
+                            Rect(centre - half, centre + half)
+                        }.toMutableList()
                 pills.filter { (handle, _) -> onCanvas(handle) }.forEach { (handle, pill) ->
                     val at = gripCentre(wall, handle, handle.drawnAt(), IntSize(canvas.width, canvas.height))
                     val gap = PillGap.toPx()
@@ -212,7 +217,10 @@ internal fun WallControls(
                             y.keptWithin(canvas.height - pill.height, EdgeGap.toPx()),
                         )
                     val covered = Rect(corner, Size(pill.width.toFloat(), pill.height.toFloat()))
-                    if (handle.id == state.dragging || corners.none(covered::overlaps)) pill.place(corner.round())
+                    if (handle.id == state.dragging || taken.none(covered::overlaps)) {
+                        pill.place(corner.round())
+                        if (crowded) taken += covered
+                    }
                 }
             }
             notes?.place((canvas.width - notes.width) / 2, 0)
@@ -284,12 +292,16 @@ private fun Handle.shownWhileCrossing(
 ): String? {
     val layer = id.layer?.let(state.design::layer) ?: return null
     val measurements = state.design.measurementsOf(layer)
+    val corner = id as? HandleId.FrameCorner
     val upwards = state.scene.crossing(this)?.takeIf { state.dragging == id }
     return when {
-        id is HandleId.FrameCorner -> {
-            listOf(Measurement.FRAMES_WIDTH, Measurement.FRAME_HEIGHT)
-                .mapNotNull { measurements[it]?.let(written) }
-                .joinToString(" × ")
+        corner != null -> {
+            val frame = layer.spec as? PictureFrame ?: return null
+            val place = state.design.layout().frameCornerOf(layer.id, frame, corner.onLeft, corner.onTop)
+            listOfNotNull(
+                place?.width,
+                measurements[Measurement.FRAME_HEIGHT],
+            ).joinToString(" × ", transform = written)
         }
 
         upwards != null -> {

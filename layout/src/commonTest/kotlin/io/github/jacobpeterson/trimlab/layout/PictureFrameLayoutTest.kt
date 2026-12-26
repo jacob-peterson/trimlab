@@ -11,6 +11,7 @@ import io.github.jacobpeterson.trimlab.model.Wall
 import io.github.jacobpeterson.trimlab.model.WallDesign
 import io.github.jacobpeterson.trimlab.model.trim.Baseboard
 import io.github.jacobpeterson.trimlab.model.trim.ChairRail
+import io.github.jacobpeterson.trimlab.model.trim.FrameOffsets
 import io.github.jacobpeterson.trimlab.model.trim.PictureFrame
 import io.github.jacobpeterson.trimlab.model.trim.Region
 import io.github.jacobpeterson.trimlab.model.trim.TrimSpec
@@ -190,7 +191,7 @@ class PictureFrameLayoutTest {
     fun shiftedFramesKeepTheirSizeAndMoveSideways() {
         val spec = frame.copy(sideMargin = Length.inches(20))
         val still = boxes(design(spec))
-        val shifted = boxes(design(spec.copy(shift = Length.inches(6))))
+        val shifted = boxes(design(spec.copy(offsets = FrameOffsets(shift = Length.inches(6)))))
 
         assertEquals(still.map { it.width }, shifted.map { it.width })
         assertEquals(still.map { it.left + Length.inches(6) }, shifted.map { it.left })
