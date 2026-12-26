@@ -14,6 +14,12 @@ sealed interface FurnishingSpec : TrimSpec {
 
     val leastWidth: Length
 
+    val leastHeight: Length get() = leastWidth.scaledBy(steepness)
+
+    val steepness: Double get() = height.ratioTo(width)
+
+    val keepsShape: Boolean get() = true
+
     val sizeMeasurement: Measurement
 
     val standsOnFloor: Boolean
@@ -26,8 +32,6 @@ sealed interface FurnishingSpec : TrimSpec {
 
     val middle: Length get() = bottom + height / 2
 
-    val grip: Length get() = centre
-
     override val profile: Profile get() = Profile.FLAT
 
     fun movedTo(
@@ -38,4 +42,9 @@ sealed interface FurnishingSpec : TrimSpec {
     fun widenedTo(width: Length): FurnishingSpec
 
     fun mostWidth(headroom: Length): Length?
+
+    fun stretchedTo(
+        width: Length,
+        height: Length,
+    ): FurnishingSpec = widenedTo(minOf(width, mostWidth(height) ?: width))
 }

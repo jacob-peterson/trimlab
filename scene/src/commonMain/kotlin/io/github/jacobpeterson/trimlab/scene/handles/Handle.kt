@@ -7,6 +7,7 @@ import io.github.jacobpeterson.trimlab.model.OpeningId
 import io.github.jacobpeterson.trimlab.scene.Axis
 import io.github.jacobpeterson.trimlab.scene.Dimension
 import io.github.jacobpeterson.trimlab.scene.Point
+import kotlin.math.roundToLong
 
 sealed interface HandleId {
     val layer: LayerId?
@@ -36,11 +37,19 @@ sealed interface HandleId {
         override val layer: LayerId,
     ) : HandleId
 
+    sealed interface Corner : HandleId {
+        override val layer: LayerId
+
+        val onLeft: Boolean
+
+        val onTop: Boolean
+    }
+
     data class FrameCorner(
         override val layer: LayerId,
-        val onLeft: Boolean,
-        val onTop: Boolean,
-    ) : HandleId {
+        override val onLeft: Boolean,
+        override val onTop: Boolean,
+    ) : Corner {
         override val measurement: Measurement get() = Measurement.FRAMES_WIDTH
     }
 
@@ -105,8 +114,15 @@ sealed interface HandleId {
         override val layer: LayerId,
     ) : HandleId
 
-    data class FurnishingWidth(
+    data class FurnishingCorner(
         override val layer: LayerId,
+        override val onLeft: Boolean,
+        override val onTop: Boolean,
+    ) : Corner
+
+    data class FurnishingEdge(
+        override val layer: LayerId,
+        val onTop: Boolean,
     ) : HandleId
 
     sealed interface OfOpening : HandleId {
@@ -146,8 +162,16 @@ data class Handle(
     val span: ClosedRange<Length>? = null,
     val crossing: HandleId? = null,
     val gripped: Boolean = true,
-    val gripClearance: Length? = null,
+    val place: GripPlace = GripPlace.OnHandle,
+    val diagonal: Double? = null,
 ) {
+    fun movedBy(travel: Point): Length {
+        val along = if (axis == Axis.HORIZONTAL) travel.x else travel.y
+        val slope = diagonal ?: return value + along
+        val projected = (travel.x.ticks + travel.y.ticks * slope) / (1 + slope * slope)
+        return value + Length(projected.roundToLong())
+    }
+
     fun snap(
         raw: Length,
         pull: Length,

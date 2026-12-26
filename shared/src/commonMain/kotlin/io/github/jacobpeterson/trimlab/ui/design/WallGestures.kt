@@ -58,8 +58,7 @@ internal suspend fun PointerInputScope.selectOrDrag(
     fun moveTo(position: Offset) {
         val moved = held.travel(down.position.toScreenPoint(), position.toScreenPoint()) ?: return
 
-        fun Handle.moved() = value + if (axis == Axis.HORIZONTAL) moved.x else moved.y
-        send(EditorAction.DragTo(handle.id, handle.moved(), pull, crossing?.moved()))
+        send(EditorAction.DragTo(handle.id, handle.movedBy(moved), pull, crossing?.movedBy(moved)))
     }
 
     send(EditorAction.BeginDrag(handle.id))
@@ -92,7 +91,7 @@ private fun PointerInputScope.selectedGripAt(
     position: Offset,
     reach: Dp,
 ): Handle? {
-    fun distanceTo(handle: Handle) = (position - gripCentre(wall, handle, handle.at, size)).getDistance()
+    fun distanceTo(handle: Handle) = (position - gripCentre(wall, handle, size)).getDistance()
 
     return state.scene.handles
         .filter { it.gripped && state.selects(it.id) && distanceTo(it) <= reach.toPx() }
@@ -159,7 +158,7 @@ internal fun HandleId.grabbable(
         HandleId.WallWidth, HandleId.WallHeight -> grabsWall
         is HandleId.OpeningPosition -> true
         is HandleId.OfOpening -> opening == selectedOpening
-        is HandleId.CrownDrop, is HandleId.FrameCorner -> layer == selected
+        is HandleId.CrownDrop, is HandleId.Corner -> layer == selected
         is HandleId.Of -> layer == selected || measurement !in GrabbedOnceSelected
         else -> true
     }

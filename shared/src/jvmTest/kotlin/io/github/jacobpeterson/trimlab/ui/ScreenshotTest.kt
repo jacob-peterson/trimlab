@@ -232,6 +232,19 @@ class ScreenshotTest {
         }
 
     @Test
+    fun gripsAroundASmallPicture() =
+        capture("small-picture", Phone, dark = false) {
+            val picture =
+                WallArt
+                    .of(ArtPicture.ABSTRACT)
+                    .copy(frameWidth = Length.inches(4), frameHeight = Length.inches(5))
+                    .movedTo(Length.inches(60), Length.inches(50))
+            val layer = TrimLayer(SampleDesigns.art, picture, TrimLayer.DefaultColor)
+            val wall = SampleDesigns.emptyWall.copy(layers = listOf(layer))
+            Design(SampleDesigns.state(wall, selection = SampleDesigns.art), it)
+        }
+
+    @Test
     fun framesBesideADoor() =
         capture("frames-beside-door", Phone, dark = false) {
             val door = Opening(OpeningId("door"), OpeningKind.DOOR, Length.inches(3))

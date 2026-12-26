@@ -22,8 +22,7 @@ internal fun Layout.furnishingHandles(grid: Precision): List<Handle> {
         listOfNotNull(
             slide(layer, furnishing, others, grid),
             rise(layer, furnishing, others, grid).takeUnless { furnishing.standsOnFloor },
-            widen(layer, furnishing, grid),
-        ).map { it.withMagnetsInRange() }
+        ).plus(furnishingCorners(layer, furnishing, grid)).map { it.withMagnetsInRange() }
     }
 }
 
@@ -34,24 +33,24 @@ private fun Layout.slide(
     grid: Precision,
 ): Handle {
     val half = furnishing.width / 2
-    val offset = furnishing.centre - furnishing.grip
     val cabinets = pieces.mapNotNull { it.layer.spec as? BuiltIn }.distinct()
     val centres =
         openings.map { it.left + it.width / 2 } + others.map { it.centre } + cabinets.map { it.left + it.width / 2 }
     return Handle(
         id = HandleId.FurnishingPosition(layer),
         axis = Axis.HORIZONTAL,
-        at = Point(furnishing.grip, furnishing.middle),
-        value = furnishing.grip,
-        range = half - offset..maxOf(half, bounds.width - half) - offset,
+        at = Point(furnishing.centre, furnishing.middle),
+        value = furnishing.centre,
+        range = half..maxOf(half, bounds.width - half),
         rules =
             SnapRules(
                 grid,
-                listOf(Guide.FromGeometry(Geometry.CENTRED, bounds.width / 2 - offset)) +
-                    centres.map { Guide.FromGeometry(Geometry.IN_LINE, it - offset) },
+                listOf(Guide.FromGeometry(Geometry.CENTRED, bounds.width / 2)) +
+                    centres.map { Guide.FromGeometry(Geometry.IN_LINE, it) },
             ),
         span = furnishing.bottom..furnishing.top,
         crossing = HandleId.FurnishingHeight(layer).takeUnless { furnishing.standsOnFloor },
+        place = GripPlace.Outside(furnishing.outline),
     )
 }
 
@@ -71,7 +70,7 @@ private fun Layout.rise(
     return Handle(
         id = HandleId.FurnishingHeight(layer),
         axis = Axis.VERTICAL,
-        at = Point(furnishing.grip, furnishing.bottom),
+        at = Point(furnishing.centre, furnishing.bottom),
         value = furnishing.bottom,
         range = Length.Zero..maxOf(Length.Zero, bounds.height - furnishing.height),
         rules =
@@ -104,31 +103,3 @@ private fun Layout.surfaces(): List<Length> =
             else -> emptyList()
         }
     }
-
-private fun Layout.widen(
-    layer: LayerId,
-    furnishing: FurnishingSpec,
-    grid: Precision,
-): Handle {
-    val centre = furnishing.centre
-    val room = minOf(centre, bounds.width - centre) * 2
-    val widest = minOf(room, furnishing.mostWidth(bounds.height - furnishing.bottom) ?: room)
-    val narrowest = centre + furnishing.leastWidth / 2
-    val stock =
-        if (furnishing is Television) {
-            Television.StockScreens.sizes.map {
-                Guide.FromStandard(Television.StockScreens, centre + furnishing.withScreen(it).width / 2)
-            }
-        } else {
-            emptyList()
-        }
-    return Handle(
-        id = HandleId.FurnishingWidth(layer),
-        axis = Axis.HORIZONTAL,
-        at = Point(furnishing.right, furnishing.middle),
-        value = furnishing.right,
-        range = narrowest..maxOf(narrowest, centre + widest / 2),
-        rules = SnapRules(grid, stock),
-        span = furnishing.bottom..furnishing.top,
-    )
-}

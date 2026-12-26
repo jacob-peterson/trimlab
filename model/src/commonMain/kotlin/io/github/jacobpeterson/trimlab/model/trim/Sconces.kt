@@ -37,7 +37,9 @@ data class Sconces(
 
     override val standsOnFloor: Boolean get() = false
 
-    override val grip: Length get() = left + fixtureWidth / 2
+    override val leastHeight: Length get() = LeastHeight
+
+    override val keepsShape: Boolean get() = !isPair
 
     override val sizeMeasurement: Measurement
         get() = if (isPair) Measurement.FURNISHING_GAP else Measurement.FURNISHING_HEIGHT
@@ -85,6 +87,16 @@ data class Sconces(
     }
 
     override fun mostWidth(headroom: Length): Length? = if (isPair) null else headroom.scaledBy(style.slimness)
+
+    override fun stretchedTo(
+        width: Length,
+        height: Length,
+    ): FurnishingSpec {
+        if (!isPair) return super.stretchedTo(width, height)
+        val tallest = ((width - LeastGap) / 2).scaledBy(1 / style.slimness)
+        val resized = copy(height = maxOf(LeastHeight, minOf(height, tallest)))
+        return resized.copy(gap = maxOf(LeastGap, width - resized.fixtureWidth * 2))
+    }
 
     internal fun centredOn(place: Length): Sconces = copy(left = place - width / 2)
 

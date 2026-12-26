@@ -51,7 +51,8 @@ internal fun WallDesign.moved(
         is HandleId.BuiltInWidth -> withBuiltIn(handle.layer) { it.withWidth(to - it.left) }
         is HandleId.FurnishingPosition -> withFurnishing(handle.layer) { it.movedTo(left = it.left + (to - from)) }
         is HandleId.FurnishingHeight -> withFurnishing(handle.layer) { it.movedTo(bottom = to) }
-        is HandleId.FurnishingWidth -> withFurnishing(handle.layer) { it.widenedTo((to - it.centre) * 2) }
+        is HandleId.FurnishingCorner -> withFurnishing(handle.layer) { it.withCornerAt(handle, to) }
+        is HandleId.FurnishingEdge -> withFurnishing(handle.layer) { it.withEdgeAt(handle, to) }
         is HandleId.BoxCount -> withFrame(handle.layer) { it.widenedBy(to - from, wall.width) }
         is HandleId.FrameCorner -> withFrameCornerMoved(handle, to - from)
         is HandleId.WideColumn -> withWideColumnMoved(handle.layer, to - from)

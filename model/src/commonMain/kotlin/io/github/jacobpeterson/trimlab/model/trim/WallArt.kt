@@ -47,7 +47,17 @@ data class WallArt(
 
     override val height: Length get() = frameHeight * arrangement.rows + gapsUp
 
-    override val leastWidth: Length get() = scaledBy(LeastFrame.ratioTo(minOf(frameWidth, frameHeight))).width
+    override val leastWidth: Length
+        get() =
+            if (keepsShape) {
+                scaledBy(LeastFrame.ratioTo(minOf(frameWidth, frameHeight))).width
+            } else {
+                LeastFrame * arrangement.columns + gapsAcross
+            }
+
+    override val leastHeight: Length get() = LeastFrame * arrangement.rows + gapsUp
+
+    override val keepsShape: Boolean get() = picture == ArtPicture.ROUND_MIRROR
 
     override val standsOnFloor: Boolean get() = false
 
@@ -103,6 +113,17 @@ data class WallArt(
     override fun mostWidth(headroom: Length): Length =
         scaledBy((headroom - gapsUp).ratioTo(height - gapsUp).coerceAtLeast(0.0)).width
 
+    override fun stretchedTo(
+        width: Length,
+        height: Length,
+    ): FurnishingSpec {
+        if (keepsShape) return super.stretchedTo(width, height)
+        return copy(
+            frameWidth = (maxOf(width, leastWidth) - gapsAcross) / arrangement.columns,
+            frameHeight = (maxOf(height, leastHeight) - gapsUp) / arrangement.rows,
+        )
+    }
+
     internal fun centredOn(place: Length): WallArt = copy(left = place - width / 2)
 
     internal fun fitting(
@@ -119,7 +140,7 @@ data class WallArt(
 
     companion object {
         val GalleryHeight = Length.inches(60)
-        private val LeastFrame = Length.inches(8)
+        private val LeastFrame = Length.inches(2)
         private val UsualGap = Length.inches(3)
 
         fun of(

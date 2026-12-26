@@ -282,7 +282,7 @@ internal val HandleId.displayName: String
             HandleId.WallHeight -> Dimension.WallHeight.displayName
             is HandleId.Of -> handleName
             is HandleId.CrownDrop -> measurement.displayName
-            is HandleId.FrameCorner -> "${if (onTop) "Top" else "Bottom"} ${if (onLeft) "left" else "right"} corner"
+            is HandleId.Corner -> "${if (onTop) "Top" else "Bottom"} ${if (onLeft) "left" else "right"} corner"
             is HandleId.WideColumn -> measurement.displayName
             is HandleId.TopMargin -> measurement.displayName
             is HandleId.ShelfWidth -> measurement.displayName
@@ -299,7 +299,7 @@ internal val HandleId.displayName: String
             is HandleId.BuiltInWidth -> "Cabinet width"
             is HandleId.FurnishingPosition -> "Position"
             is HandleId.FurnishingHeight -> "Height on the wall"
-            is HandleId.FurnishingWidth -> "Size"
+            is HandleId.FurnishingEdge -> if (onTop) "Top edge" else "Bottom edge"
             is HandleId.TileWidth -> "Border width"
         }
 

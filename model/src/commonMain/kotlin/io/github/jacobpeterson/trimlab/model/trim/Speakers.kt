@@ -32,7 +32,9 @@ data class Speakers(
 
     override val standsOnFloor: Boolean get() = style == SpeakerStyle.TOWERS
 
-    override val grip: Length get() = lefts.first() + speakerWidth / 2
+    override val leastHeight: Length get() = LeastHeight
+
+    override val keepsShape: Boolean get() = false
 
     override val sizeMeasurement: Measurement
         get() = if (isPair) Measurement.FURNISHING_GAP else Measurement.FURNISHING_WIDTH
@@ -72,10 +74,16 @@ data class Speakers(
 
     override fun mostWidth(headroom: Length): Length? = null
 
+    override fun stretchedTo(
+        width: Length,
+        height: Length,
+    ): Speakers = widenedTo(width).copy(height = maxOf(LeastHeight, height))
+
     internal fun centredOn(place: Length): Speakers = copy(left = place - width / 2)
 
     companion object {
         private val LeastGap = Length.inches(1)
+        private val LeastHeight = Length.inches(1)
         private val LeastSoundbar = Length.inches(12)
         private val UsualGap = Length.inches(60)
         private val Soundbar =

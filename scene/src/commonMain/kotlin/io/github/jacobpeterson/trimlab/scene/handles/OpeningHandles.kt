@@ -56,7 +56,7 @@ private fun Opening.handles(
     val sill = sill(others, wallWidth, wallHeight, grid)
     val sizes = sizeHandles(others, wallWidth, wallHeight, grid)
     if (kind == OpeningKind.OUTLET) {
-        return listOf(position.copy(crossing = sill?.id, gripClearance = width / 2)) +
+        return listOf(position.copy(crossing = sill?.id, place = GripPlace.Beside(width / 2))) +
             (listOfNotNull(sill) + sizes).map { it.copy(gripped = false) }
     }
     return listOfNotNull(position, sill) + sizes + listOfNotNull(tileHandle(grid))

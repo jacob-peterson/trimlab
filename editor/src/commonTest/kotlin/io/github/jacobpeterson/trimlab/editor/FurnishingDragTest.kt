@@ -61,14 +61,50 @@ class FurnishingDragTest {
     }
 
     @Test
-    fun draggingTheSideOfTheScreenChangesItsSizeAroundItsCentre() {
+    fun aCornerOfTheScreenChangesItsSizeAndLeavesTheOppositeCornerWhereItWas() {
         val before = furnishing(television)
-        drag(HandleId.FurnishingWidth(television), before.right + Length.inches(9))
+        drag(HandleId.FurnishingCorner(television, onLeft = true, onTop = false), before.left - Length.inches(9))
 
         val after = furnishing(television) as Television
-        assertEquals(before.centre, after.centre)
+        assertEquals(before.right to before.top, after.right to after.top)
         assertTrue(after.screenSize > Length.inches(65))
         assertEquals(0, after.screenSize.ticks % Length.inches(1).ticks)
+    }
+
+    @Test
+    fun everyCornerOfAPictureStretchesItBothWays() {
+        editor.addLayer(WallArt.forWall(wall))
+        val art = LayerId("wall-art")
+        val inch = Length.inches(1)
+        for (onLeft in listOf(true, false)) {
+            for (onTop in listOf(true, false)) {
+                val before = furnishing(art)
+                val x = if (onLeft) before.left + inch else before.right - inch
+                val y = if (onTop) before.top - inch * 2 else before.bottom + inch * 2
+                drag(HandleId.FurnishingCorner(art, onLeft, onTop), x, across = y)
+
+                val after = furnishing(art)
+                assertEquals(
+                    x to y,
+                    (if (onLeft) after.left else after.right) to if (onTop) after.top else after.bottom,
+                )
+                assertEquals(before.width - inch to before.height - inch * 2, after.width to after.height)
+                editor.undo()
+            }
+        }
+    }
+
+    @Test
+    fun aRoundMirrorStaysRound() {
+        editor.addLayer(WallArt.of(ArtPicture.ROUND_MIRROR).movedTo(Length.inches(40), Length.inches(40)))
+        val art = LayerId("wall-art")
+        val before = furnishing(art)
+        drag(HandleId.FurnishingCorner(art, onLeft = false, onTop = true), before.right - Length.inches(6))
+
+        val after = furnishing(art)
+        assertEquals(before.width - Length.inches(6), after.width)
+        assertEquals(after.width, after.height)
+        assertEquals(before.left to before.bottom, after.left to after.bottom)
     }
 
     @Test
@@ -108,11 +144,16 @@ class FurnishingDragTest {
 
         assertFalse(HandleId.FurnishingHeight(speakers) in handleIds())
         drag(HandleId.FurnishingPosition(speakers), Length.inches(20))
-        drag(HandleId.FurnishingWidth(speakers), furnishing(speakers).right - Length.inches(5))
+        drag(
+            HandleId.FurnishingCorner(speakers, onLeft = false, onTop = true),
+            furnishing(speakers).right - Length.inches(10),
+            across = furnishing(speakers).top + Length.inches(4),
+        )
 
         val after = furnishing(speakers) as Speakers
         assertEquals(before.gap - Length.inches(10), after.gap)
         assertEquals(before.speakerWidth, after.speakerWidth)
+        assertEquals(before.height + Length.inches(4), after.height)
         assertEquals(Length.Zero, after.bottom)
     }
 }
