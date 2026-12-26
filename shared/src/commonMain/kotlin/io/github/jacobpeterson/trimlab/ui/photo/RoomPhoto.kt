@@ -27,8 +27,8 @@ internal fun rememberRoomPhoto(
     image: ImageBitmap,
     corners: PhotoCorners,
     foreground: ImageBitmap?,
-): RoomPhoto {
-    val light = rememberRoomLight(image, corners, foreground)
+): RoomPhoto? {
+    val light = rememberRoomLight(image, corners, foreground) ?: return null
     return remember(image, corners, foreground, light) { RoomPhoto(image, corners, foreground, light) }
 }
 
@@ -41,7 +41,7 @@ private class FinishedPicture(
 @Composable
 internal fun rememberFinishedPicture(
     scene: Scene,
-    room: RoomPhoto,
+    room: RoomPhoto?,
     longSide: Float,
     settled: Boolean,
 ): ImageBitmap? {
@@ -51,7 +51,7 @@ internal fun rememberFinishedPicture(
     val side = PictureSides.firstOrNull { it >= longSide } ?: PictureSides.last()
     var finished by remember { mutableStateOf<FinishedPicture?>(null) }
     LaunchedEffect(scene, room, side, settled, measured) {
-        if (!settled || !measured) return@LaunchedEffect
+        if (!settled || !measured || room == null) return@LaunchedEffect
         val image =
             withContext(dispatcher) {
                 val scale = side / longSide

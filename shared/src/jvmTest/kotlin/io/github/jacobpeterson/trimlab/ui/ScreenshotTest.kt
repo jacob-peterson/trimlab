@@ -96,6 +96,7 @@ import io.github.jacobpeterson.trimlab.ui.photo.PhotoWall
 import io.github.jacobpeterson.trimlab.ui.photo.Room
 import io.github.jacobpeterson.trimlab.ui.photo.StartingCorners
 import io.github.jacobpeterson.trimlab.ui.photo.grayPhoto
+import io.github.jacobpeterson.trimlab.ui.photo.rememberGrayRoom
 import io.github.jacobpeterson.trimlab.ui.photo.rememberPreviewPhoto
 import io.github.jacobpeterson.trimlab.ui.photo.toPng
 import io.github.jacobpeterson.trimlab.ui.theme.TrimLabTheme
@@ -164,7 +165,7 @@ class ScreenshotTest {
                     onAction = {},
                     onClose = {},
                     contentPadding = PaddingValues(horizontal = 16.dp),
-                    photo = rememberPreviewPhoto(grayPhoto(), StartingCorners, foreground = null),
+                    photo = rememberPreviewPhoto(rememberGrayRoom()),
                 )
             }
         }

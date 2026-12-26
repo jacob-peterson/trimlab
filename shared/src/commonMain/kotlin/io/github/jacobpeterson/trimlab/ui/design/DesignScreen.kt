@@ -299,7 +299,7 @@ fun DesignScreen(
             },
             onClose = { adding = false },
             contentPadding = contentPadding,
-            photo = decoded?.let { rememberPreviewPhoto(it.image, it.corners, it.foreground) },
+            photo = rememberPreviewPhoto(decoded),
         )
     }
 }

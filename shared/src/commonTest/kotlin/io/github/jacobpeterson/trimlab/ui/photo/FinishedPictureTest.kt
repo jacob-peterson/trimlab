@@ -28,13 +28,13 @@ import androidx.compose.ui.test.ComposeUiTest as Ui
 @OptIn(ExperimentalTestApi::class)
 class FinishedPictureTest : ComposeUiTest() {
     private class CountingDispatcher : CoroutineDispatcher() {
-        var pictures = 0
+        var jobs = 0
 
         override fun dispatch(
             context: CoroutineContext,
             block: Runnable,
         ) {
-            pictures++
+            jobs++
             block.run()
         }
     }
@@ -53,27 +53,31 @@ class FinishedPictureTest : ComposeUiTest() {
                 }
             }
             letTimePass()
-            assertEquals(1, painter.pictures)
+            assertEquals(READING_THE_PHOTO + 1, painter.jobs)
 
             height = 215.dp
             letTimePass()
-            assertEquals(1, painter.pictures)
+            assertEquals(READING_THE_PHOTO + 1, painter.jobs)
 
             val rail = HandleId.Of(SampleDesigns.chairRail, Measurement.RAIL_CENTER_HEIGHT)
             for (inches in 33L..36L) {
                 state = SampleDesigns.dragging(design, rail, Length.inches(inches))
                 letTimePass()
             }
-            assertEquals(1, painter.pictures)
+            assertEquals(READING_THE_PHOTO + 1, painter.jobs)
 
             state = SampleDesigns.state(state.design)
             letTimePass()
-            assertEquals(2, painter.pictures)
+            assertEquals(READING_THE_PHOTO + 2, painter.jobs)
         }
 
     private fun Ui.letTimePass() {
         waitForIdle()
         mainClock.advanceTimeBy(1_000)
         waitForIdle()
+    }
+
+    private companion object {
+        const val READING_THE_PHOTO = 2
     }
 }

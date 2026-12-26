@@ -41,22 +41,24 @@ import kotlinx.coroutines.withContext
 import org.jetbrains.compose.resources.decodeToImageBitmap
 
 @Composable
-internal fun rememberPreviewPhoto(
-    image: ImageBitmap,
-    corners: PhotoCorners,
-    foreground: ImageBitmap?,
-): RoomPhoto {
-    val small = remember(image) { image.scaledTo(PREVIEW_PHOTO_SIDE) }
-    val smallForeground = remember(foreground) { foreground?.scaledTo(PREVIEW_PHOTO_SIDE) }
-    return rememberRoomPhoto(small, corners, smallForeground)
+internal fun rememberPreviewPhoto(photo: DecodedPhoto?): RoomPhoto? {
+    val dispatcher = LocalPictureDispatcher.current
+    val preview by produceState<RoomPhoto?>(null, photo) {
+        value = photo?.let { withContext(dispatcher) { it.forPreview() } }
+    }
+    return preview.takeIf { photo != null }
 }
 
 internal fun WallPhoto.forPreview(): RoomPhoto? =
     runCatching {
-        val small = image.decodeToImageBitmap().scaledTo(PREVIEW_PHOTO_SIDE)
-        val smallForeground = foreground?.decodeToImageBitmap()?.scaledTo(PREVIEW_PHOTO_SIDE)
-        RoomPhoto(small, corners, smallForeground, small.roomLight(corners, smallForeground))
+        DecodedPhoto(image.decodeToImageBitmap(), corners, foreground?.decodeToImageBitmap()).forPreview()
     }.getOrNull()
+
+private fun DecodedPhoto.forPreview(): RoomPhoto {
+    val small = image.scaledTo(PREVIEW_PHOTO_SIDE)
+    val smallForeground = foreground?.scaledTo(PREVIEW_PHOTO_SIDE)
+    return RoomPhoto(small, corners, smallForeground, small.roomLight(corners, smallForeground))
+}
 
 @Composable
 internal fun DesignPreview(
@@ -170,10 +172,12 @@ private fun DesignPreviewPreview() =
 @Composable
 private fun PhotoPreviewPreview() =
     TrimLabPreview {
-        PhotoPreview(
-            SampleDesigns.state().scene,
-            rememberPreviewPhoto(grayPhoto(), StartingCorners, foreground = null),
-            highlight = SampleDesigns.chairRail,
-            outlined = null,
-        )
+        rememberPreviewPhoto(rememberGrayRoom())?.let {
+            PhotoPreview(
+                SampleDesigns.state().scene,
+                it,
+                highlight = SampleDesigns.chairRail,
+                outlined = null,
+            )
+        }
     }

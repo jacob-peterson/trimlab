@@ -1,6 +1,7 @@
 package io.github.jacobpeterson.trimlab.ui.photo
 
 import androidx.compose.foundation.layout.size
+import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Canvas
 import androidx.compose.ui.graphics.Color
@@ -23,6 +24,8 @@ import io.github.jacobpeterson.trimlab.model.WallDesign
 import io.github.jacobpeterson.trimlab.scene.SceneBuilder
 import io.github.jacobpeterson.trimlab.ui.ComposeUiTest
 import io.github.jacobpeterson.trimlab.ui.SampleDesigns
+import io.github.jacobpeterson.trimlab.ui.canvas.LocalPictureDispatcher
+import kotlinx.coroutines.Dispatchers
 import org.jetbrains.compose.resources.decodeToImageBitmap
 import kotlin.math.roundToInt
 import kotlin.test.Test
@@ -57,15 +60,18 @@ class PhotoWallTest : ComposeUiTest() {
     ) = runComposeUiTest {
         val photo = photoOf(photoColor)
         setContent {
-            PhotoWall(
-                SceneBuilder().build(design),
-                design.units,
-                photo,
-                corners,
-                Modifier.size(400.dp, 400.dp).testTag(PHOTO),
-                foreground,
-            )
+            CompositionLocalProvider(LocalPictureDispatcher provides Dispatchers.Unconfined) {
+                PhotoWall(
+                    SceneBuilder().build(design),
+                    design.units,
+                    photo,
+                    corners,
+                    Modifier.size(400.dp, 400.dp).testTag(PHOTO),
+                    foreground,
+                )
+            }
         }
+        waitForIdle()
 
         onNodeWithTag(PHOTO).assertContentDescriptionEquals("Wall 12 feet wide by 8 feet tall, in your photo")
         check(onNodeWithTag(PHOTO).captureToImage().toPixelMap())

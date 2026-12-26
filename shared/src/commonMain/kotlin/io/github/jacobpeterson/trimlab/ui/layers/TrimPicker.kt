@@ -48,8 +48,7 @@ import io.github.jacobpeterson.trimlab.ui.components.bottomInsetPadding
 import io.github.jacobpeterson.trimlab.ui.format.displayName
 import io.github.jacobpeterson.trimlab.ui.photo.DesignPreview
 import io.github.jacobpeterson.trimlab.ui.photo.RoomPhoto
-import io.github.jacobpeterson.trimlab.ui.photo.StartingCorners
-import io.github.jacobpeterson.trimlab.ui.photo.grayPhoto
+import io.github.jacobpeterson.trimlab.ui.photo.rememberGrayRoom
 import io.github.jacobpeterson.trimlab.ui.photo.rememberPreviewPhoto
 import io.github.jacobpeterson.trimlab.ui.theme.TrimLabPreview
 
@@ -310,7 +309,7 @@ private fun TrimPickerOnAPhotoPreview() =
             SampleDesigns.state(),
             onAction = {},
             contentPadding = PaddingValues(16.dp),
-            photo = rememberPreviewPhoto(grayPhoto(), StartingCorners, foreground = null),
+            photo = rememberPreviewPhoto(rememberGrayRoom()),
         )
     }
 

@@ -1,7 +1,13 @@
 package io.github.jacobpeterson.trimlab.ui.photo
 
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.LaunchedEffect
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
+import androidx.compose.runtime.rememberUpdatedState
+import androidx.compose.runtime.setValue
+import androidx.compose.runtime.snapshotFlow
 import androidx.compose.ui.graphics.Canvas
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.ImageBitmap
@@ -18,9 +24,11 @@ import io.github.jacobpeterson.trimlab.scene.view.WallLight
 import io.github.jacobpeterson.trimlab.scene.view.ceilingAbove
 import io.github.jacobpeterson.trimlab.scene.view.edgeWidth
 import io.github.jacobpeterson.trimlab.scene.view.grainOf
+import io.github.jacobpeterson.trimlab.ui.canvas.LocalPictureDispatcher
 import io.github.jacobpeterson.trimlab.ui.canvas.readyToDraw
 import io.github.jacobpeterson.trimlab.ui.canvas.resizedTo
 import io.github.jacobpeterson.trimlab.ui.canvas.scaledTo
+import kotlinx.coroutines.withContext
 
 internal class PhotoLook(
     val grain: ImageBitmap,
@@ -33,21 +41,40 @@ internal class RoomLight(
     val look: PhotoLook,
 )
 
+internal class PhotoReading(
+    photo: ImageBitmap,
+) {
+    private val pixels = photo.thumbnail()
+    private val look = photo.look()
+
+    fun lightOn(
+        corners: PhotoCorners,
+        foreground: ImageBitmap?,
+    ): RoomLight = roomLight(pixels, look, corners, foreground?.thumbnail())
+}
+
 @Composable
 internal fun rememberRoomLight(
     photo: ImageBitmap,
     corners: PhotoCorners,
     foreground: ImageBitmap?,
-): RoomLight {
-    val pixels = remember(photo) { photo.thumbnail() }
-    val look = remember(photo) { photo.look() }
-    return remember(pixels, look, corners, foreground) { roomLight(pixels, look, corners, foreground?.thumbnail()) }
+): RoomLight? {
+    val dispatcher = LocalPictureDispatcher.current
+    val wall by rememberUpdatedState(corners to foreground)
+    var light by remember(photo) { mutableStateOf<RoomLight?>(null) }
+    LaunchedEffect(photo, dispatcher) {
+        val reading = withContext(dispatcher) { PhotoReading(photo) }
+        snapshotFlow { wall }.collect { (corners, foreground) ->
+            light = withContext(dispatcher) { reading.lightOn(corners, foreground) }
+        }
+    }
+    return light
 }
 
 internal fun ImageBitmap.roomLight(
     corners: PhotoCorners,
     foreground: ImageBitmap?,
-): RoomLight = roomLight(thumbnail(), look(), corners, foreground?.thumbnail())
+): RoomLight = PhotoReading(this).lightOn(corners, foreground)
 
 private fun roomLight(
     photo: PixelMap,

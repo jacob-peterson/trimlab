@@ -54,13 +54,17 @@ internal fun PhotoWall(
     modifier: Modifier = Modifier,
     foreground: ImageBitmap? = null,
     opacity: Float = 1f,
-    room: RoomPhoto = rememberRoomPhoto(photo, corners, foreground),
+    room: RoomPhoto? = rememberRoomPhoto(photo, corners, foreground),
 ) {
     val description = rememberPhotoDescription(scene, units)
     val drawable = rememberDrawableScene(scene)
 
     Canvas(modifier.clipToBounds(), contentDescription = description) {
-        if (drawable != null) drawPhotoWall(drawable, room, opacity) else drawFilling(photo.fittedIn(size), photo)
+        if (drawable != null && room != null) {
+            drawPhotoWall(drawable, room, opacity)
+        } else {
+            drawFilling(photo.fittedIn(size), photo)
+        }
     }
 }
 
@@ -221,6 +225,12 @@ internal fun grayPhoto(
             Canvas(it).drawRect(0f, 0f, width.toFloat(), height.toFloat(), gray)
         }
     }
+
+@Composable
+internal fun rememberGrayRoom(): DecodedPhoto {
+    val photo = grayPhoto()
+    return remember(photo) { DecodedPhoto(photo, StartingCorners, foreground = null) }
+}
 
 private const val SHADE_MARGIN = 8
 private const val LEAST_SOFTNESS = 0.3f

@@ -115,7 +115,7 @@ internal fun EditablePhoto(
                 translationY = zoom.offset.y
             },
         ) {
-            PhotoInHand(drawn, state.design.units, room, zoom.scale, settled)
+            PhotoInHand(drawn, state.design.units, photo, room, zoom.scale, settled)
             WarpedMarks(
                 drawn,
                 WallMarks(state.guidedHandles, state.selection, state.layersWithProblems),
@@ -132,7 +132,8 @@ internal fun EditablePhoto(
 private fun PhotoInHand(
     scene: Scene,
     units: UnitSystem,
-    room: RoomPhoto,
+    photo: ImageBitmap,
+    room: RoomPhoto?,
     zoom: Float,
     settled: Boolean,
 ) {
@@ -144,15 +145,15 @@ private fun PhotoInHand(
 
     Canvas(
         Modifier.fillMaxSize().clipToBounds().onSizeChanged {
-            longSide = room.image.fittedIn(it.toSize()).maxDimension
+            longSide = photo.fittedIn(it.toSize()).maxDimension
         },
         contentDescription = description,
     ) {
-        val shown = room.image.fittedIn(size)
+        val shown = photo.fittedIn(size)
         when {
             finished != null -> drawFilling(shown, finished)
-            drawable != null -> drawPhotoWall(drawable, room, zoom = sharpness, soft = false)
-            else -> drawFilling(shown, room.image)
+            drawable != null && room != null -> drawPhotoWall(drawable, room, zoom = sharpness, soft = false)
+            else -> drawFilling(shown, photo)
         }
     }
 }
