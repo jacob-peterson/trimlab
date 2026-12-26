@@ -32,6 +32,7 @@ import io.github.jacobpeterson.trimlab.data.SavedDesign
 import io.github.jacobpeterson.trimlab.editor.EditorState
 import io.github.jacobpeterson.trimlab.model.LayerId
 import io.github.jacobpeterson.trimlab.model.Measurement
+import io.github.jacobpeterson.trimlab.model.WallDesign
 import io.github.jacobpeterson.trimlab.model.WallPhoto
 import io.github.jacobpeterson.trimlab.scene.Dimension
 import io.github.jacobpeterson.trimlab.scene.handles.dimension
@@ -71,7 +72,7 @@ fun App(
     designs: DesignStore = rememberDesignStore(),
 ) {
     val opened by produceState<Pair<SavedDesign, WallPhoto?>?>(null, designs) {
-        val last = designs.openLast(orStartWith = SampleDesigns.emptyWall)
+        val last = designs.openLast(orStartWith = WallDesign.blank())
         value = last to designs.photoOrRoom(last)
     }
     val (design, savedPhoto) = opened ?: return TrimLabTheme { Surface(Modifier.fillMaxSize()) {} }

@@ -1,5 +1,7 @@
 package io.github.jacobpeterson.trimlab.model
 
+import io.github.jacobpeterson.tapeline.Length
+
 enum class UnitSystem {
     IMPERIAL,
     METRIC,
@@ -28,5 +30,8 @@ data class WallDesign(
 
     companion object {
         val DefaultWallColor = Rgb(0xECE7DE)
+        private val StartingWall = Wall(width = Length.feetAndInches(12), height = Length.feetAndInches(8))
+
+        fun blank(units: UnitSystem = UnitSystem.IMPERIAL) = WallDesign(StartingWall, emptyList(), units)
     }
 }

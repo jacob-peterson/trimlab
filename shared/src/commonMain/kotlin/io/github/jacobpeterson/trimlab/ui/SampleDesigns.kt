@@ -35,9 +35,9 @@ internal object SampleDesigns {
 
     val chairRail = LayerId("chair-rail")
 
-    private val wall = Wall(width = Length.feetAndInches(12), height = Length.feetAndInches(8))
+    val emptyWall = WallDesign.blank()
 
-    val emptyWall = WallDesign(wall, emptyList(), UnitSystem.IMPERIAL)
+    private val wall = emptyWall.wall
 
     val chairRailWall =
         emptyWall.copy(

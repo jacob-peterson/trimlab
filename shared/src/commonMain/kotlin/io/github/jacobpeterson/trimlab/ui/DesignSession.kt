@@ -5,6 +5,7 @@ import io.github.jacobpeterson.trimlab.data.SavedDesign
 import io.github.jacobpeterson.trimlab.editor.EditorState
 import io.github.jacobpeterson.trimlab.editor.WallEditor
 import io.github.jacobpeterson.trimlab.model.PhotoCorners
+import io.github.jacobpeterson.trimlab.model.WallDesign
 import io.github.jacobpeterson.trimlab.ui.photo.PhotoHistory
 import io.github.jacobpeterson.trimlab.ui.photo.photoOrRoom
 import kotlinx.coroutines.flow.MutableStateFlow
@@ -121,7 +122,7 @@ internal class DesignSession(
         saved = edited
     }
 
-    private fun blankWall() = SampleDesigns.emptyWall.copy(units = editor.state.value.design.units)
+    private fun blankWall() = WallDesign.blank(editor.state.value.design.units)
 }
 
 internal val EditorState.settled: Boolean get() = dragging == null && scrubbing == null
