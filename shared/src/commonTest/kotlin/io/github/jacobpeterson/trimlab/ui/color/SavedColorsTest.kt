@@ -1,7 +1,7 @@
 package io.github.jacobpeterson.trimlab.ui.color
 
 import io.github.jacobpeterson.trimlab.model.Rgb
-import io.github.jacobpeterson.trimlab.ui.cleanName
+import io.github.jacobpeterson.trimlab.ui.format.cleanName
 import kotlin.test.Test
 import kotlin.test.assertEquals
 

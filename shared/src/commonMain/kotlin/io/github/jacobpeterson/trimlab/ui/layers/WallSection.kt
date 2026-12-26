@@ -6,13 +6,11 @@ import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
 import androidx.compose.runtime.Composable
-import androidx.compose.runtime.remember
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
 import io.github.jacobpeterson.tapeline.Length
-import io.github.jacobpeterson.tapeline.MeasurementFormat
 import io.github.jacobpeterson.tapeline.format
 import io.github.jacobpeterson.trimlab.cutlist.Surface
 import io.github.jacobpeterson.trimlab.editor.EditorState
@@ -20,15 +18,15 @@ import io.github.jacobpeterson.trimlab.model.Rgb
 import io.github.jacobpeterson.trimlab.model.lowerWall
 import io.github.jacobpeterson.trimlab.scene.Dimension
 import io.github.jacobpeterson.trimlab.scene.handles.HandleId
+import io.github.jacobpeterson.trimlab.scene.handles.dimension
 import io.github.jacobpeterson.trimlab.ui.EditorAction
 import io.github.jacobpeterson.trimlab.ui.SampleDesigns
-import io.github.jacobpeterson.trimlab.ui.canvas.toTapeline
+import io.github.jacobpeterson.trimlab.ui.canvas.toColor
 import io.github.jacobpeterson.trimlab.ui.color.WallColorPicker
-import io.github.jacobpeterson.trimlab.ui.color.toColor
-import io.github.jacobpeterson.trimlab.ui.cutlist.displayName
-import io.github.jacobpeterson.trimlab.ui.design.dimension
-import io.github.jacobpeterson.trimlab.ui.design.displayName
-import io.github.jacobpeterson.trimlab.ui.displayName
+import io.github.jacobpeterson.trimlab.ui.components.LayerRow
+import io.github.jacobpeterson.trimlab.ui.components.plusHorizontal
+import io.github.jacobpeterson.trimlab.ui.format.displayName
+import io.github.jacobpeterson.trimlab.ui.format.rememberFormat
 import io.github.jacobpeterson.trimlab.ui.theme.TrimLabPreview
 
 @Composable
@@ -44,7 +42,7 @@ internal fun WallSection(
     inRoom: Boolean = false,
 ) {
     val design = state.design
-    val format = remember(design.units) { MeasurementFormat(system = design.units.toTapeline()) }
+    val format = rememberFormat(design.units)
     val inset = contentPadding.plusHorizontal(WallInset)
     Column(modifier.fillMaxWidth().testTag(WALL_SECTION)) {
         LayerRow(
@@ -84,7 +82,7 @@ private fun WallSizeRow(
 ) {
     val handle = state.scene.handles.firstOrNull { it.id == id } ?: return
     val wall = state.design.wall
-    val format = remember(state.design.units) { MeasurementFormat(system = state.design.units.toTapeline()) }
+    val format = rememberFormat(state.design.units)
     ValueRow(
         name = id.displayName,
         value = handle.value,

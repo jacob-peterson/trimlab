@@ -22,7 +22,6 @@ import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 import io.github.jacobpeterson.tapeline.Length
-import io.github.jacobpeterson.tapeline.MeasurementFormat
 import io.github.jacobpeterson.tapeline.compose.FractionKeypad
 import io.github.jacobpeterson.tapeline.compose.MeasurementField
 import io.github.jacobpeterson.tapeline.compose.MeasurementFieldState
@@ -30,11 +29,11 @@ import io.github.jacobpeterson.tapeline.compose.UnitSwitch
 import io.github.jacobpeterson.tapeline.compose.rememberMeasurementFieldState
 import io.github.jacobpeterson.trimlab.editor.EditorState
 import io.github.jacobpeterson.trimlab.scene.Dimension
-import io.github.jacobpeterson.trimlab.ui.EditingScreen
 import io.github.jacobpeterson.trimlab.ui.EditorAction
 import io.github.jacobpeterson.trimlab.ui.SampleDesigns
 import io.github.jacobpeterson.trimlab.ui.canvas.WallCanvas
-import io.github.jacobpeterson.trimlab.ui.canvas.toTapeline
+import io.github.jacobpeterson.trimlab.ui.components.EditingScreen
+import io.github.jacobpeterson.trimlab.ui.format.rememberFormat
 import io.github.jacobpeterson.trimlab.ui.theme.NeutralKeys
 import io.github.jacobpeterson.trimlab.ui.theme.TrimLabPreview
 
@@ -51,7 +50,7 @@ fun WallSetupScreen(
     val wall by rememberUpdatedState(state.design.wall)
     val send by rememberUpdatedState(onAction)
     val units = state.design.units
-    val format = remember(units) { MeasurementFormat(system = units.toTapeline()) }
+    val format = rememberFormat(units)
     val width = rememberMeasurementFieldState(wall.width, format)
     val height = rememberMeasurementFieldState(wall.height, format)
     var active by remember { mutableStateOf(if (initialFocus == Dimension.WallHeight) height else width) }

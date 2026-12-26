@@ -23,8 +23,8 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
-import io.github.jacobpeterson.trimlab.ui.AppIcon
-import io.github.jacobpeterson.trimlab.ui.bottomInsetPadding
+import io.github.jacobpeterson.trimlab.ui.components.AppIcon
+import io.github.jacobpeterson.trimlab.ui.components.bottomInsetPadding
 import io.github.jacobpeterson.trimlab.ui.photo.PICK_A_ROOM
 import io.github.jacobpeterson.trimlab.ui.photo.PhotoPicking
 import io.github.jacobpeterson.trimlab.ui.photo.Room

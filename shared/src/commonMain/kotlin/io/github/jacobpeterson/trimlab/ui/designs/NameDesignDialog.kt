@@ -23,7 +23,7 @@ import androidx.compose.ui.text.input.ImeAction
 import androidx.compose.ui.text.input.KeyboardCapitalization
 import androidx.compose.ui.text.input.TextFieldValue
 import androidx.compose.ui.tooling.preview.Preview
-import io.github.jacobpeterson.trimlab.ui.cleanName
+import io.github.jacobpeterson.trimlab.ui.format.cleanName
 import io.github.jacobpeterson.trimlab.ui.theme.TrimLabPreview
 
 @Composable

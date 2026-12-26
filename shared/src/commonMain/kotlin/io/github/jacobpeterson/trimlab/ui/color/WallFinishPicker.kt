@@ -21,8 +21,8 @@ import io.github.jacobpeterson.trimlab.model.WallFinish
 import io.github.jacobpeterson.trimlab.scene.SceneElement
 import io.github.jacobpeterson.trimlab.scene.covering
 import io.github.jacobpeterson.trimlab.scene.tiled
-import io.github.jacobpeterson.trimlab.ui.displayName
-import io.github.jacobpeterson.trimlab.ui.layers.shownFirst
+import io.github.jacobpeterson.trimlab.ui.components.shownFirst
+import io.github.jacobpeterson.trimlab.ui.format.displayName
 import io.github.jacobpeterson.trimlab.ui.theme.TrimLabPreview
 
 @Composable

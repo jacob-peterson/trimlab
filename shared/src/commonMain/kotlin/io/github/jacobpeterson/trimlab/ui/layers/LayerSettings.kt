@@ -15,13 +15,11 @@ import androidx.compose.material3.SingleChoiceSegmentedButtonRow
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
-import androidx.compose.runtime.remember
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
-import io.github.jacobpeterson.tapeline.MeasurementFormat
 import io.github.jacobpeterson.tapeline.format
 import io.github.jacobpeterson.trimlab.cutlist.Surface
 import io.github.jacobpeterson.trimlab.editor.EditorState
@@ -44,15 +42,13 @@ import io.github.jacobpeterson.trimlab.model.trim.ShelfContents
 import io.github.jacobpeterson.trimlab.model.trim.Shiplap
 import io.github.jacobpeterson.trimlab.model.trim.SpeakerStyle
 import io.github.jacobpeterson.trimlab.model.trim.Speakers
-import io.github.jacobpeterson.trimlab.ui.AppIcon
 import io.github.jacobpeterson.trimlab.ui.EditorAction
 import io.github.jacobpeterson.trimlab.ui.SampleDesigns
-import io.github.jacobpeterson.trimlab.ui.canvas.toTapeline
 import io.github.jacobpeterson.trimlab.ui.color.ColorPicker
 import io.github.jacobpeterson.trimlab.ui.color.WoodPicker
-import io.github.jacobpeterson.trimlab.ui.cutlist.displayName
-import io.github.jacobpeterson.trimlab.ui.design.displayName
-import io.github.jacobpeterson.trimlab.ui.displayName
+import io.github.jacobpeterson.trimlab.ui.components.AppIcon
+import io.github.jacobpeterson.trimlab.ui.format.displayName
+import io.github.jacobpeterson.trimlab.ui.format.rememberFormat
 import io.github.jacobpeterson.trimlab.ui.theme.TrimLabPreview
 
 @Composable
@@ -66,7 +62,7 @@ internal fun LayerSettings(
     contentPadding: PaddingValues = PaddingValues(),
     onTouchSetting: (Measurement?) -> Unit = {},
 ) {
-    val format = remember(state.design.units) { MeasurementFormat(system = state.design.units.toTapeline()) }
+    val format = rememberFormat(state.design.units)
     val spec = layer.spec
     val stocks = layer.stockSizes
     Column(modifier.fillMaxWidth().testTag(LAYER_SETTINGS), verticalArrangement = Arrangement.spacedBy(12.dp)) {

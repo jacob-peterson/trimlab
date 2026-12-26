@@ -38,7 +38,6 @@ import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
-import io.github.jacobpeterson.tapeline.MeasurementFormat
 import io.github.jacobpeterson.tapeline.format
 import io.github.jacobpeterson.trimlab.data.ListedDesign
 import io.github.jacobpeterson.trimlab.data.SavedDesign
@@ -47,15 +46,15 @@ import io.github.jacobpeterson.trimlab.model.UnitSystem
 import io.github.jacobpeterson.trimlab.model.WallDesign
 import io.github.jacobpeterson.trimlab.model.WallPhoto
 import io.github.jacobpeterson.trimlab.scene.SceneBuilder
-import io.github.jacobpeterson.trimlab.ui.AppIcon
-import io.github.jacobpeterson.trimlab.ui.DesignPreview
 import io.github.jacobpeterson.trimlab.ui.SampleDesigns
-import io.github.jacobpeterson.trimlab.ui.ScreenHeader
-import io.github.jacobpeterson.trimlab.ui.bottomInset
-import io.github.jacobpeterson.trimlab.ui.canvas.toTapeline
-import io.github.jacobpeterson.trimlab.ui.forPreview
+import io.github.jacobpeterson.trimlab.ui.components.AppIcon
+import io.github.jacobpeterson.trimlab.ui.components.ScreenHeader
+import io.github.jacobpeterson.trimlab.ui.components.bottomInset
+import io.github.jacobpeterson.trimlab.ui.format.rememberFormat
+import io.github.jacobpeterson.trimlab.ui.photo.DesignPreview
 import io.github.jacobpeterson.trimlab.ui.photo.LocalPictureDispatcher
 import io.github.jacobpeterson.trimlab.ui.photo.RoomPhoto
+import io.github.jacobpeterson.trimlab.ui.photo.forPreview
 import io.github.jacobpeterson.trimlab.ui.theme.TrimLabPreview
 import kotlinx.coroutines.sync.Mutex
 import kotlinx.coroutines.sync.withLock
@@ -228,7 +227,7 @@ private fun OpenBadge(modifier: Modifier = Modifier) =
 
 @Composable
 private fun WallDesign.sizeText(): String {
-    val format = remember(units) { MeasurementFormat(system = units.toTapeline()) }
+    val format = rememberFormat(units)
     return "${wall.width.format(format)} × ${wall.height.format(format)}"
 }
 

@@ -20,7 +20,7 @@ import io.github.jacobpeterson.trimlab.model.Measurement
 import io.github.jacobpeterson.trimlab.scene.Dimension
 import io.github.jacobpeterson.trimlab.ui.EditorAction
 import io.github.jacobpeterson.trimlab.ui.SampleDesigns
-import io.github.jacobpeterson.trimlab.ui.bottomControlsLift
+import io.github.jacobpeterson.trimlab.ui.components.bottomControlsLift
 import io.github.jacobpeterson.trimlab.ui.layers.LayerPanel
 import io.github.jacobpeterson.trimlab.ui.layers.WallSection
 import io.github.jacobpeterson.trimlab.ui.theme.TrimLabPreview

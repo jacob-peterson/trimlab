@@ -74,6 +74,9 @@ import io.github.jacobpeterson.trimlab.ui.color.ColorPickerDialog
 import io.github.jacobpeterson.trimlab.ui.color.LocalSavedColors
 import io.github.jacobpeterson.trimlab.ui.color.PaintColor
 import io.github.jacobpeterson.trimlab.ui.color.SavedColors
+import io.github.jacobpeterson.trimlab.ui.components.ModalScreen
+import io.github.jacobpeterson.trimlab.ui.components.ModalStyle
+import io.github.jacobpeterson.trimlab.ui.components.ScreenHeader
 import io.github.jacobpeterson.trimlab.ui.design.DesignScreen
 import io.github.jacobpeterson.trimlab.ui.design.EditablePhoto
 import io.github.jacobpeterson.trimlab.ui.design.Hint
@@ -93,6 +96,7 @@ import io.github.jacobpeterson.trimlab.ui.photo.PhotoWall
 import io.github.jacobpeterson.trimlab.ui.photo.Room
 import io.github.jacobpeterson.trimlab.ui.photo.StartingCorners
 import io.github.jacobpeterson.trimlab.ui.photo.grayPhoto
+import io.github.jacobpeterson.trimlab.ui.photo.rememberPreviewPhoto
 import io.github.jacobpeterson.trimlab.ui.photo.toPng
 import io.github.jacobpeterson.trimlab.ui.theme.TrimLabTheme
 import io.github.takahirom.roborazzi.captureRoboImage

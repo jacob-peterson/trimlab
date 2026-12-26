@@ -44,7 +44,7 @@ import io.github.jacobpeterson.trimlab.model.trim.VaseStyle
 import io.github.jacobpeterson.trimlab.model.trim.WallArt
 import io.github.jacobpeterson.trimlab.scene.SceneBuilder
 import io.github.jacobpeterson.trimlab.ui.canvas.WallCanvas
-import io.github.jacobpeterson.trimlab.ui.displayName
+import io.github.jacobpeterson.trimlab.ui.format.displayName
 import io.github.jacobpeterson.trimlab.ui.theme.TrimLabPreview
 
 internal val FurnishingSpec.hasLooks: Boolean get() = this is WallArt || this is Sconces || this is Vase

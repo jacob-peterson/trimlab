@@ -28,9 +28,7 @@ import io.github.jacobpeterson.trimlab.ui.ComposeUiTest
 import io.github.jacobpeterson.trimlab.ui.EditorAction
 import io.github.jacobpeterson.trimlab.ui.SampleDesigns
 import io.github.jacobpeterson.trimlab.ui.WallEditorViewModel
-import io.github.jacobpeterson.trimlab.ui.cutlist.displayName
-import io.github.jacobpeterson.trimlab.ui.design.displayName
-import io.github.jacobpeterson.trimlab.ui.displayName
+import io.github.jacobpeterson.trimlab.ui.format.displayName
 import kotlin.test.Test
 import kotlin.test.assertEquals
 import kotlin.test.assertFalse

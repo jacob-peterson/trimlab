@@ -49,9 +49,9 @@ import io.github.jacobpeterson.trimlab.model.WallPhoto
 import io.github.jacobpeterson.trimlab.scene.Scene
 import io.github.jacobpeterson.trimlab.scene.view.ScreenQuad
 import io.github.jacobpeterson.trimlab.ui.SampleDesigns
-import io.github.jacobpeterson.trimlab.ui.ScreenHeader
-import io.github.jacobpeterson.trimlab.ui.bottomInsetPadding
 import io.github.jacobpeterson.trimlab.ui.canvas.toOffset
+import io.github.jacobpeterson.trimlab.ui.components.ScreenHeader
+import io.github.jacobpeterson.trimlab.ui.components.bottomInsetPadding
 import io.github.jacobpeterson.trimlab.ui.theme.OnWallColors
 import io.github.jacobpeterson.trimlab.ui.theme.TrimLabPreview
 import kotlin.math.roundToInt

@@ -24,7 +24,6 @@ import androidx.compose.ui.test.performTouchInput
 import androidx.compose.ui.test.v2.runDesktopComposeUiTest
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.Density
-import androidx.compose.ui.unit.dp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import io.github.jacobpeterson.tapeline.Length
 import io.github.jacobpeterson.trimlab.model.Measurement
@@ -32,10 +31,10 @@ import io.github.jacobpeterson.trimlab.model.trim.TrimKind
 import io.github.jacobpeterson.trimlab.scene.Axis
 import io.github.jacobpeterson.trimlab.scene.handles.HandleId
 import io.github.jacobpeterson.trimlab.ui.canvas.wallViewport
-import io.github.jacobpeterson.trimlab.ui.cutlist.displayName
+import io.github.jacobpeterson.trimlab.ui.components.WALL
 import io.github.jacobpeterson.trimlab.ui.design.Hint
 import io.github.jacobpeterson.trimlab.ui.design.InMemoryHints
-import io.github.jacobpeterson.trimlab.ui.design.displayName
+import io.github.jacobpeterson.trimlab.ui.format.displayName
 import io.github.jacobpeterson.trimlab.ui.layers.ADD_BUTTON
 import java.io.File
 import javax.imageio.ImageIO

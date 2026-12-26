@@ -40,8 +40,6 @@ internal actual fun ImageBitmap.toJpeg(): ByteArray =
 internal actual fun ImageBitmap.toPng(): ByteArray =
     checkNotNull(Image.makeFromBitmap(asSkiaBitmap()).encodeToData(EncodedImageFormat.PNG)).bytes
 
-internal actual fun ImageBitmap.readyToDraw(): ImageBitmap = also { asSkiaBitmap().setImmutable() }
-
 @OptIn(ExperimentalForeignApi::class, BetaInteropApi::class)
 internal fun ByteArray.toNSData(): NSData =
     usePinned {

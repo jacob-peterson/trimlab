@@ -34,15 +34,18 @@ import io.github.jacobpeterson.trimlab.model.LayerId
 import io.github.jacobpeterson.trimlab.model.Measurement
 import io.github.jacobpeterson.trimlab.model.WallPhoto
 import io.github.jacobpeterson.trimlab.scene.Dimension
+import io.github.jacobpeterson.trimlab.scene.handles.dimension
 import io.github.jacobpeterson.trimlab.ui.color.LocalSavedColors
 import io.github.jacobpeterson.trimlab.ui.color.SavedColorStore
 import io.github.jacobpeterson.trimlab.ui.color.SavedColors
 import io.github.jacobpeterson.trimlab.ui.color.rememberSavedColors
+import io.github.jacobpeterson.trimlab.ui.components.ModalScreen
+import io.github.jacobpeterson.trimlab.ui.components.beneath
+import io.github.jacobpeterson.trimlab.ui.components.topAndSideInsets
 import io.github.jacobpeterson.trimlab.ui.design.DesignPhoto
 import io.github.jacobpeterson.trimlab.ui.design.DesignScreen
 import io.github.jacobpeterson.trimlab.ui.design.HintStore
 import io.github.jacobpeterson.trimlab.ui.design.InMemoryHints
-import io.github.jacobpeterson.trimlab.ui.design.dimension
 import io.github.jacobpeterson.trimlab.ui.design.rememberSavedHints
 import io.github.jacobpeterson.trimlab.ui.layers.measuresSelected
 import io.github.jacobpeterson.trimlab.ui.licences.LICENCES
@@ -216,7 +219,5 @@ fun TrimLabApp(
 @Preview(widthDp = 400, heightDp = 860)
 @Composable
 private fun TrimLabAppPreview() = TrimLabApp(SampleDesigns.state(selection = SampleDesigns.baseboard), onAction = {})
-
-internal const val WALL = "wall"
 
 private val ScreenPadding = 16.dp

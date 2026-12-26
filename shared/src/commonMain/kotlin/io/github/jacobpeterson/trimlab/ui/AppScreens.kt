@@ -15,6 +15,7 @@ import io.github.jacobpeterson.trimlab.data.DEFAULT_DESIGN_NAME
 import io.github.jacobpeterson.trimlab.data.ListedDesign
 import io.github.jacobpeterson.trimlab.editor.EditorState
 import io.github.jacobpeterson.trimlab.model.WallPhoto
+import io.github.jacobpeterson.trimlab.ui.components.bottomInset
 import io.github.jacobpeterson.trimlab.ui.cutlist.CutListScreen
 import io.github.jacobpeterson.trimlab.ui.designs.DesignsScreen
 import io.github.jacobpeterson.trimlab.ui.licences.LICENCES

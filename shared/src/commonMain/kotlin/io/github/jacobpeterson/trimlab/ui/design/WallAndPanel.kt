@@ -27,7 +27,7 @@ import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
-import io.github.jacobpeterson.trimlab.ui.bottomControlsLift
+import io.github.jacobpeterson.trimlab.ui.components.bottomControlsLift
 import io.github.jacobpeterson.trimlab.ui.theme.TrimLabPreview
 
 @OptIn(ExperimentalMaterial3Api::class)

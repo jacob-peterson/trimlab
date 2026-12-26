@@ -1,52 +1,32 @@
 package io.github.jacobpeterson.trimlab.ui.layers
 
 import androidx.compose.animation.AnimatedVisibility
-import androidx.compose.animation.core.animateFloatAsState
-import androidx.compose.foundation.Image
 import androidx.compose.foundation.background
-import androidx.compose.foundation.border
 import androidx.compose.foundation.layout.Arrangement
-import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.ColumnScope
 import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.RowScope
-import androidx.compose.foundation.layout.calculateEndPadding
-import androidx.compose.foundation.layout.calculateStartPadding
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
-import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
-import androidx.compose.foundation.selection.selectable
 import androidx.compose.foundation.selection.selectableGroup
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.SwipeToDismissBox
-import androidx.compose.material3.Switch
 import androidx.compose.material3.Text
 import androidx.compose.material3.rememberSwipeToDismissBoxState
 import androidx.compose.runtime.Composable
-import androidx.compose.runtime.getValue
 import androidx.compose.runtime.key
-import androidx.compose.runtime.remember
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.draw.clip
-import androidx.compose.ui.draw.rotate
-import androidx.compose.ui.graphics.Color
-import androidx.compose.ui.graphics.ImageBitmap
-import androidx.compose.ui.layout.ContentScale
-import androidx.compose.ui.platform.LocalLayoutDirection
 import androidx.compose.ui.semantics.CustomAccessibilityAction
-import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.customActions
 import androidx.compose.ui.semantics.semantics
-import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.tooling.preview.Preview
-import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 import io.github.jacobpeterson.tapeline.Length
 import io.github.jacobpeterson.tapeline.MeasurementFormat
@@ -81,17 +61,17 @@ import io.github.jacobpeterson.trimlab.model.trim.Television
 import io.github.jacobpeterson.trimlab.model.trim.Vase
 import io.github.jacobpeterson.trimlab.model.trim.WainscotSpec
 import io.github.jacobpeterson.trimlab.model.trim.WallArt
-import io.github.jacobpeterson.trimlab.ui.AppIcon
 import io.github.jacobpeterson.trimlab.ui.EditorAction
 import io.github.jacobpeterson.trimlab.ui.SampleDesigns
-import io.github.jacobpeterson.trimlab.ui.canvas.toTapeline
-import io.github.jacobpeterson.trimlab.ui.color.toColor
-import io.github.jacobpeterson.trimlab.ui.cutlist.displayName
-import io.github.jacobpeterson.trimlab.ui.cutlist.nameOf
-import io.github.jacobpeterson.trimlab.ui.design.displayName
-import io.github.jacobpeterson.trimlab.ui.displayName
-import io.github.jacobpeterson.trimlab.ui.nameOf
-import io.github.jacobpeterson.trimlab.ui.sizeName
+import io.github.jacobpeterson.trimlab.ui.canvas.toColor
+import io.github.jacobpeterson.trimlab.ui.components.AppIcon
+import io.github.jacobpeterson.trimlab.ui.components.LayerRow
+import io.github.jacobpeterson.trimlab.ui.components.RowInset
+import io.github.jacobpeterson.trimlab.ui.components.plusHorizontal
+import io.github.jacobpeterson.trimlab.ui.format.displayName
+import io.github.jacobpeterson.trimlab.ui.format.nameOf
+import io.github.jacobpeterson.trimlab.ui.format.rememberFormat
+import io.github.jacobpeterson.trimlab.ui.format.sizeName
 import io.github.jacobpeterson.trimlab.ui.theme.TrimLabPreview
 
 @Composable
@@ -107,7 +87,7 @@ fun LayerPanel(
 ) {
     val layers = state.design.layers
     val inset = contentPadding.plusHorizontal(RowInset)
-    val format = remember(state.design.units) { MeasurementFormat(system = state.design.units.toTapeline()) }
+    val format = rememberFormat(state.design.units)
     Column(modifier.selectableGroup()) {
         if (layers.isEmpty() && state.design.openings.isEmpty()) {
             Text(
@@ -213,14 +193,6 @@ internal fun DeletableLayer(
 }
 
 @Composable
-internal fun PaddingValues.plusHorizontal(extra: Dp): PaddingValues {
-    val direction = LocalLayoutDirection.current
-    return PaddingValues(start = calculateStartPadding(direction) + extra, end = calculateEndPadding(direction) + extra)
-}
-
-internal val RowInset = 12.dp
-
-@Composable
 private fun RowScope.DeleteBackground(contentPadding: PaddingValues) {
     Row(
         Modifier
@@ -237,66 +209,6 @@ private fun RowScope.DeleteBackground(contentPadding: PaddingValues) {
             modifier = Modifier,
             tint = MaterialTheme.colorScheme.onErrorContainer,
         )
-    }
-}
-
-@Composable
-internal fun LayerRow(
-    swatch: List<Color>,
-    name: String,
-    summary: String,
-    selected: Boolean,
-    inset: PaddingValues,
-    onClick: () -> Unit,
-    overPhoto: Boolean? = null,
-    onOverPhoto: (Boolean) -> Unit = {},
-    picture: ImageBitmap? = null,
-) {
-    val colors = MaterialTheme.colorScheme
-    val turn by animateFloatAsState(if (selected) 180f else 0f)
-    Row(
-        modifier =
-            Modifier
-                .fillMaxWidth()
-                .heightIn(min = 56.dp)
-                .selectable(selected = selected, role = Role.RadioButton, onClick = onClick)
-                .padding(inset),
-        verticalAlignment = Alignment.CenterVertically,
-        horizontalArrangement = Arrangement.spacedBy(12.dp),
-    ) {
-        Column(
-            Modifier
-                .size(24.dp)
-                .clip(RoundedCornerShape(4.dp))
-                .border(1.dp, colors.outline, RoundedCornerShape(4.dp)),
-        ) {
-            swatch.forEach { Box(Modifier.fillMaxWidth().weight(1f).background(it)) }
-            if (picture != null) {
-                Image(picture, contentDescription = null, Modifier.fillMaxSize(), contentScale = ContentScale.Crop)
-            }
-        }
-        Column(Modifier.weight(1f).padding(vertical = 6.dp)) {
-            Text(
-                name,
-                style = MaterialTheme.typography.bodyLarge,
-                color = if (selected) colors.onSecondaryContainer else colors.onSurface,
-            )
-            Text(
-                summary,
-                style = MaterialTheme.typography.bodySmall,
-                color = if (selected) colors.onSecondaryContainer else colors.onSurfaceVariant,
-                maxLines = 1,
-                overflow = TextOverflow.Ellipsis,
-            )
-        }
-        if (overPhoto != null) {
-            Switch(
-                checked = overPhoto,
-                onCheckedChange = onOverPhoto,
-                modifier = Modifier.semantics { contentDescription = "$name on the photo" },
-            )
-        }
-        AppIcon(AppIcon.EXPAND, contentDescription = null, modifier = Modifier.rotate(turn))
     }
 }
 

@@ -4,12 +4,10 @@ import androidx.compose.runtime.Composable
 import androidx.compose.runtime.remember
 import androidx.compose.ui.graphics.Canvas
 import androidx.compose.ui.graphics.Color
-import androidx.compose.ui.graphics.FilterQuality
 import androidx.compose.ui.graphics.ImageBitmap
 import androidx.compose.ui.graphics.Paint
 import androidx.compose.ui.graphics.PixelMap
 import androidx.compose.ui.graphics.toPixelMap
-import androidx.compose.ui.unit.IntOffset
 import androidx.compose.ui.unit.IntSize
 import io.github.jacobpeterson.trimlab.model.PhotoCorners
 import io.github.jacobpeterson.trimlab.scene.LightDirection
@@ -20,6 +18,9 @@ import io.github.jacobpeterson.trimlab.scene.view.WallLight
 import io.github.jacobpeterson.trimlab.scene.view.ceilingAbove
 import io.github.jacobpeterson.trimlab.scene.view.edgeWidth
 import io.github.jacobpeterson.trimlab.scene.view.grainOf
+import io.github.jacobpeterson.trimlab.ui.canvas.readyToDraw
+import io.github.jacobpeterson.trimlab.ui.canvas.resizedTo
+import io.github.jacobpeterson.trimlab.ui.canvas.scaledTo
 
 internal class PhotoLook(
     val grain: ImageBitmap,
@@ -88,24 +89,6 @@ private fun ImageBitmap.softness(): Float {
 internal fun ImageBitmap.toPixels() = PhotoPixels(width, height, IntArray(width * height).also { readPixels(it) })
 
 internal fun ImageBitmap.thumbnail(): PixelMap = scaledTo(THUMBNAIL_SIDE).toPixelMap()
-
-internal fun ImageBitmap.scaledTo(longSide: Float): ImageBitmap = resizedTo(sizeScaledTo(longSide))
-
-internal fun ImageBitmap.sizeScaledTo(longSide: Float): IntSize {
-    val scale = longSide / maxOf(width, height)
-    return IntSize((width * scale).toInt().coerceAtLeast(1), (height * scale).toInt().coerceAtLeast(1))
-}
-
-private fun ImageBitmap.resizedTo(size: IntSize): ImageBitmap {
-    val copy = ImageBitmap(size.width, size.height)
-    Canvas(copy).drawImageRect(
-        this,
-        dstOffset = IntOffset.Zero,
-        dstSize = size,
-        paint = Paint().apply { filterQuality = FilterQuality.Medium },
-    )
-    return copy.readyToDraw()
-}
 
 private fun PixelMap.at(point: ScreenPoint): Color =
     this[(point.x * width).toInt().coerceIn(0, width - 1), (point.y * height).toInt().coerceIn(0, height - 1)]

@@ -1,4 +1,4 @@
-package io.github.jacobpeterson.trimlab.ui
+package io.github.jacobpeterson.trimlab.ui.format
 
 fun cleanName(typed: String): String = typed.replace('\n', ' ').take(MAX_NAME_LENGTH)
 

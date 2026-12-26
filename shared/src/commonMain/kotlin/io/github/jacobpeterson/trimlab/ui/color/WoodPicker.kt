@@ -23,7 +23,7 @@ import io.github.jacobpeterson.trimlab.scene.SceneElement
 import io.github.jacobpeterson.trimlab.scene.sampleOf
 import io.github.jacobpeterson.trimlab.scene.view.Viewport
 import io.github.jacobpeterson.trimlab.ui.canvas.drawElements
-import io.github.jacobpeterson.trimlab.ui.displayName
+import io.github.jacobpeterson.trimlab.ui.format.displayName
 import io.github.jacobpeterson.trimlab.ui.theme.TrimLabPreview
 
 @Composable

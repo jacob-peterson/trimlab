@@ -31,9 +31,8 @@ import io.github.jacobpeterson.trimlab.model.trim.MoldingSpec
 import io.github.jacobpeterson.trimlab.model.trim.Profile
 import io.github.jacobpeterson.trimlab.ui.EditorAction
 import io.github.jacobpeterson.trimlab.ui.SampleDesigns
-import io.github.jacobpeterson.trimlab.ui.cutlist.displayName
-import io.github.jacobpeterson.trimlab.ui.design.displayName
-import io.github.jacobpeterson.trimlab.ui.displayName
+import io.github.jacobpeterson.trimlab.ui.components.shownFirst
+import io.github.jacobpeterson.trimlab.ui.format.displayName
 import io.github.jacobpeterson.trimlab.ui.theme.TrimLabPreview
 import org.jetbrains.compose.resources.DrawableResource
 import org.jetbrains.compose.resources.painterResource

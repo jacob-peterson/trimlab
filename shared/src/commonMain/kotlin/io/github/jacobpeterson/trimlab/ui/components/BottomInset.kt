@@ -1,4 +1,4 @@
-package io.github.jacobpeterson.trimlab.ui
+package io.github.jacobpeterson.trimlab.ui.components
 
 import androidx.compose.foundation.layout.WindowInsets
 import androidx.compose.foundation.layout.WindowInsetsSides

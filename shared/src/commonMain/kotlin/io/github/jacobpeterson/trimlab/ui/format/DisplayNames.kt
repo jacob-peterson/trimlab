@@ -1,4 +1,4 @@
-package io.github.jacobpeterson.trimlab.ui
+package io.github.jacobpeterson.trimlab.ui.format
 
 import io.github.jacobpeterson.tapeline.ImperialStyle
 import io.github.jacobpeterson.tapeline.Length
@@ -39,9 +39,6 @@ import io.github.jacobpeterson.trimlab.scene.Dimension
 import io.github.jacobpeterson.trimlab.scene.handles.Geometry
 import io.github.jacobpeterson.trimlab.scene.handles.Guide
 import io.github.jacobpeterson.trimlab.scene.handles.HandleId
-import io.github.jacobpeterson.trimlab.ui.cutlist.displayName
-import io.github.jacobpeterson.trimlab.ui.cutlist.nameOf
-import io.github.jacobpeterson.trimlab.ui.design.displayName
 
 internal val Measurement.displayName: String
     get() =

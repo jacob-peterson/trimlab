@@ -27,9 +27,9 @@ import io.github.jacobpeterson.trimlab.scene.view.WarpedView
 import io.github.jacobpeterson.trimlab.ui.ComposeUiTest
 import io.github.jacobpeterson.trimlab.ui.EditorAction
 import io.github.jacobpeterson.trimlab.ui.SampleDesigns
-import io.github.jacobpeterson.trimlab.ui.WALL
 import io.github.jacobpeterson.trimlab.ui.WallEditorViewModel
 import io.github.jacobpeterson.trimlab.ui.canvas.toOffset
+import io.github.jacobpeterson.trimlab.ui.components.WALL
 import io.github.jacobpeterson.trimlab.ui.photo.on
 import kotlin.math.abs
 import kotlin.test.Test

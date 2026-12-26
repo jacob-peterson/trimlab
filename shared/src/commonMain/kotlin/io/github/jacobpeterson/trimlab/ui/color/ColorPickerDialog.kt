@@ -50,7 +50,8 @@ import androidx.compose.ui.text.input.KeyboardType
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
 import io.github.jacobpeterson.trimlab.model.Rgb
-import io.github.jacobpeterson.trimlab.ui.cleanName
+import io.github.jacobpeterson.trimlab.ui.canvas.toColor
+import io.github.jacobpeterson.trimlab.ui.format.cleanName
 import io.github.jacobpeterson.trimlab.ui.theme.TrimLabPreview
 
 @Composable

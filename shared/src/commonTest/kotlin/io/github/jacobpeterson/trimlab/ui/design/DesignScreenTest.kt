@@ -38,12 +38,12 @@ import io.github.jacobpeterson.trimlab.model.WallDesign
 import io.github.jacobpeterson.trimlab.model.style.WallStyle
 import io.github.jacobpeterson.trimlab.ui.ComposeUiTest
 import io.github.jacobpeterson.trimlab.ui.EditorAction
-import io.github.jacobpeterson.trimlab.ui.PlatformModalStyle
 import io.github.jacobpeterson.trimlab.ui.SampleDesigns
 import io.github.jacobpeterson.trimlab.ui.ScreenOfSize
 import io.github.jacobpeterson.trimlab.ui.SystemBack
-import io.github.jacobpeterson.trimlab.ui.WALL
 import io.github.jacobpeterson.trimlab.ui.WallEditorViewModel
+import io.github.jacobpeterson.trimlab.ui.components.PlatformModalStyle
+import io.github.jacobpeterson.trimlab.ui.components.WALL
 import io.github.jacobpeterson.trimlab.ui.layers.ADD_BUTTON
 import io.github.jacobpeterson.trimlab.ui.layers.ADD_TRIM_SHEET
 import kotlin.test.Test

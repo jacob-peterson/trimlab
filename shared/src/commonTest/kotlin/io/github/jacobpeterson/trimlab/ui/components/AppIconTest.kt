@@ -1,9 +1,10 @@
-package io.github.jacobpeterson.trimlab.ui
+package io.github.jacobpeterson.trimlab.ui.components
 
 import androidx.compose.ui.test.ExperimentalTestApi
 import androidx.compose.ui.test.assertIsDisplayed
 import androidx.compose.ui.test.onNodeWithContentDescription
 import androidx.compose.ui.test.v2.runComposeUiTest
+import io.github.jacobpeterson.trimlab.ui.ComposeUiTest
 import kotlin.test.Test
 
 @OptIn(ExperimentalTestApi::class)

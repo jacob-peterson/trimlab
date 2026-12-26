@@ -27,7 +27,6 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
-import io.github.jacobpeterson.tapeline.MeasurementFormat
 import io.github.jacobpeterson.tapeline.compose.FractionKeypad
 import io.github.jacobpeterson.tapeline.compose.MeasurementField
 import io.github.jacobpeterson.tapeline.compose.UnitSwitch
@@ -40,10 +39,9 @@ import io.github.jacobpeterson.trimlab.model.measurementsOf
 import io.github.jacobpeterson.trimlab.model.rangeOf
 import io.github.jacobpeterson.trimlab.ui.EditorAction
 import io.github.jacobpeterson.trimlab.ui.SampleDesigns
-import io.github.jacobpeterson.trimlab.ui.bottomInsetPadding
-import io.github.jacobpeterson.trimlab.ui.canvas.toTapeline
-import io.github.jacobpeterson.trimlab.ui.cutlist.displayName
-import io.github.jacobpeterson.trimlab.ui.displayName
+import io.github.jacobpeterson.trimlab.ui.components.bottomInsetPadding
+import io.github.jacobpeterson.trimlab.ui.format.displayName
+import io.github.jacobpeterson.trimlab.ui.format.rememberFormat
 import io.github.jacobpeterson.trimlab.ui.layers.selectedLayer
 import io.github.jacobpeterson.trimlab.ui.theme.NeutralKeys
 import io.github.jacobpeterson.trimlab.ui.theme.TrimLabPreview
@@ -65,7 +63,7 @@ internal fun KeypadSheet(
         val design by rememberUpdatedState(state.design)
         val send by rememberUpdatedState(onAction)
         val close by rememberUpdatedState(onClose)
-        val format = remember(state.design.units) { MeasurementFormat(system = state.design.units.toTapeline()) }
+        val format = rememberFormat(state.design.units)
         val field = rememberMeasurementFieldState(original, format)
         val tallest = state.design.rangeOf(layer.id, measurement)?.endInclusive
 

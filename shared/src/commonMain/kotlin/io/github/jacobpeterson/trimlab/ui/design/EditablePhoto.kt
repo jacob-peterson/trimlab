@@ -15,9 +15,7 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clipToBounds
 import androidx.compose.ui.geometry.Rect
 import androidx.compose.ui.graphics.ImageBitmap
-import androidx.compose.ui.graphics.Path
 import androidx.compose.ui.graphics.TransformOrigin
-import androidx.compose.ui.graphics.drawscope.withTransform
 import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.input.pointer.pointerInput
 import androidx.compose.ui.layout.onSizeChanged
@@ -26,27 +24,22 @@ import androidx.compose.ui.unit.IntSize
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.toSize
 import io.github.jacobpeterson.trimlab.editor.EditorState
-import io.github.jacobpeterson.trimlab.model.OpeningId
 import io.github.jacobpeterson.trimlab.model.PhotoCorners
 import io.github.jacobpeterson.trimlab.model.UnitSystem
 import io.github.jacobpeterson.trimlab.scene.Dimension
 import io.github.jacobpeterson.trimlab.scene.Point
 import io.github.jacobpeterson.trimlab.scene.Scene
-import io.github.jacobpeterson.trimlab.scene.view.Homography
-import io.github.jacobpeterson.trimlab.scene.view.Viewport
 import io.github.jacobpeterson.trimlab.scene.view.WarpedView
 import io.github.jacobpeterson.trimlab.scene.view.between
 import io.github.jacobpeterson.trimlab.ui.EditorAction
 import io.github.jacobpeterson.trimlab.ui.SampleDesigns
 import io.github.jacobpeterson.trimlab.ui.canvas.WallMarks
-import io.github.jacobpeterson.trimlab.ui.canvas.drawMarks
-import io.github.jacobpeterson.trimlab.ui.canvas.drawOutline
 import io.github.jacobpeterson.trimlab.ui.canvas.rememberTweened
-import io.github.jacobpeterson.trimlab.ui.canvas.toComposeRect
 import io.github.jacobpeterson.trimlab.ui.canvas.toOffset
 import io.github.jacobpeterson.trimlab.ui.photo.PhotoZoom
 import io.github.jacobpeterson.trimlab.ui.photo.RoomPhoto
 import io.github.jacobpeterson.trimlab.ui.photo.StartingCorners
+import io.github.jacobpeterson.trimlab.ui.photo.WarpedMarks
 import io.github.jacobpeterson.trimlab.ui.photo.drawFilling
 import io.github.jacobpeterson.trimlab.ui.photo.drawPhotoWall
 import io.github.jacobpeterson.trimlab.ui.photo.fittedIn
@@ -55,12 +48,10 @@ import io.github.jacobpeterson.trimlab.ui.photo.on
 import io.github.jacobpeterson.trimlab.ui.photo.rememberFinishedPicture
 import io.github.jacobpeterson.trimlab.ui.photo.rememberPhotoDescription
 import io.github.jacobpeterson.trimlab.ui.photo.rememberRoomPhoto
-import io.github.jacobpeterson.trimlab.ui.photo.toMatrix
 import io.github.jacobpeterson.trimlab.ui.theme.TrimLabPreview
 import kotlin.math.log2
 import kotlin.math.pow
 import kotlin.math.round
-import kotlin.math.sqrt
 import io.github.jacobpeterson.trimlab.layout.Rect as WallArea
 
 @Composable
@@ -163,29 +154,6 @@ private fun PhotoInHand(
     }
 }
 
-@Composable
-internal fun WarpedMarks(
-    scene: Scene,
-    marks: WallMarks,
-    photo: ImageBitmap,
-    corners: PhotoCorners,
-    zoom: Float,
-    opening: OpeningId? = null,
-) = Canvas(Modifier.fillMaxSize()) {
-    val shown = photo.fittedIn(size)
-    val placed = corners.on(shown.left, shown.top, shown.width, shown.height)
-    val viewport = Viewport.fitting(scene.bounds, size.width, size.height) ?: return@Canvas
-    val wall = viewport.toScreen(scene.bounds)
-    val warp = Homography.between(wall, placed) ?: return@Canvas
-    val strokeScale = sqrt(wall.width * wall.height / placed.area).toFloat() / zoom
-    withTransform({ transform(warp.toMatrix()) }) {
-        drawMarks(scene, viewport, marks, strokeScale)
-        scene.openings.firstOrNull { it.id == opening }?.let {
-            drawOutline(Path().apply { addRect(viewport.toScreen(it.rect).toComposeRect()) }, strokeScale)
-        }
-    }
-}
-
 private fun WallArea.onPhoto(
     wall: WallArea,
     corners: PhotoCorners,
@@ -217,14 +185,4 @@ private fun EditablePhotoPreview() =
             corners = StartingCorners,
             modifier = Modifier.size(400.dp, 300.dp),
         )
-    }
-
-@Preview
-@Composable
-private fun WarpedMarksPreview() =
-    TrimLabPreview {
-        val marks = WallMarks(emptyList(), SampleDesigns.chairRail, emptySet())
-        Box(Modifier.size(400.dp, 300.dp)) {
-            WarpedMarks(SampleDesigns.state().scene, marks, grayPhoto(), StartingCorners, zoom = 1f)
-        }
     }

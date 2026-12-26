@@ -45,11 +45,10 @@ import io.github.jacobpeterson.trimlab.scene.Scene
 import io.github.jacobpeterson.trimlab.scene.handles.HandleId
 import io.github.jacobpeterson.trimlab.ui.EditorAction
 import io.github.jacobpeterson.trimlab.ui.SampleDesigns
-import io.github.jacobpeterson.trimlab.ui.SingleTask
-import io.github.jacobpeterson.trimlab.ui.beneath
-import io.github.jacobpeterson.trimlab.ui.bottomControlsLift
 import io.github.jacobpeterson.trimlab.ui.canvas.WallPadding
-import io.github.jacobpeterson.trimlab.ui.displayName
+import io.github.jacobpeterson.trimlab.ui.components.beneath
+import io.github.jacobpeterson.trimlab.ui.components.bottomControlsLift
+import io.github.jacobpeterson.trimlab.ui.format.displayName
 import io.github.jacobpeterson.trimlab.ui.layers.measuresSelected
 import io.github.jacobpeterson.trimlab.ui.photo.CHANGE_PHOTO
 import io.github.jacobpeterson.trimlab.ui.photo.DecodedPhoto
@@ -62,9 +61,9 @@ import io.github.jacobpeterson.trimlab.ui.photo.WALL_CORNERS
 import io.github.jacobpeterson.trimlab.ui.photo.WALL_SIZE
 import io.github.jacobpeterson.trimlab.ui.photo.photoWithTrim
 import io.github.jacobpeterson.trimlab.ui.photo.rememberDecoded
+import io.github.jacobpeterson.trimlab.ui.photo.rememberPreviewPhoto
 import io.github.jacobpeterson.trimlab.ui.photo.toJpeg
 import io.github.jacobpeterson.trimlab.ui.photo.wallPicture
-import io.github.jacobpeterson.trimlab.ui.rememberPreviewPhoto
 import io.github.jacobpeterson.trimlab.ui.theme.TrimLabPreview
 import io.github.jacobpeterson.trimlab.ui.theme.behindGlass
 import io.github.jacobpeterson.trimlab.ui.theme.rememberBackdrop

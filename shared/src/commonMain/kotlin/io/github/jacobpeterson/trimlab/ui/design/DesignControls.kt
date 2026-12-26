@@ -11,9 +11,9 @@ import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
 import io.github.jacobpeterson.trimlab.editor.EditorState
-import io.github.jacobpeterson.trimlab.ui.AppIcon
 import io.github.jacobpeterson.trimlab.ui.EditorAction
 import io.github.jacobpeterson.trimlab.ui.SampleDesigns
+import io.github.jacobpeterson.trimlab.ui.components.AppIcon
 import io.github.jacobpeterson.trimlab.ui.layers.AddButton
 import io.github.jacobpeterson.trimlab.ui.theme.Backdrop
 import io.github.jacobpeterson.trimlab.ui.theme.GlassSurface

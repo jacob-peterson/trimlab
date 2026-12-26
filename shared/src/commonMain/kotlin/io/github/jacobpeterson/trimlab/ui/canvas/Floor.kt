@@ -10,7 +10,6 @@ import io.github.jacobpeterson.tapeline.Length
 import io.github.jacobpeterson.trimlab.scene.Point
 import io.github.jacobpeterson.trimlab.scene.SceneElement.Floor
 import io.github.jacobpeterson.trimlab.scene.view.Viewport
-import io.github.jacobpeterson.trimlab.ui.color.toColor
 
 internal data class FloorShape(
     val backLeft: Offset,

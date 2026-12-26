@@ -34,9 +34,8 @@ import io.github.jacobpeterson.trimlab.ui.ComposeUiTest
 import io.github.jacobpeterson.trimlab.ui.EditorAction
 import io.github.jacobpeterson.trimlab.ui.SampleDesigns
 import io.github.jacobpeterson.trimlab.ui.WallEditorViewModel
-import io.github.jacobpeterson.trimlab.ui.cutlist.displayName
-import io.github.jacobpeterson.trimlab.ui.displayName
-import io.github.jacobpeterson.trimlab.ui.inInches
+import io.github.jacobpeterson.trimlab.ui.format.displayName
+import io.github.jacobpeterson.trimlab.ui.format.inInches
 import io.github.jacobpeterson.trimlab.ui.layers.LayerPanel
 import io.github.jacobpeterson.trimlab.ui.layers.stockSizes
 import io.github.jacobpeterson.trimlab.ui.layers.stockSizesTag

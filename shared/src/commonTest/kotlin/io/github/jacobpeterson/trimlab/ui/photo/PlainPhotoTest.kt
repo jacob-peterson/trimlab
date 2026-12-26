@@ -32,7 +32,6 @@ import io.github.jacobpeterson.trimlab.ui.design.NO_OPENINGS
 import io.github.jacobpeterson.trimlab.ui.design.SHARE
 import io.github.jacobpeterson.trimlab.ui.design.START
 import io.github.jacobpeterson.trimlab.ui.design.scrollClearOfTheControls
-import io.github.jacobpeterson.trimlab.ui.layers.ADD_BUTTON
 import kotlinx.coroutines.test.runTest
 import org.jetbrains.compose.resources.decodeToImageBitmap
 import kotlin.test.Test
@@ -42,7 +41,6 @@ import kotlin.test.assertFalse
 import kotlin.test.assertNotNull
 import kotlin.test.assertNull
 import kotlin.test.assertSame
-import kotlin.test.assertTrue
 import androidx.compose.ui.test.ComposeUiTest as Ui
 
 @OptIn(ExperimentalTestApi::class)

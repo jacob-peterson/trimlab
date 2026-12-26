@@ -17,8 +17,6 @@ import io.github.jacobpeterson.trimlab.model.WallFinish
 import io.github.jacobpeterson.trimlab.scene.Point
 import io.github.jacobpeterson.trimlab.scene.SceneElement.Masonry
 import io.github.jacobpeterson.trimlab.scene.view.Viewport
-import io.github.jacobpeterson.trimlab.ui.color.toColor
-import io.github.jacobpeterson.trimlab.ui.photo.scaledTo
 import io.github.jacobpeterson.trimlab.ui.resources.Res
 import kotlinx.coroutines.runBlocking
 import org.jetbrains.compose.resources.decodeToImageBitmap

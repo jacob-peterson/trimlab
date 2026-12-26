@@ -65,7 +65,7 @@ import io.github.jacobpeterson.trimlab.scene.view.ScreenPoint
 import io.github.jacobpeterson.trimlab.scene.view.ScreenRect
 import io.github.jacobpeterson.trimlab.scene.view.Viewport
 import io.github.jacobpeterson.trimlab.ui.SampleDesigns
-import io.github.jacobpeterson.trimlab.ui.color.toColor
+import io.github.jacobpeterson.trimlab.ui.format.rememberFormat
 import io.github.jacobpeterson.trimlab.ui.theme.OnWallColors
 import io.github.jacobpeterson.trimlab.ui.theme.TrimLabPreview
 import kotlin.math.abs
@@ -92,7 +92,7 @@ fun WallCanvas(
     warnings: Set<LayerId> = emptySet(),
     strokeScale: Float = 1f,
 ) {
-    val format = remember(units) { MeasurementFormat(system = units.toTapeline()) }
+    val format = rememberFormat(units)
     val description = remember(scene, format) { scene.spokenSize(format) }
 
     Canvas(modifier.clipToBounds(), contentDescription = description) {
@@ -449,12 +449,6 @@ private fun DrawScope.drawGuide(
 }
 
 internal fun ScreenPoint.toOffset() = Offset(x, y)
-
-internal fun UnitSystem.toTapeline(): TapelineUnits =
-    when (this) {
-        UnitSystem.IMPERIAL -> TapelineUnits.Imperial
-        UnitSystem.METRIC -> TapelineUnits.Metric
-    }
 
 internal val WallPadding = 12.dp
 private val GuideStroke = 1.5.dp

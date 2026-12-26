@@ -23,14 +23,13 @@ import androidx.compose.ui.tooling.preview.Preview
 import io.github.jacobpeterson.trimlab.data.DEFAULT_DESIGN_NAME
 import io.github.jacobpeterson.trimlab.editor.EditorState
 import io.github.jacobpeterson.trimlab.model.UnitSystem
-import io.github.jacobpeterson.trimlab.ui.AppIcon
 import io.github.jacobpeterson.trimlab.ui.EditorAction
 import io.github.jacobpeterson.trimlab.ui.SampleDesigns
 import io.github.jacobpeterson.trimlab.ui.WallEditorViewModel
-import io.github.jacobpeterson.trimlab.ui.cutlist.displayName
+import io.github.jacobpeterson.trimlab.ui.components.AppIcon
 import io.github.jacobpeterson.trimlab.ui.designs.NameDesignDialog
 import io.github.jacobpeterson.trimlab.ui.designs.NewDesignDialog
-import io.github.jacobpeterson.trimlab.ui.displayName
+import io.github.jacobpeterson.trimlab.ui.format.displayName
 import io.github.jacobpeterson.trimlab.ui.licences.licences
 import io.github.jacobpeterson.trimlab.ui.theme.TrimLabPreview
 
@@ -140,13 +139,6 @@ fun DesignTopBar(
 }
 
 internal const val SHARE = "Share"
-
-internal val UnitSystem.displayName: String
-    get() =
-        when (this) {
-            UnitSystem.IMPERIAL -> "Inches"
-            UnitSystem.METRIC -> "Millimetres"
-        }
 
 @Preview(widthDp = 400)
 @Composable

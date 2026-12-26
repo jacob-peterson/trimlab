@@ -14,7 +14,6 @@ import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
-import androidx.compose.runtime.remember
 import androidx.compose.runtime.rememberUpdatedState
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.geometry.Offset
@@ -38,7 +37,6 @@ import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.IntSize
 import androidx.compose.ui.unit.dp
 import io.github.jacobpeterson.tapeline.Length
-import io.github.jacobpeterson.tapeline.MeasurementFormat
 import io.github.jacobpeterson.tapeline.format
 import io.github.jacobpeterson.tapeline.spoken
 import io.github.jacobpeterson.trimlab.editor.EditorState
@@ -54,17 +52,17 @@ import io.github.jacobpeterson.trimlab.scene.Point
 import io.github.jacobpeterson.trimlab.scene.Scene
 import io.github.jacobpeterson.trimlab.scene.handles.Handle
 import io.github.jacobpeterson.trimlab.scene.handles.HandleId
+import io.github.jacobpeterson.trimlab.scene.handles.dimension
 import io.github.jacobpeterson.trimlab.scene.view.WallView
 import io.github.jacobpeterson.trimlab.ui.EditorAction
 import io.github.jacobpeterson.trimlab.ui.SampleDesigns
 import io.github.jacobpeterson.trimlab.ui.canvas.WallCanvas
 import io.github.jacobpeterson.trimlab.ui.canvas.toOffset
-import io.github.jacobpeterson.trimlab.ui.canvas.toTapeline
 import io.github.jacobpeterson.trimlab.ui.canvas.wallViewport
-import io.github.jacobpeterson.trimlab.ui.cutlist.displayName
-import io.github.jacobpeterson.trimlab.ui.displayName
-import io.github.jacobpeterson.trimlab.ui.message
-import io.github.jacobpeterson.trimlab.ui.sizeName
+import io.github.jacobpeterson.trimlab.ui.format.displayName
+import io.github.jacobpeterson.trimlab.ui.format.message
+import io.github.jacobpeterson.trimlab.ui.format.rememberFormat
+import io.github.jacobpeterson.trimlab.ui.format.sizeName
 import io.github.jacobpeterson.trimlab.ui.theme.TrimLabPreview
 import kotlin.math.roundToInt
 import kotlin.math.roundToLong
@@ -98,7 +96,7 @@ internal fun WallControls(
     }
 
     val placed = handles.associate { it.id to it.at }
-    val format = remember(state.design.units) { MeasurementFormat(system = state.design.units.toTapeline()) }
+    val format = rememberFormat(state.design.units)
     val warnings = state.problems.map { it.message(state.design, format) }
     val grips =
         state.scene.handles.filter {
@@ -355,14 +353,6 @@ private fun EditorState.dimensionOf(handle: HandleId): Dimension? {
         }
     return Dimension.Of(layer.id, measurement)
 }
-
-internal val HandleId.dimension: Dimension?
-    get() =
-        when (this) {
-            HandleId.WallWidth -> Dimension.WallWidth
-            HandleId.WallHeight -> Dimension.WallHeight
-            else -> layer?.let { on -> measurement?.let { Dimension.Of(on, it) } }
-        }
 
 private data class PillSlot(
     val handle: HandleId,

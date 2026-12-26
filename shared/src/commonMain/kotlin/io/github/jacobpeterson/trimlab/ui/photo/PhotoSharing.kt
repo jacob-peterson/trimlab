@@ -15,6 +15,7 @@ import io.github.jacobpeterson.trimlab.model.PhotoCorners
 import io.github.jacobpeterson.trimlab.scene.Scene
 import io.github.jacobpeterson.trimlab.ui.canvas.WallPadding
 import io.github.jacobpeterson.trimlab.ui.canvas.drawScene
+import io.github.jacobpeterson.trimlab.ui.canvas.readyToDraw
 import io.github.jacobpeterson.trimlab.ui.canvas.wallViewport
 import kotlin.math.roundToInt
 
@@ -24,8 +25,6 @@ internal expect fun rememberPhotoSharing(): (jpeg: ByteArray) -> Unit
 internal expect fun ImageBitmap.toJpeg(): ByteArray
 
 internal expect fun ImageBitmap.toPng(): ByteArray
-
-internal expect fun ImageBitmap.readyToDraw(): ImageBitmap
 
 internal fun photoWithTrim(
     scene: Scene,

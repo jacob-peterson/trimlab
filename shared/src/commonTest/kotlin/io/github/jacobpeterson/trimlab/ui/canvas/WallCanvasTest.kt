@@ -21,7 +21,6 @@ import io.github.jacobpeterson.trimlab.model.trim.PanelSpec
 import io.github.jacobpeterson.trimlab.scene.SceneBuilder
 import io.github.jacobpeterson.trimlab.ui.ComposeUiTest
 import io.github.jacobpeterson.trimlab.ui.SampleDesigns
-import io.github.jacobpeterson.trimlab.ui.color.toColor
 import io.github.jacobpeterson.trimlab.ui.theme.OnWallColors
 import kotlin.test.Test
 import kotlin.test.assertEquals

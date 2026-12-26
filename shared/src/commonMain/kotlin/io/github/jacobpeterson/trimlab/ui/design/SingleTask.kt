@@ -1,4 +1,4 @@
-package io.github.jacobpeterson.trimlab.ui
+package io.github.jacobpeterson.trimlab.ui.design
 
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Job

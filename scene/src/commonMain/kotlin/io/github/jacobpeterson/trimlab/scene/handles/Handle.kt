@@ -5,6 +5,7 @@ import io.github.jacobpeterson.trimlab.model.LayerId
 import io.github.jacobpeterson.trimlab.model.Measurement
 import io.github.jacobpeterson.trimlab.model.OpeningId
 import io.github.jacobpeterson.trimlab.scene.Axis
+import io.github.jacobpeterson.trimlab.scene.Dimension
 import io.github.jacobpeterson.trimlab.scene.Point
 
 sealed interface HandleId {
@@ -143,3 +144,11 @@ data class Handle(
 }
 
 private const val MOST_PULL_SHARE = 8
+
+val HandleId.dimension: Dimension?
+    get() =
+        when (this) {
+            HandleId.WallWidth -> Dimension.WallWidth
+            HandleId.WallHeight -> Dimension.WallHeight
+            else -> layer?.let { on -> measurement?.let { Dimension.Of(on, it) } }
+        }

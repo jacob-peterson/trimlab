@@ -14,17 +14,15 @@ import androidx.compose.material3.FilterChip
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
-import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.ImageBitmap
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
 import io.github.jacobpeterson.trimlab.model.PhotoLight
-import io.github.jacobpeterson.trimlab.ui.layers.DeletableLayer
-import io.github.jacobpeterson.trimlab.ui.layers.DeleteButton
-import io.github.jacobpeterson.trimlab.ui.layers.LayerRow
-import io.github.jacobpeterson.trimlab.ui.layers.RowInset
-import io.github.jacobpeterson.trimlab.ui.layers.plusHorizontal
+import io.github.jacobpeterson.trimlab.ui.components.LayerRow
+import io.github.jacobpeterson.trimlab.ui.components.RowInset
+import io.github.jacobpeterson.trimlab.ui.components.plusHorizontal
+import io.github.jacobpeterson.trimlab.ui.format.displayName
 import io.github.jacobpeterson.trimlab.ui.theme.TrimLabPreview
 
 internal class PhotoTool(

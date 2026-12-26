@@ -26,7 +26,6 @@ import androidx.compose.ui.layout.ScaleFactor
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.IntOffset
 import androidx.compose.ui.unit.IntSize
-import io.github.jacobpeterson.tapeline.MeasurementFormat
 import io.github.jacobpeterson.trimlab.model.PhotoCorners
 import io.github.jacobpeterson.trimlab.model.PhotoPoint
 import io.github.jacobpeterson.trimlab.model.UnitSystem
@@ -38,7 +37,7 @@ import io.github.jacobpeterson.trimlab.scene.view.Viewport
 import io.github.jacobpeterson.trimlab.ui.SampleDesigns
 import io.github.jacobpeterson.trimlab.ui.canvas.drawScene
 import io.github.jacobpeterson.trimlab.ui.canvas.spokenSize
-import io.github.jacobpeterson.trimlab.ui.canvas.toTapeline
+import io.github.jacobpeterson.trimlab.ui.format.rememberFormat
 import io.github.jacobpeterson.trimlab.ui.theme.TrimLabPreview
 import kotlin.math.ceil
 import kotlin.math.floor
@@ -68,7 +67,7 @@ internal fun rememberPhotoDescription(
     scene: Scene,
     units: UnitSystem,
 ): String {
-    val format = remember(units) { MeasurementFormat(system = units.toTapeline()) }
+    val format = rememberFormat(units)
     return remember(scene, format) { "${scene.spokenSize(format)}, in your photo" }
 }
 

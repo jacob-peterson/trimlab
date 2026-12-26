@@ -26,8 +26,8 @@ import io.github.jacobpeterson.trimlab.ui.ComposeUiTest
 import io.github.jacobpeterson.trimlab.ui.EditorAction
 import io.github.jacobpeterson.trimlab.ui.SampleDesigns
 import io.github.jacobpeterson.trimlab.ui.SystemBack
-import io.github.jacobpeterson.trimlab.ui.WALL
 import io.github.jacobpeterson.trimlab.ui.WallEditorViewModel
+import io.github.jacobpeterson.trimlab.ui.components.WALL
 import io.github.jacobpeterson.trimlab.ui.layers.stockSizesTag
 import kotlin.test.Test
 import kotlin.test.assertEquals

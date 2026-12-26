@@ -41,9 +41,10 @@ import io.github.jacobpeterson.trimlab.model.TrimLayer
 import io.github.jacobpeterson.trimlab.model.WallDesign
 import io.github.jacobpeterson.trimlab.model.hasRail
 import io.github.jacobpeterson.trimlab.model.lowerWall
-import io.github.jacobpeterson.trimlab.ui.AppIcon
 import io.github.jacobpeterson.trimlab.ui.EditorAction
 import io.github.jacobpeterson.trimlab.ui.SampleDesigns
+import io.github.jacobpeterson.trimlab.ui.canvas.toColor
+import io.github.jacobpeterson.trimlab.ui.components.AppIcon
 import io.github.jacobpeterson.trimlab.ui.theme.TrimLabPreview
 
 data class PaintColor(

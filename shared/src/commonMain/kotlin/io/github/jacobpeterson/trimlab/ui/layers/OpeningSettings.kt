@@ -12,14 +12,12 @@ import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
-import androidx.compose.runtime.remember
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
 import io.github.jacobpeterson.tapeline.Length
-import io.github.jacobpeterson.tapeline.MeasurementFormat
 import io.github.jacobpeterson.tapeline.format
 import io.github.jacobpeterson.trimlab.cutlist.Surface
 import io.github.jacobpeterson.trimlab.editor.EditorState
@@ -29,12 +27,12 @@ import io.github.jacobpeterson.trimlab.model.WallDesign
 import io.github.jacobpeterson.trimlab.model.pastLeft
 import io.github.jacobpeterson.trimlab.model.pastRight
 import io.github.jacobpeterson.trimlab.scene.handles.HandleId
-import io.github.jacobpeterson.trimlab.ui.AppIcon
 import io.github.jacobpeterson.trimlab.ui.EditorAction
 import io.github.jacobpeterson.trimlab.ui.SampleDesigns
-import io.github.jacobpeterson.trimlab.ui.canvas.toTapeline
 import io.github.jacobpeterson.trimlab.ui.color.BorderFinishPicker
 import io.github.jacobpeterson.trimlab.ui.color.ColorPicker
+import io.github.jacobpeterson.trimlab.ui.components.AppIcon
+import io.github.jacobpeterson.trimlab.ui.format.rememberFormat
 import io.github.jacobpeterson.trimlab.ui.theme.TrimLabPreview
 
 @Composable
@@ -89,7 +87,7 @@ private fun PastTheWall(
     design: WallDesign,
     opening: Opening,
 ) {
-    val format = remember(design.units) { MeasurementFormat(system = design.units.toTapeline()) }
+    val format = rememberFormat(design.units)
     listOf("left" to opening.pastLeft, "right" to opening.pastRight(design.wall))
         .filter { (_, past) -> past > Length.Zero }
         .forEach { (side, past) ->
@@ -108,7 +106,7 @@ private fun OpeningValueRow(
     onAction: (EditorAction) -> Unit,
 ) {
     val handle = state.scene.handles.firstOrNull { it.id == value.handle } ?: return
-    val format = remember(state.design.units) { MeasurementFormat(system = state.design.units.toTapeline()) }
+    val format = rememberFormat(state.design.units)
     ValueRow(
         name = value.name,
         value = handle.value - value.offset,

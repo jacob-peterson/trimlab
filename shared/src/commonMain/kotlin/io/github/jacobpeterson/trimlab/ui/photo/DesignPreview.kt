@@ -1,4 +1,4 @@
-package io.github.jacobpeterson.trimlab.ui
+package io.github.jacobpeterson.trimlab.ui.photo
 
 import androidx.compose.foundation.Image
 import androidx.compose.foundation.layout.Box
@@ -31,18 +31,10 @@ import io.github.jacobpeterson.trimlab.model.Wall
 import io.github.jacobpeterson.trimlab.model.WallDesign
 import io.github.jacobpeterson.trimlab.model.WallPhoto
 import io.github.jacobpeterson.trimlab.scene.Scene
+import io.github.jacobpeterson.trimlab.ui.SampleDesigns
 import io.github.jacobpeterson.trimlab.ui.canvas.WallCanvas
 import io.github.jacobpeterson.trimlab.ui.canvas.WallMarks
-import io.github.jacobpeterson.trimlab.ui.design.WarpedMarks
-import io.github.jacobpeterson.trimlab.ui.photo.LocalPictureDispatcher
-import io.github.jacobpeterson.trimlab.ui.photo.RoomPhoto
-import io.github.jacobpeterson.trimlab.ui.photo.StartingCorners
-import io.github.jacobpeterson.trimlab.ui.photo.drawPhotoWall
-import io.github.jacobpeterson.trimlab.ui.photo.grayPhoto
-import io.github.jacobpeterson.trimlab.ui.photo.pictureOf
-import io.github.jacobpeterson.trimlab.ui.photo.rememberRoomPhoto
-import io.github.jacobpeterson.trimlab.ui.photo.roomLight
-import io.github.jacobpeterson.trimlab.ui.photo.scaledTo
+import io.github.jacobpeterson.trimlab.ui.canvas.scaledTo
 import io.github.jacobpeterson.trimlab.ui.theme.TrimLabPreview
 import kotlinx.coroutines.withContext
 import org.jetbrains.compose.resources.decodeToImageBitmap

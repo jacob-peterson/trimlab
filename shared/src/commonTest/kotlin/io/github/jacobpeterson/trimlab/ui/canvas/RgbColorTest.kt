@@ -1,4 +1,4 @@
-package io.github.jacobpeterson.trimlab.ui.color
+package io.github.jacobpeterson.trimlab.ui.canvas
 
 import androidx.compose.ui.graphics.Color
 import io.github.jacobpeterson.trimlab.model.Rgb
