@@ -26,6 +26,7 @@ import io.github.jacobpeterson.trimlab.model.trim.PictureFrame
 import io.github.jacobpeterson.trimlab.model.trim.Profile
 import io.github.jacobpeterson.trimlab.model.trim.Slats
 import io.github.jacobpeterson.trimlab.scene.SceneBuilder
+import io.github.jacobpeterson.trimlab.scene.SceneElement
 import io.github.jacobpeterson.trimlab.scene.handles.Guide
 import io.github.jacobpeterson.trimlab.scene.handles.HandleId
 import kotlinx.coroutines.test.runTest
@@ -33,6 +34,7 @@ import kotlin.test.Test
 import kotlin.test.assertEquals
 import kotlin.test.assertFalse
 import kotlin.test.assertNull
+import kotlin.test.assertSame
 import kotlin.test.assertTrue
 
 class WallEditorTest {
@@ -65,6 +67,23 @@ class WallEditorTest {
                 assertFalse(state.canRedo)
             }
         }
+
+    @Test
+    fun aWallCoveringIsNotRedrawnWhileTrimMovesOverIt() {
+        val editor = WallEditor(railed.copy(wallFinish = WallFinish.GRASSCLOTH))
+        val cloth = editor.cloth()
+
+        editor.beginDrag(railHandle)
+        editor.dragTo(railHandle, Length.inches(40), pull)
+
+        assertEquals(Length.inches(40), editor.state.value.railCenter)
+        assertTrue(cloth.isNotEmpty())
+        cloth.zip(editor.cloth()).forEach { (before, after) -> assertSame(before, after) }
+    }
+
+    private fun WallEditor.cloth() =
+        state.value.scene.elements
+            .filterIsInstance<SceneElement.Grain>()
 
     @Test
     fun openingAnotherDesignLeavesTheOldHistoryAndSelectionBehind() {

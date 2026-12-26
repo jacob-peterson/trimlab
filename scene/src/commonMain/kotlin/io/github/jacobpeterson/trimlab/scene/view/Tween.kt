@@ -31,7 +31,8 @@ fun Scene.between(
 private fun List<SceneElement>.between(
     to: List<SceneElement>,
     t: Float,
-): List<SceneElement>? = if (size == to.size) zip(to) { a, b -> a.between(b, t) ?: return null } else null
+): List<SceneElement>? =
+    if (size == to.size) zip(to) { a, b -> if (a == b) b else a.between(b, t) ?: return null } else null
 
 fun Rect.between(
     to: Rect,

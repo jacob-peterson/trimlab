@@ -21,10 +21,12 @@ import io.github.jacobpeterson.trimlab.model.trim.PictureFrame
 import io.github.jacobpeterson.trimlab.model.trim.TrimSpec
 import io.github.jacobpeterson.trimlab.model.validate
 import io.github.jacobpeterson.trimlab.model.withTrim
+import io.github.jacobpeterson.trimlab.scene.Scene
 import io.github.jacobpeterson.trimlab.scene.SceneBuilder
 import io.github.jacobpeterson.trimlab.scene.handles.Guide
 import io.github.jacobpeterson.trimlab.scene.handles.HandleId
 import io.github.jacobpeterson.trimlab.scene.handles.withRoomFor
+import io.github.jacobpeterson.trimlab.scene.keepingTexturesOf
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
@@ -251,14 +253,15 @@ class WallEditor(
     }
 
     private fun publish() {
-        _state.value = snapshot()
+        _state.value = snapshot(_state.value.scene)
     }
 
-    private fun snapshot(): EditorState {
+    private fun snapshot(before: Scene? = null): EditorState {
         val layout = design.layout()
+        val scene = sceneBuilder.build(design, layout)
         return EditorState(
             design = design,
-            scene = sceneBuilder.build(design, layout),
+            scene = before?.let(scene::keepingTexturesOf) ?: scene,
             cutList = design.cutList(layout),
             problems = design.validate(),
             selection = selection,
