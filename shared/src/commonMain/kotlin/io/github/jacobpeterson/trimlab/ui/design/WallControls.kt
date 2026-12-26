@@ -46,7 +46,7 @@ import io.github.jacobpeterson.trimlab.model.Measurement
 import io.github.jacobpeterson.trimlab.model.Opening
 import io.github.jacobpeterson.trimlab.model.trim.BuiltIn
 import io.github.jacobpeterson.trimlab.model.trim.Crown
-import io.github.jacobpeterson.trimlab.model.trim.DeviceSpec
+import io.github.jacobpeterson.trimlab.model.trim.FurnishingSpec
 import io.github.jacobpeterson.trimlab.model.trim.Mantel
 import io.github.jacobpeterson.trimlab.model.trim.PictureFrame
 import io.github.jacobpeterson.trimlab.model.trim.Shelves
@@ -253,8 +253,8 @@ private fun Handle.shownValue(
             (spec as? BuiltIn)?.placeAt(handle)?.let(written)
         }
 
-        is HandleId.DevicePosition, is HandleId.DeviceWidth -> {
-            (spec as? DeviceSpec)?.shownAt(handle, moving = state.dragging == handle, written)
+        is HandleId.FurnishingPosition, is HandleId.FurnishingWidth -> {
+            (spec as? FurnishingSpec)?.shownAt(handle, moving = state.dragging == handle, written)
         }
 
         is HandleId.MantelShelf -> {
@@ -294,15 +294,15 @@ private fun PictureFrame.shownAt(
         else -> null
     }
 
-private fun DeviceSpec.shownAt(
+private fun FurnishingSpec.shownAt(
     handle: HandleId,
     moving: Boolean,
     written: (Length) -> String,
 ): String =
     when {
-        handle is HandleId.DevicePosition && standsOnFloor -> written(left)
-        handle is HandleId.DevicePosition && moving -> "${written(left)} across, ${written(bottom)} up"
-        handle is HandleId.DevicePosition -> written(bottom)
+        handle is HandleId.FurnishingPosition && standsOnFloor -> written(left)
+        handle is HandleId.FurnishingPosition && moving -> "${written(left)} across, ${written(bottom)} up"
+        handle is HandleId.FurnishingPosition -> written(bottom)
         this is Television -> sizeName
         this is Speakers && isPair -> written(gap)
         else -> written(width)
@@ -386,14 +386,14 @@ private val Length.inches: Float get() = (ticks.toDouble() / Length.TICKS_PER_IN
 
 private fun EditorState.dimensionOf(handle: HandleId): Dimension? {
     val layer = handle.layer?.let(design::layer) ?: return handle.dimension
-    val device = layer.spec as? DeviceSpec ?: return handle.dimension
+    val furnishing = layer.spec as? FurnishingSpec ?: return handle.dimension
     val measurement =
         when {
-            handle !is HandleId.DeviceWidth && device.standsOnFloor -> Measurement.DEVICE_FROM_LEFT
-            handle !is HandleId.DeviceWidth -> Measurement.DEVICE_FROM_FLOOR
-            device is Television -> Measurement.SCREEN_SIZE
-            device is Speakers && device.isPair -> Measurement.SPEAKER_GAP
-            else -> Measurement.SPEAKER_WIDTH
+            handle !is HandleId.FurnishingWidth && furnishing.standsOnFloor -> Measurement.FURNISHING_FROM_LEFT
+            handle !is HandleId.FurnishingWidth -> Measurement.FURNISHING_FROM_FLOOR
+            furnishing is Television -> Measurement.SCREEN_SIZE
+            furnishing is Speakers && furnishing.isPair -> Measurement.FURNISHING_GAP
+            else -> Measurement.FURNISHING_WIDTH
         }
     return Dimension.Of(layer.id, measurement)
 }
@@ -493,7 +493,7 @@ internal val HandleId.dimension: Dimension?
                 Dimension.Of(layer, Measurement.BEAD_SPACING)
             }
 
-            is HandleId.DevicePosition, is HandleId.DeviceHeight, is HandleId.DeviceWidth,
+            is HandleId.FurnishingPosition, is HandleId.FurnishingHeight, is HandleId.FurnishingWidth,
             is HandleId.BoxCount, is HandleId.RowSplit, is HandleId.OfOpening,
             -> {
                 null

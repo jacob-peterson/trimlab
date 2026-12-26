@@ -76,11 +76,11 @@ internal val Measurement.displayName: String
             Measurement.CABINET_DEPTH -> "Cabinet depth"
             Measurement.BUILT_IN_FROM_LEFT -> "From left"
             Measurement.SCREEN_SIZE -> "Screen size"
-            Measurement.SPEAKER_GAP -> "Space between"
-            Measurement.SPEAKER_WIDTH -> "Width"
-            Measurement.SPEAKER_HEIGHT -> "Height"
-            Measurement.DEVICE_FROM_LEFT -> "From left"
-            Measurement.DEVICE_FROM_FLOOR -> "From floor"
+            Measurement.FURNISHING_GAP -> "Space between"
+            Measurement.FURNISHING_WIDTH -> "Width"
+            Measurement.FURNISHING_HEIGHT -> "Height"
+            Measurement.FURNISHING_FROM_LEFT -> "From left"
+            Measurement.FURNISHING_FROM_FLOOR -> "From floor"
         }
 
 internal val TrimKind.displayName: String
@@ -240,9 +240,9 @@ internal val HandleId.displayName: String
             is HandleId.BuiltInWidth -> "Cabinet width"
             is HandleId.BuiltInHeight -> "Shelves height"
             is HandleId.CabinetHeight -> Measurement.CABINET_HEIGHT.displayName
-            is HandleId.DevicePosition -> "Position"
-            is HandleId.DeviceHeight -> "Height on the wall"
-            is HandleId.DeviceWidth -> "Size"
+            is HandleId.FurnishingPosition -> "Position"
+            is HandleId.FurnishingHeight -> "Height on the wall"
+            is HandleId.FurnishingWidth -> "Size"
             is HandleId.TileWidth -> "Border width"
             is HandleId.MantelShelf -> Measurement.MANTEL_RISE.displayName
         }

@@ -19,7 +19,7 @@ import io.github.jacobpeterson.trimlab.model.trim.BuiltIn
 import io.github.jacobpeterson.trimlab.model.trim.BuiltInStyle
 import io.github.jacobpeterson.trimlab.model.trim.Casing
 import io.github.jacobpeterson.trimlab.model.trim.Crown
-import io.github.jacobpeterson.trimlab.model.trim.DeviceSpec
+import io.github.jacobpeterson.trimlab.model.trim.FurnishingSpec
 import io.github.jacobpeterson.trimlab.model.trim.Mantel
 import io.github.jacobpeterson.trimlab.model.trim.MantelStyle
 import io.github.jacobpeterson.trimlab.model.trim.PictureFrame
@@ -185,7 +185,7 @@ private fun TrimSpec.footprints(ceiling: Length): List<Footprint> =
     when (this) {
         is BuiltIn -> listOf(Footprint(left, right, Length.Zero, minOf(top, ceiling)))
         is Shelves -> listOf(Footprint(left, right, bottom, top))
-        is DeviceSpec -> spaces.map { Footprint(it.left, it.right, bottom, top) }
+        is FurnishingSpec -> spaces.map { Footprint(it.left, it.right, bottom, top) }
         else -> emptyList()
     }
 

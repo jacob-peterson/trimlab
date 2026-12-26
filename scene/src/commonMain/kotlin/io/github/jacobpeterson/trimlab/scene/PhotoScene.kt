@@ -22,7 +22,7 @@ import io.github.jacobpeterson.trimlab.scene.SceneElement.Molding
 
 internal fun Layout.overPhoto(covering: List<SceneElement>): List<SceneElement> {
     val shown = pieces.filter { it.layer.overPhoto }
-    val (devices, fixed) = shown.partition { it.part in DeviceParts }
+    val (furnishings, fixed) = shown.partition { it.part in FurnishingParts }
     val (boards, trim) = fixed.partition { it.part in BoardParts }
     val holes = openings.filterNot { it.coversPhoto }.map { it.rect }
     return covering.around(holes, bounds) +
@@ -33,7 +33,7 @@ internal fun Layout.overPhoto(covering: List<SceneElement>): List<SceneElement> 
         trim.filter { it.part != Part.BACKING }.let { standing ->
             standing.shadows().around(holes, bounds) + standing.withGrain { it.modeled() }
         } +
-        devices.shadows().around(holes, bounds) + devices.flatMap { it.modeled() }
+        furnishings.shadows().around(holes, bounds) + furnishings.flatMap { it.modeled() }
 }
 
 internal fun List<SceneElement>.around(
@@ -63,7 +63,7 @@ private val Piece.frameOpening: Rect?
 
 private val Piece.depth: Length
     get() {
-        if (part in DeviceParts) return deviceDepth
+        if (part in FurnishingParts) return furnishingDepth
         (layer.spec as? Shelves)?.let { return it.depth / SHELF_SHADOW_SHARE }
         (layer.spec as? BuiltIn)?.let { return it.shelfDepth / SHELF_SHADOW_SHARE }
         val deepest = if (layer.spec.standsProud) CrownDepth else BoardDepth
@@ -91,7 +91,7 @@ private fun Piece.modeled(): List<SceneElement> =
         Part.CASING_SILL -> listOf(molding(miteredCorners(Edge.BOTTOM, bounds), Edge.BOTTOM))
         Part.BEADED_BOARD -> (listOf(Fill(bounds, paint)) + joints()).around(notches, bounds)
         in CabinetParts -> cabinetry(paint)
-        in DeviceParts -> device(paint)
+        in FurnishingParts -> furnishing(paint)
         else -> listOf(molding(bounds.corners(Edge.TOP), Edge.TOP)).around(notches, bounds)
     }
 

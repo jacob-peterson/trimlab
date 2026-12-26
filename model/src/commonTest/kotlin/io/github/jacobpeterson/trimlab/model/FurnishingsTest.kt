@@ -14,7 +14,7 @@ import kotlin.test.assertEquals
 import kotlin.test.assertFalse
 import kotlin.test.assertTrue
 
-class DevicesTest {
+class FurnishingsTest {
     private val wall = Wall(Length.feetAndInches(12), Length.feetAndInches(8))
     private val empty = WallDesign(wall, emptyList(), UnitSystem.IMPERIAL)
     private val television = LayerId("television")

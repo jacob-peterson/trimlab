@@ -2,7 +2,7 @@ package io.github.jacobpeterson.trimlab.model.trim
 
 import io.github.jacobpeterson.tapeline.Length
 
-sealed interface DeviceSpec : TrimSpec {
+sealed interface FurnishingSpec : TrimSpec {
     val left: Length
 
     val bottom: Length
@@ -28,9 +28,9 @@ sealed interface DeviceSpec : TrimSpec {
     fun movedTo(
         left: Length = this.left,
         bottom: Length = this.bottom,
-    ): DeviceSpec
+    ): FurnishingSpec
 
-    fun widenedTo(width: Length): DeviceSpec
+    fun widenedTo(width: Length): FurnishingSpec
 
     fun mostWidth(headroom: Length): Length?
 }

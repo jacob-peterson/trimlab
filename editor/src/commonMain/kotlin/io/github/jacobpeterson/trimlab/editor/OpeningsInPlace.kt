@@ -9,7 +9,7 @@ import io.github.jacobpeterson.trimlab.model.WallDesign
 import io.github.jacobpeterson.trimlab.model.freshOpeningId
 import io.github.jacobpeterson.trimlab.model.overlaps
 import io.github.jacobpeterson.trimlab.model.trim.BuiltIn
-import io.github.jacobpeterson.trimlab.model.trim.DeviceSpec
+import io.github.jacobpeterson.trimlab.model.trim.FurnishingSpec
 import io.github.jacobpeterson.trimlab.model.trim.Shelves
 import io.github.jacobpeterson.trimlab.scene.handles.snapGrid
 import io.github.jacobpeterson.trimlab.scene.view.WallHole
@@ -54,7 +54,7 @@ internal fun WallDesign.stretchedTo(next: Wall): WallDesign {
                         layer.copy(spec = widened.copy(left = left, height = up(spec.height)))
                     }
 
-                    is DeviceSpec -> {
+                    is FurnishingSpec -> {
                         val left = across(spec.centre) - spec.width / 2
                         layer.copy(spec = spec.movedTo(left = left, bottom = up(spec.bottom)))
                     }

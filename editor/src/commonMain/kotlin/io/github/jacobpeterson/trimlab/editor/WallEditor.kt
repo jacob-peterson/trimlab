@@ -30,7 +30,7 @@ import io.github.jacobpeterson.trimlab.model.style.WallStyle
 import io.github.jacobpeterson.trimlab.model.trim.Balance
 import io.github.jacobpeterson.trimlab.model.trim.BuiltIn
 import io.github.jacobpeterson.trimlab.model.trim.BuiltInStyle
-import io.github.jacobpeterson.trimlab.model.trim.DeviceSpec
+import io.github.jacobpeterson.trimlab.model.trim.FurnishingSpec
 import io.github.jacobpeterson.trimlab.model.trim.Mantel
 import io.github.jacobpeterson.trimlab.model.trim.MantelStyle
 import io.github.jacobpeterson.trimlab.model.trim.MoldingSpec
@@ -520,9 +520,9 @@ private fun WallDesign.moved(
         is HandleId.BuiltInWidth -> withBuiltIn(handle.layer) { it.withWidth(to - it.left) }
         is HandleId.BuiltInHeight -> withBuiltIn(handle.layer) { it.copy(height = to) }
         is HandleId.CabinetHeight -> withBuiltIn(handle.layer) { it.copy(cabinetHeight = to) }
-        is HandleId.DevicePosition -> withDevice(handle.layer) { it.movedTo(left = it.left + (to - from)) }
-        is HandleId.DeviceHeight -> withDevice(handle.layer) { it.movedTo(bottom = to) }
-        is HandleId.DeviceWidth -> withDevice(handle.layer) { it.widenedTo((to - it.centre) * 2) }
+        is HandleId.FurnishingPosition -> withFurnishing(handle.layer) { it.movedTo(left = it.left + (to - from)) }
+        is HandleId.FurnishingHeight -> withFurnishing(handle.layer) { it.movedTo(bottom = to) }
+        is HandleId.FurnishingWidth -> withFurnishing(handle.layer) { it.widenedTo((to - it.centre) * 2) }
         is HandleId.BoxCount -> withFrame(handle.layer) { it.widenedBy(to - from, wall.width) }
         is HandleId.RowSplit -> withFrame(handle.layer) { it.withSplitMoved(handle.split, to - from) }
         is HandleId.OpeningPosition -> withOpening(handle.opening) { it.copy(left = to - it.width / 2) }
@@ -537,10 +537,10 @@ private fun WallDesign.withBuiltIn(
     change: (BuiltIn) -> BuiltIn,
 ): WallDesign? = withSpec(id) { (it as? BuiltIn)?.let(change) }
 
-private fun WallDesign.withDevice(
+private fun WallDesign.withFurnishing(
     id: LayerId,
-    change: (DeviceSpec) -> DeviceSpec,
-): WallDesign? = withSpec(id) { (it as? DeviceSpec)?.let(change) }
+    change: (FurnishingSpec) -> FurnishingSpec,
+): WallDesign? = withSpec(id) { (it as? FurnishingSpec)?.let(change) }
 
 private fun WallDesign.withShelves(
     id: LayerId,

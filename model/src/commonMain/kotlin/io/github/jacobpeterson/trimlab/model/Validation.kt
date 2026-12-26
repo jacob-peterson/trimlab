@@ -30,7 +30,7 @@ fun WallDesign.validate(): List<DesignProblem> =
         addAll(misplacedMantels())
         addAll(misplacedShelves())
         addAll(misplacedBuiltIns())
-        addAll(misplacedDevices())
+        addAll(misplacedFurnishings())
         addAll(misplacedOpenings())
         addAll(overlappingOpenings())
     }

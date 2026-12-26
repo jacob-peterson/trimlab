@@ -38,7 +38,7 @@ import io.github.jacobpeterson.trimlab.scene.handles.battenSpacingHandles
 import io.github.jacobpeterson.trimlab.scene.handles.beadSpacingHandles
 import io.github.jacobpeterson.trimlab.scene.handles.boardFaceHandles
 import io.github.jacobpeterson.trimlab.scene.handles.builtInHandles
-import io.github.jacobpeterson.trimlab.scene.handles.deviceHandles
+import io.github.jacobpeterson.trimlab.scene.handles.furnishingHandles
 import io.github.jacobpeterson.trimlab.scene.handles.guidesFor
 import io.github.jacobpeterson.trimlab.scene.handles.mantelShelfHandles
 import io.github.jacobpeterson.trimlab.scene.handles.openingHandles
@@ -107,11 +107,11 @@ class SceneBuilder {
     }
 
     private fun Layout.drawn(): List<SceneElement> {
-        val (devices, trim) = pieces.partition { it.part in DeviceParts }
+        val (furnishings, trim) = pieces.partition { it.part in FurnishingParts }
         val drawn =
             trim.withGrain { it.shapes() } + openings.flatMap { it.drawn() } +
                 trim.mapNotNull { it.shadow(bounds) } +
-                devices.shadows() + devices.flatMap { it.shapes() }
+                furnishings.shadows() + furnishings.flatMap { it.shapes() }
         val cutOff = openings.any { it.pastLeft > Length.Zero || it.pastRight(wall) > Length.Zero }
         return if (cutOff) listOf(Around(emptyList(), bounds, drawn)) else drawn
     }
@@ -147,7 +147,7 @@ class SceneBuilder {
             mantelShelfHandles(railCeiling, grid) +
             shelvesHandles(grid) +
             builtInHandles(railCeiling, grid) +
-            deviceHandles(grid) +
+            furnishingHandles(grid) +
             openingHandles(grid)
     }
 
@@ -231,7 +231,7 @@ class SceneBuilder {
             }
 
             Part.TELEVISION, Part.SPEAKER, Part.SOUNDBAR -> {
-                device(layer.color)
+                furnishing(layer.color)
             }
         }
 

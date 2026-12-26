@@ -17,7 +17,7 @@ data class Speakers(
     val speakerWidth: Length,
     override val height: Length,
     val gap: Length,
-) : DeviceSpec {
+) : FurnishingSpec {
     override val kind: TrimKind get() = TrimKind.SPEAKERS
 
     override val standards: List<Standard> get() = emptyList()
@@ -35,11 +35,11 @@ data class Speakers(
     override val measurements: Map<Measurement, Length>
         get() =
             buildMap {
-                if (isPair) put(Measurement.SPEAKER_GAP, gap)
-                put(Measurement.SPEAKER_WIDTH, speakerWidth)
-                put(Measurement.SPEAKER_HEIGHT, height)
-                put(Measurement.DEVICE_FROM_LEFT, left)
-                if (!standsOnFloor) put(Measurement.DEVICE_FROM_FLOOR, bottom)
+                if (isPair) put(Measurement.FURNISHING_GAP, gap)
+                put(Measurement.FURNISHING_WIDTH, speakerWidth)
+                put(Measurement.FURNISHING_HEIGHT, height)
+                put(Measurement.FURNISHING_FROM_LEFT, left)
+                if (!standsOnFloor) put(Measurement.FURNISHING_FROM_FLOOR, bottom)
             }
 
     override fun withMeasurement(
@@ -47,11 +47,11 @@ data class Speakers(
         value: Length,
     ): Speakers? =
         when (measurement) {
-            Measurement.SPEAKER_GAP -> copy(gap = value).centredOn(centre)
-            Measurement.SPEAKER_WIDTH -> copy(speakerWidth = value).centredOn(centre)
-            Measurement.SPEAKER_HEIGHT -> copy(height = value)
-            Measurement.DEVICE_FROM_LEFT -> copy(left = value)
-            Measurement.DEVICE_FROM_FLOOR -> copy(bottom = value)
+            Measurement.FURNISHING_GAP -> copy(gap = value).centredOn(centre)
+            Measurement.FURNISHING_WIDTH -> copy(speakerWidth = value).centredOn(centre)
+            Measurement.FURNISHING_HEIGHT -> copy(height = value)
+            Measurement.FURNISHING_FROM_LEFT -> copy(left = value)
+            Measurement.FURNISHING_FROM_FLOOR -> copy(bottom = value)
             else -> null
         }
 

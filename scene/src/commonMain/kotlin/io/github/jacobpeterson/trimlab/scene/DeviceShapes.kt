@@ -20,9 +20,9 @@ import kotlin.math.cos
 import kotlin.math.roundToLong
 import kotlin.math.sin
 
-internal val DeviceParts = setOf(Part.TELEVISION, Part.SPEAKER, Part.SOUNDBAR)
+internal val FurnishingParts = setOf(Part.TELEVISION, Part.SPEAKER, Part.SOUNDBAR)
 
-internal fun Piece.device(paint: Rgb): List<SceneElement> {
+internal fun Piece.furnishing(paint: Rgb): List<SceneElement> {
     val shapes =
         when (part) {
             Part.TELEVISION -> television(paint)
@@ -32,7 +32,7 @@ internal fun Piece.device(paint: Rgb): List<SceneElement> {
     return if (uncut == bounds) shapes else listOf(Around(emptyList(), bounds, shapes))
 }
 
-internal val Piece.deviceDepth: Length
+internal val Piece.furnishingDepth: Length
     get() =
         when (part) {
             Part.TELEVISION -> TelevisionDepth

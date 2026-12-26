@@ -122,7 +122,7 @@ private fun WallView.nearestHandle(
                 touches(id.layer)
             }
 
-            is HandleId.DevicePosition -> {
+            is HandleId.FurnishingPosition -> {
                 touches(id.layer)
             }
 

@@ -3,7 +3,7 @@ package io.github.jacobpeterson.trimlab.model
 import io.github.jacobpeterson.tapeline.Length
 import io.github.jacobpeterson.trimlab.model.DesignProblem.Side
 import io.github.jacobpeterson.trimlab.model.trim.BuiltIn
-import io.github.jacobpeterson.trimlab.model.trim.DeviceSpec
+import io.github.jacobpeterson.trimlab.model.trim.FurnishingSpec
 import io.github.jacobpeterson.trimlab.model.trim.Shelves
 
 internal fun WallDesign.placed(shelves: Shelves): Shelves {
@@ -11,7 +11,7 @@ internal fun WallDesign.placed(shelves: Shelves): Shelves {
 
     fun Shelves.isClear() =
         openings.none { filled().crosses(it) } && others.none { overlaps(it) } &&
-            builtIns().none { overlaps(it) } && devices().none { overlaps(it) }
+            builtIns().none { overlaps(it) } && furnishings().none { overlaps(it) }
     val lefts = generateSequence(Length.Zero) { it + PlacementStep }.takeWhile { it + shelves.width <= wall.width }
     return (sequenceOf(shelves) + lefts.map { shelves.copy(left = it) }).firstOrNull { it.isClear() } ?: shelves
 }
@@ -36,8 +36,8 @@ private fun Shelves.crosses(opening: Opening): Boolean =
 private fun Shelves.overlaps(builtIn: BuiltIn): Boolean =
     left < builtIn.right && builtIn.left < right && bottom < builtIn.top
 
-private fun Shelves.overlaps(device: DeviceSpec): Boolean =
-    bottom < device.top && device.bottom < top && device.spaces.any { left < it.right && it.left < right }
+private fun Shelves.overlaps(furnishing: FurnishingSpec): Boolean =
+    bottom < furnishing.top && furnishing.bottom < top && furnishing.spaces.any { left < it.right && it.left < right }
 
 private fun Shelves.overlaps(other: Shelves): Boolean =
     left < other.right && other.left < right && bottom < other.top && other.bottom < top

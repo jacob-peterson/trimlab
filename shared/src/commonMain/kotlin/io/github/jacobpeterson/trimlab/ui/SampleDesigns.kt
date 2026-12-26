@@ -208,10 +208,10 @@ internal object SampleDesigns {
     val televisionWall =
         emptyWall
             .copy(layers = listOf(TrimLayer(baseboard, Baseboard.forWall(wall), TrimLayer.DefaultColor)))
-            .withDevice(television, TrimKind.TELEVISION)
-            .withDevice(speakers, TrimKind.SPEAKERS)
+            .withFurnishing(television, TrimKind.TELEVISION)
+            .withFurnishing(speakers, TrimKind.SPEAKERS)
 
-    private fun WallDesign.withDevice(
+    private fun WallDesign.withFurnishing(
         id: LayerId,
         kind: TrimKind,
     ) = withTrim(TrimLayer(id, kind.forWall(wall), kind.usualFinish!!))

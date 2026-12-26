@@ -3,7 +3,7 @@ package io.github.jacobpeterson.trimlab.model
 import io.github.jacobpeterson.tapeline.Length
 import io.github.jacobpeterson.trimlab.model.DesignProblem.Side
 import io.github.jacobpeterson.trimlab.model.trim.BuiltIn
-import io.github.jacobpeterson.trimlab.model.trim.DeviceSpec
+import io.github.jacobpeterson.trimlab.model.trim.FurnishingSpec
 import io.github.jacobpeterson.trimlab.model.trim.Mantel
 import io.github.jacobpeterson.trimlab.model.trim.SpeakerStyle
 import io.github.jacobpeterson.trimlab.model.trim.Speakers
@@ -47,30 +47,30 @@ internal fun WallDesign.placed(television: Television): Television {
     return Television.fitting(room - BesideTheScreen, lowest..highest).centredOn(centre)
 }
 
-internal fun WallDesign.devices(): List<DeviceSpec> = layers.mapNotNull { it.spec as? DeviceSpec }
+internal fun WallDesign.furnishings(): List<FurnishingSpec> = layers.mapNotNull { it.spec as? FurnishingSpec }
 
-internal val DeviceSpec.spaces: List<Space>
+internal val FurnishingSpec.spaces: List<Space>
     get() =
         when (this) {
             is Television -> listOf(Space(left, right))
             is Speakers -> lefts.map { Space(it, it + speakerWidth) }
         }
 
-internal fun WallDesign.misplacedDevices(): List<DesignProblem> =
+internal fun WallDesign.misplacedFurnishings(): List<DesignProblem> =
     layers.flatMap { layer ->
-        val device = layer.spec as? DeviceSpec ?: return@flatMap emptyList()
-        val above = device.top - wall.height
-        val beyond = device.right - wall.width
+        val furnishing = layer.spec as? FurnishingSpec ?: return@flatMap emptyList()
+        val above = furnishing.top - wall.height
+        val beyond = furnishing.right - wall.width
         listOfNotNull(
             DesignProblem.LayerOutOfBounds(layer.id, Side.TOP, above).takeIf { above > Length.Zero },
             DesignProblem.LayerOutOfBounds(layer.id, Side.RIGHT, beyond).takeIf { beyond > Length.Zero },
         ) +
             openings
-                .filter { it.kind != OpeningKind.OUTLET && device.covers(it) }
+                .filter { it.kind != OpeningKind.OUTLET && furnishing.covers(it) }
                 .map { DesignProblem.LayerCrossesOpening(layer.id, it.id) }
     }
 
-private fun DeviceSpec.covers(opening: Opening): Boolean =
+private fun FurnishingSpec.covers(opening: Opening): Boolean =
     bottom < opening.top && opening.bottom < top &&
         spaces.any { it.left < opening.right && opening.left < it.right }
 

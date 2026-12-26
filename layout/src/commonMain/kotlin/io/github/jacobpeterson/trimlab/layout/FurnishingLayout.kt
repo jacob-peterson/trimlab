@@ -1,10 +1,10 @@
 package io.github.jacobpeterson.trimlab.layout
 
-import io.github.jacobpeterson.trimlab.model.trim.DeviceSpec
+import io.github.jacobpeterson.trimlab.model.trim.FurnishingSpec
 import io.github.jacobpeterson.trimlab.model.trim.Speakers
 import io.github.jacobpeterson.trimlab.model.trim.Television
 
-internal fun DeviceSpec.parts(): List<Pair<Rect, Part>> =
+internal fun FurnishingSpec.parts(): List<Pair<Rect, Part>> =
     when (this) {
         is Television -> {
             listOf(Rect(left, bottom, right, top) to Part.TELEVISION)

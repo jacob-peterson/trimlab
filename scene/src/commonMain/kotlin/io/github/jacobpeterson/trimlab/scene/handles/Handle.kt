@@ -110,15 +110,15 @@ sealed interface HandleId {
         override val layer: LayerId,
     ) : HandleId
 
-    data class DevicePosition(
+    data class FurnishingPosition(
         override val layer: LayerId,
     ) : HandleId
 
-    data class DeviceHeight(
+    data class FurnishingHeight(
         override val layer: LayerId,
     ) : HandleId
 
-    data class DeviceWidth(
+    data class FurnishingWidth(
         override val layer: LayerId,
     ) : HandleId
 

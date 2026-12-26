@@ -38,11 +38,11 @@ enum class Measurement {
     CABINET_DEPTH,
     BUILT_IN_FROM_LEFT,
     SCREEN_SIZE,
-    SPEAKER_GAP,
-    SPEAKER_WIDTH,
-    SPEAKER_HEIGHT,
-    DEVICE_FROM_LEFT,
-    DEVICE_FROM_FLOOR,
+    FURNISHING_GAP,
+    FURNISHING_WIDTH,
+    FURNISHING_HEIGHT,
+    FURNISHING_FROM_LEFT,
+    FURNISHING_FROM_FLOOR,
     ;
 
     val isPosition: Boolean
@@ -52,7 +52,7 @@ enum class Measurement {
                     SHELVES_FROM_LEFT,
                     SHELVES_FROM_FLOOR,
                     BUILT_IN_FROM_LEFT,
-                    DEVICE_FROM_LEFT,
-                    DEVICE_FROM_FLOOR,
+                    FURNISHING_FROM_LEFT,
+                    FURNISHING_FROM_FLOOR,
                 )
 }

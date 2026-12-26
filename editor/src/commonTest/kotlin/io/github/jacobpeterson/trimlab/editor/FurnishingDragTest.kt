@@ -5,7 +5,7 @@ import io.github.jacobpeterson.trimlab.model.LayerId
 import io.github.jacobpeterson.trimlab.model.UnitSystem
 import io.github.jacobpeterson.trimlab.model.Wall
 import io.github.jacobpeterson.trimlab.model.WallDesign
-import io.github.jacobpeterson.trimlab.model.trim.DeviceSpec
+import io.github.jacobpeterson.trimlab.model.trim.FurnishingSpec
 import io.github.jacobpeterson.trimlab.model.trim.SpeakerStyle
 import io.github.jacobpeterson.trimlab.model.trim.Speakers
 import io.github.jacobpeterson.trimlab.model.trim.Television
@@ -15,7 +15,7 @@ import kotlin.test.assertEquals
 import kotlin.test.assertFalse
 import kotlin.test.assertTrue
 
-class DeviceDragTest {
+class FurnishingDragTest {
     private val wall = Wall(Length.feetAndInches(12), Length.feetAndInches(8))
     private val editor =
         WallEditor(WallDesign(wall, emptyList(), UnitSystem.IMPERIAL)).apply {
@@ -25,10 +25,10 @@ class DeviceDragTest {
     private val television = LayerId("television")
     private val speakers = LayerId("speakers")
 
-    private fun device(layer: LayerId) =
+    private fun furnishing(layer: LayerId) =
         editor.state.value.design
             .layer(layer)!!
-            .spec as DeviceSpec
+            .spec as FurnishingSpec
 
     private fun handleIds() =
         editor.state.value.scene.handles
@@ -46,18 +46,18 @@ class DeviceDragTest {
 
     @Test
     fun theScreenGoesAnywhereOnTheWallButNotOffIt() {
-        drag(HandleId.DevicePosition(television), Length.inches(500), across = Length.inches(500))
+        drag(HandleId.FurnishingPosition(television), Length.inches(500), across = Length.inches(500))
 
-        assertEquals(wall.width, device(television).right)
-        assertEquals(wall.height, device(television).top)
+        assertEquals(wall.width, furnishing(television).right)
+        assertEquals(wall.height, furnishing(television).top)
     }
 
     @Test
     fun draggingTheSideOfTheScreenChangesItsSizeAroundItsCentre() {
-        val before = device(television)
-        drag(HandleId.DeviceWidth(television), before.right + Length.inches(9))
+        val before = furnishing(television)
+        drag(HandleId.FurnishingWidth(television), before.right + Length.inches(9))
 
-        val after = device(television) as Television
+        val after = furnishing(television) as Television
         assertEquals(before.centre, after.centre)
         assertTrue(after.screenSize > Length.inches(65))
         assertEquals(0, after.screenSize.ticks % Length.inches(1).ticks)
@@ -66,13 +66,13 @@ class DeviceDragTest {
     @Test
     fun aPairOfTowersStaysOnTheFloorAndSpreadsApart() {
         editor.setSpeakerStyle(speakers, SpeakerStyle.TOWERS)
-        val before = device(speakers) as Speakers
+        val before = furnishing(speakers) as Speakers
 
-        assertFalse(HandleId.DeviceHeight(speakers) in handleIds())
-        drag(HandleId.DevicePosition(speakers), Length.inches(20))
-        drag(HandleId.DeviceWidth(speakers), device(speakers).right - Length.inches(5))
+        assertFalse(HandleId.FurnishingHeight(speakers) in handleIds())
+        drag(HandleId.FurnishingPosition(speakers), Length.inches(20))
+        drag(HandleId.FurnishingWidth(speakers), furnishing(speakers).right - Length.inches(5))
 
-        val after = device(speakers) as Speakers
+        val after = furnishing(speakers) as Speakers
         assertEquals(before.gap - Length.inches(10), after.gap)
         assertEquals(before.speakerWidth, after.speakerWidth)
         assertEquals(Length.Zero, after.bottom)

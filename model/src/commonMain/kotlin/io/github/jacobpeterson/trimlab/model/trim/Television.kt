@@ -11,7 +11,7 @@ data class Television(
     val screenSize: Length,
     override val left: Length,
     override val bottom: Length,
-) : DeviceSpec {
+) : FurnishingSpec {
     override val kind: TrimKind get() = TrimKind.TELEVISION
 
     override val standards: List<Standard> get() = listOf(StockScreens)
@@ -28,8 +28,8 @@ data class Television(
         get() =
             mapOf(
                 Measurement.SCREEN_SIZE to screenSize,
-                Measurement.DEVICE_FROM_LEFT to left,
-                Measurement.DEVICE_FROM_FLOOR to bottom,
+                Measurement.FURNISHING_FROM_LEFT to left,
+                Measurement.FURNISHING_FROM_FLOOR to bottom,
             )
 
     override fun withMeasurement(
@@ -38,8 +38,8 @@ data class Television(
     ): Television? =
         when (measurement) {
             Measurement.SCREEN_SIZE -> withScreen(value)
-            Measurement.DEVICE_FROM_LEFT -> copy(left = value)
-            Measurement.DEVICE_FROM_FLOOR -> copy(bottom = value)
+            Measurement.FURNISHING_FROM_LEFT -> copy(left = value)
+            Measurement.FURNISHING_FROM_FLOOR -> copy(bottom = value)
             else -> null
         }
 

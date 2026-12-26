@@ -25,7 +25,7 @@ import io.github.jacobpeterson.trimlab.model.trim.BuiltInStyle
 import io.github.jacobpeterson.trimlab.model.trim.Casing
 import io.github.jacobpeterson.trimlab.model.trim.ChairRail
 import io.github.jacobpeterson.trimlab.model.trim.Crown
-import io.github.jacobpeterson.trimlab.model.trim.DeviceSpec
+import io.github.jacobpeterson.trimlab.model.trim.FurnishingSpec
 import io.github.jacobpeterson.trimlab.model.trim.GridPanel
 import io.github.jacobpeterson.trimlab.model.trim.Mantel
 import io.github.jacobpeterson.trimlab.model.trim.MantelStyle
@@ -341,7 +341,7 @@ private fun TrimLayer.document() =
 private fun LayerDocument.layer() =
     TrimLayer(LayerId(id), spec.spec(), wood ?: Finish.Painted(rgb(color), sheen), overPhoto)
 
-private fun DeviceSpec.deviceDocument(): SpecDocument =
+private fun FurnishingSpec.furnishingDocument(): SpecDocument =
     when (this) {
         is Television -> {
             SpecDocument.TelevisionDocument(screenSize.ticks, left.ticks, bottom.ticks)
@@ -415,8 +415,8 @@ private fun TrimSpec.document(): SpecDocument =
             )
         }
 
-        is DeviceSpec -> {
-            deviceDocument()
+        is FurnishingSpec -> {
+            furnishingDocument()
         }
 
         is PanelSpec -> {
