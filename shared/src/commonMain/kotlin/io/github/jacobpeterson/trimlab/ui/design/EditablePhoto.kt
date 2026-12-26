@@ -34,6 +34,7 @@ import io.github.jacobpeterson.trimlab.scene.view.between
 import io.github.jacobpeterson.trimlab.ui.EditorAction
 import io.github.jacobpeterson.trimlab.ui.SampleDesigns
 import io.github.jacobpeterson.trimlab.ui.canvas.WallMarks
+import io.github.jacobpeterson.trimlab.ui.canvas.rememberDrawableScene
 import io.github.jacobpeterson.trimlab.ui.canvas.rememberTweened
 import io.github.jacobpeterson.trimlab.ui.canvas.toOffset
 import io.github.jacobpeterson.trimlab.ui.photo.PhotoZoom
@@ -136,6 +137,7 @@ private fun PhotoInHand(
     settled: Boolean,
 ) {
     val description = rememberPhotoDescription(scene, units)
+    val drawable = rememberDrawableScene(scene)
     var longSide by remember { mutableStateOf(0f) }
     val finished = rememberFinishedPicture(scene, room, longSide * zoom, settled)
     val sharpness = zoom.toNearestDoubling()
@@ -146,10 +148,11 @@ private fun PhotoInHand(
         },
         contentDescription = description,
     ) {
-        if (finished != null) {
-            drawFilling(room.image.fittedIn(size), finished)
-        } else {
-            drawPhotoWall(scene, room, zoom = sharpness, soft = false)
+        val shown = room.image.fittedIn(size)
+        when {
+            finished != null -> drawFilling(shown, finished)
+            drawable != null -> drawPhotoWall(drawable, room, zoom = sharpness, soft = false)
+            else -> drawFilling(shown, room.image)
         }
     }
 }

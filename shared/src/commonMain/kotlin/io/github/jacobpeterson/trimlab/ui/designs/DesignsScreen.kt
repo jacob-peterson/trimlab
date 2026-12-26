@@ -47,12 +47,12 @@ import io.github.jacobpeterson.trimlab.model.WallDesign
 import io.github.jacobpeterson.trimlab.model.WallPhoto
 import io.github.jacobpeterson.trimlab.scene.SceneBuilder
 import io.github.jacobpeterson.trimlab.ui.SampleDesigns
+import io.github.jacobpeterson.trimlab.ui.canvas.LocalPictureDispatcher
 import io.github.jacobpeterson.trimlab.ui.components.AppIcon
 import io.github.jacobpeterson.trimlab.ui.components.ScreenHeader
 import io.github.jacobpeterson.trimlab.ui.components.bottomInset
 import io.github.jacobpeterson.trimlab.ui.format.rememberFormat
 import io.github.jacobpeterson.trimlab.ui.photo.DesignPreview
-import io.github.jacobpeterson.trimlab.ui.photo.LocalPictureDispatcher
 import io.github.jacobpeterson.trimlab.ui.photo.RoomPhoto
 import io.github.jacobpeterson.trimlab.ui.photo.forPreview
 import io.github.jacobpeterson.trimlab.ui.theme.TrimLabPreview

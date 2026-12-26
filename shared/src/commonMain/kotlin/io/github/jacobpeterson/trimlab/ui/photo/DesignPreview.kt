@@ -32,6 +32,7 @@ import io.github.jacobpeterson.trimlab.model.WallDesign
 import io.github.jacobpeterson.trimlab.model.WallPhoto
 import io.github.jacobpeterson.trimlab.scene.Scene
 import io.github.jacobpeterson.trimlab.ui.SampleDesigns
+import io.github.jacobpeterson.trimlab.ui.canvas.LocalPictureDispatcher
 import io.github.jacobpeterson.trimlab.ui.canvas.WallCanvas
 import io.github.jacobpeterson.trimlab.ui.canvas.WallMarks
 import io.github.jacobpeterson.trimlab.ui.canvas.scaledTo
@@ -76,6 +77,7 @@ internal fun DesignPreview(
             modifier = modifier.aspectRatio(ratio),
             selection = highlight,
             strokeScale = PREVIEW_STROKE_SCALE,
+            detailed = false,
         )
     }
 }

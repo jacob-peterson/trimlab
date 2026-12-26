@@ -68,6 +68,7 @@ import io.github.jacobpeterson.trimlab.model.trim.VaseStems
 import io.github.jacobpeterson.trimlab.model.trim.VaseStyle
 import io.github.jacobpeterson.trimlab.model.trim.WallArt
 import io.github.jacobpeterson.trimlab.model.withTrim
+import io.github.jacobpeterson.trimlab.ui.canvas.LocalPictureDispatcher
 import io.github.jacobpeterson.trimlab.ui.canvas.WallCanvas
 import io.github.jacobpeterson.trimlab.ui.color.ColorPicker
 import io.github.jacobpeterson.trimlab.ui.color.ColorPickerDialog
@@ -90,7 +91,6 @@ import io.github.jacobpeterson.trimlab.ui.layers.WallSection
 import io.github.jacobpeterson.trimlab.ui.licences.LicencesScreen
 import io.github.jacobpeterson.trimlab.ui.licences.licences
 import io.github.jacobpeterson.trimlab.ui.licences.readLicences
-import io.github.jacobpeterson.trimlab.ui.photo.LocalPictureDispatcher
 import io.github.jacobpeterson.trimlab.ui.photo.PhotoPicking
 import io.github.jacobpeterson.trimlab.ui.photo.PhotoWall
 import io.github.jacobpeterson.trimlab.ui.photo.Room

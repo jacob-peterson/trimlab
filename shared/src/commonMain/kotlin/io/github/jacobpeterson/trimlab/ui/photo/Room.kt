@@ -10,7 +10,6 @@ import io.github.jacobpeterson.trimlab.model.Wall
 import io.github.jacobpeterson.trimlab.model.WallDesign
 import io.github.jacobpeterson.trimlab.model.WallPhoto
 import io.github.jacobpeterson.trimlab.ui.resources.Res
-import kotlinx.coroutines.runBlocking
 import org.jetbrains.compose.resources.decodeToImageBitmap
 
 enum class Room(
@@ -88,7 +87,7 @@ enum class Room(
     ),
     ;
 
-    val thumbnail: ImageBitmap by lazy { runBlocking { read("${file}_small.jpg") }.decodeToImageBitmap() }
+    suspend fun thumbnail(): ImageBitmap = read("${file}_small.jpg").decodeToImageBitmap()
 
     suspend fun photo() = WallPhoto(read("$file.jpg"), corners, read("${file}_front.png"))
 

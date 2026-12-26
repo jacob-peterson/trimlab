@@ -16,6 +16,7 @@ import io.github.jacobpeterson.trimlab.model.Measurement
 import io.github.jacobpeterson.trimlab.scene.handles.HandleId
 import io.github.jacobpeterson.trimlab.ui.ComposeUiTest
 import io.github.jacobpeterson.trimlab.ui.SampleDesigns
+import io.github.jacobpeterson.trimlab.ui.canvas.LocalPictureDispatcher
 import io.github.jacobpeterson.trimlab.ui.design.EditablePhoto
 import kotlinx.coroutines.CoroutineDispatcher
 import kotlinx.coroutines.Runnable

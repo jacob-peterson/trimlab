@@ -91,13 +91,15 @@ fun WallCanvas(
     selection: LayerId? = null,
     warnings: Set<LayerId> = emptySet(),
     strokeScale: Float = 1f,
+    detailed: Boolean = true,
 ) {
     val format = rememberFormat(units)
+    val drawable = rememberDrawableScene(scene, detailed)
     val description = remember(scene, format) { scene.spokenSize(format) }
 
     Canvas(modifier.clipToBounds(), contentDescription = description) {
         val viewport = wallViewport(frame, size.width, size.height) ?: return@Canvas
-        drawScene(scene, viewport, strokeScale)
+        drawable?.let { drawScene(it, viewport, strokeScale) }
         drawMarks(scene, viewport, WallMarks(guided, selection, warnings), strokeScale)
     }
 }

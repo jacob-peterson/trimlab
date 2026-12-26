@@ -26,19 +26,31 @@ import kotlin.math.floor
 internal class MasonryTexture(
     private val name: String,
 ) {
-    private val full by lazy { MasonryTile(load(name), FULL_BORDER) }
-    private val smaller by lazy {
-        generateSequence(
-            MasonryTile(load("${name}_small"), FULL_BORDER / 2),
-        ) { it.halved() }.take(SMALLER_SIZES).toList()
+    private val full = lazy { MasonryTile(load(name), FULL_BORDER) }
+    private val smaller =
+        lazy {
+            generateSequence(
+                MasonryTile(load("${name}_small"), FULL_BORDER / 2),
+            ) { it.halved() }.take(SMALLER_SIZES).toList()
+        }
+
+    fun tileFor(pixelsAcross: Float): MasonryTile {
+        val sizes = smaller.value
+        return if (pixelsAcross > sizes.first().width) {
+            full.value
+        } else {
+            sizes.last { it.width >= pixelsAcross || it === sizes.first() }
+        }
     }
 
-    fun tileFor(pixelsAcross: Float): MasonryTile =
-        if (pixelsAcross > smaller.first().width) {
-            full
-        } else {
-            smaller.last { it.width >= pixelsAcross || it === smaller.first() }
+    fun isLoaded(detailed: Boolean): Boolean = smaller.isInitialized() && (!detailed || full.isInitialized())
+
+    fun load(detailed: Boolean) {
+        val _ = smaller.value
+        if (detailed) {
+            val _ = full.value
         }
+    }
 
     private fun load(file: String): ImageBitmap =
         runBlocking { Res.readBytes("files/masonry/$file.jpg") }.decodeToImageBitmap()

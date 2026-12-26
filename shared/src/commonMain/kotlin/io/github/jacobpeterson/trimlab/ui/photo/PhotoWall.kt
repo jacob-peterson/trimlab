@@ -36,6 +36,7 @@ import io.github.jacobpeterson.trimlab.scene.view.ScreenRect
 import io.github.jacobpeterson.trimlab.scene.view.Viewport
 import io.github.jacobpeterson.trimlab.ui.SampleDesigns
 import io.github.jacobpeterson.trimlab.ui.canvas.drawScene
+import io.github.jacobpeterson.trimlab.ui.canvas.rememberDrawableScene
 import io.github.jacobpeterson.trimlab.ui.canvas.spokenSize
 import io.github.jacobpeterson.trimlab.ui.format.rememberFormat
 import io.github.jacobpeterson.trimlab.ui.theme.TrimLabPreview
@@ -56,9 +57,10 @@ internal fun PhotoWall(
     room: RoomPhoto = rememberRoomPhoto(photo, corners, foreground),
 ) {
     val description = rememberPhotoDescription(scene, units)
+    val drawable = rememberDrawableScene(scene)
 
     Canvas(modifier.clipToBounds(), contentDescription = description) {
-        drawPhotoWall(scene, room, opacity)
+        if (drawable != null) drawPhotoWall(drawable, room, opacity) else drawFilling(photo.fittedIn(size), photo)
     }
 }
 

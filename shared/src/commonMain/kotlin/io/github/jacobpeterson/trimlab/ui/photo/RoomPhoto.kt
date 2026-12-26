@@ -6,15 +6,13 @@ import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
-import androidx.compose.runtime.staticCompositionLocalOf
 import androidx.compose.ui.graphics.ImageBitmap
 import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.unit.Density
 import io.github.jacobpeterson.trimlab.model.PhotoCorners
 import io.github.jacobpeterson.trimlab.scene.Scene
+import io.github.jacobpeterson.trimlab.ui.canvas.LocalPictureDispatcher
 import io.github.jacobpeterson.trimlab.ui.canvas.sizeScaledTo
-import kotlinx.coroutines.CoroutineDispatcher
-import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.withContext
 
 internal class RoomPhoto(
@@ -65,7 +63,5 @@ internal fun rememberFinishedPicture(
     }
     return finished?.takeIf { it.scene == scene && it.room == room }?.image
 }
-
-internal val LocalPictureDispatcher = staticCompositionLocalOf<CoroutineDispatcher> { Dispatchers.Default }
 
 private val PictureSides = listOf(512f, 1024f, 2048f, 4096f)

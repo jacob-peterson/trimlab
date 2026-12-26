@@ -21,6 +21,7 @@ import io.github.jacobpeterson.trimlab.model.WallFinish
 import io.github.jacobpeterson.trimlab.scene.SceneElement
 import io.github.jacobpeterson.trimlab.scene.covering
 import io.github.jacobpeterson.trimlab.scene.tiled
+import io.github.jacobpeterson.trimlab.ui.canvas.rememberTexturesLoaded
 import io.github.jacobpeterson.trimlab.ui.components.shownFirst
 import io.github.jacobpeterson.trimlab.ui.format.displayName
 import io.github.jacobpeterson.trimlab.ui.theme.TrimLabPreview
@@ -86,10 +87,11 @@ private fun <T> FinishPicker(
         ) {
             finishes.forEach { finish ->
                 val sample = remember(finish, color) { sampleOf(finish) }
+                val loaded = rememberTexturesLoaded(sample, detailed = false)
                 Box(if (finish == selected) shownFirst else Modifier) {
                     Swatch(
                         name = nameOf(finish),
-                        fill = Modifier.sampleOf(sample, Sample),
+                        fill = Modifier.sampleOf(if (loaded) sample else emptyList(), Sample),
                         selected = finish == selected,
                         clickLabel = "Use",
                         onClick = { if (finish != selected) onPick(finish) },
