@@ -24,7 +24,9 @@ import platform.UIKit.UIImagePickerControllerSourceType
 import platform.UIKit.UINavigationControllerDelegateProtocol
 import platform.darwin.NSObject
 import platform.darwin.dispatch_async
+import platform.darwin.dispatch_get_global_queue
 import platform.darwin.dispatch_get_main_queue
+import platform.posix.QOS_CLASS_USER_INITIATED
 import kotlin.math.max
 import kotlin.math.min
 
@@ -95,8 +97,13 @@ private class CameraShot(
         didFinishPickingMediaWithInfo: Map<Any?, *>,
     ) {
         picker.dismissViewControllerAnimated(true, completion = null)
-        (didFinishPickingMediaWithInfo[UIImagePickerControllerOriginalImage] as? UIImage)?.uprightJpeg()?.let(onPhoto)
+        val taken = didFinishPickingMediaWithInfo[UIImagePickerControllerOriginalImage] as? UIImage ?: return
+        dispatch_async(dispatch_get_global_queue(QOS_CLASS_USER_INITIATED.toLong(), 0u)) {
+            taken.uprightJpeg()?.let(::deliver)
+        }
     }
+
+    private fun deliver(photo: ByteArray) = dispatch_async(dispatch_get_main_queue()) { onPhoto(photo) }
 
     override fun imagePickerControllerDidCancel(picker: UIImagePickerController) =
         picker.dismissViewControllerAnimated(true, completion = null)
