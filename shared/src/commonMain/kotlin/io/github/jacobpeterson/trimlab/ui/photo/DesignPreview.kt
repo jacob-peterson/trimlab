@@ -79,7 +79,6 @@ internal fun DesignPreview(
             modifier = modifier.aspectRatio(ratio),
             selection = highlight,
             strokeScale = PREVIEW_STROKE_SCALE,
-            detailed = false,
         )
     }
 }
@@ -146,9 +145,7 @@ private fun rememberPicture(
         if (size.width > 0 && size.height > 0) {
             value =
                 withContext(dispatcher) {
-                    pictureOf(size, density) {
-                        drawPhotoWall(scene, photo)
-                    }
+                    scene.onPhoto(photo, size, density)
                 }
         }
     }

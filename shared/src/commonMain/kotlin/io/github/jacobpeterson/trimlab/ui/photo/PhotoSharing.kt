@@ -15,6 +15,7 @@ import io.github.jacobpeterson.trimlab.model.PhotoCorners
 import io.github.jacobpeterson.trimlab.scene.Scene
 import io.github.jacobpeterson.trimlab.ui.canvas.WallPadding
 import io.github.jacobpeterson.trimlab.ui.canvas.drawScene
+import io.github.jacobpeterson.trimlab.ui.canvas.loadTextures
 import io.github.jacobpeterson.trimlab.ui.canvas.readyToDraw
 import io.github.jacobpeterson.trimlab.ui.canvas.wallViewport
 import kotlin.math.roundToInt
@@ -34,12 +35,20 @@ internal fun photoWithTrim(
 ): ImageBitmap {
     val room = RoomPhoto(photo, corners, foreground, photo.roomLight(corners, foreground))
     val density = Density(maxOf(photo.width, photo.height) / SCREEN_LONG_SIDE)
-    return pictureOf(IntSize(photo.width, photo.height), density) {
-        drawPhotoWall(scene, room)
-    }
+    return scene.onPhoto(room, IntSize(photo.width, photo.height), density)
+}
+
+internal fun Scene.onPhoto(
+    room: RoomPhoto,
+    size: IntSize,
+    density: Density,
+): ImageBitmap {
+    loadTextures()
+    return pictureOf(size, density) { drawPhotoWall(this@onPhoto, room) }
 }
 
 internal fun wallPicture(scene: Scene): ImageBitmap {
+    scene.loadTextures()
     val density = Density(DRAWN_LONG_SIDE / SCREEN_LONG_SIDE)
     val margins = with(density) { WallPadding.toPx() } * 2
     val wall = scene.bounds
@@ -51,7 +60,7 @@ internal fun wallPicture(scene: Scene): ImageBitmap {
     }
 }
 
-internal fun pictureOf(
+private fun pictureOf(
     size: IntSize,
     density: Density,
     draw: DrawScope.() -> Unit,

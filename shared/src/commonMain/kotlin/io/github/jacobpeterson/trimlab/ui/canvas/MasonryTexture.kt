@@ -36,10 +36,10 @@ internal class MasonryTexture(
 
     fun tileFor(pixelsAcross: Float): MasonryTile {
         val sizes = smaller.value
-        return if (pixelsAcross > sizes.first().width) {
-            full.value
-        } else {
-            sizes.last { it.width >= pixelsAcross || it === sizes.first() }
+        return when {
+            pixelsAcross <= sizes.first().width -> sizes.last { it.width >= pixelsAcross }
+            full.isInitialized() -> full.value
+            else -> sizes.first()
         }
     }
 

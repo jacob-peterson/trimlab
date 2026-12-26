@@ -55,9 +55,11 @@ internal fun rememberFinishedPicture(
         val image =
             withContext(dispatcher) {
                 val scale = side / longSide
-                pictureOf(room.image.sizeScaledTo(side), Density(density.density * scale, density.fontScale)) {
-                    drawPhotoWall(scene, room)
-                }
+                scene.onPhoto(
+                    room,
+                    room.image.sizeScaledTo(side),
+                    Density(density.density * scale, density.fontScale),
+                )
             }
         finished = FinishedPicture(scene, room, image)
     }

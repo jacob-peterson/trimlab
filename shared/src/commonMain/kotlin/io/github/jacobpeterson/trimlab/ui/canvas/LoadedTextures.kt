@@ -34,15 +34,14 @@ internal fun rememberTexturesLoaded(
 }
 
 @Composable
-internal fun rememberDrawableScene(
-    scene: Scene,
-    detailed: Boolean = true,
-): Scene? {
-    val loaded = rememberTexturesLoaded(scene.elements, detailed)
+internal fun rememberDrawableScene(scene: Scene): Scene? {
+    val loaded = rememberTexturesLoaded(scene.elements, detailed = true)
     val latest = remember { LatestDrawable() }
     if (loaded) latest.scene = scene
     return latest.scene
 }
+
+internal fun Scene.loadTextures() = elements.masonryFinishes().forEach { it.texture.load(detailed = true) }
 
 private class LatestDrawable {
     var scene: Scene? = null
