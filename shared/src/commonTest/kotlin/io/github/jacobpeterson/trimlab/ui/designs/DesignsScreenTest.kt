@@ -5,10 +5,14 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.test.ExperimentalTestApi
 import androidx.compose.ui.test.hasClickAction
 import androidx.compose.ui.test.hasText
+import androidx.compose.ui.test.onNodeWithContentDescription
+import androidx.compose.ui.test.onNodeWithText
+import androidx.compose.ui.test.performClick
 import androidx.compose.ui.test.v2.runComposeUiTest
 import androidx.compose.ui.unit.dp
 import io.github.jacobpeterson.tapeline.Length
 import io.github.jacobpeterson.trimlab.data.SavedDesign
+import io.github.jacobpeterson.trimlab.data.UnreadableDesign
 import io.github.jacobpeterson.trimlab.model.Wall
 import io.github.jacobpeterson.trimlab.ui.ComposeUiTest
 import io.github.jacobpeterson.trimlab.ui.SampleDesigns
@@ -44,5 +48,28 @@ class DesignsScreenTest : ComposeUiTest() {
                 designs.map { onNode(hasText(it.name) and hasClickAction()).fetchSemanticsNode().size }
 
             assertEquals(1, sizes.toSet().size, "$sizes")
+        }
+
+    @Test
+    fun anUnreadableDesignIsShownAndCanOnlyBeDeleted() =
+        runComposeUiTest {
+            val deleted = mutableListOf<Long>()
+            setContent {
+                DesignsScreen(
+                    listOf(UnreadableDesign(7, "From the future")),
+                    open = 1,
+                    onOpen = {},
+                    onNew = {},
+                    onDelete = { deleted += it },
+                    onClose = {},
+                    modifier = Modifier.requiredSize(360.dp, 900.dp),
+                )
+            }
+
+            onNode(hasText("From the future") and hasClickAction()).assertDoesNotExist()
+            onNodeWithContentDescription("Delete From the future").performClick()
+            onNodeWithText("Delete").performClick()
+
+            assertEquals(listOf(7L), deleted)
         }
 }

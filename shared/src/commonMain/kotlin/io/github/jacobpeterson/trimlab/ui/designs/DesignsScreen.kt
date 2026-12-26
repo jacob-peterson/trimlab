@@ -8,6 +8,7 @@ import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
+import androidx.compose.foundation.layout.aspectRatio
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
@@ -33,12 +34,15 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.semantics.clearAndSetSemantics
 import androidx.compose.ui.semantics.selected
 import androidx.compose.ui.semantics.semantics
+import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
 import io.github.jacobpeterson.tapeline.MeasurementFormat
 import io.github.jacobpeterson.tapeline.format
+import io.github.jacobpeterson.trimlab.data.ListedDesign
 import io.github.jacobpeterson.trimlab.data.SavedDesign
+import io.github.jacobpeterson.trimlab.data.UnreadableDesign
 import io.github.jacobpeterson.trimlab.model.UnitSystem
 import io.github.jacobpeterson.trimlab.model.WallDesign
 import io.github.jacobpeterson.trimlab.model.WallPhoto
@@ -59,7 +63,7 @@ import kotlinx.coroutines.withContext
 
 @Composable
 fun DesignsScreen(
-    designs: List<SavedDesign>,
+    designs: List<ListedDesign>,
     open: Long,
     onOpen: (Long) -> Unit,
     onNew: (String) -> Unit,
@@ -87,16 +91,24 @@ fun DesignsScreen(
             horizontalArrangement = Arrangement.spacedBy(12.dp),
             verticalArrangement = Arrangement.spacedBy(12.dp),
         ) {
-            items(designs, key = { it.id }) {
-                DesignCard(
-                    it,
-                    isOpen = it.id == open,
-                    findPhoto = {
-                        withContext(dispatcher) { oneAtATime.withLock { photoOf(it.id)?.forPreview() } }
-                    },
-                    onClick = { onOpen(it.id) },
-                    onDelete = { deleting = it.id },
-                )
+            items(designs, key = { it.id }) { listed ->
+                when (listed) {
+                    is SavedDesign -> {
+                        DesignCard(
+                            listed,
+                            isOpen = listed.id == open,
+                            findPhoto = {
+                                withContext(dispatcher) { oneAtATime.withLock { photoOf(listed.id)?.forPreview() } }
+                            },
+                            onClick = { onOpen(listed.id) },
+                            onDelete = { deleting = listed.id },
+                        )
+                    }
+
+                    is UnreadableDesign -> {
+                        UnreadableCard(listed, onDelete = { deleting = listed.id })
+                    }
+                }
             }
         }
     }
@@ -147,25 +159,58 @@ private fun DesignCard(
             )
             if (isOpen) OpenBadge(Modifier.align(Alignment.TopStart).padding(8.dp))
         }
+        CardCaption(saved.name, saved.design.sizeText(), onDelete)
+    }
+}
+
+@Composable
+private fun UnreadableCard(
+    unreadable: UnreadableDesign,
+    onDelete: () -> Unit,
+) = OutlinedCard(Modifier.fillMaxWidth()) {
+    Box(
+        Modifier
+            .fillMaxWidth()
+            .aspectRatio(CARD_PICTURE_RATIO)
+            .background(MaterialTheme.colorScheme.surfaceContainerHighest)
+            .padding(12.dp),
+        contentAlignment = Alignment.Center,
+    ) {
         Text(
-            saved.name,
-            Modifier.padding(start = 12.dp, top = 8.dp, end = 12.dp),
-            style = MaterialTheme.typography.titleMedium,
+            "This version of TrimLab can't open this design",
+            style = MaterialTheme.typography.bodySmall,
+            color = MaterialTheme.colorScheme.onSurfaceVariant,
+            textAlign = TextAlign.Center,
+        )
+    }
+    CardCaption(unreadable.name, "Can't be opened", onDelete)
+}
+
+@Composable
+private fun CardCaption(
+    name: String,
+    detail: String,
+    onDelete: () -> Unit,
+) {
+    val quiet = MaterialTheme.colorScheme.onSurfaceVariant
+    Text(
+        name,
+        Modifier.padding(start = 12.dp, top = 8.dp, end = 12.dp),
+        style = MaterialTheme.typography.titleMedium,
+        maxLines = 1,
+        overflow = TextOverflow.Ellipsis,
+    )
+    Row(verticalAlignment = Alignment.CenterVertically) {
+        Text(
+            detail,
+            Modifier.weight(1f).padding(start = 12.dp),
+            style = MaterialTheme.typography.bodyMedium,
+            color = quiet,
             maxLines = 1,
             overflow = TextOverflow.Ellipsis,
         )
-        Row(verticalAlignment = Alignment.CenterVertically) {
-            Text(
-                saved.design.sizeText(),
-                Modifier.weight(1f).padding(start = 12.dp),
-                style = MaterialTheme.typography.bodyMedium,
-                color = colors.onSurfaceVariant,
-                maxLines = 1,
-                overflow = TextOverflow.Ellipsis,
-            )
-            IconButton(onClick = onDelete) {
-                AppIcon(AppIcon.DELETE, "Delete ${saved.name}", tint = colors.onSurfaceVariant)
-            }
+        IconButton(onClick = onDelete) {
+            AppIcon(AppIcon.DELETE, "Delete $name", tint = quiet)
         }
     }
 }
@@ -214,3 +259,8 @@ private fun DesignsScreenPreview() =
 @Preview
 @Composable
 private fun OpenBadgePreview() = TrimLabPreview { OpenBadge() }
+
+@Preview(widthDp = 180)
+@Composable
+private fun UnreadableCardPreview() =
+    TrimLabPreview { UnreadableCard(UnreadableDesign(1, "From a newer version"), onDelete = {}) }

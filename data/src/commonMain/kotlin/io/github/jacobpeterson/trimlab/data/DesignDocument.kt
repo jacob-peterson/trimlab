@@ -1,3 +1,24 @@
+@file:UseSerializers(
+    UnitSystemNames::class,
+    SheenNames::class,
+    PhotoLightNames::class,
+    WallFinishNames::class,
+    WoodNames::class,
+    OpeningKindNames::class,
+    ProfileNames::class,
+    RegionNames::class,
+    BalanceNames::class,
+    MantelStyleNames::class,
+    BuiltInStyleNames::class,
+    ShelfContentsNames::class,
+    SpeakerStyleNames::class,
+    ArtPictureNames::class,
+    ArtArrangementNames::class,
+    SconceStyleNames::class,
+    VaseStyleNames::class,
+    VaseStemsNames::class,
+)
+
 package io.github.jacobpeterson.trimlab.data
 
 import io.github.jacobpeterson.tapeline.Length
@@ -52,6 +73,7 @@ import io.github.jacobpeterson.trimlab.model.trim.WallArt
 import kotlinx.serialization.SerialName
 import kotlinx.serialization.Serializable
 import kotlinx.serialization.SerializationException
+import kotlinx.serialization.UseSerializers
 import kotlinx.serialization.json.Json
 
 fun WallDesign.toDocument(): String = DocumentJson.encodeToString(DesignDocument.serializer(), document())

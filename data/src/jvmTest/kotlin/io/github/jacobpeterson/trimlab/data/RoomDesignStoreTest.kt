@@ -95,12 +95,18 @@ class RoomDesignStoreTest {
         }
 
     @Test
-    fun aDesignThatCannotBeReadIsNotListed() =
+    fun aDesignThatCannotBeReadIsListedAsUnreadable() =
         runTest {
-            database.designs().insert(DesignRow(name = "From the future", document = "{}", updatedAt = ++clock))
+            val unread =
+                database.designs().insert(
+                    DesignRow(name = "From the future", document = "{}", updatedAt = ++clock),
+                )
             val hallway = insert("Hallway", wide)
 
-            assertEquals(listOf(hallway), store().all().first().map { it.id })
+            assertEquals(
+                listOf(SavedDesign(hallway, "Hallway", wide), UnreadableDesign(unread, "From the future")),
+                store().all().first(),
+            )
         }
 
     @Test

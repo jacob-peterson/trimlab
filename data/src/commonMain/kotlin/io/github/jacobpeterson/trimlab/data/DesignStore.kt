@@ -11,11 +11,21 @@ import kotlin.time.Clock
 
 const val DEFAULT_DESIGN_NAME = "My wall"
 
+sealed interface ListedDesign {
+    val id: Long
+    val name: String
+}
+
 data class SavedDesign(
-    val id: Long,
-    val name: String,
+    override val id: Long,
+    override val name: String,
     val design: WallDesign,
-)
+) : ListedDesign
+
+data class UnreadableDesign(
+    override val id: Long,
+    override val name: String,
+) : ListedDesign
 
 interface DesignPhotos {
     suspend fun photo(id: Long): WallPhoto?
@@ -37,7 +47,7 @@ interface DesignPhotos {
 }
 
 interface DesignStore : DesignPhotos {
-    fun all(): Flow<List<SavedDesign>>
+    fun all(): Flow<List<ListedDesign>>
 
     suspend fun openLast(orStartWith: WallDesign): SavedDesign
 
@@ -66,8 +76,12 @@ class RoomDesignStore(
     private val photos: PhotoFiles,
     private val now: () -> Long = { Clock.System.now().toEpochMilliseconds() },
 ) : DesignStore {
-    override fun all(): Flow<List<SavedDesign>> =
-        designs.all().map { rows -> rows.mapNotNull { it.saved() } }.flowOn(Dispatchers.Default)
+    override fun all(): Flow<List<ListedDesign>> =
+        designs
+            .all()
+            .map { rows ->
+                rows.map { it.saved() ?: UnreadableDesign(it.id, it.name) }
+            }.flowOn(Dispatchers.Default)
 
     override suspend fun openLast(orStartWith: WallDesign): SavedDesign =
         designs.lastOpened()?.saved() ?: create(DEFAULT_DESIGN_NAME, orStartWith)

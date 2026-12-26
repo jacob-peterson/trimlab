@@ -28,6 +28,7 @@ import androidx.navigationevent.compose.NavigationBackHandler
 import androidx.navigationevent.compose.rememberNavigationEventState
 import io.github.jacobpeterson.trimlab.data.DEFAULT_DESIGN_NAME
 import io.github.jacobpeterson.trimlab.data.DesignStore
+import io.github.jacobpeterson.trimlab.data.ListedDesign
 import io.github.jacobpeterson.trimlab.data.SavedDesign
 import io.github.jacobpeterson.trimlab.editor.EditorState
 import io.github.jacobpeterson.trimlab.model.LayerId
@@ -109,7 +110,7 @@ fun TrimLabApp(
     hints: HintStore = remember { InMemoryHints() },
     savedColors: SavedColorStore = remember { SavedColors() },
     open: OpenDesign = OpenDesign(id = 0, name = DEFAULT_DESIGN_NAME),
-    saved: Flow<List<SavedDesign>> = emptyFlow(),
+    saved: Flow<List<ListedDesign>> = emptyFlow(),
     photo: WallPhoto? = null,
     photoPicking: @Composable (onPhoto: (ByteArray) -> Unit, onCameraBlocked: () -> Unit) -> PhotoPicking? =
         { _, _ -> null },
