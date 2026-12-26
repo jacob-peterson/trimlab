@@ -101,7 +101,15 @@ private fun CornersScreen(
             modifier = sides,
         )
         Box(Modifier.fillMaxWidth().weight(1f)) {
-            PhotoWall(scene, units, photo, corners, Modifier.fillMaxSize(), opacity = SEE_THROUGH)
+            PhotoWall(
+                scene,
+                units,
+                photo,
+                corners,
+                Modifier.fillMaxSize(),
+                opacity = SEE_THROUGH,
+                still = dragged == null,
+            )
             if (corners.holdAWall) WallOutline(photo, corners)
             CornerDots(
                 photo = photo,

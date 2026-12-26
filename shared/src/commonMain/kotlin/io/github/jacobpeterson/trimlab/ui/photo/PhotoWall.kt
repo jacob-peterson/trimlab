@@ -54,6 +54,7 @@ internal fun PhotoWall(
     modifier: Modifier = Modifier,
     foreground: ImageBitmap? = null,
     opacity: Float = 1f,
+    still: Boolean = true,
     room: RoomPhoto? = rememberRoomPhoto(photo, corners, foreground),
 ) {
     val description = rememberPhotoDescription(scene, units)
@@ -61,7 +62,7 @@ internal fun PhotoWall(
 
     Canvas(modifier.clipToBounds(), contentDescription = description) {
         if (drawable != null && room != null) {
-            drawPhotoWall(drawable, room, opacity)
+            drawPhotoWall(drawable, room, opacity, soft = still)
         } else {
             drawFilling(photo.fittedIn(size), photo)
         }

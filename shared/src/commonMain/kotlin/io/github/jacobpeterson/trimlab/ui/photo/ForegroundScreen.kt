@@ -22,6 +22,7 @@ import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.derivedStateOf
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
@@ -129,8 +130,8 @@ private fun ForegroundScreen(
             brush = brush,
             onStroke = { steps += it },
             modifier = Modifier.fillMaxWidth().weight(1f),
-        ) {
-            PhotoWall(scene, units, photo, corners, Modifier.fillMaxSize(), foreground)
+        ) { still ->
+            PhotoWall(scene, units, photo, corners, Modifier.fillMaxSize().graphicsLayer(), foreground, still = still)
         }
         Row(
             sides.fillMaxWidth(),
@@ -185,10 +186,11 @@ private fun PaintedPhoto(
     brush: Brush,
     onStroke: (PaintingStep.Stroke) -> Unit,
     modifier: Modifier = Modifier,
-    wall: @Composable () -> Unit,
+    wall: @Composable (still: Boolean) -> Unit,
 ) {
     var zoom by remember { mutableStateOf(PhotoZoom()) }
     var painting by remember { mutableStateOf<PaintingStep.Stroke?>(null) }
+    val still by remember { derivedStateOf { painting == null } }
     val currentBrush by rememberUpdatedState(brush)
     val finish by rememberUpdatedState(onStroke)
     Box(
@@ -226,7 +228,7 @@ private fun PaintedPhoto(
                 translationY = zoom.offset.y
             },
         ) {
-            wall()
+            wall(still)
             Canvas(Modifier.fillMaxSize()) {
                 val shown = photo.fittedIn(size)
                 val wall = corners.on(shown.left, shown.top, shown.width, shown.height).toPath()
