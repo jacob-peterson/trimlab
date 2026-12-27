@@ -6,11 +6,12 @@ import io.github.jacobpeterson.trimlab.layout.Layout
 import io.github.jacobpeterson.trimlab.model.LayerId
 import io.github.jacobpeterson.trimlab.model.trim.BuiltIn
 import io.github.jacobpeterson.trimlab.model.trim.FurnishingSpec
+import io.github.jacobpeterson.trimlab.model.trim.HungSpec
 import io.github.jacobpeterson.trimlab.model.trim.Mantel
+import io.github.jacobpeterson.trimlab.model.trim.Mirror
 import io.github.jacobpeterson.trimlab.model.trim.Shelves
 import io.github.jacobpeterson.trimlab.model.trim.Television
 import io.github.jacobpeterson.trimlab.model.trim.Vase
-import io.github.jacobpeterson.trimlab.model.trim.WallArt
 import io.github.jacobpeterson.trimlab.scene.Axis
 import io.github.jacobpeterson.trimlab.scene.Point
 
@@ -87,12 +88,12 @@ private val FurnishingSpec.eyeLevel: Length?
     get() =
         when (this) {
             is Television -> Television.EyeLevel
-            is WallArt -> WallArt.GalleryHeight
+            is HungSpec -> HungSpec.GalleryHeight
             else -> null
         }
 
 private val FurnishingSpec.standsOnSurfaces: Boolean
-    get() = this is Vase || (this is WallArt && picture.isMirror)
+    get() = this is Vase || this is Mirror
 
 private fun Layout.surfaces(): List<Length> =
     pieces.groupBy { it.layer.spec }.flatMap { (spec, parts) ->

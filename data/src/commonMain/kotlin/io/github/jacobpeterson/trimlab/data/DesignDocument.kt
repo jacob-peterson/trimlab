@@ -12,7 +12,7 @@
     BuiltInStyleNames::class,
     ShelfContentsNames::class,
     SpeakerStyleNames::class,
-    ArtPictureNames::class,
+    HungLookNames::class,
     ArtArrangementNames::class,
     SconceStyleNames::class,
     VaseStyleNames::class,
@@ -38,7 +38,6 @@ import io.github.jacobpeterson.trimlab.model.WallDesign
 import io.github.jacobpeterson.trimlab.model.WallFinish
 import io.github.jacobpeterson.trimlab.model.Wood
 import io.github.jacobpeterson.trimlab.model.trim.ArtArrangement
-import io.github.jacobpeterson.trimlab.model.trim.ArtPicture
 import io.github.jacobpeterson.trimlab.model.trim.Balance
 import io.github.jacobpeterson.trimlab.model.trim.Baseboard
 import io.github.jacobpeterson.trimlab.model.trim.BeadBoard
@@ -51,6 +50,9 @@ import io.github.jacobpeterson.trimlab.model.trim.Crown
 import io.github.jacobpeterson.trimlab.model.trim.FrameOffsets
 import io.github.jacobpeterson.trimlab.model.trim.FurnishingSpec
 import io.github.jacobpeterson.trimlab.model.trim.GridPanel
+import io.github.jacobpeterson.trimlab.model.trim.Hanging
+import io.github.jacobpeterson.trimlab.model.trim.HungLook
+import io.github.jacobpeterson.trimlab.model.trim.HungSpec
 import io.github.jacobpeterson.trimlab.model.trim.Mantel
 import io.github.jacobpeterson.trimlab.model.trim.MantelStyle
 import io.github.jacobpeterson.trimlab.model.trim.PanelSpec
@@ -70,8 +72,8 @@ import io.github.jacobpeterson.trimlab.model.trim.TrimSpec
 import io.github.jacobpeterson.trimlab.model.trim.Vase
 import io.github.jacobpeterson.trimlab.model.trim.VaseStems
 import io.github.jacobpeterson.trimlab.model.trim.VaseStyle
-import io.github.jacobpeterson.trimlab.model.trim.WallArt
 import io.github.jacobpeterson.trimlab.model.trim.WideColumn
+import io.github.jacobpeterson.trimlab.model.trim.hung
 import kotlinx.serialization.SerialName
 import kotlinx.serialization.Serializable
 import kotlinx.serialization.SerializationException
@@ -238,7 +240,7 @@ private sealed interface SpecDocument {
     @Serializable
     @SerialName("wall-art")
     data class WallArtDocument(
-        val picture: ArtPicture,
+        val picture: HungLook,
         val arrangement: ArtArrangement,
         val left: Long,
         val bottom: Long,
@@ -442,9 +444,9 @@ private fun FurnishingSpec.furnishingDocument(): SpecDocument =
             )
         }
 
-        is WallArt -> {
+        is HungSpec -> {
             SpecDocument.WallArtDocument(
-                picture,
+                look,
                 arrangement,
                 left.ticks,
                 bottom.ticks,
@@ -670,14 +672,15 @@ private fun SpecDocument.FurnishingDocument.furnishingSpec(): FurnishingSpec =
         }
 
         is SpecDocument.WallArtDocument -> {
-            WallArt(
-                picture,
-                arrangement,
-                Length(left),
-                Length(bottom),
-                Length(frameWidth),
-                Length(frameHeight),
-                Length(gap),
+            picture.hung(
+                Hanging(
+                    arrangement,
+                    Length(left),
+                    Length(bottom),
+                    Length(frameWidth),
+                    Length(frameHeight),
+                    Length(gap),
+                ),
             )
         }
 

@@ -95,7 +95,7 @@ class EveryTrimAroundOpeningsTest {
                 }
 
                 TrimKind.MANTEL, TrimKind.TELEVISION, TrimKind.SPEAKERS,
-                TrimKind.WALL_ART, TrimKind.SCONCES, TrimKind.VASE,
+                TrimKind.WALL_ART, TrimKind.MIRROR, TrimKind.SCONCES, TrimKind.VASE,
                 -> {
                     assertEquals(emptyList(), cuts)
                 }

@@ -20,6 +20,7 @@ import io.github.jacobpeterson.trimlab.model.trim.ArtPicture
 import io.github.jacobpeterson.trimlab.model.trim.BuiltIn
 import io.github.jacobpeterson.trimlab.model.trim.BuiltInStyle
 import io.github.jacobpeterson.trimlab.model.trim.MantelStyle
+import io.github.jacobpeterson.trimlab.model.trim.MirrorShape
 import io.github.jacobpeterson.trimlab.model.trim.Profile
 import io.github.jacobpeterson.trimlab.model.trim.Region
 import io.github.jacobpeterson.trimlab.model.trim.SconceStyle
@@ -111,6 +112,7 @@ internal val TrimKind.displayName: String
             TrimKind.TELEVISION -> "TV"
             TrimKind.SPEAKERS -> "Speakers"
             TrimKind.WALL_ART -> "Wall art"
+            TrimKind.MIRROR -> "Mirror"
             TrimKind.SCONCES -> "Sconces"
             TrimKind.VASE -> "Vase"
         }
@@ -180,8 +182,13 @@ internal val ArtPicture.displayName: String
             ArtPicture.LANDSCAPE -> "Landscape"
             ArtPicture.BOTANICAL -> "Botanical"
             ArtPicture.LINES -> "Arches"
-            ArtPicture.ARCHED_MIRROR -> "Arched mirror"
-            ArtPicture.ROUND_MIRROR -> "Round mirror"
+        }
+
+internal val MirrorShape.displayName: String
+    get() =
+        when (this) {
+            MirrorShape.ARCHED -> "Arched"
+            MirrorShape.ROUND -> "Round"
         }
 
 internal val ArtArrangement.displayName: String

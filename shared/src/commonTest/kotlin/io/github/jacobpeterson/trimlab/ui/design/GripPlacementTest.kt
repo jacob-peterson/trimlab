@@ -9,7 +9,9 @@ import io.github.jacobpeterson.trimlab.model.LayerId
 import io.github.jacobpeterson.trimlab.model.UnitSystem
 import io.github.jacobpeterson.trimlab.model.Wall
 import io.github.jacobpeterson.trimlab.model.WallDesign
+import io.github.jacobpeterson.trimlab.model.trim.ArtArrangement
 import io.github.jacobpeterson.trimlab.model.trim.ArtPicture
+import io.github.jacobpeterson.trimlab.model.trim.Hanging
 import io.github.jacobpeterson.trimlab.model.trim.WallArt
 import io.github.jacobpeterson.trimlab.scene.Point
 import io.github.jacobpeterson.trimlab.scene.handles.HandleId
@@ -27,10 +29,17 @@ class GripPlacementTest {
 
     private fun gripsOf(bottom: Length): Triple<List<Pair<HandleId, Offset>>, Float, Float> {
         val picture =
-            WallArt
-                .of(ArtPicture.ABSTRACT)
-                .copy(frameWidth = Length.inches(4), frameHeight = Length.inches(5))
-                .movedTo(Length.inches(70), bottom)
+            WallArt(
+                ArtPicture.ABSTRACT,
+                Hanging(
+                    ArtArrangement.SINGLE,
+                    left = Length.inches(70),
+                    bottom = bottom,
+                    frameWidth = Length.inches(4),
+                    frameHeight = Length.inches(5),
+                    gap = Length.Zero,
+                ),
+            )
         val editor = WallEditor(WallDesign(wall, emptyList(), UnitSystem.IMPERIAL)).apply { addLayer(picture) }
         val scene = editor.state.value.scene
         val view = assertNotNull(Viewport.fitting(scene.bounds, canvas.width.toFloat(), canvas.height.toFloat()))

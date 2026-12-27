@@ -4,6 +4,7 @@ import io.github.jacobpeterson.tapeline.Length
 import io.github.jacobpeterson.trimlab.model.DesignProblem.Side
 import io.github.jacobpeterson.trimlab.model.trim.BuiltIn
 import io.github.jacobpeterson.trimlab.model.trim.FurnishingSpec
+import io.github.jacobpeterson.trimlab.model.trim.HungSpec
 import io.github.jacobpeterson.trimlab.model.trim.Mantel
 import io.github.jacobpeterson.trimlab.model.trim.Sconces
 import io.github.jacobpeterson.trimlab.model.trim.SpeakerStyle
@@ -11,7 +12,6 @@ import io.github.jacobpeterson.trimlab.model.trim.Speakers
 import io.github.jacobpeterson.trimlab.model.trim.Television
 import io.github.jacobpeterson.trimlab.model.trim.TrimSpec
 import io.github.jacobpeterson.trimlab.model.trim.Vase
-import io.github.jacobpeterson.trimlab.model.trim.WallArt
 import io.github.jacobpeterson.trimlab.model.trim.centredOn
 
 fun WallDesign.settled(
@@ -68,7 +68,7 @@ internal val FurnishingSpec.spaces: List<Space>
         when (this) {
             is Television -> listOf(Space(left, right))
             is Speakers -> lefts.map { Space(it, it + speakerWidth) }
-            is WallArt -> listOf(Space(left, right))
+            is HungSpec -> listOf(Space(left, right))
             is Sconces -> lefts.map { Space(it, it + fixtureWidth) }
             is Vase -> listOf(Space(centre - vaseWidth / 2, centre + vaseWidth / 2))
         }

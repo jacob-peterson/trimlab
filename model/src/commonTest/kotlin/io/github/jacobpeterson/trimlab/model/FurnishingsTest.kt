@@ -5,8 +5,11 @@ import io.github.jacobpeterson.trimlab.model.trim.ArtArrangement
 import io.github.jacobpeterson.trimlab.model.trim.ArtPicture
 import io.github.jacobpeterson.trimlab.model.trim.BuiltIn
 import io.github.jacobpeterson.trimlab.model.trim.BuiltInStyle
+import io.github.jacobpeterson.trimlab.model.trim.HungSpec
 import io.github.jacobpeterson.trimlab.model.trim.Mantel
 import io.github.jacobpeterson.trimlab.model.trim.MantelStyle
+import io.github.jacobpeterson.trimlab.model.trim.Mirror
+import io.github.jacobpeterson.trimlab.model.trim.MirrorShape
 import io.github.jacobpeterson.trimlab.model.trim.Sconces
 import io.github.jacobpeterson.trimlab.model.trim.SpeakerStyle
 import io.github.jacobpeterson.trimlab.model.trim.Speakers
@@ -83,14 +86,14 @@ class FurnishingsTest {
         val above = hearth.with(WallArt.forWall(wall)).only<WallArt>()
 
         assertEquals(wall.width / 2, open.centre)
-        assertEquals(WallArt.GalleryHeight, open.middle)
+        assertEquals(HungSpec.GalleryHeight, open.middle)
         assertTrue(above.bottom > shelf && above.top <= wall.height)
         assertEquals(fireplace.left + fireplace.width / 2, above.centre)
     }
 
     @Test
     fun aMirrorRestsOnTheMantel() {
-        val mirror = hearth.with(WallArt.of(ArtPicture.ARCHED_MIRROR)).only<WallArt>()
+        val mirror = hearth.with(Mirror.of(MirrorShape.ARCHED)).only<Mirror>()
 
         assertEquals(shelf, mirror.bottom)
     }

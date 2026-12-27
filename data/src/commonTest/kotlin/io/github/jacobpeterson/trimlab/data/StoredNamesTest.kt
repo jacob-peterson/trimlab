@@ -140,7 +140,7 @@ class StoredNamesTest {
     @Test
     fun artPictureNamesStayAsSaved() =
         assertReads(
-            ArtPictureNames,
+            HungLookNames,
             "ABSTRACT",
             "LANDSCAPE",
             "BOTANICAL",

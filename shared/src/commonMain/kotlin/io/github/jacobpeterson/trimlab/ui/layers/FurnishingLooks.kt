@@ -35,6 +35,9 @@ import io.github.jacobpeterson.trimlab.model.WallDesign
 import io.github.jacobpeterson.trimlab.model.trim.ArtArrangement
 import io.github.jacobpeterson.trimlab.model.trim.ArtPicture
 import io.github.jacobpeterson.trimlab.model.trim.FurnishingSpec
+import io.github.jacobpeterson.trimlab.model.trim.HungSpec
+import io.github.jacobpeterson.trimlab.model.trim.Mirror
+import io.github.jacobpeterson.trimlab.model.trim.MirrorShape
 import io.github.jacobpeterson.trimlab.model.trim.SconceStyle
 import io.github.jacobpeterson.trimlab.model.trim.Sconces
 import io.github.jacobpeterson.trimlab.model.trim.TrimKind
@@ -47,7 +50,7 @@ import io.github.jacobpeterson.trimlab.ui.canvas.WallCanvas
 import io.github.jacobpeterson.trimlab.ui.format.displayName
 import io.github.jacobpeterson.trimlab.ui.theme.TrimLabPreview
 
-internal val FurnishingSpec.hasLooks: Boolean get() = this is WallArt || this is Sconces || this is Vase
+internal val FurnishingSpec.hasLooks: Boolean get() = this is HungSpec || this is Sconces || this is Vase
 
 @Composable
 internal fun FurnishingLooks(
@@ -60,11 +63,14 @@ internal fun FurnishingLooks(
             LookPicker("Picture", ArtPicture.entries, spec.picture, { it.displayName }, finish, {
                 WallArt.of(it)
             }) { onPick(spec.withPicture(it)) }
-            Section("Arrangement") {
-                Segmented(ArtArrangement.entries, spec.arrangement, { it.displayName }) {
-                    onPick(spec.withArrangement(it))
-                }
-            }
+            ArrangementPicker(spec, onPick)
+        }
+
+        is Mirror -> {
+            LookPicker("Shape", MirrorShape.entries, spec.shape, { it.displayName }, finish, {
+                Mirror.of(it)
+            }) { onPick(spec.withShape(it)) }
+            ArrangementPicker(spec, onPick)
         }
 
         is Sconces -> {
@@ -89,6 +95,14 @@ internal fun FurnishingLooks(
 
         else -> {}
     }
+}
+
+@Composable
+private fun ArrangementPicker(
+    spec: HungSpec,
+    onPick: (FurnishingSpec) -> Unit,
+) = Section("Arrangement") {
+    Segmented(ArtArrangement.entries, spec.arrangement, { it.displayName }) { onPick(spec.withArrangement(it)) }
 }
 
 @Composable
@@ -158,6 +172,16 @@ private val FurnishingSpec.longSide: Length get() = maxOf(width, height)
 @Composable
 private fun WallArtLooksPreview() =
     TrimLabPreview { FurnishingLooks(WallArt.of(ArtPicture.ABSTRACT), TrimKind.WALL_ART.usualFinish!!) {} }
+
+@Preview(widthDp = 400)
+@Composable
+private fun MirrorLooksPreview() =
+    TrimLabPreview { FurnishingLooks(Mirror.of(MirrorShape.ARCHED), TrimKind.MIRROR.usualFinish!!) {} }
+
+@Preview
+@Composable
+private fun ArrangementPickerPreview() =
+    TrimLabPreview { ArrangementPicker(Mirror.of(MirrorShape.ROUND, ArtArrangement.PAIR)) {} }
 
 @Preview(widthDp = 400)
 @Composable

@@ -1,11 +1,11 @@
 package io.github.jacobpeterson.trimlab.layout
 
 import io.github.jacobpeterson.trimlab.model.trim.FurnishingSpec
+import io.github.jacobpeterson.trimlab.model.trim.HungSpec
 import io.github.jacobpeterson.trimlab.model.trim.Sconces
 import io.github.jacobpeterson.trimlab.model.trim.Speakers
 import io.github.jacobpeterson.trimlab.model.trim.Television
 import io.github.jacobpeterson.trimlab.model.trim.Vase
-import io.github.jacobpeterson.trimlab.model.trim.WallArt
 
 internal fun FurnishingSpec.parts(): List<Pair<Rect, Part>> =
     when (this) {
@@ -18,7 +18,7 @@ internal fun FurnishingSpec.parts(): List<Pair<Rect, Part>> =
             lefts.map { Rect(it, bottom, it + speakerWidth, top) to part }
         }
 
-        is WallArt -> {
+        is HungSpec -> {
             frames().map { it to Part.ART }
         }
 
@@ -31,7 +31,7 @@ internal fun FurnishingSpec.parts(): List<Pair<Rect, Part>> =
         }
     }
 
-private fun WallArt.frames(): List<Rect> =
+private fun HungSpec.frames(): List<Rect> =
     List(arrangement.rows) { row ->
         List(arrangement.columns) { column ->
             val x = left + (frameWidth + gap) * column

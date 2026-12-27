@@ -238,6 +238,10 @@ internal object SampleDesigns {
             .withFurnishing(sconces, TrimKind.SCONCES)
             .withFurnishing(vase, TrimKind.VASE)
 
+    val mirror = LayerId("mirror")
+
+    val mirrorWall = fireplaceWall.withFurnishing(mirror, TrimKind.MIRROR)
+
     private fun WallDesign.withFurnishing(
         id: LayerId,
         kind: TrimKind,

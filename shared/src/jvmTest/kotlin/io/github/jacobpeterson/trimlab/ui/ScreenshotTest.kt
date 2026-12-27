@@ -53,8 +53,11 @@ import io.github.jacobpeterson.trimlab.model.trim.Casing
 import io.github.jacobpeterson.trimlab.model.trim.ChairRail
 import io.github.jacobpeterson.trimlab.model.trim.Crown
 import io.github.jacobpeterson.trimlab.model.trim.FurnishingSpec
+import io.github.jacobpeterson.trimlab.model.trim.Hanging
 import io.github.jacobpeterson.trimlab.model.trim.Mantel
 import io.github.jacobpeterson.trimlab.model.trim.MantelStyle
+import io.github.jacobpeterson.trimlab.model.trim.Mirror
+import io.github.jacobpeterson.trimlab.model.trim.MirrorShape
 import io.github.jacobpeterson.trimlab.model.trim.PictureFrame
 import io.github.jacobpeterson.trimlab.model.trim.Profile
 import io.github.jacobpeterson.trimlab.model.trim.Region
@@ -235,10 +238,17 @@ class ScreenshotTest {
     fun gripsAroundASmallPicture() =
         capture("small-picture", Phone, dark = false) {
             val picture =
-                WallArt
-                    .of(ArtPicture.ABSTRACT)
-                    .copy(frameWidth = Length.inches(4), frameHeight = Length.inches(5))
-                    .movedTo(Length.inches(60), Length.inches(50))
+                WallArt(
+                    ArtPicture.ABSTRACT,
+                    Hanging(
+                        ArtArrangement.SINGLE,
+                        left = Length.inches(60),
+                        bottom = Length.inches(50),
+                        frameWidth = Length.inches(4),
+                        frameHeight = Length.inches(5),
+                        gap = Length.Zero,
+                    ),
+                )
             val layer = TrimLayer(SampleDesigns.art, picture, TrimLayer.DefaultColor)
             val wall = SampleDesigns.emptyWall.copy(layers = listOf(layer))
             Design(SampleDesigns.state(wall, selection = SampleDesigns.art), it)
@@ -567,15 +577,15 @@ class ScreenshotTest {
             Column(it) {
                 Row(Modifier.weight(1f)) {
                     WallCanvas(
-                        closeUp.lined(
-                            ArtPicture.entries.take(3).map { picture -> WallArt.of(picture) },
+                        closeUp.copy(wall = Wall(Length.feetAndInches(18), Length.feetAndInches(6))).lined(
+                            ArtPicture.entries.map { picture -> WallArt.of(picture) },
                             TrimKind.WALL_ART.usualFinish!!,
                         ),
                         Modifier.weight(1f).fillMaxSize(),
                     )
                     WallCanvas(
                         closeUp.lined(
-                            ArtPicture.entries.drop(3).map { picture -> WallArt.of(picture) },
+                            MirrorShape.entries.map { shape -> Mirror.of(shape) },
                             TrimKind.SCONCES.usualFinish!!,
                         ),
                         Modifier.weight(1f).fillMaxSize(),
@@ -1116,6 +1126,7 @@ private fun designWith(kind: TrimKind): WallDesign =
         TrimKind.BUILT_IN -> SampleDesigns.builtInWall
         TrimKind.TELEVISION, TrimKind.SPEAKERS -> SampleDesigns.televisionWall
         TrimKind.WALL_ART, TrimKind.SCONCES, TrimKind.VASE -> SampleDesigns.decoratedWall
+        TrimKind.MIRROR -> SampleDesigns.mirrorWall
     }
 
 private fun WallDesign.withTheFireplace(): WallDesign =

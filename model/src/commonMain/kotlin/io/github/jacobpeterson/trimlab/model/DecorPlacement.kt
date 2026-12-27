@@ -3,13 +3,15 @@ package io.github.jacobpeterson.trimlab.model
 import io.github.jacobpeterson.tapeline.Length
 import io.github.jacobpeterson.trimlab.model.trim.BuiltIn
 import io.github.jacobpeterson.trimlab.model.trim.FurnishingSpec
+import io.github.jacobpeterson.trimlab.model.trim.HungSpec
 import io.github.jacobpeterson.trimlab.model.trim.Mantel
+import io.github.jacobpeterson.trimlab.model.trim.Mirror
 import io.github.jacobpeterson.trimlab.model.trim.PanelSpec
 import io.github.jacobpeterson.trimlab.model.trim.Sconces
 import io.github.jacobpeterson.trimlab.model.trim.Shelves
 import io.github.jacobpeterson.trimlab.model.trim.Television
 import io.github.jacobpeterson.trimlab.model.trim.Vase
-import io.github.jacobpeterson.trimlab.model.trim.WallArt
+import io.github.jacobpeterson.trimlab.model.trim.hung
 import io.github.jacobpeterson.trimlab.model.trim.scaledBy
 
 fun WallDesign.inPlaceOf(
@@ -26,29 +28,28 @@ fun WallDesign.inPlaceOf(
     )
 }
 
-internal fun WallDesign.placed(art: WallArt): WallArt {
+internal fun WallDesign.placed(art: HungSpec): HungSpec {
     val places = listOfNotNull(aboveTheSupport(art), onOpenWall(art))
     return places.firstOrNull(::isClear) ?: places.firstOrNull() ?: art
 }
 
-private fun WallDesign.aboveTheSupport(art: WallArt): WallArt? {
+private fun WallDesign.aboveTheSupport(art: HungSpec): HungSpec? {
     val support = supportFor() ?: return null
-    val lowest = support.top + if (art.picture.isMirror) Length.Zero else AboveTheSupport
-    return art
-        .fitting(support.place.width.scaledBy(WIDEST_OVER_SUPPORT), ceiling() - UnderTheCeiling - lowest)
-        .centredOn(support.place.centre)
-        .copy(bottom = lowest)
+    val lowest = support.top + if (art is Mirror) Length.Zero else AboveTheSupport
+    val fitted =
+        art.hanging.fitting(support.place.width.scaledBy(WIDEST_OVER_SUPPORT), ceiling() - UnderTheCeiling - lowest)
+    return art.look.hung(fitted.centredOn(support.place.centre).copy(bottom = lowest))
 }
 
-private fun WallDesign.onOpenWall(art: WallArt): WallArt? {
+private fun WallDesign.onOpenWall(art: HungSpec): HungSpec? {
     val space =
         freeSpacesBetween(takenSpaces() + furnishings().flatMap { it.spaces }).maxByOrNull { it.width } ?: return null
     val highest = ceiling() - UnderTheCeiling
     val lowest =
         wainscotTop()?.let { it + AboveTheSupport }?.takeIf { highest - it >= LeastForArt } ?: tallestBaseboard()
-    val fitted = art.fitting(space.width - BesideArt * 2, highest - lowest)
-    val bottom = (WallArt.GalleryHeight - fitted.height / 2).coerceIn(lowest, maxOf(lowest, highest - fitted.height))
-    return fitted.centredOn(space.centre).copy(bottom = bottom)
+    val fitted = art.hanging.fitting(space.width - BesideArt * 2, highest - lowest)
+    val bottom = (HungSpec.GalleryHeight - fitted.height / 2).coerceIn(lowest, maxOf(lowest, highest - fitted.height))
+    return art.look.hung(fitted.centredOn(space.centre).copy(bottom = bottom))
 }
 
 internal fun WallDesign.wainscotTop(): Length? {
@@ -57,7 +58,7 @@ internal fun WallDesign.wainscotTop(): Length? {
 }
 
 internal fun WallDesign.placed(sconces: Sconces): Sconces {
-    val between = furnishings().filter { it is WallArt || it is Television }.maxByOrNull { it.width }
+    val between = furnishings().filter { it is HungSpec || it is Television }.maxByOrNull { it.width }
     val support = supportFor()
     val centre = between?.centre ?: support?.place?.centre ?: widestSpace()?.centre ?: return sconces
     val middleOfTheRoom = support?.place?.takeIf { it.centre == centre } ?: Space(centre, centre)

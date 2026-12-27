@@ -5,6 +5,8 @@ import io.github.jacobpeterson.trimlab.layout.Piece
 import io.github.jacobpeterson.trimlab.layout.Rect
 import io.github.jacobpeterson.trimlab.model.Rgb
 import io.github.jacobpeterson.trimlab.model.trim.ArtPicture
+import io.github.jacobpeterson.trimlab.model.trim.Mirror
+import io.github.jacobpeterson.trimlab.model.trim.MirrorShape
 import io.github.jacobpeterson.trimlab.model.trim.WallArt
 import io.github.jacobpeterson.trimlab.scene.SceneElement.Fill
 import io.github.jacobpeterson.trimlab.scene.SceneElement.Inside
@@ -13,8 +15,7 @@ import io.github.jacobpeterson.trimlab.scene.SceneElement.Molding
 import io.github.jacobpeterson.trimlab.scene.SceneElement.Polygon
 
 internal fun Piece.art(paint: Rgb): List<SceneElement> {
-    val art = layer.spec as? WallArt ?: return emptyList()
-    if (art.picture.isMirror) return mirror(art.picture, paint)
+    val art = layer.spec as? WallArt ?: return (layer.spec as? Mirror)?.let { mirror(it.shape, paint) }.orEmpty()
     val inside = uncut.opening(frameWidth) ?: return listOf(Fill(uncut, paint))
     val mat = if (art.picture in Matted) shortSide / MAT_SHARE else Length.Zero
     val picture = inside.opening(mat) ?: inside
@@ -27,8 +28,8 @@ internal fun Piece.art(paint: Rgb): List<SceneElement> {
 }
 
 internal fun Piece.artCasters(): List<Caster> {
-    val art = layer.spec as? WallArt ?: return emptyList()
-    return listOf(if (art.picture.isMirror) art.picture.outlineIn(uncut).caster() else Caster(uncut))
+    val mirror = layer.spec as? Mirror ?: return listOf(Caster(uncut))
+    return listOf(mirror.shape.outlineIn(uncut).caster())
 }
 
 private fun WallArt.placeOf(frame: Rect): Int {
@@ -38,7 +39,7 @@ private fun WallArt.placeOf(frame: Rect): Int {
 }
 
 private fun Piece.mirror(
-    shape: ArtPicture,
+    shape: MirrorShape,
     paint: Rgb,
 ): List<SceneElement> {
     val inside = uncut.opening(frameWidth) ?: return listOf(Polygon(shape.outlineIn(uncut), paint))
@@ -54,6 +55,7 @@ private fun Piece.mirror(
         }
     return listOf(
         Molding(uncut.corners(Edge.TOP), Edge.TOP, paint, layer.sheen, GentlyRound, shape.outlineIn(uncut)),
+        Inside(shape.outlineIn(uncut), grain(uncut.corners(Edge.LEFT), Axis.VERTICAL, seed = uncut.hashCode())),
         Polygon(shape.outlineIn(inside.grownBy(Bevel)), paint.toward(Black, REBATE_PERCENT)),
         Inside(
             glass,
@@ -62,11 +64,10 @@ private fun Piece.mirror(
     )
 }
 
-private fun ArtPicture.outlineIn(rect: Rect): List<Point> =
+private fun MirrorShape.outlineIn(rect: Rect): List<Point> =
     when (this) {
-        ArtPicture.ARCHED_MIRROR -> rect.arch()
-        ArtPicture.ROUND_MIRROR -> rect.ellipse()
-        else -> rect.corners(Edge.TOP)
+        MirrorShape.ARCHED -> rect.arch()
+        MirrorShape.ROUND -> rect.ellipse()
     }
 
 private val Piece.shortSide: Length get() = minOf(uncut.width, uncut.height)

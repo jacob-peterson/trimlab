@@ -10,6 +10,8 @@ import io.github.jacobpeterson.trimlab.model.trim.ArtPicture
 import io.github.jacobpeterson.trimlab.model.trim.FurnishingSpec
 import io.github.jacobpeterson.trimlab.model.trim.Mantel
 import io.github.jacobpeterson.trimlab.model.trim.MantelStyle
+import io.github.jacobpeterson.trimlab.model.trim.Mirror
+import io.github.jacobpeterson.trimlab.model.trim.MirrorShape
 import io.github.jacobpeterson.trimlab.model.trim.SpeakerStyle
 import io.github.jacobpeterson.trimlab.model.trim.Speakers
 import io.github.jacobpeterson.trimlab.model.trim.Television
@@ -96,12 +98,12 @@ class FurnishingDragTest {
 
     @Test
     fun aRoundMirrorStaysRound() {
-        editor.addLayer(WallArt.of(ArtPicture.ROUND_MIRROR).movedTo(Length.inches(40), Length.inches(40)))
-        val art = LayerId("wall-art")
-        val before = furnishing(art)
-        drag(HandleId.FurnishingCorner(art, onLeft = false, onTop = true), before.right - Length.inches(6))
+        editor.addLayer(Mirror.of(MirrorShape.ROUND).movedTo(Length.inches(40), Length.inches(40)))
+        val mirror = LayerId("mirror")
+        val before = furnishing(mirror)
+        drag(HandleId.FurnishingCorner(mirror, onLeft = false, onTop = true), before.right - Length.inches(6))
 
-        val after = furnishing(art)
+        val after = furnishing(mirror)
         assertEquals(before.width - Length.inches(6), after.width)
         assertEquals(after.width, after.height)
         assertEquals(before.left to before.bottom, after.left to after.bottom)
@@ -128,10 +130,10 @@ class FurnishingDragTest {
         editor.addLayer(WallArt.forWall(wall))
         val layer = LayerId("wall-art")
         val before = furnishing(layer) as WallArt
-        editor.setSpec(layer, before.withPicture(ArtPicture.ROUND_MIRROR))
+        editor.setSpec(layer, before.withPicture(ArtPicture.BOTANICAL))
 
         val after = furnishing(layer) as WallArt
-        assertEquals(ArtPicture.ROUND_MIRROR, after.picture)
+        assertEquals(ArtPicture.BOTANICAL, after.picture)
         assertEquals(before.centre, after.centre)
         editor.undo()
         assertEquals(before, furnishing(layer))

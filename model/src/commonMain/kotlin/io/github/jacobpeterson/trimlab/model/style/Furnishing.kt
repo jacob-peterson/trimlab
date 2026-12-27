@@ -17,9 +17,10 @@ import io.github.jacobpeterson.trimlab.model.spaces
 import io.github.jacobpeterson.trimlab.model.standingOn
 import io.github.jacobpeterson.trimlab.model.takenSpaces
 import io.github.jacobpeterson.trimlab.model.trim.ArtArrangement
-import io.github.jacobpeterson.trimlab.model.trim.ArtPicture
 import io.github.jacobpeterson.trimlab.model.trim.BuiltIn
 import io.github.jacobpeterson.trimlab.model.trim.BuiltInStyle
+import io.github.jacobpeterson.trimlab.model.trim.HungLook
+import io.github.jacobpeterson.trimlab.model.trim.HungSpec
 import io.github.jacobpeterson.trimlab.model.trim.SconceStyle
 import io.github.jacobpeterson.trimlab.model.trim.Sconces
 import io.github.jacobpeterson.trimlab.model.trim.SpeakerStyle
@@ -27,7 +28,7 @@ import io.github.jacobpeterson.trimlab.model.trim.Speakers
 import io.github.jacobpeterson.trimlab.model.trim.Television
 import io.github.jacobpeterson.trimlab.model.trim.Vase
 import io.github.jacobpeterson.trimlab.model.trim.VaseStems
-import io.github.jacobpeterson.trimlab.model.trim.WallArt
+import io.github.jacobpeterson.trimlab.model.trim.hung
 import io.github.jacobpeterson.trimlab.model.wainscotTop
 import io.github.jacobpeterson.trimlab.model.widestSpace
 
@@ -37,12 +38,15 @@ internal fun WallDesign.withLowCabinets(finish: Finish): WallDesign {
 }
 
 internal fun WallDesign.withArt(
-    picture: ArtPicture,
+    look: HungLook,
     finish: Finish,
     arrangement: ArtArrangement = ArtArrangement.SINGLE,
 ): WallDesign {
-    val hung = with(WallArt.of(picture, arrangement), finish)
-    val isTooSmall = hung.layers.any { layer -> (layer.spec as? WallArt)?.let { it.frameHeight < SmallestArt } == true }
+    val hung = with(look.hung(arrangement), finish)
+    val isTooSmall =
+        hung.layers.any { layer ->
+            (layer.spec as? HungSpec)?.let { it.frameHeight < SmallestArt } == true
+        }
     return if (isTooSmall) this else hung
 }
 

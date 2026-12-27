@@ -2,13 +2,13 @@ package io.github.jacobpeterson.trimlab.model
 
 import io.github.jacobpeterson.tapeline.Length
 import io.github.jacobpeterson.trimlab.model.trim.BuiltIn
+import io.github.jacobpeterson.trimlab.model.trim.HungSpec
 import io.github.jacobpeterson.trimlab.model.trim.Mantel
 import io.github.jacobpeterson.trimlab.model.trim.Sconces
 import io.github.jacobpeterson.trimlab.model.trim.Shelves
 import io.github.jacobpeterson.trimlab.model.trim.Speakers
 import io.github.jacobpeterson.trimlab.model.trim.Television
 import io.github.jacobpeterson.trimlab.model.trim.Vase
-import io.github.jacobpeterson.trimlab.model.trim.WallArt
 import kotlin.jvm.JvmInline
 
 @JvmInline
@@ -90,7 +90,7 @@ fun WallDesign.withTrim(layer: TrimLayer): WallDesign {
             is BuiltIn -> layer.copy(spec = placed(spec))
             is Television -> layer.copy(spec = placed(spec))
             is Speakers -> layer.copy(spec = arranged(spec))
-            is WallArt -> layer.copy(spec = placed(spec))
+            is HungSpec -> layer.copy(spec = placed(spec))
             is Sconces -> layer.copy(spec = placed(spec))
             is Vase -> layer.copy(spec = placed(spec))
             else -> layer

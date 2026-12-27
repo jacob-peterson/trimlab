@@ -2,11 +2,11 @@ package io.github.jacobpeterson.trimlab.model
 
 import io.github.jacobpeterson.tapeline.Length
 import io.github.jacobpeterson.trimlab.model.trim.FurnishingSpec
+import io.github.jacobpeterson.trimlab.model.trim.HungSpec
 import io.github.jacobpeterson.trimlab.model.trim.Sconces
 import io.github.jacobpeterson.trimlab.model.trim.Speakers
 import io.github.jacobpeterson.trimlab.model.trim.Television
 import io.github.jacobpeterson.trimlab.model.trim.Vase
-import io.github.jacobpeterson.trimlab.model.trim.WallArt
 import io.github.jacobpeterson.trimlab.model.trim.ratioTo
 import io.github.jacobpeterson.trimlab.model.trim.scaledBy
 
@@ -27,7 +27,7 @@ private fun WallDesign.sizeRangeOf(
     when (furnishing) {
         is Television -> Television.LeastScreen..largestScreen(furnishing)
         is Speakers -> Length.Zero..mostFor(furnishing, measurement)
-        is WallArt -> Length.Zero..mostFor(furnishing, measurement)
+        is HungSpec -> Length.Zero..mostFor(furnishing, measurement)
         is Sconces -> Length.Zero..mostFor(furnishing, measurement)
         is Vase -> Vase.LeastHeight..maxOf(Vase.LeastHeight, tallest(furnishing))
     }
@@ -55,7 +55,7 @@ private fun WallDesign.roomAround(furnishing: FurnishingSpec): Length =
     minOf(furnishing.centre, wall.width - furnishing.centre) * 2
 
 private fun WallDesign.mostFor(
-    art: WallArt,
+    art: HungSpec,
     measurement: Measurement,
 ): Length {
     val (columns, rows) = art.arrangement.columns to art.arrangement.rows
@@ -64,11 +64,11 @@ private fun WallDesign.mostFor(
     val most =
         when (measurement) {
             Measurement.FURNISHING_WIDTH -> {
-                (across - art.gapsAcross) / columns
+                (across - art.hanging.gapsAcross) / columns
             }
 
             Measurement.FURNISHING_HEIGHT -> {
-                (up - art.gapsUp) / rows
+                (up - art.hanging.gapsUp) / rows
             }
 
             else -> {

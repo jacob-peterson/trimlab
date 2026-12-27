@@ -11,6 +11,7 @@ import io.github.jacobpeterson.trimlab.model.trim.Crown
 import io.github.jacobpeterson.trimlab.model.trim.GridPanel
 import io.github.jacobpeterson.trimlab.model.trim.Mantel
 import io.github.jacobpeterson.trimlab.model.trim.MantelStyle
+import io.github.jacobpeterson.trimlab.model.trim.Mirror
 import io.github.jacobpeterson.trimlab.model.trim.PictureFrame
 import io.github.jacobpeterson.trimlab.model.trim.Profile
 import io.github.jacobpeterson.trimlab.model.trim.Sconces
@@ -69,6 +70,7 @@ class TrimLayerTest {
                 Television.forWall(wall),
                 Speakers.forWall(wall),
                 WallArt.forWall(wall),
+                Mirror.forWall(wall),
                 Sconces.forWall(wall),
                 Vase.forWall(wall),
             )
@@ -92,6 +94,7 @@ class TrimLayerTest {
                     is Television -> "television"
                     is Speakers -> "speakers"
                     is WallArt -> "wall art"
+                    is Mirror -> "mirror"
                     is Sconces -> "sconces"
                     is Vase -> "vase"
                 }
@@ -115,6 +118,7 @@ class TrimLayerTest {
                 "television",
                 "speakers",
                 "wall art",
+                "mirror",
                 "sconces",
                 "vase",
             ),

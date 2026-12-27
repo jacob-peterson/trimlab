@@ -14,6 +14,7 @@ import io.github.jacobpeterson.trimlab.model.trim.BoardAndBatten
 import io.github.jacobpeterson.trimlab.model.trim.ChairRail
 import io.github.jacobpeterson.trimlab.model.trim.GridPanel
 import io.github.jacobpeterson.trimlab.model.trim.MantelStyle
+import io.github.jacobpeterson.trimlab.model.trim.MirrorShape
 import io.github.jacobpeterson.trimlab.model.trim.PictureFrame
 import io.github.jacobpeterson.trimlab.model.trim.Profile
 import io.github.jacobpeterson.trimlab.model.trim.SconceStyle
@@ -45,7 +46,7 @@ enum class WallStyle(
             .withCasing(Profile.COLONIAL, Chalk)
             .withFireplace(WallFinish.LIMESTONE, MantelStyle.SURROUND, Chalk)
             .withTallOverShortFrames(Chalk)
-            .withArt(ArtPicture.ARCHED_MIRROR, AgedGold)
+            .withArt(MirrorShape.ARCHED, AgedGold)
             .withSconces(SconceStyle.GLOBE, AgedGold)
             .withVaseOnTheMantel(Vase.of(VaseStyle.ROUND), Porcelain, ON_THE_RIGHT)
             .withVaseOnTheFloor(Vase.of(VaseStyle.URN, VaseStems.BRANCHES).copy(vaseHeight = FloorVase), Stoneware)
@@ -149,7 +150,7 @@ enum class WallStyle(
             .withCasing(Profile.CRAFTSMAN, WarmWhite)
             .withFireplace(WallFinish.WHITEWASHED_BRICK, MantelStyle.BEAM, Wood.NATURAL_OAK)
             .with(Shiplap.forWall(wall), WarmWhite)
-            .withArt(ArtPicture.ROUND_MIRROR, Iron)
+            .withArt(MirrorShape.ROUND, Iron)
             .withShelvesInLineWithTheMantel(Wood.NATURAL_OAK)
             .withVaseOnTheMantel(Vase.of(VaseStyle.URN, VaseStems.OLIVE), Porcelain, ON_THE_RIGHT)
             .withVasesOnTheShelves(

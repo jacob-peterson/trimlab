@@ -28,8 +28,11 @@ import io.github.jacobpeterson.trimlab.model.trim.ChairRail
 import io.github.jacobpeterson.trimlab.model.trim.Crown
 import io.github.jacobpeterson.trimlab.model.trim.FrameOffsets
 import io.github.jacobpeterson.trimlab.model.trim.GridPanel
+import io.github.jacobpeterson.trimlab.model.trim.Hanging
 import io.github.jacobpeterson.trimlab.model.trim.Mantel
 import io.github.jacobpeterson.trimlab.model.trim.MantelStyle
+import io.github.jacobpeterson.trimlab.model.trim.Mirror
+import io.github.jacobpeterson.trimlab.model.trim.MirrorShape
 import io.github.jacobpeterson.trimlab.model.trim.PictureFrame
 import io.github.jacobpeterson.trimlab.model.trim.Profile
 import io.github.jacobpeterson.trimlab.model.trim.Region
@@ -134,13 +137,16 @@ class DesignDocumentTest {
                     ),
                     WallArt(
                         ArtPicture.BOTANICAL,
-                        ArtArrangement.TRIO,
-                        left = Length.inches(20),
-                        bottom = Length.inches(50),
-                        frameWidth = Length.inches(16),
-                        frameHeight = Length.inches(20),
-                        gap = Length.inches(3),
+                        Hanging(
+                            ArtArrangement.TRIO,
+                            left = Length.inches(20),
+                            bottom = Length.inches(50),
+                            frameWidth = Length.inches(16),
+                            frameHeight = Length.inches(20),
+                            gap = Length.inches(3),
+                        ),
                     ),
+                    Mirror.of(MirrorShape.ROUND, ArtArrangement.PAIR),
                     Sconces(
                         SconceStyle.GLOBE,
                         left = Length.inches(8),
@@ -206,6 +212,16 @@ class DesignDocumentTest {
 
         assertEquals(WallFinish.PAINT, design.wallFinish)
         assertEquals(WallFinish.PAINT, design.lowerWallFinish)
+    }
+
+    @Test
+    fun aMirrorSavedAsWallArtOpensAsAMirror() {
+        val mirror = Mirror.of(MirrorShape.ARCHED)
+        val design = everything.copy(layers = listOf(TrimLayer(LayerId("wall-art"), mirror, Wood.WALNUT)))
+        val saved = design.toDocument()
+
+        assertTrue("\"wall-art\"" in saved && "\"ARCHED_MIRROR\"" in saved)
+        assertEquals(design, designFromDocument(saved))
     }
 
     @Test

@@ -25,11 +25,12 @@ enum class TrimKind(
     TELEVISION("television"),
     SPEAKERS("speakers"),
     WALL_ART("wall-art"),
+    MIRROR("mirror"),
     SCONCES("sconces"),
     VASE("vase"),
     ;
 
-    val mayRepeat: Boolean get() = this in setOf(BUILT_IN, SPEAKERS, WALL_ART, SCONCES, VASE)
+    val mayRepeat: Boolean get() = this in setOf(BUILT_IN, SPEAKERS, WALL_ART, MIRROR, SCONCES, VASE)
 
     val usualFinish: Finish?
         get() =
@@ -37,7 +38,7 @@ enum class TrimKind(
                 SLATS, SHELVES -> Wood.NATURAL_OAK
                 TELEVISION, SPEAKERS -> MatteBlack
                 WALL_ART -> Wood.NATURAL_OAK
-                SCONCES -> Brass
+                MIRROR, SCONCES -> Brass
                 VASE -> Stoneware
                 else -> null
             }
@@ -60,6 +61,7 @@ enum class TrimKind(
             TELEVISION -> Television.forWall(wall)
             SPEAKERS -> Speakers.forWall(wall)
             WALL_ART -> WallArt.forWall(wall)
+            MIRROR -> Mirror.forWall(wall)
             SCONCES -> Sconces.forWall(wall)
             VASE -> Vase.forWall(wall)
         }

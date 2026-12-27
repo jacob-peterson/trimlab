@@ -19,7 +19,6 @@ internal fun ArtPicture.paintedOn(
         ArtPicture.LANDSCAPE -> paper.landscape(place)
         ArtPicture.BOTANICAL -> paper.botanical(place)
         ArtPicture.LINES -> paper.lines(place)
-        ArtPicture.ARCHED_MIRROR, ArtPicture.ROUND_MIRROR -> emptyList()
     }
 
 private data class Blob(

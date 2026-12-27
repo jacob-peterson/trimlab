@@ -5,6 +5,7 @@ import io.github.jacobpeterson.trimlab.model.style.WallStyle
 import io.github.jacobpeterson.trimlab.model.trim.Baseboard
 import io.github.jacobpeterson.trimlab.model.trim.BuiltIn
 import io.github.jacobpeterson.trimlab.model.trim.Mantel
+import io.github.jacobpeterson.trimlab.model.trim.Mirror
 import io.github.jacobpeterson.trimlab.model.trim.Sconces
 import io.github.jacobpeterson.trimlab.model.trim.ShelfContents
 import io.github.jacobpeterson.trimlab.model.trim.Shelves
@@ -120,7 +121,7 @@ class WallStyleTest {
     @Test
     fun theParisianMirrorRestsOnTheMantelBetweenItsSconces() {
         val styled = WallStyle.PARISIAN.on(blank)
-        val mirror = styled.all<WallArt>().single()
+        val mirror = styled.all<Mirror>().single()
         val sconces = styled.all<Sconces>().single()
 
         assertEquals(styled.openings.single().top + styled.all<Mantel>().single().height, mirror.bottom)

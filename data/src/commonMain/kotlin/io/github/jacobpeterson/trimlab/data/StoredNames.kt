@@ -10,7 +10,9 @@ import io.github.jacobpeterson.trimlab.model.trim.ArtArrangement
 import io.github.jacobpeterson.trimlab.model.trim.ArtPicture
 import io.github.jacobpeterson.trimlab.model.trim.Balance
 import io.github.jacobpeterson.trimlab.model.trim.BuiltInStyle
+import io.github.jacobpeterson.trimlab.model.trim.HungLook
 import io.github.jacobpeterson.trimlab.model.trim.MantelStyle
+import io.github.jacobpeterson.trimlab.model.trim.MirrorShape
 import io.github.jacobpeterson.trimlab.model.trim.Profile
 import io.github.jacobpeterson.trimlab.model.trim.Region
 import io.github.jacobpeterson.trimlab.model.trim.SconceStyle
@@ -163,14 +165,14 @@ internal object SpeakerStyleNames : StoredNames<SpeakerStyle>("SpeakerStyle", Sp
     }
 })
 
-internal object ArtPictureNames : StoredNames<ArtPicture>("ArtPicture", ArtPicture.entries, {
+internal object HungLookNames : StoredNames<HungLook>("HungLook", ArtPicture.entries + MirrorShape.entries, {
     when (it) {
         ArtPicture.ABSTRACT -> "ABSTRACT"
         ArtPicture.LANDSCAPE -> "LANDSCAPE"
         ArtPicture.BOTANICAL -> "BOTANICAL"
         ArtPicture.LINES -> "LINES"
-        ArtPicture.ARCHED_MIRROR -> "ARCHED_MIRROR"
-        ArtPicture.ROUND_MIRROR -> "ROUND_MIRROR"
+        MirrorShape.ARCHED -> "ARCHED_MIRROR"
+        MirrorShape.ROUND -> "ROUND_MIRROR"
     }
 })
 

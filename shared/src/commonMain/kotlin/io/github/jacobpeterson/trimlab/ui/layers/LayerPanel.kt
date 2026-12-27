@@ -49,7 +49,9 @@ import io.github.jacobpeterson.trimlab.model.trim.Casing
 import io.github.jacobpeterson.trimlab.model.trim.ChairRail
 import io.github.jacobpeterson.trimlab.model.trim.Crown
 import io.github.jacobpeterson.trimlab.model.trim.GridPanel
+import io.github.jacobpeterson.trimlab.model.trim.HungSpec
 import io.github.jacobpeterson.trimlab.model.trim.Mantel
+import io.github.jacobpeterson.trimlab.model.trim.Mirror
 import io.github.jacobpeterson.trimlab.model.trim.PanelSpec
 import io.github.jacobpeterson.trimlab.model.trim.PictureFrame
 import io.github.jacobpeterson.trimlab.model.trim.Sconces
@@ -226,21 +228,25 @@ internal fun TrimLayer.summary(
         is BuiltIn -> "${spec.style.contents}, ${spec.width.format(format)} wide"
         is Television -> "${spec.sizeName} screen, ${spec.width.format(format)} wide"
         is Speakers -> spec.contents(format)
-        is WallArt -> spec.contents(format)
+        is WallArt -> spec.contents(spec.picture.displayName, format)
+        is Mirror -> spec.contents(spec.shape.displayName, format)
         is Sconces -> spec.contents(format)
         is Vase -> "${spec.style.displayName}, ${spec.stems.displayName.lowercase()}"
         is PanelSpec -> spec.contents(state, id) + whereabouts(spec, state, format)
     }
 
-private fun WallArt.contents(format: MeasurementFormat): String {
+private fun HungSpec.contents(
+    name: String,
+    format: MeasurementFormat,
+): String {
     val size = "${frameWidth.format(format)} × ${frameHeight.format(format)}"
     val number = arrangement.columns * arrangement.rows
     return if (number ==
         1
     ) {
-        "${picture.displayName}, $size"
+        "$name, $size"
     } else {
-        "$number × ${picture.displayName.lowercase()}, $size each"
+        "$number × ${name.lowercase()}, $size each"
     }
 }
 
