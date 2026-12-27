@@ -107,7 +107,7 @@ private fun Piece.grain(seed: Int): List<SceneElement> {
             emptyList()
         }
 
-        Part.BOX -> {
+        Part.BOX, Part.INNER_BOX -> {
             frameStrips()
                 .mapIndexed { side, (from, corners) ->
                     Grain(corners, from.runsAlong, wood.grain, seed * SIDES_OF_A_BOX + side)

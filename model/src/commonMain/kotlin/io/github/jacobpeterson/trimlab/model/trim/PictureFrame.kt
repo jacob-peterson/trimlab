@@ -19,6 +19,7 @@ data class PictureFrame(
     val upperRowHeights: List<Length> = emptyList(),
     val offsets: FrameOffsets = FrameOffsets(),
     val wideColumn: WideColumn? = null,
+    val innerBoxGap: Length? = null,
 ) : PanelSpec {
     init {
         require(boxCount >= 1) { "a picture frame needs at least one box, was $boxCount" }
@@ -40,6 +41,7 @@ data class PictureFrame(
                 }
                 put(Measurement.BOX_GAP, gap)
                 wideColumn?.takeIf { boxCount > 1 }?.let { put(Measurement.WIDE_COLUMN_WIDTH, it.width) }
+                innerBoxGap?.let { put(Measurement.INNER_BOX_GAP, it) }
                 put(Measurement.TOP_MARGIN, topMargin)
                 put(Measurement.BOTTOM_MARGIN, bottomMargin)
                 put(Measurement.MOLDING_WIDTH, moldingWidth)
@@ -53,6 +55,7 @@ data class PictureFrame(
             Measurement.SIDE_MARGIN -> withSideMargin(value)
             Measurement.BOX_GAP -> copy(gap = value)
             Measurement.WIDE_COLUMN_WIDTH -> wideColumn?.let { copy(wideColumn = it.copy(width = value)) }
+            Measurement.INNER_BOX_GAP -> innerBoxGap?.let { copy(innerBoxGap = value) }
             Measurement.TOP_MARGIN -> copy(topMargin = value)
             Measurement.BOTTOM_MARGIN -> copy(bottomMargin = value)
             Measurement.MOLDING_WIDTH -> copy(moldingWidth = value)
@@ -68,6 +71,16 @@ data class PictureFrame(
     val openingMargin: Length get() = sideMargin + offsets.opening - abs(offsets.shift.ticks).let(::Length)
 
     val smallestBox: Length get() = moldingWidth * SMALLEST_BOX_IN_MOLDINGS
+
+    fun innerBoxGapRangeIn(
+        width: Length,
+        height: Length,
+    ): ClosedRange<Length>? {
+        val widest = maxOf(boxWidthIn(width), wideColumn?.width?.takeIf { boxCount > 1 } ?: Length.Zero)
+        val tallest = boxHeightsIn(height).max()
+        val most = (minOf(widest, tallest) - smallestBox) / 2 - moldingWidth
+        return (LeastMargin..most).takeUnless { it.isEmpty() }
+    }
 
     private fun withSideMargin(margin: Length): PictureFrame =
         copy(sideMargin = margin, offsets = offsets.keeping(LeastMargin - margin))
@@ -222,6 +235,8 @@ data class PictureFrame(
 
     companion object {
         val DefaultMargin = Length.inches(4)
+
+        val DefaultInnerBoxGap = Length.inches(2)
 
         val LeastMargin = Length.inches(0, 1, 16)
 

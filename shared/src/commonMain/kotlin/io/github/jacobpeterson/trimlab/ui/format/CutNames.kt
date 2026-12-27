@@ -33,7 +33,7 @@ internal fun WallDesign.nameOf(
                 nameOfRun(material.layer)
             }
 
-            Part.BOX -> {
+            Part.BOX, Part.INNER_BOX -> {
                 "molding"
             }
 

@@ -109,6 +109,7 @@ internal fun LayerSettings(
             }
             ShelfCountStepper(state, layer, onAction)
             FrameColumns(state, onAction)
+            InnerBoxPicker(state, onAction)
             val values =
                 state.design.measurementsOf(layer).filterKeys { measurement ->
                     stocks.none { it.measurement == measurement }

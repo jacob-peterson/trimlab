@@ -190,7 +190,7 @@ class SceneBuilder {
                 bands(Edge.TOP)
             }
 
-            Part.BOX -> {
+            Part.BOX, Part.INNER_BOX -> {
                 frame()
             }
 
@@ -263,7 +263,7 @@ class SceneBuilder {
                 shadowBelow(ShelfShadow, wall)
             }
 
-            Part.BOX -> {
+            Part.BOX, Part.INNER_BOX -> {
                 bounds
                     .opening((layer.spec as? PictureFrame)?.moldingWidth ?: Length.Zero)
                     ?.let { it.copy(bottom = maxOf(it.bottom, it.top - BoxShadow)) }

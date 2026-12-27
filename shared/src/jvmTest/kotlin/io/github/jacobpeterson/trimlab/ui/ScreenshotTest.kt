@@ -235,6 +235,12 @@ class ScreenshotTest {
         }
 
     @Test
+    fun doubleFramesSelected() =
+        capture("double-frames", Phone, dark = false) {
+            Design(SampleDesigns.state(SampleDesigns.doubleFrameWall, selection = SampleDesigns.pictureFrames), it)
+        }
+
+    @Test
     fun gripsAroundASmallPicture() =
         capture("small-picture", Phone, dark = false) {
             val picture =
@@ -274,7 +280,7 @@ class ScreenshotTest {
 
     @Test
     fun theFrameSettings() =
-        capture("frame-settings", DpSize(400.dp, 1120.dp), dark = false) {
+        capture("frame-settings", DpSize(400.dp, 1220.dp), dark = false) {
             val state = SampleDesigns.state(SampleDesigns.wideColumnWall, selection = SampleDesigns.pictureFrames)
             Surface(it) {
                 LayerSettings(

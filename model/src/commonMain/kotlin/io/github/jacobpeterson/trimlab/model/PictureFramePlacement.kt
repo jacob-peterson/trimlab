@@ -57,6 +57,10 @@ internal fun WallDesign.frameRangeOf(
             frame.wideColumnRangeIn(wall.width)
         }
 
+        Measurement.INNER_BOX_GAP -> {
+            frame.innerBoxGapRangeIn(wall.width, span.endInclusive - span.start) ?: least..least
+        }
+
         Measurement.FRAMES_WIDTH -> {
             val narrowest = frame.leastFramesWidth
             narrowest..maxOf(narrowest, wall.width - frame.leftMargin - least)

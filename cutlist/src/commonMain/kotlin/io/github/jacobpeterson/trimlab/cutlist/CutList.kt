@@ -91,8 +91,8 @@ private fun Piece.cuts(): List<Cut> =
             listOf(Cut(Material(layer.id, part, uprightFace), bounds.height, 1, EndCut.SQUARE))
         }
 
-        Part.BOX -> {
-            val molding = Material(layer.id, part, (layer.spec as? PictureFrame)?.moldingWidth ?: Length.Zero)
+        Part.BOX, Part.INNER_BOX -> {
+            val molding = Material(layer.id, Part.BOX, (layer.spec as? PictureFrame)?.moldingWidth ?: Length.Zero)
             listOf(Cut(molding, bounds.width, 2, EndCut.MITER), Cut(molding, bounds.height, 2, EndCut.MITER))
         }
 

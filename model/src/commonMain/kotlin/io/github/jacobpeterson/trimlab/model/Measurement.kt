@@ -7,6 +7,7 @@ enum class Measurement {
     CROWN_DROP,
     SIDE_MARGIN,
     BOX_GAP,
+    INNER_BOX_GAP,
     WIDE_COLUMN_WIDTH,
     FRAMES_WIDTH,
     FRAME_HEIGHT,

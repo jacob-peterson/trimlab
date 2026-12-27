@@ -275,7 +275,7 @@ private fun PanelSpec.contents(
     val width = state.design.wall.width
     val pieces = state.scene.pieces.count { it.layer == layer }
     return when (this) {
-        is PictureFrame -> count(boxCount, "box", "boxes") + if (rows > 1) " in $rows rows" else ""
+        is PictureFrame -> countOfBoxes() + if (rows > 1) " in $rows rows" else ""
         is BoardAndBatten -> count(battenCountIn(width), "batten", "battens")
         is Shiplap -> count(pieces, "board", "boards")
         is BeadBoard -> count(pieces - 1, "board", "boards")
@@ -283,6 +283,9 @@ private fun PanelSpec.contents(
         is GridPanel -> "${spacesBetween(battenCountIn(width))} × ${spacesBetween(railCountIn(heightOn(state)))} panels"
     }
 }
+
+private fun PictureFrame.countOfBoxes(): String =
+    if (innerBoxGap == null) count(boxCount, "box", "boxes") else count(boxCount, "double box", "double boxes")
 
 private fun spacesBetween(pieces: Int): Int = (pieces - 1).coerceAtLeast(0)
 

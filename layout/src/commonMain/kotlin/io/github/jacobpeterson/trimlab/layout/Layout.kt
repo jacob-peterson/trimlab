@@ -27,6 +27,7 @@ data class Piece(
 enum class Part {
     RUN,
     BOX,
+    INNER_BOX,
     BACKING,
     BATTEN,
     SLAT,

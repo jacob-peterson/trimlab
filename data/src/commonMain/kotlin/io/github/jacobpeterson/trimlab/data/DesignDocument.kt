@@ -296,6 +296,7 @@ private sealed interface SpecDocument {
         val leftOffset: Long = 0,
         val rightOffset: Long = 0,
         val openingOffset: Long = 0,
+        val innerBoxGap: Long? = null,
     ) : PanelDocument
 
     @Serializable
@@ -549,6 +550,7 @@ private fun PanelSpec.panelDocument(): SpecDocument.PanelDocument =
                 offsets.left.ticks,
                 offsets.right.ticks,
                 offsets.opening.ticks,
+                innerBoxGap?.ticks,
             )
         }
 
@@ -708,6 +710,7 @@ private fun SpecDocument.PanelDocument.panelSpec(): PanelSpec =
                 upperRowHeights.map(::Length),
                 FrameOffsets(Length(shift), Length(leftOffset), Length(rightOffset), Length(openingOffset)),
                 wideColumn?.let { WideColumn(it.index, Length(it.width)) },
+                innerBoxGap?.let(::Length),
             )
         }
 

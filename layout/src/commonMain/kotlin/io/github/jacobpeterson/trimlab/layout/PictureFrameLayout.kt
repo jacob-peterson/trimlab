@@ -3,6 +3,14 @@ package io.github.jacobpeterson.trimlab.layout
 import io.github.jacobpeterson.tapeline.Length
 import io.github.jacobpeterson.trimlab.model.trim.PictureFrame
 
+internal fun PictureFrame.innerBoxOf(box: Piece): List<Piece> {
+    val inset = moldingWidth + (innerBoxGap ?: return emptyList())
+    val outer = box.bounds
+    if (minOf(outer.width, outer.height) < inset * 2 + smallestBox) return emptyList()
+    val inner = Rect(outer.left + inset, outer.bottom + inset, outer.right - inset, outer.top - inset)
+    return listOf(box.copy(bounds = inner, part = Part.INNER_BOX, uncut = inner))
+}
+
 internal fun PictureFrame.boxesIn(
     region: Rect,
     segments: List<Rect>,

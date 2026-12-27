@@ -66,6 +66,17 @@ internal object SampleDesigns {
                     ),
         )
 
+    val doubleFrameWall =
+        chairRailWall.copy(
+            layers =
+                chairRailWall.layers +
+                    TrimLayer(
+                        pictureFrames,
+                        PictureFrame.forWall(wall).copy(innerBoxGap = PictureFrame.DefaultInnerBoxGap),
+                        TrimLayer.DefaultColor,
+                    ),
+        )
+
     val stackedFrameWall =
         chairRailWall.copy(
             layers =

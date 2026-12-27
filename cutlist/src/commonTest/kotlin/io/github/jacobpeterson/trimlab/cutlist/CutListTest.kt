@@ -118,6 +118,33 @@ class CutListTest {
     }
 
     @Test
+    fun anInnerBoxAddsFourMoreMiteredPiecesOfTheSameMolding() {
+        val frames =
+            PictureFrame(
+                2,
+                Length.inches(4),
+                Length.inches(4),
+                Length.inches(5),
+                Length.inches(5),
+                Length.inches(1),
+                Region.FULL_HEIGHT,
+                innerBoxGap = Length.inches(2),
+            )
+
+        val cuts = design("frames" to frames, wall = Wall(Length.inches(40), Length.inches(30))).cutList().cuts
+
+        val molding = material("frames", Part.BOX, Length.inches(1))
+        assertEquals(
+            listOf(
+                Cut(molding, Length.inches(14), 8, EndCut.MITER),
+                Cut(molding, Length.inches(20), 4, EndCut.MITER),
+                Cut(molding, Length.inches(8), 4, EndCut.MITER),
+            ),
+            cuts,
+        )
+    }
+
+    @Test
     fun stackedBoxesShareTheirWidthCutsAndAddTheUpperHeight() {
         val frames =
             PictureFrame(

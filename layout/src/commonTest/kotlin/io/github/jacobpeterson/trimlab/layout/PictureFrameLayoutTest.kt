@@ -42,6 +42,32 @@ class PictureFrameLayoutTest {
             .map { it.bounds }
 
     @Test
+    fun aDoubleFrameHasABoxInsetInsideEachBoxThatHasRoom() {
+        val stacked =
+            frame.copy(
+                moldingWidth = Length.inches(1),
+                innerBoxGap = Length.inches(2),
+                upperRowHeights = listOf(Length.inches(5)),
+            )
+        val design = design(base, rail, stacked)
+        val inset = Length.inches(3)
+
+        val inner =
+            design
+                .layout()
+                .pieces
+                .filter { it.part == Part.INNER_BOX }
+                .map { it.bounds }
+
+        assertEquals(
+            boxes(design).take(stacked.boxCount).map {
+                Rect(it.left + inset, it.bottom + inset, it.right - inset, it.top - inset)
+            },
+            inner,
+        )
+    }
+
+    @Test
     fun boxesFillTheSpaceBelowTheRailInsideTheirMargins() {
         val boxes = boxes(design(base, rail, frame))
 

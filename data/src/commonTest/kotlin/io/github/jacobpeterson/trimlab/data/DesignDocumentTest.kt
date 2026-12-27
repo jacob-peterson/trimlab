@@ -80,6 +80,7 @@ class DesignDocumentTest {
                         upperRowHeights = listOf(Length.inches(14)),
                         offsets = FrameOffsets(Length.inches(1), Length.inches(2), Length.inches(3), Length.inches(4)),
                         wideColumn = WideColumn(1, Length.inches(40)),
+                        innerBoxGap = Length.inches(2),
                     ),
                     BoardAndBatten(
                         Length.inches(2, 1, 2),

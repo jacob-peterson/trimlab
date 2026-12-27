@@ -50,6 +50,7 @@ internal val Measurement.displayName: String
             Measurement.CROWN_DROP -> "Crown drop"
             Measurement.SIDE_MARGIN -> "Side margin"
             Measurement.BOX_GAP -> "Gap between boxes"
+            Measurement.INNER_BOX_GAP -> "Gap to inner box"
             Measurement.WIDE_COLUMN_WIDTH -> "Wide column width"
             Measurement.FRAMES_WIDTH -> "Width"
             Measurement.FRAME_HEIGHT -> "Height"

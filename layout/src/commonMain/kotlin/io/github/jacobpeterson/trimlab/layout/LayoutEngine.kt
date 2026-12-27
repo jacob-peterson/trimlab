@@ -152,8 +152,10 @@ private fun WallDesign.panelPieces(
     return when (spec) {
         is PictureFrame -> {
             val clear = outlines.map { it.reduce(Rect::joinedWith) }
-            spec.boxesIn(region, region.between(clear)).map { Piece(layer, it, Part.BOX) } +
-                spec.boxesOverAndUnder(region, clear).map { Piece(layer, it, Part.BOX, cutShort = true) }
+            (
+                spec.boxesIn(region, region.between(clear)).map { Piece(layer, it, Part.BOX) } +
+                    spec.boxesOverAndUnder(region, clear).map { Piece(layer, it, Part.BOX, cutShort = true) }
+            ).flatMap { box -> listOf(box) + spec.innerBoxOf(box) }
         }
 
         is BoardAndBatten -> {
