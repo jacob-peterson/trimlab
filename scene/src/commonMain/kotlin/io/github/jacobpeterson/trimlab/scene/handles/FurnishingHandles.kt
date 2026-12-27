@@ -51,7 +51,7 @@ private fun Layout.slide(
             ),
         span = furnishing.bottom..furnishing.top,
         crossing = HandleId.FurnishingHeight(layer).takeUnless { furnishing.standsOnFloor },
-        place = GripPlace.Outside(furnishing.outline),
+        place = GripPlace.Outside(furnishing.outline.copy(right = furnishing.left + furnishing.pieceWidth)),
     )
 }
 

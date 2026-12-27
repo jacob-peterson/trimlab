@@ -24,6 +24,8 @@ sealed interface FurnishingSpec : TrimSpec {
 
     val standsOnFloor: Boolean
 
+    val pieceWidth: Length get() = width
+
     val right: Length get() = left + width
 
     val top: Length get() = bottom + height

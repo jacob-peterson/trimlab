@@ -1,6 +1,7 @@
 package io.github.jacobpeterson.trimlab.editor
 
 import io.github.jacobpeterson.tapeline.Length
+import io.github.jacobpeterson.trimlab.layout.Rect
 import io.github.jacobpeterson.trimlab.model.LayerId
 import io.github.jacobpeterson.trimlab.model.OpeningKind
 import io.github.jacobpeterson.trimlab.model.UnitSystem
@@ -12,12 +13,14 @@ import io.github.jacobpeterson.trimlab.model.trim.Mantel
 import io.github.jacobpeterson.trimlab.model.trim.MantelStyle
 import io.github.jacobpeterson.trimlab.model.trim.Mirror
 import io.github.jacobpeterson.trimlab.model.trim.MirrorShape
+import io.github.jacobpeterson.trimlab.model.trim.Sconces
 import io.github.jacobpeterson.trimlab.model.trim.SpeakerStyle
 import io.github.jacobpeterson.trimlab.model.trim.Speakers
 import io.github.jacobpeterson.trimlab.model.trim.Television
 import io.github.jacobpeterson.trimlab.model.trim.Vase
 import io.github.jacobpeterson.trimlab.model.trim.VaseStyle
 import io.github.jacobpeterson.trimlab.model.trim.WallArt
+import io.github.jacobpeterson.trimlab.scene.handles.GripPlace
 import io.github.jacobpeterson.trimlab.scene.handles.HandleId
 import kotlin.test.Test
 import kotlin.test.assertEquals
@@ -137,6 +140,19 @@ class FurnishingDragTest {
         assertEquals(before.centre, after.centre)
         editor.undo()
         assertEquals(before, furnishing(layer))
+    }
+
+    @Test
+    fun aPairIsMovedByAGripAtItsFirstPiece() {
+        editor.addLayer(Sconces.forWall(wall))
+        val sconces = furnishing(LayerId("sconces")) as Sconces
+        val grip =
+            editor.state.value.scene.handles
+                .single { it.id == HandleId.FurnishingPosition(LayerId("sconces")) }
+                .place
+
+        val first = Rect(sconces.left, sconces.bottom, sconces.left + sconces.fixtureWidth, sconces.top)
+        assertEquals(GripPlace.Outside(first), grip)
     }
 
     @Test

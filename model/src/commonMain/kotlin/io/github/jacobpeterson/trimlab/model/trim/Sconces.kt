@@ -37,6 +37,8 @@ data class Sconces(
 
     override val standsOnFloor: Boolean get() = false
 
+    override val pieceWidth: Length get() = fixtureWidth
+
     override val leastHeight: Length get() = LeastHeight
 
     override val keepsShape: Boolean get() = !isPair

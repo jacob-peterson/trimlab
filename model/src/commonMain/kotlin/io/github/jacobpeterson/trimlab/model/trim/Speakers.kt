@@ -32,6 +32,8 @@ data class Speakers(
 
     override val standsOnFloor: Boolean get() = style == SpeakerStyle.TOWERS
 
+    override val pieceWidth: Length get() = speakerWidth
+
     override val leastHeight: Length get() = LeastHeight
 
     override val keepsShape: Boolean get() = false
