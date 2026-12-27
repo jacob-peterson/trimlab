@@ -9,6 +9,7 @@ enum class MirrorShape(
 ) : HungLook {
     ARCHED(Length.inches(30), Length.inches(44)),
     ROUND(Length.inches(34), Length.inches(34)),
+    RECTANGLE(Length.inches(30), Length.inches(40)),
 }
 
 data class Mirror(

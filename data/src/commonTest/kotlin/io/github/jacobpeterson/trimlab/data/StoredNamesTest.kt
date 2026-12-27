@@ -147,6 +147,7 @@ class StoredNamesTest {
             "LINES",
             "ARCHED_MIRROR",
             "ROUND_MIRROR",
+            "RECTANGLE_MIRROR",
         )
 
     @Test

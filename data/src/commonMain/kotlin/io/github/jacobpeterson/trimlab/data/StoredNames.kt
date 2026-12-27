@@ -173,6 +173,7 @@ internal object HungLookNames : StoredNames<HungLook>("HungLook", ArtPicture.ent
         ArtPicture.LINES -> "LINES"
         MirrorShape.ARCHED -> "ARCHED_MIRROR"
         MirrorShape.ROUND -> "ROUND_MIRROR"
+        MirrorShape.RECTANGLE -> "RECTANGLE_MIRROR"
     }
 })
 

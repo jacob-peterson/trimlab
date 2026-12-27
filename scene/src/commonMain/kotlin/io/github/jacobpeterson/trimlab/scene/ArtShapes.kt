@@ -53,21 +53,30 @@ private fun Piece.mirror(
                 GlassReflection,
             )
         }
-    return listOf(
-        Molding(uncut.corners(Edge.TOP), Edge.TOP, paint, layer.sheen, GentlyRound, shape.outlineIn(uncut)),
-        Inside(shape.outlineIn(uncut), grain(uncut.corners(Edge.LEFT), Axis.VERTICAL, seed = uncut.hashCode())),
-        Polygon(shape.outlineIn(inside.grownBy(Bevel)), paint.toward(Black, REBATE_PERCENT)),
-        Inside(
-            glass,
-            listOf(Fill(inside, Glass)) + reflections + Light(inside, GLASS_BRIGHTEN, GLASS_DARKEN),
-        ),
-    )
+    val frame =
+        if (shape == MirrorShape.RECTANGLE) {
+            framed(uncut, inside, paint)
+        } else {
+            listOf(
+                Molding(uncut.corners(Edge.TOP), Edge.TOP, paint, layer.sheen, GentlyRound, shape.outlineIn(uncut)),
+                Inside(shape.outlineIn(uncut), grain(uncut.corners(Edge.LEFT), Axis.VERTICAL, seed = uncut.hashCode())),
+            )
+        }
+    return frame +
+        listOf(
+            Polygon(shape.outlineIn(inside.grownBy(Bevel)), paint.toward(Black, REBATE_PERCENT)),
+            Inside(
+                glass,
+                listOf(Fill(inside, Glass)) + reflections + Light(inside, GLASS_BRIGHTEN, GLASS_DARKEN),
+            ),
+        )
 }
 
 private fun MirrorShape.outlineIn(rect: Rect): List<Point> =
     when (this) {
         MirrorShape.ARCHED -> rect.arch()
         MirrorShape.ROUND -> rect.ellipse()
+        MirrorShape.RECTANGLE -> rect.corners(Edge.TOP)
     }
 
 private val Piece.shortSide: Length get() = minOf(uncut.width, uncut.height)

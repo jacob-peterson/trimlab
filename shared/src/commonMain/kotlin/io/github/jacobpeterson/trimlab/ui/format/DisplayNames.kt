@@ -189,6 +189,7 @@ internal val MirrorShape.displayName: String
         when (this) {
             MirrorShape.ARCHED -> "Arched"
             MirrorShape.ROUND -> "Round"
+            MirrorShape.RECTANGLE -> "Rectangle"
         }
 
 internal val ArtArrangement.displayName: String
