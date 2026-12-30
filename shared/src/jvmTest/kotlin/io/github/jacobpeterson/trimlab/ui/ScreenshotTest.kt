@@ -733,6 +733,27 @@ class ScreenshotTest {
         }
 
     @Test
+    fun popularWallpapers() =
+        capture("wallpapers", WoodWalls, dark = false) {
+            fun papered(
+                pattern: WallFinish,
+                color: Int,
+            ) = SampleDesigns.emptyWall.copy(wallFinish = pattern, wallColor = Rgb(color))
+            Column(it) {
+                listOf(
+                    papered(WallFinish.HERRINGBONE, 0xE6E0D4) to papered(WallFinish.SCALLOPS, 0x2F4F4F),
+                    papered(WallFinish.POLKA_DOTS, 0xE8C9C1) to papered(WallFinish.FLORAL, 0x2C3A4F),
+                    papered(WallFinish.DAMASK, 0xB7C4A8) to papered(WallFinish.PALM, 0xF3E9D2),
+                ).forEach { (left, right) ->
+                    Row(Modifier.weight(1f)) {
+                        WallCanvas(left, Modifier.weight(1f).fillMaxSize())
+                        WallCanvas(right, Modifier.weight(1f).fillMaxSize())
+                    }
+                }
+            }
+        }
+
+    @Test
     fun everyBrickAndStone() =
         capture("brick-and-stone", DpSize(800.dp, 1200.dp), dark = false) {
             fun WallDesign.of(

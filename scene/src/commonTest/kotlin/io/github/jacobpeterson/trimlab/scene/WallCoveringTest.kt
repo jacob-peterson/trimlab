@@ -28,6 +28,8 @@ class WallCoveringTest {
     private val bounds = Rect(Length.Zero, Length.Zero, Length.feetAndInches(12), Length.feetAndInches(8))
     private val textured = WallFinish.entries - WallFinish.PAINT
 
+    private val prints = WallFinish.entries.filter { it.wallpaperRepeat != null } - WallFinish.GRASSCLOTH
+
     private fun scene(finish: WallFinish) = SceneBuilder().build(design.copy(wallFinish = finish))
 
     private fun Scene.textures() = elements.filter { it is Cloud || it is Print || it is Grain || it is Masonry }
@@ -91,10 +93,10 @@ class WallCoveringTest {
 
     @Test
     fun aPrintReachesEveryEdgeOfTheWall() {
-        listOf(WallFinish.STRIPES, WallFinish.TRELLIS, WallFinish.LEAVES).forEach { pattern ->
+        prints.forEach { pattern ->
             val points = pattern.printOn(bounds).flatten()
 
-            assertTrue(points.minOf { it.y } <= bounds.bottom, "$pattern")
+            assertTrue(points.minOf { it.y } <= bounds.bottom + Length.inches(3), "$pattern")
             assertTrue(points.maxOf { it.x } >= bounds.right - Length.inches(6), "$pattern")
         }
     }

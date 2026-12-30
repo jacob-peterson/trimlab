@@ -42,9 +42,8 @@ private fun WallFinish.textureOn(
 ): List<SceneElement> =
     when (this) {
         WallFinish.LIMEWASH -> listOf(Cloud(wall))
-        WallFinish.STRIPES, WallFinish.TRELLIS, WallFinish.LEAVES -> listOf(Print(wall, this, ink))
         WallFinish.GRASSCLOTH -> wall.dropsOfCloth().mapIndexed { drop, cloth -> cloth.woven(ink, drop) }
-        else -> emptyList()
+        else -> if (wallpaperRepeat == null) emptyList() else listOf(Print(wall, this, ink))
     }
 
 private val Rgb.ink: Rgb
@@ -93,10 +92,27 @@ internal fun WallFinish.printOn(wall: Rect): List<List<Point>> =
         WallFinish.STRIPES -> cells(wall, StripePair, wall.height).map { (_, _, corner) -> stripe(corner, wall.height) }
         WallFinish.TRELLIS -> cells(wall, TrellisWidth, repeat).flatMap { (_, _, corner) -> trellis(corner, repeat) }
         WallFinish.LEAVES -> cells(wall, SprigWidth, repeat).flatMap { (_, _, corner) -> sprigs(corner, repeat) }
-        else -> emptyList()
+        else -> motif?.repeatedOver(wall, repeat).orEmpty()
     }
 
 private val WallFinish.repeat: Length get() = checkNotNull(wallpaperRepeat)
+
+private fun Motif.repeatedOver(
+    wall: Rect,
+    repeat: Length,
+): List<List<Point>> {
+    val spilling =
+        Rect(wall.left - width, wall.bottom - repeat, wall.right + width, wall.top + repeat)
+    return cells(spilling, width, repeat)
+        .flatMap { (_, _, corner) -> shapesInInches.map { shape -> shape.map { corner.offset(it, OneInch) } } }
+        .filter { it.reaches(wall) }
+}
+
+private fun List<Point>.reaches(wall: Rect): Boolean =
+    maxOf { it.x } > wall.left &&
+        minOf { it.x } < wall.right &&
+        maxOf { it.y } > wall.bottom &&
+        minOf { it.y } < wall.top
 
 private data class Cell(
     val column: Int,
@@ -215,6 +231,7 @@ private const val LEAF_PAIRS = 4
 private const val LEAF_ANGLE = PI / 5
 private const val LEAF_BREADTH = 0.2
 private const val LAST_LEAF = 0.6
+private val OneInch = Length.inches(1)
 private val ClothWidth = Length.inches(36)
 private val PatchSpacing = Length.inches(11)
 private val ShortestPatch = Length.inches(4)
